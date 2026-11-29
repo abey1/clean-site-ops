@@ -1,0 +1,40 @@
+name: cleaning-platform
+
+services:
+  postgres:
+    build:
+      context: ./infrastructure/postgres
+      dockerfile: Dockerfile
+    image: cleaning-platform-postgres:17.12
+    container_name: cleaning-platform-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-cleaning_platform}
+      # Applied only when initdb creates a new data directory.
+      # Checksums and UTF-8 match a normal PostgreSQL 17 production cluster.
+      POSTGRES_INITDB_ARGS: "--data-checksums --encoding=UTF8 --locale=C.UTF-8"
+    ports:
+      # Development binding is localhost only. 5432 stays the port inside the container.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - cleaning_platform_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+networks:
+  cleaning_platform_net:
+    name: cleaning_platform_net
+    driver: bridge
+
+volumes:
+  postgres_data:
+    name: cleaning_platform_postgres_data

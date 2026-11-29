@@ -1,0 +1,19 @@
+{
+  "name": "cleaning-platform",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.23.5"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d --build",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f postgres",
+    "db:ps": "docker compose ps",
+    "db:check": "powershell -NoProfile -ExecutionPolicy Bypass -File ./infrastructure/postgres/scripts/db-check.ps1"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}
