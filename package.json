@@ -11,7 +11,13 @@
     "db:down": "docker compose down",
     "db:logs": "docker compose logs -f postgres",
     "db:ps": "docker compose ps",
-    "db:check": "powershell -NoProfile -ExecutionPolicy Bypass -File ./infrastructure/postgres/scripts/db-check.ps1"
+    "db:check": "powershell -NoProfile -ExecutionPolicy Bypass -File ./infrastructure/postgres/scripts/db-check.ps1",
+    "db:provision-roles": "powershell -NoProfile -ExecutionPolicy Bypass -File ./infrastructure/postgres/scripts/provision-roles.ps1",
+    "db:test-roles": "powershell -NoProfile -ExecutionPolicy Bypass -File ./infrastructure/postgres/scripts/test-roles.ps1",
+    "db:test-rls": "powershell -NoProfile -ExecutionPolicy Bypass -File ./infrastructure/postgres/scripts/test-rls.ps1",
+    "db:migrate": "pnpm --filter @cleaning-platform/database exec prisma migrate deploy",
+    "db:validate": "pnpm --filter @cleaning-platform/database validate",
+    "db:generate": "pnpm --filter @cleaning-platform/database generate"
   },
   "devDependencies": {
     "typescript": "7.0.2"

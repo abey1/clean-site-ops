@@ -1,5 +1,3 @@
 # Packages
 
-`@cleaning-platform/database` and shared packages are added in later approved stages.
-
-Stage 1 does not contain a Prisma schema, migrations, or a database client.
+`@cleaning-platform/database` contains the Prisma schema and generated client. It does not contain migrations yet.

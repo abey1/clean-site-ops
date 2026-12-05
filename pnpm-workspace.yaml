@@ -1,3 +1,9 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# Prisma's install downloads its schema engine. pnpm 12 blocks dependency
+# scripts unless they are named here.
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true

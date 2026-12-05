@@ -4,8 +4,6 @@
 
 Status: implemented and verified locally on 29 November 2026. Not committed. Not pushed.
 
-Stage 2 has not been started.
-
 ### Completed work
 
 - Read the Version 10 entity data model and data dictionary (50 pages).
@@ -157,6 +155,166 @@ The container should be healthy, and both checks should report database `cleanin
 
 ### Proposed next stage
 
-Stage 2: PostgreSQL roles and least-privilege grants from Version 10 section 27.4, including repeatable provisioning scripts that do not depend on a first-boot init directory.
+Stage 2 was approved after this record and is documented below.
 
-Waiting for approval before creating roles, Prisma models, migrations, or Row-Level Security policies.
+## Stage 2 — PostgreSQL roles and privileges
+
+Status: implemented and verified locally on 29 November 2026. Not committed. Not pushed.
+
+No application tables or Prisma schema were created.
+
+### Completed work
+
+- Added repeatable role provisioning that can be run against an existing data volume. It is not a Docker first-boot script.
+- Separated the Docker bootstrap administrator from the schema owner, migration login, API login, worker login, public-report login, and read-only reporting login.
+- Revoked `PUBLIC` connect, schema usage, and schema create privileges.
+- Set default privileges so objects created by `app_owner` grant data access to the API and worker, select access to reporting, and no table access to the public-report login.
+- Locked `AuditEvent` to insert and select for the API and worker when that table exists.
+- Tested each login over a password-authenticated Docker network connection.
+
+### Files created or modified
+
+- `infrastructure/postgres/scripts/provision-roles.sql`
+- `infrastructure/postgres/scripts/provision-roles.ps1`
+- `infrastructure/postgres/scripts/test-roles.ps1`
+- `infrastructure/postgres/init/README.md`
+- `docs/DATABASE_SECURITY.md`
+- `docs/DEVELOPMENT_PROGRESS.md`
+- `.env.example`
+- `.env` (local passwords only; still ignored by Git)
+- `package.json`
+- `README.md`
+
+### Architectural decisions
+
+- Role names `app_api` and `app_worker` match the Version 10 policy example. `app_owner`, `app_migrator`, `app_public_report`, and `app_reporting` follow the same prefix.
+- `app_migrator` has `SET ROLE app_owner` on login, so migration-created tables belong to the non-login owner.
+- The local bootstrap user stays a superuser because the official PostgreSQL image requires that to initialize the cluster. The provisioning script also runs for a non-superuser administrator with `CREATEROLE`, which is the Azure case.
+- The administrator running the script is granted membership in `app_owner` so default privileges can be set without superuser.
+- Schema `public` stays owned by `pg_database_owner`. Transferring ownership of the schema itself could lock out an Azure administrator who is not a superuser.
+- `AuditEvent` update and delete are revoked by the provisioning script when the table exists. The future migration that creates it must run that script, or the same revoke, before the migration commits.
+- Container-local sockets remain `trust`, which is the official image default. Connections from outside the container, including Windows through port 5433, use `scram-sha-256`.
+
+### Commands executed
+
+```powershell
+pnpm db:test-roles
+pnpm db:check
+```
+
+`pnpm db:test-roles` runs provisioning twice.
+
+### Actual test results
+
+`pnpm db:test-roles` exited 0. Every check printed `PASS`, including:
+
+- All six application roles have the expected superuser, createdb, createrole, login, bypassrls, and inherit flags.
+- `PUBLIC` has no database or schema privileges.
+- Only `app_owner` can create objects in `public`.
+- Each login succeeds with its password and fails with a wrong password.
+- `app_migrator` session user stays `app_migrator` and current user becomes `app_owner`.
+- A table created through `app_migrator` is owned by `app_owner`.
+- `app_api` can insert, update, and select that table, and cannot create a table, database, or become `app_owner`.
+- `app_worker` can insert and cannot create a table.
+- `app_reporting` can select and cannot insert.
+- `app_public_report` cannot read the table.
+
+A later adjustment grants `app_public_report` `INSERT` only on `PublicReport` when that table exists. `TEMP` stays with the migration, API, worker, and reporting logins. `app_reporting` stays select-only. `pnpm db:test-roles` was run again after that grant and passed.
+- `app_api` can insert into `AuditEvent` and cannot update or delete it.
+- `app_migrator` cannot create roles.
+- The second provisioning run succeeds.
+- Probe tables are removed. Public schema table count is 0.
+
+`pnpm db:check` exited 0 after the grants. The server was healthy and the bootstrap login could still connect.
+
+A scan of repository files found none of the `.env` passwords.
+
+### Errors or unresolved issues
+
+No Stage 2 test failed.
+
+The open schema questions from Stage 1 are unchanged. They belong to the Prisma schema stage, not to these logins.
+
+`cleaning_platform_admin` is still a local superuser. That is intentional for the Docker image and is not an application login.
+
+### Security considerations
+
+- Runtime logins cannot bypass Row-Level Security, create roles, or create databases. Policies are not enabled yet, so this is the role attribute only.
+- Passwords were generated locally and were not written to Git-tracked files.
+- Business users still have no PostgreSQL accounts.
+- Default table privileges include update and delete. `AuditEvent` is explicitly reduced to select and insert.
+
+### Manual verification
+
+```powershell
+pnpm db:ps
+docker compose exec postgres psql -U cleaning_platform_admin -d cleaning_platform -c "\du"
+```
+
+`\du` should list `app_owner` as no login, and `app_migrator`, `app_api`, `app_worker`, `app_public_report`, and `app_reporting` as logins without superuser.
+
+```powershell
+docker compose exec postgres psql -U app_api -d cleaning_platform -c "\dt"
+```
+
+`\dt` should report that there are no relations. From Windows, `psql -h localhost -p 5433 -U app_api -d cleaning_platform` asks for `POSTGRES_API_PASSWORD` from `.env`.
+
+### Proposed next stage
+
+Stage 3: Prisma schema and enumerations for the approved Release 1 entities, then generate the Prisma Client without applying an unreviewed schema.
+
+This stage was approved after the role work and is recorded below.
+
+## Stage 3 — Prisma schema and generated client
+
+Status: implemented and validated locally on 29 November 2026. The schema has not been applied to PostgreSQL. Not committed. Not pushed.
+
+### Completed work
+
+- Added `@cleaning-platform/database` with Prisma ORM 7.10.1, `@prisma/adapter-pg` 7.10.1, and `pg` 8.23.1.
+- Wrote the Release 1 schema and enumerations in `packages/database/prisma/schema.prisma`.
+- Pointed the Prisma CLI at `DIRECT_DATABASE_URL` through `app_migrator`.
+- Generated the client into `packages/database/src/generated`.
+- Added `getPrismaClient()`, which reads `DATABASE_URL` and keeps one client per process.
+- Recorded the field mapping and the items deferred to Stage 4 in `docs/DATABASE_IMPLEMENTATION.md`.
+
+### Verification
+
+`pnpm db:validate` reported the schema valid. `pnpm db:generate` wrote Prisma Client 7.10.1. `pnpm --filter @cleaning-platform/database build` typechecked the package. The public schema still has no application tables.
+
+Prisma 7.10.1 prints a Node.js support notice on Node.js 26.13.1. Validation, generation, and the TypeScript build still completed.
+
+pnpm 12 blocks dependency install scripts until they are listed under `allowBuilds` in `pnpm-workspace.yaml`. `prisma` and `@prisma/engines` are allowed there.
+
+### Not started
+
+Migrations, check constraints, partial unique indexes, immutability triggers, Row-Level Security, `withTenant()`, seed data, and application packages.
+
+### Proposed next stage
+
+Stage 4: SQL migrations that create the approved tables, then the constraints and indexes Prisma cannot express. Apply them with `app_migrator`. Do not use `prisma db push` or `prisma migrate reset`.
+
+The business-table migration must include `packages/database/prisma/rls/business-policies.sql`, `protect-audit-event.sql`, and `submit-public-report.sql` before it commits. The helpers for that migration are recorded below. The business tables are not created yet.
+
+## Row-Level Security infrastructure
+
+Status: helpers installed on the local database on 30 November 2026. Business tables are still not created. Not committed. Not pushed.
+
+### Completed work
+
+- Role tests now use `cleaning_platform_role_test` and drop that database. They no longer create or drop `AuditEvent` or `PublicReport` in `cleaning_platform`.
+- Provisioning uses `current_database()`, repairs grants on objects that already exist, revokes `TRUNCATE`, keeps `PUBLIC` from executing `app_owner` functions, and rejects runtime membership in privileged roles.
+- `AuditEvent` protection, including `TRUNCATE`, is in `packages/database/prisma/rls/protect-audit-event.sql` and in the provisioning script.
+- Prisma migration `20261130100000_rls_infrastructure` installs `current_business_id()` and the policy helpers. It was applied locally with `app_migrator`.
+- `withBusinessContext()` sets transaction-local `app.business_id` through a bound parameter.
+- `pnpm db:test-rls` proves isolation on disposable fixture tables, then drops `cleaning_platform_rls_test`.
+
+### Verification
+
+`pnpm db:test-roles` passed. `pnpm db:test-rls` passed, including the Prisma pooled-connection check. After `pnpm db:migrate` and another provision, the operational public schema contains `_prisma_migrations` only. The four RLS functions are owned by `app_owner`. `app_api` can execute `current_business_id()` and cannot read `_prisma_migrations` or execute `apply_direct_business_rls`. `PUBLIC` and `app_public_report` cannot execute `current_business_id()`.
+
+Azure Flexible Server was not used. The Docker bootstrap login is still a local superuser and bypasses RLS. `app_owner` does not.
+
+### Proposed next stage
+
+Create the Release 1 tables in a Prisma migration and append the RLS catalog in that same migration. Do not use `prisma db push` or `prisma migrate reset`.

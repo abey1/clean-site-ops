@@ -1,0 +1,1151 @@
+// Release 1 schema for the operational database.
+// Stage 3 validates this file and generates the Prisma Client.
+// Do not apply it with prisma db push.
+// Business isolation uses businessId and the transaction setting app.business_id.
+// Policies are in prisma/rls and are applied with the migration that creates these tables.
+//
+// Assumptions recorded in docs/DATABASE_IMPLEMENTATION.md:
+// - Role profiles use (businessId, userId), from section 27.6.
+// - QR replacement status is PENDING, CONFIRMED, or CANCELLED, from section 26.
+// - businessAccessLevel, supervisorStatus, and employmentStatus stay strings.
+// - QRLabel.tokenHash is not unique per row until the shared-identity rule is confirmed.
+// - Partial unique indexes, checks, and immutability triggers are Stage 4.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AccountStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  DISABLED
+}
+
+enum BusinessRole {
+  BUSINESS_OWNER
+  SUPERVISOR
+  RECEPTIONIST
+  CLEANER
+}
+
+enum InvitationRole {
+  SUPERVISOR
+  RECEPTIONIST
+  CLEANER
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+enum BusinessStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum SiteStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+enum ScheduleStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum AttendanceStatus {
+  CHECKED_IN
+  CHECKED_OUT
+}
+
+enum QrLabelStatus {
+  PENDING
+  ACTIVE
+  RETIRED
+  DAMAGED
+}
+
+enum QrReplacementStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+enum EquipmentCondition {
+  GOOD
+  NEEDS_ATTENTION
+  OUT_OF_SERVICE
+  RETIRED
+}
+
+enum FaultSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum FaultStatus {
+  PENDING
+  DONE
+}
+
+enum SupplyRequestStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  DECLINED
+}
+
+enum InspectionStatus {
+  IN_PROGRESS
+  SUBMITTED
+  RESPONSE_PENDING
+  COMPLETED
+}
+
+enum InspectionOutcome {
+  PASS
+  NEEDS_ATTENTION
+  NOT_APPLICABLE
+}
+
+enum InspectionItemStatus {
+  OPEN
+  RESPONSE_SUBMITTED
+  APPROVED
+  FURTHER_ATTENTION
+}
+
+enum InspectionDecision {
+  APPROVED
+  FURTHER_ATTENTION
+}
+
+enum PublicReportType {
+  CLEANING_ATTENTION
+  CLEANING_RELATED_HAZARD
+}
+
+enum PublicReportStatus {
+  RECEIVED
+  IN_PROGRESS
+  RESOLVED
+  DISMISSED_INVALID
+}
+
+enum AttachmentStatus {
+  PENDING_UPLOAD
+  PROCESSING
+  AVAILABLE
+  FAILED
+  DELETED
+}
+
+enum NotificationClassification {
+  OPTIONAL
+  REQUIRED
+}
+
+enum DeliveryChannel {
+  IN_APP
+  PUSH
+  EMAIL
+}
+
+enum DeliveryStatus {
+  PENDING
+  ACCEPTED
+  FAILED
+}
+
+enum OutboxStatus {
+  PENDING
+  PUBLISHING
+  PUBLISHED
+  FAILED
+}
+
+enum SubscriptionPlan {
+  BASIC
+  BUSINESS
+  PROFESSIONAL
+}
+
+model User {
+  id               String        @id @default(uuid()) @db.Uuid
+  name             String        @db.VarChar(160)
+  email            String        @unique @db.VarChar(254)
+  passwordHash     String?       @db.VarChar(255)
+  phone            String?       @db.VarChar(30)
+  accountStatus    AccountStatus @default(INVITED)
+  emailVerifiedAt  DateTime?     @db.Timestamptz(6)
+  lastLoginAt      DateTime?     @db.Timestamptz(6)
+  createdByUserId  String?       @db.Uuid
+  createdAt        DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(6)
+  disabledAt       DateTime?     @db.Timestamptz(6)
+
+  createdByUser             User?                    @relation("UserCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  usersCreated              User[]                   @relation("UserCreatedBy")
+  userRoles                 UserRole[]
+  ownerProfiles             BusinessOwnerProfile[]
+  supervisorProfiles        SupervisorProfile[]
+  receptionistProfiles      ReceptionistProfile[]
+  cleanerProfiles           CleanerProfile[]
+  authSession               AuthSession?
+  supervisedSites           Site[]                   @relation("SiteSupervisor")
+  createdSites              Site[]                   @relation("SiteCreatedBy")
+  createdShiftSchedules     ShiftSchedule[]          @relation("ShiftScheduleCreatedBy")
+  createdSiteAssignments    SiteAssignment[]         @relation("SiteAssignmentCreatedBy")
+  cleanerAssignments        SiteAssignment[]         @relation("SiteAssignmentCleaner")
+  attendances               Attendance[]             @relation("AttendanceCleaner")
+  createdEquipment          Equipment[]              @relation("EquipmentCreatedBy")
+  reportedFaults            EquipmentFault[]         @relation("FaultReportedBy")
+  completedFaults           EquipmentFault[]         @relation("FaultCompletedBy")
+  supplyRequests            SupplyRequest[]          @relation("SupplyRequestedBy")
+  reviewedSupplyRequests    SupplyRequest[]          @relation("SupplyReviewedBy")
+  approvedSupplyRequests    SupplyRequest[]          @relation("SupplyApprovedBy")
+  amendedSupplyLines        SupplyRequestLine[]      @relation("SupplyLineAmendedBy")
+  createdTemplates          InspectionTemplate[]     @relation("TemplateCreatedBy")
+  supervisedInspections     Inspection[]             @relation("InspectionSupervisor")
+  responsibleInspectionItems InspectionItemResult[]  @relation("InspectionResponsibleCleaner")
+  inspectionResponses       InspectionResponse[]     @relation("InspectionResponseCleaner")
+  reviewedInspectionResponses InspectionResponse[]   @relation("InspectionResponseReviewer")
+  assignedPublicReports     PublicReport[]           @relation("PublicReportAssignedCleaner")
+  supervisedPublicReports   PublicReport[]           @relation("PublicReportSupervisor")
+  resolvedPublicReports     PublicReport[]           @relation("PublicReportResolvedBy")
+  dismissedPublicReports    PublicReport[]           @relation("PublicReportDismissedBy")
+  uploadedAttachments       Attachment[]             @relation("AttachmentUploadedBy")
+  deletedAttachments        Attachment[]             @relation("AttachmentDeletedBy")
+  auditEvents               AuditEvent[]             @relation("AuditActor")
+  sentInvitations           Invitation[]             @relation("InvitationInvitedBy")
+  conversationParticipants  ConversationParticipant[]
+  sentMessages              Message[]                @relation("MessageSenderUser")
+  messageReads              MessageRead[]
+  receivedNotifications     Notification[]           @relation("NotificationRecipient")
+  notificationPreferences   NotificationPreference[]
+  pushSubscriptions         PushSubscription[]
+  initiatedQrReplacements   QRReplacement[]          @relation("QrReplacementInitiatedBy")
+  confirmedQrReplacements   QRReplacement[]          @relation("QrReplacementConfirmedBy")
+
+  @@index([createdByUserId])
+}
+
+model UserRole {
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String       @db.Uuid
+  businessId String       @db.Uuid
+  role       BusinessRole
+  createdAt  DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime     @updatedAt @db.Timestamptz(6)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([userId, businessId, role])
+  @@index([businessId, role])
+}
+
+model BusinessOwnerProfile {
+  businessId          String   @db.Uuid
+  userId              String   @db.Uuid
+  ownerTitle          String?  @db.VarChar(160)
+  isPrimaryOwner      Boolean
+  businessAccessLevel String?  @db.VarChar(40)
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @db.Timestamptz(6)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([businessId, userId])
+}
+
+model SupervisorProfile {
+  businessId       String   @db.Uuid
+  userId           String   @db.Uuid
+  employeeNumber   String?  @db.VarChar(60)
+  jobTitle         String?  @db.VarChar(160)
+  supervisorStatus String   @db.VarChar(40)
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([businessId, userId])
+}
+
+model ReceptionistProfile {
+  businessId        String   @db.Uuid
+  userId            String   @db.Uuid
+  employeeNumber    String?  @db.VarChar(60)
+  receptionLocation String?  @db.VarChar(160)
+  notes             String?  @db.Text
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(6)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([businessId, userId])
+}
+
+model CleanerProfile {
+  businessId            String    @db.Uuid
+  userId                String    @db.Uuid
+  employeeNumber        String?   @db.VarChar(60)
+  employmentStatus      String    @db.VarChar(40)
+  startDate             DateTime? @db.Date
+  endDate               DateTime? @db.Date
+  emergencyContactName  String?   @db.VarChar(160)
+  emergencyContactPhone String?   @db.VarChar(30)
+  notes                 String?   @db.Text
+  createdAt             DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(6)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([businessId, userId])
+}
+
+model Business {
+  id                  String         @id @default(uuid()) @db.Uuid
+  legalName           String         @db.VarChar(200)
+  tradingName         String?        @db.VarChar(200)
+  businessEmail       String         @db.VarChar(254)
+  businessPhone       String?        @db.VarChar(30)
+  addressLine1        String?        @db.VarChar(200)
+  addressLine2        String?        @db.VarChar(200)
+  suburb              String?        @db.VarChar(100)
+  state               String?        @db.VarChar(100)
+  postcode            String?        @db.VarChar(20)
+  country             String?        @db.VarChar(100)
+  timezone            String         @db.VarChar(64)
+  logoFileId          String?        @unique @db.Uuid
+  status              BusinessStatus
+  assetTagPrefix      String?        @db.VarChar(20)
+  nextAssetTagNumber  Int?
+  createdAt           DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime       @updatedAt @db.Timestamptz(6)
+
+  logoFile                Attachment?              @relation("BusinessLogo", fields: [logoFileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  userRoles               UserRole[]
+  ownerProfiles           BusinessOwnerProfile[]
+  supervisorProfiles      SupervisorProfile[]
+  receptionistProfiles    ReceptionistProfile[]
+  cleanerProfiles         CleanerProfile[]
+  sites                   Site[]
+  equipment               Equipment[]
+  supplyItems             SupplyItem[]
+  supplyRequests          SupplyRequest[]
+  attachments             Attachment[]             @relation("BusinessAttachments")
+  auditEvents             AuditEvent[]
+  invitations             Invitation[]
+  conversations           Conversation[]
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+  outboxEvents            OutboxEvent[]
+  publicReports           PublicReport[]
+  subscription            Subscription?
+
+  @@index([status])
+}
+
+model Site {
+  id                 String     @id @default(uuid()) @db.Uuid
+  businessId         String     @db.Uuid
+  siteCode           String     @db.VarChar(40)
+  siteName           String     @db.VarChar(160)
+  clientName         String?    @db.VarChar(160)
+  addressLine1       String     @db.VarChar(200)
+  addressLine2       String?    @db.VarChar(200)
+  suburb             String     @db.VarChar(100)
+  state              String     @db.VarChar(100)
+  postcode           String     @db.VarChar(20)
+  country            String     @db.VarChar(100)
+  siteContactName    String?    @db.VarChar(160)
+  siteContactEmail   String?    @db.VarChar(254)
+  phone              String?    @db.VarChar(30)
+  supervisorId       String?    @db.Uuid
+  timezone           String     @db.VarChar(64)
+  status             SiteStatus
+  accessInstructions String?    @db.Text
+  createdByUserId    String     @db.Uuid
+  createdAt          DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime   @updatedAt @db.Timestamptz(6)
+
+  business          Business           @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  supervisor        User?              @relation("SiteSupervisor", fields: [supervisorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdByUser     User               @relation("SiteCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  shiftSchedules    ShiftSchedule[]
+  qrLabels          QRLabel[]
+  qrReplacements    QRReplacement[]
+  equipment         Equipment[]
+  equipmentFaults   EquipmentFault[]
+  attendances       Attendance[]
+  supplyRequests    SupplyRequest[]
+  inspectionTemplates InspectionTemplate[]
+  inspections       Inspection[]
+  publicReports     PublicReport[]
+
+  @@unique([id, businessId])
+  @@unique([businessId, siteCode])
+  @@index([supervisorId])
+  @@index([createdByUserId])
+  @@index([status])
+}
+
+model ShiftSchedule {
+  id                       String         @id @default(uuid()) @db.Uuid
+  siteId                   String         @db.Uuid
+  shiftName                String         @db.VarChar(100)
+  dayOfWeek                DayOfWeek?
+  plannedStartTime         DateTime?      @db.Time(0)
+  expectedDurationMinutes  Int
+  effectiveFrom            DateTime       @db.Date
+  effectiveTo              DateTime?      @db.Date
+  recurrenceRule           String?        @db.VarChar(255)
+  status                   ScheduleStatus
+  createdByUserId          String         @db.Uuid
+  createdAt                DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt                DateTime       @updatedAt @db.Timestamptz(6)
+
+  site             Site             @relation(fields: [siteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdByUser    User             @relation("ShiftScheduleCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  siteAssignments  SiteAssignment[]
+  attendances      Attendance[]
+
+  @@unique([id, siteId])
+  @@index([siteId, status])
+  @@index([createdByUserId])
+}
+
+model SiteAssignment {
+  id               String           @id @default(uuid()) @db.Uuid
+  shiftScheduleId  String           @db.Uuid
+  cleanerUserId    String           @db.Uuid
+  startDate        DateTime         @db.Date
+  endDate          DateTime?        @db.Date
+  assignmentStatus AssignmentStatus
+  createdByUserId  String           @db.Uuid
+  createdAt        DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(6)
+
+  shiftSchedule ShiftSchedule @relation(fields: [shiftScheduleId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cleaner       User          @relation("SiteAssignmentCleaner", fields: [cleanerUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdByUser User          @relation("SiteAssignmentCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  attendances   Attendance[]
+
+  @@unique([shiftScheduleId, cleanerUserId, startDate])
+  @@unique([id, shiftScheduleId, cleanerUserId])
+  @@index([cleanerUserId, assignmentStatus])
+  @@index([createdByUserId])
+}
+
+model Attendance {
+  id                       String           @id @default(uuid()) @db.Uuid
+  cleanerUserId            String           @db.Uuid
+  siteId                   String           @db.Uuid
+  siteAssignmentId         String           @db.Uuid
+  shiftScheduleId          String?          @db.Uuid
+  checkedInAt              DateTime         @db.Timestamptz(6)
+  expectedDurationMinutes  Int
+  expectedFinishAt         DateTime         @db.Timestamptz(6)
+  checkedOutAt             DateTime?        @db.Timestamptz(6)
+  recordedDurationMinutes  Int?
+  attendanceStatus         AttendanceStatus @default(CHECKED_IN)
+  reminderSentAt           DateTime?        @db.Timestamptz(6)
+  createdAt                DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt                DateTime         @updatedAt @db.Timestamptz(6)
+
+  cleaner        User            @relation("AttendanceCleaner", fields: [cleanerUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  site           Site            @relation(fields: [siteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  siteAssignment SiteAssignment  @relation(fields: [siteAssignmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  shiftSchedule  ShiftSchedule?  @relation(fields: [shiftScheduleId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([cleanerUserId, attendanceStatus])
+  @@index([siteId, checkedInAt])
+  @@index([siteAssignmentId])
+  @@index([shiftScheduleId])
+}
+
+model QRLabel {
+  id                  String        @id @default(uuid()) @db.Uuid
+  siteId              String        @db.Uuid
+  labelNumber         Int
+  locationDescription String        @db.VarChar(160)
+  replacementId       String?       @db.Uuid
+  labelStatus         QrLabelStatus
+  printedAt           DateTime?     @db.Timestamptz(6)
+  installedAt         DateTime?     @db.Timestamptz(6)
+  activatedAt         DateTime?     @db.Timestamptz(6)
+  retiredAt           DateTime?     @db.Timestamptz(6)
+  tokenHash           String        @db.VarChar(255)
+  keyVersion          Int
+  createdAt           DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime      @updatedAt @db.Timestamptz(6)
+
+  site                 Site            @relation(fields: [siteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdByReplacement QRReplacement?  @relation("QrLabelCreatedByReplacement", fields: [replacementId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  oldInReplacements    QRReplacement[] @relation("QrReplacementOldLabel")
+  newInReplacements    QRReplacement[] @relation("QrReplacementNewLabel")
+  inspections          Inspection[]
+  publicReports        PublicReport[]
+
+  @@unique([id, siteId])
+  @@index([siteId, labelStatus])
+  @@index([replacementId])
+  @@index([tokenHash])
+}
+
+model QRReplacement {
+  id                 String              @id @default(uuid()) @db.Uuid
+  siteId             String              @db.Uuid
+  oldQRLabelId       String              @db.Uuid
+  newQRLabelId       String?             @db.Uuid
+  initiatedByUserId  String              @db.Uuid
+  initiatedAt        DateTime            @default(now()) @db.Timestamptz(6)
+  replacementStatus  QrReplacementStatus
+  confirmedByUserId  String?             @db.Uuid
+  confirmedAt        DateTime?           @db.Timestamptz(6)
+  replacementNote    String?             @db.Text
+  createdAt          DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime            @updatedAt @db.Timestamptz(6)
+
+  site          Site      @relation(fields: [siteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  oldQRLabel    QRLabel   @relation("QrReplacementOldLabel", fields: [oldQRLabelId, siteId], references: [id, siteId], onDelete: Restrict, onUpdate: NoAction)
+  newQRLabel    QRLabel?  @relation("QrReplacementNewLabel", fields: [newQRLabelId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  initiatedBy   User      @relation("QrReplacementInitiatedBy", fields: [initiatedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  confirmedBy   User?     @relation("QrReplacementConfirmedBy", fields: [confirmedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdLabels QRLabel[] @relation("QrLabelCreatedByReplacement")
+
+  @@index([siteId, replacementStatus])
+  @@index([oldQRLabelId])
+  @@index([newQRLabelId])
+  @@index([initiatedByUserId])
+  @@index([confirmedByUserId])
+}
+
+model Equipment {
+  id             String             @id @default(uuid()) @db.Uuid
+  businessId     String             @db.Uuid
+  siteId         String             @db.Uuid
+  assetTag       String?            @db.VarChar(60)
+  equipmentName  String             @db.VarChar(160)
+  serialNumber   String?            @db.VarChar(120)
+  brand          String?            @db.VarChar(120)
+  model          String?            @db.VarChar(120)
+  purchaseDate   DateTime?          @db.Date
+  lastServicedAt DateTime?          @db.Timestamptz(6)
+  conditionStatus EquipmentCondition
+  notes          String?            @db.Text
+  createdByUserId String            @db.Uuid
+  createdAt      DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime           @updatedAt @db.Timestamptz(6)
+
+  business    Business          @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  site        Site              @relation(fields: [siteId, businessId], references: [id, businessId], onDelete: Restrict, onUpdate: NoAction)
+  createdBy   User              @relation("EquipmentCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  faults      EquipmentFault[]
+  qrLabel     EquipmentQRLabel?
+
+  @@unique([businessId, assetTag])
+  @@index([siteId])
+  @@index([createdByUserId])
+  @@index([conditionStatus])
+}
+
+model EquipmentFault {
+  id                String        @id @default(uuid()) @db.Uuid
+  equipmentId       String        @db.Uuid
+  siteId            String        @db.Uuid
+  reportedByUserId  String        @db.Uuid
+  faultTitle        String        @db.VarChar(160)
+  description       String        @db.Text
+  severity          FaultSeverity?
+  status            FaultStatus   @default(PENDING)
+  reportedAt        DateTime      @default(now()) @db.Timestamptz(6)
+  completedByUserId String?       @db.Uuid
+  completedAt       DateTime?     @db.Timestamptz(6)
+  resolutionNotes   String?       @db.Text
+  createdAt         DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(6)
+
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  site        Site      @relation(fields: [siteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  reportedBy  User      @relation("FaultReportedBy", fields: [reportedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  completedBy User?     @relation("FaultCompletedBy", fields: [completedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([equipmentId, status])
+  @@index([siteId, status])
+  @@index([reportedByUserId])
+  @@index([completedByUserId])
+}
+
+model EquipmentQRLabel {
+  id               String    @id @default(uuid()) @db.Uuid
+  equipmentId      String    @unique @db.Uuid
+  tokenHash        String    @unique @db.VarChar(255)
+  printedAt        DateTime? @db.Timestamptz(6)
+  lastReprintedAt  DateTime? @db.Timestamptz(6)
+  keyVersion       Int
+  createdAt        DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(6)
+
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+}
+
+model SupplyItem {
+  id            String   @id @default(uuid()) @db.Uuid
+  businessId    String   @db.Uuid
+  itemCode      String?  @db.VarChar(60)
+  itemName      String   @db.VarChar(160)
+  category      String?  @db.VarChar(80)
+  unitOfMeasure String   @db.VarChar(40)
+  description   String?  @db.Text
+  isActive      Boolean
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  business Business            @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  lines    SupplyRequestLine[]
+
+  @@unique([businessId, itemCode])
+  @@index([businessId, isActive])
+}
+
+model SupplyRequest {
+  id                String              @id @default(uuid()) @db.Uuid
+  businessId        String              @db.Uuid
+  siteId            String              @db.Uuid
+  requestedByUserId String              @db.Uuid
+  status            SupplyRequestStatus @default(SUBMITTED)
+  submittedAt       DateTime            @default(now()) @db.Timestamptz(6)
+  reviewedByUserId  String?             @db.Uuid
+  reviewedAt        DateTime?           @db.Timestamptz(6)
+  approvedByUserId  String?             @db.Uuid
+  approvedAt        DateTime?           @db.Timestamptz(6)
+  decisionNotes     String?             @db.Text
+  createdAt         DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime            @updatedAt @db.Timestamptz(6)
+
+  business    Business            @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  site        Site                @relation(fields: [siteId, businessId], references: [id, businessId], onDelete: Restrict, onUpdate: NoAction)
+  requestedBy User                @relation("SupplyRequestedBy", fields: [requestedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  reviewedBy  User?               @relation("SupplyReviewedBy", fields: [reviewedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  approvedBy  User?               @relation("SupplyApprovedBy", fields: [approvedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  lines       SupplyRequestLine[]
+
+  @@index([businessId, status, submittedAt])
+  @@index([siteId])
+  @@index([requestedByUserId])
+  @@index([reviewedByUserId])
+  @@index([approvedByUserId])
+}
+
+model SupplyRequestLine {
+  id                    String    @id @default(uuid()) @db.Uuid
+  supplyRequestId       String    @db.Uuid
+  supplyItemId          String    @db.Uuid
+  requestedQuantity     Decimal   @db.Decimal(10, 2)
+  approvedQuantity      Decimal?  @db.Decimal(10, 2)
+  unitOfMeasureSnapshot String    @db.VarChar(40)
+  amendedByUserId       String?   @db.Uuid
+  amendedAt             DateTime? @db.Timestamptz(6)
+  lineNotes             String?   @db.Text
+  createdAt             DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(6)
+
+  supplyRequest SupplyRequest @relation(fields: [supplyRequestId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  supplyItem    SupplyItem    @relation(fields: [supplyItemId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  amendedBy     User?         @relation("SupplyLineAmendedBy", fields: [amendedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([supplyRequestId, supplyItemId])
+  @@index([supplyItemId])
+  @@index([amendedByUserId])
+}
+
+model InspectionTemplate {
+  id              String   @id @default(uuid()) @db.Uuid
+  templateName    String   @db.VarChar(160)
+  description     String?  @db.Text
+  isActive        Boolean
+  siteId          String   @db.Uuid
+  versionNumber   Int
+  createdByUserId String   @db.Uuid
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+
+  site        Site                     @relation(fields: [siteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdBy   User                     @relation("TemplateCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  items       InspectionTemplateItem[]
+  inspections Inspection[]
+
+  @@unique([id, siteId])
+  @@unique([siteId, versionNumber])
+  @@index([siteId, isActive])
+  @@index([createdByUserId])
+}
+
+model InspectionTemplateItem {
+  id               String  @id @default(uuid()) @db.Uuid
+  templateId       String  @db.Uuid
+  itemLabel        String  @db.VarChar(200)
+  expectedStandard String? @db.Text
+  sortOrder        Int
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
+
+  template InspectionTemplate    @relation(fields: [templateId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  results  InspectionItemResult[]
+
+  @@unique([templateId, sortOrder])
+  @@unique([id, templateId])
+}
+
+model Inspection {
+  id           String           @id @default(uuid()) @db.Uuid
+  siteId       String           @db.Uuid
+  templateId   String           @db.Uuid
+  supervisorId String           @db.Uuid
+  qrLabelId    String           @db.Uuid
+  scannedAt    DateTime         @db.Timestamptz(6)
+  startedAt    DateTime?        @db.Timestamptz(6)
+  submittedAt  DateTime?        @db.Timestamptz(6)
+  status       InspectionStatus
+  completedAt  DateTime?        @db.Timestamptz(6)
+  createdAt    DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime         @updatedAt @db.Timestamptz(6)
+
+  site       Site               @relation(fields: [siteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  template   InspectionTemplate @relation(fields: [templateId, siteId], references: [id, siteId], onDelete: Restrict, onUpdate: NoAction)
+  supervisor User               @relation("InspectionSupervisor", fields: [supervisorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  qrLabel    QRLabel            @relation(fields: [qrLabelId, siteId], references: [id, siteId], onDelete: Restrict, onUpdate: NoAction)
+  itemResults InspectionItemResult[]
+
+  @@index([siteId, status])
+  @@index([supervisorId])
+  @@index([qrLabelId])
+  @@index([templateId])
+}
+
+model InspectionItemResult {
+  id                   String               @id @default(uuid()) @db.Uuid
+  inspectionId         String               @db.Uuid
+  templateItemId       String               @db.Uuid
+  outcome              InspectionOutcome
+  issueNotes           String?              @db.Text
+  responsibleCleanerId String?              @db.Uuid
+  status               InspectionItemStatus
+  createdAt            DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime             @updatedAt @db.Timestamptz(6)
+
+  inspection          Inspection             @relation(fields: [inspectionId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  templateItem        InspectionTemplateItem @relation(fields: [templateItemId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  responsibleCleaner  User?                  @relation("InspectionResponsibleCleaner", fields: [responsibleCleanerId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  responses           InspectionResponse[]
+
+  @@unique([inspectionId, templateItemId])
+  @@index([templateItemId])
+  @@index([responsibleCleanerId])
+  @@index([status])
+}
+
+model InspectionResponse {
+  id                     String              @id @default(uuid()) @db.Uuid
+  inspectionItemResultId String              @db.Uuid
+  cleanerUserId          String              @db.Uuid
+  responseText           String              @db.Text
+  respondedAt            DateTime            @default(now()) @db.Timestamptz(6)
+  reviewedByUserId       String?             @db.Uuid
+  reviewedAt             DateTime?           @db.Timestamptz(6)
+  decision               InspectionDecision?
+  reviewNotes            String?             @db.Text
+  createdAt              DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt              DateTime            @updatedAt @db.Timestamptz(6)
+
+  item       InspectionItemResult @relation(fields: [inspectionItemResultId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cleaner    User                 @relation("InspectionResponseCleaner", fields: [cleanerUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  reviewedBy User?                @relation("InspectionResponseReviewer", fields: [reviewedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([inspectionItemResultId, respondedAt])
+  @@index([cleanerUserId])
+  @@index([reviewedByUserId])
+}
+
+model PublicReport {
+  id                 String             @id @default(uuid()) @db.Uuid
+  businessId         String             @db.Uuid
+  siteId             String             @db.Uuid
+  qrLabelId          String?            @db.Uuid
+  reportType         PublicReportType
+  description        String             @db.Text
+  locationDetail     String?            @db.VarChar(200)
+  reporterName       String?            @db.VarChar(160)
+  reporterEmail      String?            @db.VarChar(254)
+  reporterPhone      String?            @db.VarChar(30)
+  status             PublicReportStatus @default(RECEIVED)
+  statusChangedAt    DateTime           @default(now()) @db.Timestamptz(6)
+  assignedCleanerId  String?            @db.Uuid
+  supervisorId       String?            @db.Uuid
+  submittedAt        DateTime           @default(now()) @db.Timestamptz(6)
+  resolvedByUserId   String?            @db.Uuid
+  resolvedAt         DateTime?          @db.Timestamptz(6)
+  resolutionNotes    String?            @db.Text
+  dismissedByUserId  String?            @db.Uuid
+  dismissedAt        DateTime?          @db.Timestamptz(6)
+  dismissalReason    String?            @db.Text
+  createdAt          DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @db.Timestamptz(6)
+
+  business         Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  site             Site     @relation(fields: [siteId, businessId], references: [id, businessId], onDelete: Restrict, onUpdate: NoAction)
+  qrLabel          QRLabel? @relation(fields: [qrLabelId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  assignedCleaner  User?    @relation("PublicReportAssignedCleaner", fields: [assignedCleanerId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  supervisor       User?    @relation("PublicReportSupervisor", fields: [supervisorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  resolvedBy       User?    @relation("PublicReportResolvedBy", fields: [resolvedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  dismissedBy      User?    @relation("PublicReportDismissedBy", fields: [dismissedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([businessId, status, submittedAt])
+  @@index([siteId])
+  @@index([qrLabelId])
+  @@index([assignedCleanerId])
+  @@index([supervisorId])
+  @@index([resolvedByUserId])
+  @@index([dismissedByUserId])
+}
+
+model Attachment {
+  id                   String           @id @default(uuid()) @db.Uuid
+  businessId           String           @db.Uuid
+  entityType           String           @db.VarChar(60)
+  entityId             String           @db.Uuid
+  storageKey           String           @unique @db.Text
+  mimeType             String           @db.VarChar(120)
+  fileSizeBytes        BigInt?
+  thumbnailStorageKey  String?          @unique @db.Text
+  thumbnailMimeType    String?          @db.VarChar(120)
+  status               AttachmentStatus @default(PENDING_UPLOAD)
+  uploadedByUserId     String?          @db.Uuid
+  createdAt            DateTime         @default(now()) @db.Timestamptz(6)
+  uploadedAt           DateTime?        @db.Timestamptz(6)
+  updatedAt            DateTime         @updatedAt @db.Timestamptz(6)
+  deletedAt            DateTime?        @db.Timestamptz(6)
+  deletedByUserId      String?          @db.Uuid
+
+  business    Business   @relation("BusinessAttachments", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  uploadedBy  User?      @relation("AttachmentUploadedBy", fields: [uploadedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  deletedBy   User?      @relation("AttachmentDeletedBy", fields: [deletedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  logoFor     Business[] @relation("BusinessLogo")
+
+  @@index([businessId, entityType, entityId])
+  @@index([uploadedByUserId])
+  @@index([deletedByUserId])
+  @@index([status])
+}
+
+model AuditEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  businessId  String   @db.Uuid
+  actorUserId String?  @db.Uuid
+  entityType  String   @db.VarChar(80)
+  entityId    String   @db.Uuid
+  action      String   @db.VarChar(80)
+  beforeData  Json?    @db.JsonB
+  afterData   Json?    @db.JsonB
+  reason      String?  @db.Text
+  occurredAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  actor    User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([businessId, occurredAt])
+  @@index([businessId, entityType, entityId, occurredAt])
+  @@index([actorUserId])
+}
+
+model AuthSession {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @unique @db.Uuid
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+  expiresAt  DateTime  @db.Timestamptz(6)
+  lastUsedAt DateTime? @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(6)
+  revokedAt  DateTime? @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+}
+
+model Invitation {
+  id              String           @id @default(uuid()) @db.Uuid
+  businessId      String           @db.Uuid
+  invitedEmail    String           @db.VarChar(254)
+  invitedRole     InvitationRole
+  invitedByUserId String           @db.Uuid
+  tokenHash       String           @unique @db.VarChar(255)
+  status          InvitationStatus @default(PENDING)
+  expiresAt       DateTime         @db.Timestamptz(6)
+  emailSentAt     DateTime?        @db.Timestamptz(6)
+  acceptedAt      DateTime?        @db.Timestamptz(6)
+  revokedAt       DateTime?        @db.Timestamptz(6)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(6)
+
+  business  Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  invitedBy User     @relation("InvitationInvitedBy", fields: [invitedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([businessId, invitedEmail, invitedRole, status])
+  @@index([invitedByUserId])
+  @@index([expiresAt])
+}
+
+model Conversation {
+  id                String    @id @default(uuid()) @db.Uuid
+  businessId        String    @db.Uuid
+  participantSetKey String    @db.VarChar(64)
+  hasUnseenMessage  Boolean   @default(false)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(6)
+  lastMessageAt     DateTime? @db.Timestamptz(6)
+
+  business     Business                  @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@unique([businessId, participantSetKey])
+  @@index([businessId, lastMessageAt])
+}
+
+model ConversationParticipant {
+  id               String    @id @default(uuid()) @db.Uuid
+  conversationId   String    @db.Uuid
+  userId           String    @db.Uuid
+  isInitiator      Boolean
+  historyHiddenAt  DateTime? @db.Timestamptz(6)
+  joinedAt         DateTime  @default(now()) @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(6)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  sentMessages Message[]    @relation("MessageSenderParticipant")
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String    @id @default(uuid()) @db.Uuid
+  conversationId String    @db.Uuid
+  senderUserId   String    @db.Uuid
+  messageText    String?   @db.Text
+  seenAt         DateTime? @db.Timestamptz(6)
+  deletedAt      DateTime? @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(6)
+  editedAt       DateTime? @db.Timestamptz(6)
+
+  conversation      Conversation            @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  sender            User                    @relation("MessageSenderUser", fields: [senderUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  senderParticipant ConversationParticipant @relation("MessageSenderParticipant", fields: [conversationId, senderUserId], references: [conversationId, userId], onDelete: Restrict, onUpdate: NoAction)
+  reads             MessageRead[]
+
+  @@index([conversationId, createdAt, id])
+  @@index([senderUserId])
+}
+
+model MessageRead {
+  id        String   @id @default(uuid()) @db.Uuid
+  messageId String   @db.Uuid
+  userId    String   @db.Uuid
+  seenAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([messageId, userId])
+  @@index([messageId, seenAt])
+  @@index([userId])
+}
+
+model NotificationType {
+  id                   String                     @id @default(uuid()) @db.Uuid
+  code                 String                     @unique @db.VarChar(100)
+  name                 String                     @db.VarChar(150)
+  classification       NotificationClassification
+  titleTemplate        String                     @db.VarChar(255)
+  messageTemplate      String                     @db.Text
+  defaultInAppEnabled  Boolean
+  defaultPushEnabled   Boolean
+  defaultEmailEnabled  Boolean
+  isActive             Boolean
+  createdAt            DateTime                   @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime                   @updatedAt @db.Timestamptz(6)
+
+  notifications Notification[]
+  preferences   NotificationPreference[]
+}
+
+model Notification {
+  id                 String    @id @default(uuid()) @db.Uuid
+  businessId         String    @db.Uuid
+  notificationTypeId String    @db.Uuid
+  recipientUserId    String    @db.Uuid
+  title              String    @db.VarChar(255)
+  message            String    @db.Text
+  relatedEntityType  String?   @db.VarChar(80)
+  relatedEntityId    String?   @db.Uuid
+  payload            Json?     @db.JsonB
+  readAt             DateTime? @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @db.Timestamptz(6)
+  expiresAt          DateTime? @db.Timestamptz(6)
+
+  business         Business         @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  notificationType NotificationType @relation(fields: [notificationTypeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  recipient        User             @relation("NotificationRecipient", fields: [recipientUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  deliveries       NotificationDelivery[]
+
+  @@index([businessId, recipientUserId, readAt, createdAt])
+  @@index([notificationTypeId])
+}
+
+model NotificationPreference {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @db.Uuid
+  businessId         String   @db.Uuid
+  notificationTypeId String   @db.Uuid
+  inAppEnabled       Boolean
+  pushEnabled        Boolean
+  emailEnabled       Boolean
+  createdAt          DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(6)
+
+  user             User             @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  business         Business         @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  notificationType NotificationType @relation(fields: [notificationTypeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([userId, businessId, notificationTypeId])
+  @@index([businessId])
+  @@index([notificationTypeId])
+}
+
+model PushSubscription {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  endpoint   String    @unique @db.Text
+  deviceType String?   @db.VarChar(50)
+  publicKey  String?   @db.Text
+  authSecret String?   @db.Text
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(6)
+  lastUsedAt DateTime? @db.Timestamptz(6)
+  revokedAt  DateTime? @db.Timestamptz(6)
+
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  deliveries NotificationDelivery[]
+
+  @@index([userId, revokedAt])
+}
+
+model NotificationDelivery {
+  id                 String         @id @default(uuid()) @db.Uuid
+  notificationId     String         @db.Uuid
+  pushSubscriptionId String?        @db.Uuid
+  channel            DeliveryChannel
+  deliveryStatus     DeliveryStatus @default(PENDING)
+  attemptCount       Int            @default(0)
+  createdAt          DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime       @updatedAt @db.Timestamptz(6)
+  sentAt             DateTime?      @db.Timestamptz(6)
+  lastError          String?        @db.Text
+
+  notification     Notification      @relation(fields: [notificationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  pushSubscription PushSubscription? @relation(fields: [pushSubscriptionId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([notificationId, channel])
+  @@index([pushSubscriptionId])
+  @@index([deliveryStatus, createdAt])
+}
+
+model OutboxEvent {
+  id                String       @id @default(uuid()) @db.Uuid
+  businessId        String?      @db.Uuid
+  eventType         String       @db.VarChar(100)
+  entityType        String       @db.VarChar(100)
+  entityId          String       @db.Uuid
+  payload           Json?        @db.JsonB
+  status            OutboxStatus @default(PENDING)
+  attemptCount      Int          @default(0)
+  deduplicationKey  String       @unique @db.VarChar(255)
+  nextAttemptAt     DateTime     @default(now()) @db.Timestamptz(6)
+  claimedUntil      DateTime?    @db.Timestamptz(6)
+  claimedBy         String?      @db.VarChar(100)
+  createdAt         DateTime     @default(now()) @db.Timestamptz(6)
+  publishedAt       DateTime?    @db.Timestamptz(6)
+  updatedAt         DateTime     @updatedAt @db.Timestamptz(6)
+  lastError         String?      @db.Text
+
+  business Business? @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([status, nextAttemptAt, createdAt])
+  @@index([businessId])
+  @@index([entityType, entityId])
+}
+
+model ProcessedEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  eventId     String   @db.Uuid
+  handlerName String   @db.VarChar(100)
+  processedAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([eventId, handlerName])
+  @@index([processedAt])
+}
+
+model Subscription {
+  id                   String           @id @default(uuid()) @db.Uuid
+  businessId           String           @unique @db.Uuid
+  plan                 SubscriptionPlan
+  status               String           @db.VarChar(40)
+  stripeCustomerId     String?          @unique @db.VarChar(255)
+  stripeSubscriptionId String?          @unique @db.VarChar(255)
+  currentPeriodEnd     DateTime?        @db.Timestamptz(6)
+  createdAt            DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime         @updatedAt @db.Timestamptz(6)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([status])
+}
