@@ -1,13 +1,13 @@
 # Requirements questions
 
-Status: Q-001 through Q-021 are resolved. Q-022 through Q-024 are not. Resolved items are recorded so the decision is not lost. They are not open.
+Status: Q-001 through Q-026 are resolved at the level stated below. Q-027 is open. Resolved items are recorded so the decision is not lost. They are not open.
 
 ## Resolved decisions
 
 ### Q-001 — Business creation relative to Stripe Checkout
 
-- Approved: Option A, with the 13-step onboarding sequence in the decision.
-- Refinement: keep the user and business if checkout is abandoned or payment fails, and resume checkout without creating a second business, Stripe customer, or subscription. The success page does not activate the subscription.
+- Approved: Option A, corrected on 6 December 2026. A completed registration does not leave a User without a business membership.
+- Refinement: the owner transaction creates User, Business, owner UserRole, BusinessOwnerProfile, and an incomplete Subscription together. Email verification follows that commit. Checkout stays outside it. A rollback leaves no User. An employee joins only by invitation, creating the User and role together when the account is new, or reusing the User when it already exists. Public reporters are not users. Keep the User and business if checkout is abandoned, and do not create a second set of rows. The success page does not activate the subscription. Deactivating every role later does not delete the User. What that person can do while every role is inactive is Q-027.
 - Stories: AUTH-001, AUTH-002, BUS-001, BUS-003, SUB-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-013, SUB-016.
 - Release: Release 1.
 - Implementation still required: application flow and idempotent webhooks. The tables already exist.
@@ -99,7 +99,7 @@ Status: Q-001 through Q-021 are resolved. Q-022 through Q-024 are not. Resolved 
 - Stories: AUTH-002, AUTH-003, AUTH-007, AUTH-008, AUTH-013. AUTH-009 remains the signed-in password change and does not need a token.
 - Release: Release 1 authentication phase.
 - Implementation still required: the `AccountToken` migration, which is documented and not created. Raw tokens must not be stored or logged. Reset responses must not reveal whether an email exists.
-- Remaining dependency: Q-022 for the lifetimes.
+- Remaining dependency: none for the lifetimes. Those are Q-022. The AccountToken migration is proposed in `DATABASE_MIGRATION_REVIEW.md` and is not approved to run.
 
 ### Q-014 — Public reporter resolution email
 
@@ -150,7 +150,7 @@ Status: Q-001 through Q-021 are resolved. Q-022 through Q-024 are not. Resolved 
 - Stories: PUB-003, SEC-006, PUB-002, PUB-004.
 - Release: Release 1.
 - Implementation still required: the second restricted function, short-lived blob authorisation, type and size checks, and orphan cleanup. `app_public_report` does not gain general reads.
-- Remaining dependency: Q-023 for the numeric limits.
+- Remaining dependency: none. The processing numbers are approved under Q-025.
 
 ### Q-021 — What are the Stripe prices?
 
@@ -158,30 +158,64 @@ Status: Q-001 through Q-021 are resolved. Q-022 through Q-024 are not. Resolved 
 - Stories: SUB-001, SUB-002, SUB-003, SUB-007, SUB-008, SUB-013.
 - Release: Release 1.
 - Implementation: the three products and prices exist in the Stripe sandbox. `@cleaning-platform/billing` reads the price ids from the environment.
-- Remaining dependency: a head office and a confirmed GST registration before Stripe Tax collects anything. Q-022 through Q-024 are unrelated.
-
-## Open questions
+- Remaining dependency: a head office and a confirmed GST registration before Stripe Tax collects anything. Development and production must use different Stripe keys and price ids. `APP_ENV=production` rejects a test key. `APP_ENV=development` rejects a live key.
 
 ### Q-022 — How long do account tokens live?
 
+- Approved on 6 December 2026. All lifetimes are whole seconds in environment configuration, read when the token is issued and stored as `expiresAt`. A later change does not rewrite existing rows.
+- Invitation: `INVITATION_LIFETIME_SECONDS=604800` (seven days). This matches Version 10 and stays on the Invitation row.
+- Email verification: `EMAIL_VERIFICATION_LIFETIME_SECONDS=86400` (24 hours).
+- Password reset: `PASSWORD_RESET_LIFETIME_SECONDS=3600` (one hour). Forgot Password stays in Release 1.
+- Tokens are random, stored as hashes, bound to one user and one purpose, and single-use. Replacement revokes the previous unused token of that purpose. Concurrent issue or consume must not leave two live tokens or consume one token twice. Raw tokens are absent from logs and audit records. Reset responses do not reveal whether the email exists. Issuance, resend, and reset requests are rate-limited. A successful reset revokes the current AuthSession.
 - Stories: AUTH-002, AUTH-003, AUTH-007, AUTH-008, AUTH-013.
-- Uncertainty: the mechanism is approved. The lifetimes are not. Invitation expiry is already seven days and is not part of this question.
-- Options: choose the lifetimes now, or block token implementation until they are chosen.
-- Recommendation: email verification expires after 24 hours. Password reset expires after 1 hour. A resend invalidates the previous unused token of that purpose.
-- If this waits: the authentication slice can build login and logout, and should not invent a lifetime in code.
+- Release: Release 1.
+- Implementation still required: the AccountToken migration, which is specified and not created.
+- Remaining dependency: explicit approval of DB-01 before verification or password reset is coded. Application shells do not wait for that migration.
 
 ### Q-023 — What attachment limits apply?
 
-- Stories: PUB-003, SEC-006, and the staff photo stories that use the same pipeline.
-- Uncertainty: Version 10 requires type and size checks and does not give the numbers.
-- Options: set the limits before the upload slice, or ship uploads without a stated maximum.
-- Recommendation: JPEG, PNG, and WebP only; one public-report photo; 5 MB original; reject other types. Staff inspections and faults can use the same type and size rules, with a later decision if they need more files.
-- If this waits: text-only public reports can still be built. Photo upload should wait.
+- Approved on 6 December 2026 at the business-requirements level.
+- Release 1 photograph formats are JPEG, PNG, and WebP. They live in TypeScript, not in environment variables. Another format is a reviewed security change. The backend checks file bytes. The browser's extension and MIME type are not enough.
+- `ATTACHMENT_MAX_BYTES=5242880` (5 MiB). `PUBLIC_REPORT_MAX_ATTACHMENTS=1`. Staff faults and inspections use the same types and per-file size. Version 10 does not set a staff photograph count, so none is invented. Message attachments are not declared to be photographs only.
+- The PWA prepares photographs before upload: aspect ratio, orientation, no enlargement, and removal of GPS and other unnecessary EXIF data. Preparation failure does not upload the untouched camera file. The backend still validates. Version 10's WebP thumbnail stays. The worker does not recompress the stored original as routine work.
+- The public form is still one submission: resolve the token, create the report, authorise that report's upload, upload the prepared file, then validate and finalise. A failed upload retries without a second report.
+- The container is private. Production uses managed identity. The browser never receives storage credentials or other server secrets.
+- Stories: PUB-003, SEC-006, SEC-011, EQP-006, QLT-006, QLT-008.
+- Release: Release 1.
+- Remaining dependency: none. Q-025 and Q-026 are resolved.
 
 ### Q-024 — What retention periods apply to personal data?
 
-- Stories: SEC-007, SEC-008, SEC-009, SEC-010.
-- Uncertainty: Release 1 keeps operational history and does not delete it. A formal privacy policy is still absent.
-- Options: approve periods later, or pull deletion into Release 1.
-- Recommendation: leave the deferred stories deferred. Do not treat Q-012 as a permanent retention approval.
-- If this waits: Release 1 is unchanged. A real privacy request is handled outside the product.
+- Approved on 6 December 2026 at release scope. Automated personal-data deletion and self-serve account deletion stay deferred. That is not approval to keep personal information indefinitely.
+- Before production: assess the Privacy Act 1988 (Cth) and the Australian Privacy Principles, using Office of the Australian Information Commissioner guidance. Do not assume a small-business exemption. APP 11 is a design requirement regardless. Publish a privacy policy and collection notices on registration and the public report form. Approve an internal retention policy. Write an operator procedure for access, correction, and any deletion or de-identification the policy allows, without cross-tenant browsing.
+- Deactivating one business role does not delete the global User while another membership remains. No destructive cascade of operational history is approved.
+- Version 10 periods that stay: published outbox events initially 30 days, and processed identifiers at least 90 days. Section 28 archive ages are illustrative and are not adopted as retention periods. No other legal period is invented.
+- Expired tokens, pending uploads, and orphan blobs may be cleaned up once their approved technical rule exists. That housekeeping is not SEC-010.
+- Stories: PRV-001, PRV-002, PRV-003, PRV-004. SEC-007 through SEC-010 stay deferred.
+- Release: the privacy stories are production-launch requirements inside Release 1. Automated deletion is not.
+- Remaining dependency: the actual retention periods, for the product owner and a legal reviewer, under PRV-003.
+
+### Q-025 — What client-side image processing numbers should be used?
+
+- Approved on 6 December 2026. Longest side 1920 pixels. Output WebP at quality 80 percent, then one retry at 70 percent if the file still exceeds 5 MiB. Do not enlarge. Keep aspect ratio. Correct orientation. Remove GPS and other unnecessary EXIF data. A failed preparation or a second file that is still too large does not upload the camera original. Low-memory devices decode at a reduced size where the browser supports it. The backend rejects a decoded image above 24 megapixels. The stored object is the prepared photograph. The worker still writes thumbnail.webp and does not recompress that stored original.
+- Environment: `IMAGE_OUTPUT_MAX_EDGE_PX`, `IMAGE_OUTPUT_WEBP_QUALITY_PERCENT`, `IMAGE_OUTPUT_WEBP_RETRY_QUALITY_PERCENT`, `IMAGE_MAX_DECODED_PIXELS`. The PWA may receive the first three and the 5 MiB limit. It does not receive secrets.
+- Stories: SEC-011, SEC-006, PUB-003.
+- Release: Release 1.
+- Remaining dependency: none.
+
+### Q-026 — How long do upload authorisations and pending blobs live?
+
+- Approved on 6 December 2026. Upload authorisation 600 seconds. Download authorisation 300 seconds. Pending upload 86400 seconds. Orphan grace 86400 seconds. An expired authorisation cannot be reused. Cleanup does not remove an AVAILABLE attachment or a pending upload still inside its window. The job is safe to retry. Published outbox events remain 30 days and processed identifiers at least 90 days. This housekeeping is not personal-data deletion.
+- Environment: `UPLOAD_AUTHORISATION_SECONDS`, `DOWNLOAD_AUTHORISATION_SECONDS`, `PENDING_UPLOAD_SECONDS`, `ORPHAN_BLOB_GRACE_SECONDS`.
+- Stories: SYS-006, SEC-006.
+- Release: Release 1.
+- Remaining dependency: none.
+
+## Open questions
+
+### Q-027 — What may a user do when every business role is inactive?
+
+- Stories: AUTH-004, AUTH-012, EMP-009.
+- Uncertainty: registration must not create a User with no membership. Deactivation later must not delete that User. The product has not said whether a person with only inactive roles can sign in, and if so what they can see.
+- Options: reject sign-in with a message to contact an owner, or allow sign-in only to a screen that says no business is active. Password reset for an existing account is already approved either way.
+- Do not decide this in code. It does not block owner registration.

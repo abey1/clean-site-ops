@@ -1,37 +1,40 @@
 # Development roadmap (proposed)
 
-Status: updated from the approved decisions Q-001 through Q-020. This is not an instruction to start implementation.
+Status: updated from the approved decisions through Q-026, including the registration correction. This is not an instruction to start implementation. The migration proposal is `DATABASE_MIGRATION_REVIEW.md` and is not authorised.
 
 ## Release 1 and later
 
-139 stories are Release 1. 17 are deferred. Deferred means not scheduled now: ownership transfer, global account suspension, platform administration, reporter email, self-serve privacy actions, and file export. Export is the Release 2 candidate. The others stay deferred until a new decision.
+145 stories are Release 1. 17 are deferred. Deferred means not scheduled now: ownership transfer, global account suspension, platform administration, reporter email, self-serve privacy actions, file export, and automated personal-data deletion. Export is the Release 2 candidate. The privacy policy, retention policy, and operator privacy procedure are Release 1 launch requirements (PRV-001 through PRV-004), not deferred deletion.
 
 Operational access requires `Subscription.status = active`. Owners can still open profile and billing when it is not active. There is no grace period.
 
 ## Technical prerequisites
 
 - TEC-003 and TEC-002 before any feature: API, worker, and PWA shells, with separate pools for `app_api`, `app_worker`, and `app_public_report`.
-- An approved `AccountToken` migration before verification and password reset are coded. The shape is in `REQUIREMENTS_REVIEW.md`. It is not part of this documentation task.
-- An approved `UserRole.deactivatedAt` migration before EMP-009. Role checks must use it on every request.
+- An approved `AccountToken` migration before verification and password reset are coded. The shape is DB-01 in `DATABASE_MIGRATION_REVIEW.md`.
+- An approved `UserRole.deactivatedAt` migration before EMP-009. Role checks must use it on every request. That is DB-02.
 - TEC-001 before attendance or inspections are called done: one open attendance, one active inspection template, one conversation initiator, case-insensitive email, and the other missing constraints.
 - SUB-014, the entitlement service, before any tenant screen is treated as finished. Release 1 configures only the notification centre and push.
 - SYS-001, SYS-002, and SYS-004 before mail, push, thumbnails, or Stripe retries.
+- TEC-004 before production configuration is trusted. Development Stripe keys and price ids must not be the production values.
+- PRV-001, PRV-002, PRV-003, and PRV-004 before production launch. They are not part of the first slice.
+- Q-025 and Q-026 are answered. SEC-011 and SYS-006 are no longer blocked. Version 10's WebP thumbnail stays.
 
 Stripe, email, and blob calls stay outside database transactions.
 
 ## Phases
 
-### Phase 0 — Account access
+### Phase 0 — Account access without a lone registration
 
-Stories: TEC-002, TEC-003, AUTH-001, AUTH-002, AUTH-003, AUTH-004, AUTH-005, AUTH-006, AUTH-007, AUTH-008, AUTH-009, AUTH-012, AUTH-013, SYS-009.
+Stories: TEC-002, TEC-003, TEC-004, AUTH-004, AUTH-005, AUTH-006, AUTH-007, AUTH-008, AUTH-009, AUTH-012, AUTH-013, SYS-009.
 
-A person can register, verify email, sign in, refresh, log out, change a known password, and reset a forgotten password. Login does not yet need a business. Q-022 should be answered before the token lifetimes are coded.
+Shells, pools, startup checks, sign-in, refresh, logout, password change, and forgot-password reset for a person who already has a business membership. This phase must not insert a User by itself. Verification and reset wait for DB-01. Sign-in when every role is inactive waits for Q-027.
 
-### Phase 1 — Business and subscription
+### Phase 1 — Owner registration and subscription
 
-Stories: SUB-001, BUS-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-009, SUB-014, SUB-016, SEC-001, SEC-002.
+Stories: SUB-001, AUTH-001, AUTH-002, AUTH-003, BUS-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-009, SUB-014, SUB-016, SEC-001, SEC-002.
 
-The verified owner submits business details. One transaction creates the business, owner role, owner profile, and an `incomplete` subscription. Checkout and webhooks come after commit. Abandoned checkout resumes the same records. The monthly prices are 200, 599, and 1059 AUD before GST. Their Stripe price ids are environment configuration.
+One transaction creates the User, business, owner role, owner profile, and incomplete subscription. Email verification is sent after that commit. Checkout and webhooks stay outside the transaction. Abandoned checkout resumes the same records. The owner can verify email and open billing before the subscription is active. The monthly prices are 200, 599, and 1059 AUD before GST.
 
 ### Phase 2 — People, sites, and shifts
 
@@ -43,7 +46,7 @@ Invitations are for a role the person does not already hold. Deactivation and re
 
 Stories: SITE-010, SITE-011, the `submit_public_report` change, ATT-001, ATT-002, ATT-005, ATT-006, ATT-007, ATT-010, PUB-001, PUB-002, PUB-004, PUB-005, PUB-006, PUB-007, PUB-008, PUB-009, PUB-010.
 
-Several physical copies share one token. The current function rejects that and has to be changed before these stories are finished. PUB-003 waits on that function plus Q-023.
+Several physical copies share one token. The current function rejects that and has to be changed before these stories are finished. PUB-003 uses the approved photograph limits and the Q-025 preparation rules. Cleanup uses the Q-026 durations.
 
 ### Phase 4 — Daily operations
 
@@ -67,8 +70,8 @@ Dashboards read operational rows. Closing a business is deactivation plus a retr
 
 | Increment | What the user can do | Stories | Before coding |
 | --- | --- | --- | --- |
-| 0. Account | Register, verify email, sign in, log out, reset a forgotten password | TEC-002, TEC-003, AUTH-001, AUTH-002, AUTH-003, AUTH-004, AUTH-005, AUTH-006, AUTH-007, AUTH-008, AUTH-009, AUTH-012, AUTH-013 | Approve the `AccountToken` migration. Answer Q-022. |
-| 1. Open a business | See plans, create the business, pay or resume checkout, reach only billing until the webhook sets `active` | SUB-001, BUS-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-014, SUB-016, SEC-001 | Prices are set. This still waits for the authenticated API. |
+| 0. Foundations | Shells, pools, startup checks, sign-in, logout, refresh, password change, and forgot-password reset for an account that already has a business | TEC-002, TEC-003, TEC-004, AUTH-004, AUTH-005, AUTH-006, AUTH-007, AUTH-008, AUTH-009, AUTH-012, AUTH-013, SYS-009 | Approve DB-01 before verification or reset is coded. Do not insert a User in this slice. Q-027 blocks only the all-roles-inactive branch. |
+| 1. Register an owner | See plans, create the user and the business together, verify email, pay or resume checkout, and use only billing until the webhook sets `active` | SUB-001, AUTH-001, AUTH-002, AUTH-003, BUS-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-014, SUB-016, SEC-001 | No new table. The transaction is the requirement. Prices are set. |
 | 2. Invite a cleaner | Owner invites a new cleaner role, the person accepts, and the owner can deactivate or activate that existing role without another invitation | EMP-003, EMP-004, EMP-005, EMP-006, EMP-009, EMP-010 | Approve `UserRole.deactivatedAt`. |
 | 3. Site and shift | Create a site, a weekly shift, and a cleaner assignment | SITE-001, SCH-001, SCH-002, SITE-006 | Increment 2 |
 | 4. Attendance and a text public report | Check in and out. A visitor submits a report with no photo | SITE-010, PUB-004 change, ATT-001, ATT-002, PUB-002, PUB-005 | Shared-token function change |
@@ -80,7 +83,7 @@ Negative tests belong in every tenant slice: a cleaner cannot approve a supply r
 
 ## Dependencies that changed with the decisions
 
-- Registration and email verification come before BUS-001.
+- Owner registration is BUS-001. Email verification follows that commit. A User is not saved first.
 - Password reset is in the same authentication phase, not a later release.
 - The business transaction writes `Subscription` with status `incomplete`.
 - Stripe customer and Checkout happen after that commit and are retried without new rows.
@@ -97,8 +100,20 @@ Negative tests belong in every tenant slice: a cleaner cannot approve a supply r
 - Treating the Checkout success URL as payment confirmation will activate a business that has not paid.
 - Sharing one database login between the API and the public form will give the public path the staff grants, or the staff path the public login.
 
+## Production launch checklist
+
+These items stay on the roadmap even though automated deletion is deferred:
+
+- PRV-001 Australian privacy assessment, including APP 11, with a legal review. A small-business exemption is not assumed.
+- PRV-002 published privacy policy, plus collection notices on registration and the public report form.
+- PRV-003 approved internal retention policy. Version 10 archive ages are not that policy.
+- PRV-004 operator procedure for privacy requests, without a cross-tenant application login.
+- Separate production Stripe keys and price ids. Test keys are rejected when `APP_ENV` is production.
+- Private blob container and managed identity. No production storage account key.
+- Stripe Tax head office and a confirmed GST registration before tax is collected.
+
 ## Recommended first slice
 
-Increment 0 only: application shells, separate database pools, registration, email verification, login, logout, refresh, password change, and forgot-password reset.
+Increment 0 is infrastructure and sign-in for an existing membership. It does not register a user. The only migration it needs before verification or password reset is DB-01, `AccountToken`. Shells and health checks can start before that migration. Do not start Increment 1, the combined owner registration, in the same step. Increment 1 uses tables that already exist and does not need another migration.
 
-Do not start it until the `AccountToken` migration is explicitly approved and Q-022 is answered. Do not start Increment 1 in the same step.
+Do not apply any migration until the product owner approves the items in `DATABASE_MIGRATION_REVIEW.md`.

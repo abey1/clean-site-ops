@@ -184,3 +184,31 @@ Q-001 through Q-020 were approved on 5 December 2026. The historical rows above 
 | SUP-012, SUB-009, SUB-015 | Reception sees every approved request. Billing portal is owner-only. | Release 1 |
 
 No previously retired identifier was reused. No story was merged or removed by these decisions.
+
+## Decisions on 6 December 2026
+
+Q-021 through Q-024 were approved. Q-025 and Q-026 were opened for numbers that Version 10 does not give.
+
+| Story | Change from the decision | Release |
+| --- | --- | --- |
+| SUB-001 | Price ids stay in environment configuration. Development and production cannot share test keys or sandbox prices. | Release 1 |
+| AUTH-002, AUTH-003, AUTH-007, AUTH-008, AUTH-013 | Lifetimes are 86400, 3600, and invitation 604800 seconds, stored on the row at issue. Hash, single-use, replacement, and session revocation are acceptance criteria. | Release 1. Coding waits for the AccountToken migration. |
+| PUB-003, EQP-006, QLT-006, QLT-008, SEC-006 | One public photograph, 5 MiB, JPEG/PNG/WebP by file content. Client prepares the image. The worker still makes the Version 10 thumbnail and does not recompress the original. | Release 1 |
+| SEC-011 | Added. PWA preparation. Blocked on Q-025. | Release 1 |
+| TEC-004 | Added. One startup validator for the API and worker. No new configuration package. | Release 1 |
+| SYS-006 | Outbox 30 days and processed identifiers 90 days stay. Pending-upload and orphan grace are Q-026, so the story is blocked. | Release 1 |
+| PRV-001, PRV-002, PRV-003, PRV-004 | Added. Privacy assessment, policy, retention policy, and operator procedure are launch requirements. | Release 1 launch, not Increment 0 |
+| SEC-007, SEC-008, SEC-009, SEC-010 | Stay deferred. Q-024 does not bring self-serve export or automated deletion into Release 1. | Deferred |
+
+No previously retired identifier was reused. No story was merged or removed. The backlog moved from 156 to 162.
+
+## Registration correction and Q-025, Q-026 on 6 December 2026
+
+| Story | Change from the decision | Release |
+| --- | --- | --- |
+| AUTH-001, BUS-001 | A completed registration creates the User and at least one business membership in one transaction. The earlier sequence that saved a User before a business is withdrawn. | Release 1, Increment 1 |
+| AUTH-004 | Sign-in when every role is inactive is Q-027 and is not decided. | Release 1 |
+| SEC-011, SEC-006, PUB-003 | Q-025 numbers are approved. SEC-011 is no longer blocked. | Release 1 |
+| SYS-006 | Q-026 durations are approved. SYS-006 is no longer blocked. | Release 1 |
+
+No story was added or removed. The backlog stays 162. Blocked stories return to zero. Q-027 does not block the whole of sign-in.

@@ -1,14 +1,14 @@
 # Refined user stories (proposed)
 
-Status: proposed backlog updated with product-owner decisions Q-001 through Q-020. This is not an instruction to implement.
+Status: proposed backlog updated with product-owner decisions Q-001 through Q-024. This is not an instruction to implement.
 
-156 stories after the product-owner decisions. AUTH-013 was added for account-token invalidation. Identifiers retired earlier are still not reused.
+162 stories. AUTH-013, TEC-004, SEC-011, and PRV-001 through PRV-004 were added. Identifiers retired earlier are still not reused.
 
-Q-001 through Q-021 are resolved. Remaining questions are Q-022 through Q-024.
+Q-001 through Q-026 are resolved at the level recorded in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-027 remains open. It asks what a user may do when every business role is inactive. It does not allow a registered user with no business membership.
 
 Staff roles are Business Owner, Supervisor, Receptionist, and Cleaner. Database logins are named separately. Tenant context means `app.business_id` inside `withBusinessContext()` unless a story says otherwise.
 
-Implementation status: **Foundation present** means the Prisma model and table exist and no application behaviour exists. **Not started** means even that foundation is absent or the work is purely application. **Blocked** means a question in `OPEN_REQUIREMENTS_QUESTIONS.md` changes the design. **Deferred** means the story stays visible and is not scheduled.
+Implementation status: **Foundation present** means the Prisma model and table exist and no application behaviour exists. **Not started** means even that foundation is absent or the work is purely application. **Blocked** means an open question in `OPEN_REQUIREMENTS_QUESTIONS.md` still changes a number or rule the story cannot be coded without. **Deferred** means the story stays visible and is not scheduled. A later migration approval is a dependency, not by itself a Blocked status, once the column shape is written down.
 
 ## AUTH — Authentication and account access
 
@@ -18,15 +18,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Prospective owner or invited person
 - Priority: P0
 - Status: Foundation present
-- Description: Owner onboarding creates a User and password hash before any business exists. An invitee still sets a password through the invitation. There is no open registration for arbitrary staff.
-- Source: Approved Q-001; V10 §3.1, §16
-- Entities: User
+- Description: A completed registration never leaves a User with no business membership. Owner registration is the same transaction as BUS-001: User, Business, owner UserRole, BusinessOwnerProfile, and an incomplete Subscription. If that transaction rolls back, no User row remains. There is no open registration for a person who has not been invited and is not creating a business. An invited employee who has no account is created with the accepted UserRole in one transaction. An invited employee who already has an account reuses that User and gains the new role. Public reporters are not users. `User` does not gain a `businessId`. Multiple businesses and multiple roles stay on `UserRole`.
+- Source: Approved Q-001, corrected 6 December 2026; V10 §3.1, §16
+- Entities: User, Business, UserRole, BusinessOwnerProfile, Subscription, Invitation
 - Components: API, PWA
 - Database role: app_api
-- Tenant context: None. These tables are not business-scoped.
-- Dependencies: TEC-003, AUTH-013
-- Subscription: None
-- Questions: None. Q-001 and Q-013 are resolved.
+- Tenant context: The new business id is set in the same transaction before the business rows are inserted. The User insert is in that transaction. User itself has no business RLS.
+- Dependencies: TEC-003, BUS-001, AUTH-013
+- Subscription: The owner can still verify email and open billing while the subscription is incomplete. Operational screens wait for active.
+- Questions: None for registration. Q-027 covers a user whose roles are all later deactivated.
 
 ### AUTH-002 — A user verifies their email address
 
@@ -34,15 +34,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Account holder
 - Priority: P0
 - Status: Not started
-- Description: A single-use hashed email-verification token sets emailVerifiedAt. Invitation acceptance still requires the verified email to match invitedEmail. The token table is not in the current schema.
-- Source: Approved Q-013; V10 §3.1, §16.1
+- Description: A single-use hashed email-verification token sets emailVerifiedAt. The link is valid for `EMAIL_VERIFICATION_LIFETIME_SECONDS` from the moment it is issued, which is 86400 seconds (24 hours). `expiresAt` is stored on the row. A later change to that setting does not alter tokens already issued. Invitation acceptance still requires the verified email to match invitedEmail. Acceptance criteria: the raw token is never stored or logged; a second use, an expired token, a revoked token, and a token issued for password reset are rejected; concurrent verification of the same token succeeds once.
+- Source: Approved Q-013, Q-022; V10 §3.1, §16.1
 - Entities: User, AccountToken (required later)
 - Components: API, email provider
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: AUTH-001, AUTH-013, Q-022
+- Dependencies: AUTH-001, AUTH-013. Coding waits for the approved AccountToken migration.
 - Subscription: None
-- Questions: Q-022
+- Questions: None. Q-022 is resolved.
 
 ### AUTH-003 — A user requests a new email verification link
 
@@ -50,15 +50,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Account holder
 - Priority: P0
 - Status: Not started
-- Description: Resend sends another account email and invalidates the previous unused verification token. This is not the staff-invitation resend in EMP-005.
-- Source: Approved Q-013; V10 §16.1
+- Description: Resend sends another account email and invalidates the previous unused verification token for that user and purpose. Issuance is rate-limited. Concurrent resends cannot leave two unused verification tokens. This is not the staff-invitation resend in EMP-005. The new token uses the verification lifetime current at issuance.
+- Source: Approved Q-013, Q-022; V10 §16.1
 - Entities: User, AccountToken (required later)
 - Components: API, email provider
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: AUTH-002
+- Dependencies: AUTH-002. Coding waits for the approved AccountToken migration.
 - Subscription: None
-- Questions: Q-022
+- Questions: None. Q-022 is resolved.
 
 ### AUTH-004 — A user logs in and selects an eligible business role
 
@@ -114,15 +114,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Account holder
 - Priority: P0
 - Status: Not started
-- Description: Forgot Password sends a single-use reset link to the account email. The response does not reveal whether the email exists. Requests are rate-limited. Only the token hash is stored.
-- Source: Approved Q-013; V10 §3.1, §24
+- Description: Forgot Password stays in Release 1. It sends a single-use reset link when the account exists. The response is the same when the email is unknown, so the form cannot be used to discover accounts. Requests are rate-limited. Only the token hash is stored. The link is valid for `PASSWORD_RESET_LIFETIME_SECONDS` from issuance, which is 3600 seconds (one hour). A replacement reset invalidates the previous unused reset token for that user. The raw token is absent from logs and audit records.
+- Source: Approved Q-013, Q-022; V10 §3.1, §24
 - Entities: User, AccountToken (required later)
 - Components: API, email provider
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: AUTH-013, Q-022
+- Dependencies: AUTH-013. Coding waits for the approved AccountToken migration.
 - Subscription: None
-- Questions: Q-022
+- Questions: None. Q-022 is resolved.
 
 ### AUTH-008 — A user resets a password with a single-use token
 
@@ -130,15 +130,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Account holder
 - Priority: P0
 - Status: Not started
-- Description: A valid unexpired token replaces passwordHash, marks the token used, and revokes the current AuthSession so every browser must sign in again.
-- Source: Approved Q-013; V10 §27.1
+- Description: A valid unexpired unused reset token replaces passwordHash, marks that token used, and revokes the current AuthSession so every browser must sign in again. An expired, revoked, already-used, or wrong-purpose token does not change the password and does not revoke the session. Two concurrent submissions consume the token once.
+- Source: Approved Q-013, Q-022; V10 §27.1
 - Entities: User, AuthSession, AccountToken (required later)
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: AUTH-007, AUTH-013
+- Dependencies: AUTH-007, AUTH-013. Coding waits for the approved AccountToken migration.
 - Subscription: None
-- Questions: Q-022
+- Questions: None. Q-022 is resolved.
 
 ### AUTH-009 — A user changes their password
 
@@ -210,15 +210,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P0
 - Status: Not started
-- Description: Email-verification and password-reset tokens are random, hashed, single-use, and purpose-specific. A used, expired, or replaced token cannot be reused. Raw tokens are never stored or logged.
-- Source: Approved Q-013
-- Entities: AccountToken (required later), User
+- Description: Email-verification and password-reset tokens are cryptographically random, stored only as hashes, bound to one user and one purpose, and single-use. `expiresAt` is written when the token is issued from the environment lifetime then in force. A replacement for the same user and purpose revokes the previous unused token inside one transaction. A partial unique index allows only one unused unrevoked token per user and purpose, so concurrent issuance cannot leave two live tokens. Consumption is one conditional update. Expired tokens may be deleted as technical housekeeping. That cleanup is not personal-data disposal. Staff invitations stay on Invitation, with `INVITATION_LIFETIME_SECONDS` of 604800 (seven days), which matches Version 10.
+- Source: Approved Q-013, Q-022
+- Entities: AccountToken (required later), User, Invitation
 - Components: API
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: Q-022
+- Dependencies: Coding waits for the approved AccountToken migration.
 - Subscription: None
-- Questions: Q-022
+- Questions: None. Q-022 is resolved.
 
 ## BUS — Business onboarding
 
@@ -228,15 +228,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Verified business owner
 - Priority: P1
 - Status: Foundation present
-- Description: After email verification, the collected business details are saved in one transaction: a new business id, Business, the owner UserRole, BusinessOwnerProfile, and one Subscription in status incomplete. A retry resumes that business instead of creating another. Stripe is not inside the transaction.
-- Source: Approved Q-001; V10 §4, §27.6
+- Description: Owner registration and business creation are one transaction: User, Business, owner UserRole, BusinessOwnerProfile, and one Subscription in status incomplete. Email verification is sent after that commit and does not create the user. A failed or abandoned form before commit leaves no User. A retry after commit resumes the same business, customer, and subscription. Stripe Checkout stays outside the transaction. This corrects the earlier sequence that saved a User before any business existed.
+- Source: Approved Q-001, corrected 6 December 2026; V10 §4, §27.6
 - Entities: User, Business, UserRole, BusinessOwnerProfile, Subscription
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: The new business id is set in the same transaction before the inserts.
-- Dependencies: AUTH-002, SUB-001
-- Subscription: Operational access waits for SUB-005.
-- Questions: None. Q-001 is resolved.
+- Dependencies: SUB-001, AUTH-001
+- Subscription: Operational access waits for SUB-005. Billing and verification stay available.
+- Questions: None. Q-001 is corrected.
 
 ### BUS-003 — A business owner completes the business profile
 
@@ -332,9 +332,9 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Components: PWA, Stripe
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: Q-021
+- Dependencies: None. Q-021 is resolved. Prices are Stripe price ids in environment configuration, separate for development and production.
 - Subscription: Displays the three plans.
-- Questions: Q-021
+- Questions: None. Q-021 is resolved.
 
 ### SUB-002 — A business owner confirms a subscription plan
 
@@ -350,7 +350,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: BUS-001, SUB-001
 - Subscription: None
-- Questions: Q-021
+- Questions: None. Q-021 is resolved.
 
 ### SUB-003 — A business owner completes Stripe Checkout
 
@@ -366,7 +366,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: SUB-002
 - Subscription: None
-- Questions: Q-021
+- Questions: None. Q-021 is resolved.
 
 ### SUB-004 — The system processes a Stripe subscription event
 
@@ -430,7 +430,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: SUB-005
 - Subscription: The new plan applies after the webhook.
-- Questions: Q-021
+- Questions: None. Q-021 is resolved.
 
 ### SUB-008 — A business owner downgrades their subscription
 
@@ -446,7 +446,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: SUB-005, SUB-014
 - Subscription: Only the written channel rules change.
-- Questions: Q-021
+- Questions: None. Q-021 is resolved.
 
 ### SUB-009 — A business owner updates billing in the Stripe Customer Portal
 
@@ -526,7 +526,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: SUB-012
 - Subscription: None
-- Questions: Q-021
+- Questions: None. Q-021 is resolved.
 
 ### SUB-014 — The system evaluates subscription entitlements
 
@@ -632,7 +632,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Invitee
 - Priority: P1
 - Status: Foundation present
-- Description: A new person sets a password. An existing person signs in with the matching verified email. Acceptance creates the UserRole and profile for a role that person does not already hold in that business. It does not turn a deactivated role back on. That is EMP-010. It does not insert a second row for the same user, business, and role.
+- Description: There is no standalone employee registration. A new person sets a password and the acceptance transaction creates the User, the UserRole, and the role profile together. An existing person reuses that User and the same transaction adds the role. Acceptance does not turn a deactivated role back on. That is EMP-010. It does not insert a second row for the same user, business, and role. If the transaction rolls back, a brand-new User is not left behind.
 - Source: Approved Q-005, Q-007; V10 §16.1
 - Entities: Invitation, User, UserRole, SupervisorProfile, ReceptionistProfile, CleanerProfile, AuditEvent
 - Components: API, PWA
@@ -1120,15 +1120,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Public reporter
 - Priority: P1
 - Status: Not started
-- Description: The person submits one form. The backend creates the report first, then issues a short-lived upload scoped to that new report id. A failed upload keeps the report and allows a retry. The shared QR token cannot authorise uploads to other reports.
-- Source: Approved Q-020; V10 §27.2
+- Description: The person submits one form. The PWA prepares the photograph first (SEC-011). The backend resolves the site QR token, creates the report, then authorises one upload for that new report id. The maximum is `PUBLIC_REPORT_MAX_ATTACHMENTS` (1) and `ATTACHMENT_MAX_BYTES` (5242880). A failed upload keeps the report and allows a retry without a second report. The client cannot send a business id, site id, or storage path. The shared QR token cannot authorise uploads to older reports. Poor networks retry the same authorised upload.
+- Source: Approved Q-020, Q-023; V10 §27.2
 - Entities: PublicReport, Attachment
-- Components: Public API, blob storage, worker
+- Components: Public API, PWA, blob storage, worker
 - Database role: app_public_report, app_worker
 - Tenant context: A later restricted function checks the new report and its QR identity. The public role still cannot select business or site rows.
-- Dependencies: PUB-002, SEC-006, Q-023
+- Dependencies: PUB-002, SEC-006, SEC-011
 - Subscription: None
-- Questions: Q-023
+- Questions: None. Q-023 and Q-025 are resolved.
 
 ### PUB-004 — The system resolves one site from a shared QR token
 
@@ -1314,13 +1314,13 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Cleaner
 - Priority: P1
 - Status: Foundation present
-- Description: A signed-in cleaner creates an EquipmentFault as PENDING without scanning a site QR. A photo is optional.
+- Description: A signed-in cleaner creates an EquipmentFault as PENDING without scanning a site QR. A photograph is optional. When present, it uses the same image types and per-file size as other photographs. Version 10 does not set how many fault photographs one report may have, so Release 1 does not invent a count.
 - Source: Proposal V7 §4
 - Entities: EquipmentFault, Attachment
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: EQP-001, SEC-006
+- Dependencies: EQP-001, SEC-006, SEC-011
 - Subscription: None
 - Questions: None
 
@@ -1542,7 +1542,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Conversation participant
 - Priority: P1
 - Status: Not started
-- Description: The file uses the private attachment pipeline and is visible only to conversation participants.
+- Description: The file uses the private attachment pipeline and is visible only to conversation participants. Photograph workflows use JPEG, PNG, and WebP. Version 10 does not say a message attachment must be a photograph, and it does not set a count. A non-image message file remains an open product decision and is not added here.
 - Source: V10 §27.2
 - Entities: Message, Attachment
 - Components: API, blob storage, worker
@@ -1752,13 +1752,13 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Assigned supervisor
 - Priority: P1
 - Status: Not started
-- Description: Photos attach to the inspection or item through the private file pipeline.
+- Description: Photographs attach to the inspection or item through the private file pipeline, after the PWA prepares them. The same types and per-file size apply. Version 10 allows before-photos and after-photos and does not set a count per item.
 - Source: V10 §27.2; Proposal V7 §5
 - Entities: Inspection, Attachment
 - Components: API, blob storage, worker
 - Database role: app_api, app_worker
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: QLT-004, SEC-006
+- Dependencies: QLT-004, SEC-006, SEC-011
 - Subscription: None
 - Questions: None
 
@@ -1790,7 +1790,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: QLT-007
+- Dependencies: QLT-007, SEC-006, SEC-011
 - Subscription: None
 - Questions: None
 
@@ -2272,15 +2272,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P1
 - Status: Not started
-- Description: Metadata is an Attachment row. Bytes go to private blob storage through a short-lived upload for one parent. The worker validates type and size, then thumbnails. Public uploads use the narrower PUB-003 path. Orphan blobs are cleaned up by SYS-006.
-- Source: Approved Q-020; V10 §27.2
+- Description: Metadata is an Attachment row. Bytes go to a private Azure Blob container. The browser receives a short-lived upload authorisation for one parent and cannot choose the business, the path, or the container. An upload authorisation lasts `UPLOAD_AUTHORISATION_SECONDS` (600) and cannot be reused after that. A download authorisation lasts `DOWNLOAD_AUTHORISATION_SECONDS` (300). The backend checks the file bytes, not the browser's extension or MIME type, against JPEG, PNG, and WebP, and against `ATTACHMENT_MAX_BYTES`. Those three formats are TypeScript constants. Adding another format is a reviewed security change. The object stays unavailable until finalisation passes. The stored object is the client-prepared photograph, not the untouched camera file. Version 10 still requires a WebP thumbnail after validation. Client-side preparation does not remove that thumbnail. The worker does not recompress the stored original as a routine step. It validates, rejects a decoded image above `IMAGE_MAX_DECODED_PIXELS` (24000000), writes `thumbnail.webp`, and marks the attachment AVAILABLE only then. Direct calls cannot skip these checks. Public uploads use the narrower PUB-003 path. Production storage access uses managed identity. Local Azurite may use a development account key that production configuration rejects.
+- Source: Approved Q-020, Q-023, Q-025, Q-026; V10 §27.2
 - Entities: Attachment, OutboxEvent
-- Components: API, worker, blob storage
+- Components: API, worker, blob storage, PWA
 - Database role: app_api, app_worker, and the restricted public path for PUB-003
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SYS-001, Q-023
+- Dependencies: SYS-001, SEC-011
 - Subscription: None
-- Questions: Q-023
+- Questions: None. Q-023, Q-025, and Q-026 are resolved.
 
 ### SEC-007 — A user requests access to their personal information
 
@@ -2288,15 +2288,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Staff user
 - Priority: P3
 - Status: Deferred
-- Description: Deferred. Release 1 has no self-serve export. A real privacy request is an operator procedure until a retention policy is approved.
-- Source: Approved Q-012
+- Description: Deferred as a self-serve feature. Release 1 has no in-product export. An authorised operator procedure is PRV-004 and is a production-launch requirement. Accepting a privacy notice is not a substitute for that procedure.
+- Source: Approved Q-012, Q-024
 - Entities: User
 - Components: None in Release 1
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: Q-024
+- Dependencies: PRV-004
 - Subscription: None
-- Questions: Q-024
+- Questions: None. Q-024 is resolved at release scope. Self-serve export stays deferred.
 
 ### SEC-008 — A business owner requests a business data export
 
@@ -2304,15 +2304,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Business owner
 - Priority: P3
 - Status: Deferred
-- Description: Deferred. Release 1 does not provide self-serve business export or deletion.
-- Source: Approved Q-012
+- Description: Deferred. Release 1 does not provide self-serve business export or deletion. An operator request is PRV-004 and must not grant cross-tenant access.
+- Source: Approved Q-012, Q-024
 - Entities: Business
 - Components: None in Release 1
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: Q-024
+- Dependencies: PRV-004
 - Subscription: None
-- Questions: Q-024
+- Questions: None. Q-024 is resolved at release scope.
 
 ### SEC-009 — A user requests account deletion
 
@@ -2320,15 +2320,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Staff user
 - Priority: P3
 - Status: Deferred
-- Description: Deferred. Release 1 deactivates access and retains operational history.
-- Source: Approved Q-012
+- Description: Deferred. Release 1 deactivates a role or a business and retains operational history. Deactivating one business role does not delete or anonymise the global User while another business membership remains. No cascade delete of operational rows is approved.
+- Source: Approved Q-012, Q-024
 - Entities: User, UserRole
 - Components: None in Release 1
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: Q-024
+- Dependencies: PRV-003, PRV-004
 - Subscription: None
-- Questions: Q-024
+- Questions: None. Q-024 is resolved at release scope. Automated deletion stays deferred.
 
 ### SEC-010 — The system enforces a retention and deletion policy
 
@@ -2336,15 +2336,99 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P3
 - Status: Deferred
-- Description: Deferred. No age-based deletion is approved. This decision is not permission to keep personal data forever.
-- Source: Approved Q-012; V10 §28
+- Description: Deferred. Release 1 does not add general automated deletion of personal or operational history. Version 10 section 28 also forbids deletion merely because a row is old, and its archive ages are illustrative, not approved retention periods. This deferral is not permission to keep personal information forever. The retention policy is PRV-003 and must exist before production. A future enforcement job must be tenant-scoped, idempotent, auditable, able to skip a legal hold, and must clean matching blobs and respect backups. Expired account tokens, pending uploads, and orphan blobs are technical housekeeping under AUTH-013 and SYS-006, not this story.
+- Source: Approved Q-012, Q-024; V10 §28
 - Entities: Operational history tables
 - Components: None in Release 1
 - Database role: app_worker
-- Tenant context: Not approved.
-- Dependencies: Q-024
+- Tenant context: Not approved for personal-data disposal.
+- Dependencies: PRV-003
 - Subscription: None
-- Questions: Q-024
+- Questions: None. Q-024 is resolved at release scope. The periods themselves remain for legal review under PRV-003.
+
+### SEC-011 — The PWA prepares a photograph before upload
+
+- Classification: Cross-cutting security
+- Actor: Person taking the photograph
+- Priority: P1
+- Status: Not started
+- Description: Before a public report, equipment fault, inspection, or inspection response uploads a photograph, the PWA limits the longest side to `IMAGE_OUTPUT_MAX_EDGE_PX` (1920), writes WebP at `IMAGE_OUTPUT_WEBP_QUALITY_PERCENT` (80), keeps the aspect ratio, applies orientation, and does not enlarge a smaller image. It removes GPS and other unnecessary EXIF data. If the result exceeds 5 MiB, it retries once at `IMAGE_OUTPUT_WEBP_RETRY_QUALITY_PERCENT` (70). If that still exceeds 5 MiB, or preparation fails, it does not upload the untouched camera file and tells the user to retry or choose another photograph. Low-memory phones decode at a reduced size where the browser allows it. The stored blob is this prepared photograph, not the camera original. The API gives the PWA only these non-secret numbers. The backend still rejects a decoded image above `IMAGE_MAX_DECODED_PIXELS` (24000000).
+- Source: Approved Q-023, Q-025
+- Entities: Attachment
+- Components: PWA
+- Database role: None. The browser does not use a database login.
+- Tenant context: None. The upload authorisation is issued by the API for one parent.
+- Dependencies: TEC-004
+- Subscription: None
+- Questions: None. Q-025 is resolved.
+
+## PRV — Production privacy readiness
+
+These stories are launch requirements. They are not ordinary data-entry screens. Automated deletion stays in the deferred SEC stories.
+
+### PRV-001 — Assess Australian privacy obligations before launch
+
+- Classification: Non-functional
+- Actor: Operator
+- Priority: P1
+- Status: Not started
+- Description: Before production, review whether the Privacy Act 1988 (Cth) and the Australian Privacy Principles apply. Do not treat a small-business exception as established. Use Office of the Australian Information Commissioner guidance. APP 11, security of personal information and destruction or de-identification when it is no longer required, is a design obligation even if a lawyer later finds the Act does not compel it. Legal review is required. This story does not decide the legal outcome.
+- Source: Approved Q-024
+- Entities: None
+- Components: Production launch checklist
+- Database role: None
+- Tenant context: Not applicable.
+- Dependencies: None
+- Subscription: None
+- Questions: None. Q-024 is resolved at release scope. The legal conclusion is still outstanding.
+
+### PRV-002 — Publish the privacy policy and collection notices
+
+- Classification: Non-functional
+- Actor: Operator
+- Priority: P1
+- Status: Not started
+- Description: Publish a privacy policy before production. It covers the categories collected, why they are collected, owners, employees, and public reporters, attendance, photographs, messages, authentication data, storage, Stripe, Azure, and the email provider, overseas disclosure, access and correction, complaints, retention and disposal, and a privacy contact. Registration and the public report form show a collection notice. Accepting the notice does not by itself meet the Privacy Principles.
+- Source: Approved Q-024
+- Entities: None
+- Components: PWA, public form, published policy
+- Database role: None
+- Tenant context: Not applicable.
+- Dependencies: PRV-001, PRV-003
+- Subscription: None
+- Questions: None. Q-024 is resolved at release scope.
+
+### PRV-003 — Approve an internal data retention policy
+
+- Classification: Non-functional
+- Actor: Operator
+- Priority: P1
+- Status: Not started
+- Description: Write and approve an internal retention policy before production. For each category, record the purpose, any legal or contractual duty, the period, what starts the clock, whether the action is deletion, anonymisation, or de-identification, whether history must stay, who approves disposal, how disposal is audited, legal-hold exceptions, and how backups and restores are handled. Categories include accounts, memberships, invitations, account tokens, sessions, security logs, attendance, assignments, public reports and reporter contacts, faults, inspections, supply requests, messages, photographs, notifications, audit events, background jobs, inactive businesses, database backups, and blob versions or soft-deleted objects. Version 10's approved technical periods stay: published outbox events initially 30 days, processed identifiers at least 90 days. Section 28 archive ages are illustrative and are not copied in as retention periods. No other period is invented here.
+- Source: Approved Q-024; V10 §27.3, §28
+- Entities: None until a later enforcement design
+- Components: Controlled documentation
+- Database role: None
+- Tenant context: Disposal must not delete a global User who still belongs to another business, and must not cascade operational history.
+- Dependencies: PRV-001
+- Subscription: None
+- Questions: The periods themselves are outstanding for the product owner and a legal reviewer.
+
+### PRV-004 — Handle a privacy request through an authorised operator
+
+- Classification: Non-functional
+- Actor: Authorised operator
+- Priority: P1
+- Status: Not started
+- Description: Before production, write the procedure for access, correction, and, where the policy allows, deletion or de-identification. The procedure is not a self-serve screen and does not give an operator unrestricted cross-tenant browsing. A request about one business does not expose another business. Role deactivation is not account deletion.
+- Source: Approved Q-012, Q-024
+- Entities: User, business-scoped history
+- Components: Operator procedure
+- Database role: None in the product. No seventh PostgreSQL role is created.
+- Tenant context: The procedure names the business. It does not bypass row-level security with the bootstrap superuser as an application login.
+- Dependencies: PRV-002, PRV-003
+- Subscription: None
+- Questions: None. Q-024 is resolved at release scope.
 
 ## SYS — Background processing and operations
 
@@ -2434,15 +2518,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Worker
 - Priority: P1
 - Status: Not started
-- Description: Release 1 maintenance is expired upload cleanup, orphan-blob cleanup, and outbox retention. Platform rows with a null business id need a reviewed claim function.
-- Source: V10 §27.2, §27.3
-- Entities: Attachment, OutboxEvent
+- Description: Release 1 maintenance expires a pending upload after `PENDING_UPLOAD_SECONDS` (86400) and deletes an orphan blob only after `ORPHAN_BLOB_GRACE_SECONDS` (86400). An upload authorisation lasts `UPLOAD_AUTHORISATION_SECONDS` (600) and cannot be reused after that. A download authorisation lasts `DOWNLOAD_AUTHORISATION_SECONDS` (300). Cleanup must not delete an AVAILABLE attachment or a pending upload that is still inside its window. The job is idempotent and safe to retry. Published outbox events stay 30 days and processed identifiers at least 90 days. This is not personal-data deletion. Platform rows with a null business id need a reviewed claim function. Blobs stay in the private container.
+- Source: V10 §27.2, §27.3; Approved Q-024
+- Entities: Attachment, OutboxEvent, ProcessedEvent
 - Components: Worker
 - Database role: app_worker
 - Tenant context: Tenant jobs use context. Null-business jobs need the missing claim function.
 - Dependencies: SYS-002
 - Subscription: None
-- Questions: None
+- Questions: None. Q-026 is resolved.
 
 ### SYS-007 — The platform uses managed database backups
 
@@ -2541,4 +2625,20 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Dependencies: None
 - Subscription: None
 - Questions: None
+
+### TEC-004 — Validate server configuration at startup
+
+- Classification: Technical enabler
+- Actor: System
+- Priority: P0
+- Status: Not started
+- Description: The API and the worker load one server configuration and refuse to start when a required value is missing, not a number, out of range, or unsafe for that environment. `APP_ENV=development` accepts only a Stripe test key. `APP_ENV=production` accepts only a Stripe live key and a different set of price ids from the sandbox. Token lifetimes are positive whole seconds. Attachment limits are positive whole bytes and a public-report count of 1. Image formats are not environment variables. The PWA receives no secret and no database URL. `@cleaning-platform/billing` already checks that a Stripe secret and price ids are present. It does not yet reject a test key in production or a live key in development. Do not add a second parser for the same variables, and do not add a new package while the API shell can own this check and call the billing reader for the Stripe subset. User preferences stay in PostgreSQL. Retention policy stays in controlled documents until SEC-010 is scheduled.
+- Source: Approved Q-021, Q-022, Q-023; V10 §27
+- Entities: None
+- Components: API, worker
+- Database role: None for the check itself
+- Tenant context: None. These tables are not business-scoped.
+- Dependencies: TEC-003
+- Subscription: None
+- Questions: None. Q-025 and Q-026 numbers are included in the same startup check.
 

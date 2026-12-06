@@ -1,12 +1,59 @@
 # Requirements review (proposed)
 
-Status: product-owner decisions Q-001 through Q-020 are applied to the backlog. This document is still not an instruction to implement, migrate, or commit.
+Status: product-owner decisions Q-001 through Q-024 are applied to the backlog. This document is still not an instruction to implement, migrate, or commit.
+
+## Decisions applied on 6 December 2026
+
+Q-001 through Q-026 are resolved at the level in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-027, access when every role is inactive, remains open. Owner registration now commits the User and the business membership together. That correction is in Q-001.
+
+The backlog is 162 stories. 145 are Release 1. 17 are deferred. 95 have the database table they need and no application behaviour. 50 are not started. None are blocked. Priorities are P0 24, P1 113, P2 8, and P3 17.
+
+95 + 50 + 17 = 162. 145 + 17 = 162. 24 + 113 + 8 + 17 = 162. SEC-011 and SYS-006 moved from blocked to not started after Q-025 and Q-026.
+
+### Configuration recorded for later implementation
+
+No new package is added. The API shell in TEC-003 will own one startup validator and will call the existing billing reader for the Stripe subset. `.env.example` lists the approved names. Real secrets stay in `.env`, which is not committed. The current billing reader checks that a secret and price ids exist. It does not yet reject a test key when `APP_ENV` is production, or a live key when `APP_ENV` is development.
+
+| Name | Unit or kind | Approved value | Sensitive | Who reads it |
+| --- | --- | --- | --- | --- |
+| `APP_ENV` | `development` or `production` | Required | No | API, worker |
+| `STRIPE_SECRET_KEY` | Stripe secret or restricted key | Already in local `.env`. Prefix must match `APP_ENV`. | Yes | API only |
+| `STRIPE_WEBHOOK_SECRET` | Webhook signing secret | Required before the webhook route runs. Missing today. | Yes | API only |
+| `STRIPE_PRICE_BASIC`, `STRIPE_PRICE_BUSINESS`, `STRIPE_PRICE_PROFESSIONAL` | Stripe price id | Sandbox ids are in local `.env`. Production uses a different set. | No, but environment-specific | API |
+| `STRIPE_PORTAL_CONFIGURATION_ID` | Portal configuration id | Sandbox id is in local `.env`. | No, but environment-specific | API |
+| `INVITATION_LIFETIME_SECONDS` | Seconds | 604800 | No | API |
+| `EMAIL_VERIFICATION_LIFETIME_SECONDS` | Seconds | 86400 | No | API |
+| `PASSWORD_RESET_LIFETIME_SECONDS` | Seconds | 3600 | No | API |
+| `ATTACHMENT_MAX_BYTES` | Bytes | 5242880 | No | API, worker. The PWA receives the number, not the env file. |
+| `PUBLIC_REPORT_MAX_ATTACHMENTS` | Count | 1 | No | API, PWA via a non-secret response |
+| `STORAGE_ACCOUNT_NAME`, `STORAGE_CONTAINER`, `STORAGE_BLOB_ENDPOINT` | Azure Blob | Named in Version 10. Not in `.env.example` before this decision. | Account name is not a secret. | API, worker |
+| `AZURITE_ACCOUNT_NAME`, `AZURITE_ACCOUNT_KEY` | Local emulator only | Development only. Production must not require them. | The key is a local secret. | API, worker, local Azurite |
+| `IMAGE_OUTPUT_MAX_EDGE_PX` | Pixels | 1920 | No. The PWA may receive it. | API, PWA |
+| `IMAGE_OUTPUT_WEBP_QUALITY_PERCENT` | Percent | 80, meaning quality 0.8 | No. The PWA may receive it. | API, PWA |
+| `IMAGE_OUTPUT_WEBP_RETRY_QUALITY_PERCENT` | Percent | 70 | No. The PWA may receive it. | API, PWA |
+| `IMAGE_MAX_DECODED_PIXELS` | Pixels | 24000000 | No. Server enforcement. | API, worker |
+| `UPLOAD_AUTHORISATION_SECONDS` | Seconds | 600 | No | API |
+| `DOWNLOAD_AUTHORISATION_SECONDS` | Seconds | 300 | No | API |
+| `PENDING_UPLOAD_SECONDS` | Seconds | 86400 | No | Worker |
+| `ORPHAN_BLOB_GRACE_SECONDS` | Seconds | 86400 | No | Worker |
+
+JPEG, PNG, and WebP, including their byte signatures, are TypeScript constants. Subscription entitlements stay in the entitlement service. User preferences stay in PostgreSQL. The retention policy stays in controlled documents.
+
+Version 10 already names `SERVICE_BUS_NAMESPACE`, `NOTIFICATION_QUEUE`, `MEDIA_QUEUE`, `MAINTENANCE_QUEUE`, and `WEB_ORIGIN`. They are not created by this decision and are not duplicated here.
+
+Q-025 and Q-026 values are approved and listed in `.env.example`. The local `.env` was not changed. The full migration proposal is `DATABASE_MIGRATION_REVIEW.md`. It is not authorised to run.
+
+### Conflict with Version 10 section 27.2
+
+Version 10 has the worker resize and thumbnail the upload. The new decision moves routine resizing and compression to the PWA and forbids routine backend recompression of the stored original. The thumbnail is not removed. The worker still checks the bytes, rejects a decoded image above 24 megapixels, writes `thumbnail.webp`, and only then marks the attachment available. The stored object remains the prepared upload, at `businesses/{businessId}/attachments/{attachmentId}/original.ext`.
+
+Version 10 section 28 illustrative archive ages are not retention periods. The approved technical periods that remain are 30 days for published outbox events and at least 90 days for processed identifiers.
 
 ## Decisions applied on 5 December 2026
 
-The original questions and Q-021 are resolved at the requirements level. The approved option and the refinements are recorded in `OPEN_REQUIREMENTS_QUESTIONS.md`. Three questions remain: Q-022 token lifetimes, Q-023 attachment limits, and Q-024 retention periods.
+The original twenty questions were resolved on 5 December 2026. Q-021 through Q-024 were still open then. They are resolved above.
 
-The backlog is now 156 stories: the previous 155, plus AUTH-013. 139 are Release 1. 17 are deferred. None are blocked. 95 have the database table they need and no application behaviour. 44 are not started because the application, an integration, or a required column or function is absent.
+The backlog at that point was 156 stories: the previous 155, plus AUTH-013. 139 were Release 1. 17 were deferred. None were blocked then. 95 had the database table they needed and no application behaviour. 44 were not started. Those counts are historical. The 6 December counts above replace them.
 
 Release 1 now includes self-service password reset, email verification, one-role deactivation, role change by invitation, shared site QR identity, subscription checks on every protected request, and a central TypeScript entitlement service. It still excludes platform administration, ownership transfer, operational email, reporter email, exports, and self-serve deletion.
 
@@ -16,7 +63,7 @@ Do not generate these migrations until they are separately approved.
 
 | Change | Why |
 | --- | --- |
-| `AccountToken` | Email verification and password reset. Columns: `userId`, `purpose` (`EMAIL_VERIFICATION` or `PASSWORD_RESET`), `tokenHash` unique, `expiresAt`, `usedAt`, `createdAt`. Store the hash only. |
+| `AccountToken` | Email verification and password reset. Columns: `userId`, `purpose` (`EMAIL_VERIFICATION` or `PASSWORD_RESET`), `tokenHash` unique, `expiresAt`, `usedAt`, `revokedAt`, `createdAt`. Store the hash only. `expiresAt` is copied from the environment lifetime at insert. Partial unique index on `(userId, purpose)` where `usedAt` and `revokedAt` are both null, so only one live token exists. Index `expiresAt` for housekeeping. Consumption is one conditional update. Invitations stay on `Invitation`. |
 | `UserRole.deactivatedAt` | Nullable timestamp on `UserRole`. The owner sets it to deactivate one existing role and clears it to activate that same role again. No invitation is sent for that change. A role the person has never held is still created only by accepting an invitation. The unique key `(userId, businessId, role)` stays, so reactivation does not insert a second row. |
 | Shared site QR rule | Active `QRLabel` rows for one site share one `tokenHash`. That hash maps to one site only. `tokenHash` stays non-unique. `EquipmentQRLabel.tokenHash` stays unique. |
 | Optional check on `Subscription.status` | Allowed values are `incomplete`, `active`, `past_due`, `canceled`, and `unpaid`. |
@@ -245,4 +292,4 @@ The proposed backlog contains the 63 retained stories, the 65 modified stories, 
 
 The 8 new stories are TEC-001, TEC-002, TEC-003, EQP-012, SUP-012, MSG-013, MSG-014, and NTF-009. They are included because Version 10 or the repository architecture already requires them and the candidate list missed them. They still need inclusion confirmed.
 
-The twenty original questions were open when this section was written. They are now resolved in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-021 is also resolved. Q-022 through Q-024 remain.
+The twenty original questions were open when this section was written. Q-001 through Q-026 are now resolved in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-027 remains.
