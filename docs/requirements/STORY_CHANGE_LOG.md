@@ -226,3 +226,24 @@ No story was added or removed. The backlog stays 162. Blocked stories return to 
 | PUB-003 | The photograph limit stays. The story is blocked on Q-028 because a public token plus a report id is not yet shown to satisfy Q-020. | Release 1 |
 
 No story was added or removed. The backlog stays 162. Blocked stories: PUB-003 only. Not started falls from 50 to 49. Foundation present stays 95. Deferred stays 17.
+
+## Q-028 Option C on 6 December 2026
+
+| Story | Change from the decision | Release |
+| --- | --- | --- |
+| PUB-003 | No longer blocked. A signed upload token binds the photograph to the new report. The token is not stored. One anonymous attachment row is enforced by a partial unique index that is not migrated yet. | Release 1 |
+| PUB-009 | A cleaner completion photograph sets `uploadedByUserId` and is outside that index. No staff photograph count is added. | Release 1 |
+| SEC-006, TEC-004 | The backend verifies the signature before the restricted function. `UPLOAD_TOKEN_SIGNING_KEY` is a server secret. | Release 1 |
+
+No story was added or removed. The backlog stays 162. Blocked stories return to zero. Not started returns to 50. Foundation present stays 95. Deferred stays 17.
+
+## Photograph maximum, text messages, and one QR replacement on 6 December 2026
+
+| Story | Change from the decision | Release |
+| --- | --- | --- |
+| PUB-003, PUB-009, EQP-006, QLT-006, QLT-008 | A photograph set allows one, two, or three photographs. The parent record is saved first. Each photograph uses its own signed token. The one-row public index is withdrawn. | Release 1 |
+| MSG-005 | Messages are text only. The story is deferred and its priority is P3. | Deferred |
+| SITE-011 | A site may have only one PENDING QR replacement. | Release 1 |
+| PRV-003 | No immediate work. It remains a production-launch document. | Release 1 launch, not current |
+
+No story was added or removed. The backlog stays 162. Release 1 is 144. Deferred is 18. Not started is 49. Foundation present stays 95. Blocked stays zero. Priorities are P0 24, P1 112, P2 8, and P3 18. Stripe stays in the sandbox.

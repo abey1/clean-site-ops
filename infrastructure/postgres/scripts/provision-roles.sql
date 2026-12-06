@@ -335,6 +335,12 @@ BEGIN
         fn.signature
       );
       EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO app_public_report', fn.signature);
+    ELSIF fn.proname = 'delete_expired_account_tokens' THEN
+      EXECUTE format(
+        'REVOKE ALL ON FUNCTION %s FROM app_api, app_worker, app_reporting, app_public_report',
+        fn.signature
+      );
+      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO app_worker', fn.signature);
     END IF;
   END LOOP;
 END
@@ -367,6 +373,20 @@ BEGIN
   END IF;
 END
 $public_report$;
+
+-- AccountToken is global. The public and reporting roles cannot read it.
+-- app_api can insert a hashed token and mark it used or revoked. It cannot delete one.
+-- app_worker deletes only through delete_expired_account_tokens.
+DO $account_token$
+BEGIN
+  IF to_regclass('public."AccountToken"') IS NOT NULL THEN
+    EXECUTE 'REVOKE ALL ON TABLE public."AccountToken" FROM PUBLIC, app_public_report, app_reporting, app_worker';
+    EXECUTE 'REVOKE UPDATE, DELETE, TRUNCATE ON TABLE public."AccountToken" FROM app_api';
+    EXECUTE 'GRANT SELECT, INSERT ON TABLE public."AccountToken" TO app_api';
+    EXECUTE 'GRANT UPDATE ("usedAt", "revokedAt") ON TABLE public."AccountToken" TO app_api';
+  END IF;
+END
+$account_token$;
 
 -- Migration history is system state. Runtime logins must not rewrite it.
 DO $prisma_migrations$

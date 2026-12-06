@@ -4,11 +4,11 @@ Status: product-owner decisions Q-001 through Q-024 are applied to the backlog. 
 
 ## Decisions applied on 6 December 2026
 
-Q-001 through Q-027 are resolved at the level in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-028, how a public photograph is bound to the report just created, remains open. Owner registration commits the User and the business membership together. A user with no active membership cannot sign in. Restoring a deactivated role requires a new invitation.
+Q-001 through Q-031 are resolved at the level in `OPEN_REQUIREMENTS_QUESTIONS.md`. Photograph sets allow at most three. Messages are text only. One site QR replacement may be pending. PRV-003 is not current work. Stripe remains in the sandbox. Owner registration commits the User and the business membership together. A user with no active membership cannot sign in. Restoring a deactivated role requires a new invitation. A public photograph uses a signed upload token. Each photograph set allows at most three. No open question currently blocks a story.
 
-The backlog is 162 stories. 145 are Release 1. 17 are deferred. 95 have the database table they need and no application behaviour. 49 are not started. 1 is blocked: PUB-003 on Q-028. Priorities are P0 24, P1 113, P2 8, and P3 17.
+The backlog is 162 stories. 144 are Release 1. 18 are deferred. 95 have the database table they need and no application behaviour. 49 are not started. None are blocked. Priorities are P0 24, P1 112, P2 8, and P3 18.
 
-95 + 49 + 1 + 17 = 162. 145 + 17 = 162. 24 + 113 + 8 + 17 = 162. SEC-011 and SYS-006 are not started. PUB-003 is blocked only on the upload-binding choice.
+95 + 49 + 18 = 162. 144 + 18 = 162. 24 + 112 + 8 + 18 = 162. MSG-005 moved to deferred. PUB-003 stays not started.
 
 ### Configuration recorded for later implementation
 
@@ -25,7 +25,7 @@ No new package is added. The API shell in TEC-003 will own one startup validator
 | `EMAIL_VERIFICATION_LIFETIME_SECONDS` | Seconds | 86400 | No | API |
 | `PASSWORD_RESET_LIFETIME_SECONDS` | Seconds | 3600 | No | API |
 | `ATTACHMENT_MAX_BYTES` | Bytes | 5242880 | No | API, worker. The PWA receives the number, not the env file. |
-| `PUBLIC_REPORT_MAX_ATTACHMENTS` | Count | 1 | No | API, PWA via a non-secret response |
+| `PHOTO_MAX_ATTACHMENTS` | Count | 3. A submission may use 1 or 2. It replaces the public-only count of 1. | No. The PWA may receive it. | API, PWA |
 | `STORAGE_ACCOUNT_NAME`, `STORAGE_CONTAINER`, `STORAGE_BLOB_ENDPOINT` | Azure Blob | Named in Version 10. Not in `.env.example` before this decision. | Account name is not a secret. | API, worker |
 | `AZURITE_ACCOUNT_NAME`, `AZURITE_ACCOUNT_KEY` | Local emulator only | Development only. Production must not require them. | The key is a local secret. | API, worker, local Azurite |
 | `IMAGE_OUTPUT_MAX_EDGE_PX` | Pixels | 1920 | No. The PWA may receive it. | API, PWA |
@@ -36,6 +36,7 @@ No new package is added. The API shell in TEC-003 will own one startup validator
 | `DOWNLOAD_AUTHORISATION_SECONDS` | Seconds | 300 | No | API |
 | `PENDING_UPLOAD_SECONDS` | Seconds | 86400 | No | Worker |
 | `ORPHAN_BLOB_GRACE_SECONDS` | Seconds | 86400 | No | Worker |
+| `UPLOAD_TOKEN_SIGNING_KEY` | HMAC secret | Required before public photograph upload. Not created by this documentation change. | Yes. The PWA must not receive it. | API |
 
 JPEG, PNG, and WebP, including their byte signatures, are TypeScript constants. Subscription entitlements stay in the entitlement service. User preferences stay in PostgreSQL. The retention policy stays in controlled documents.
 
@@ -74,7 +75,7 @@ Stripe status mapping: `active` stays active. `past_due`, `canceled`, and `unpai
 
 `submit_public_report` already requires exactly one ACTIVE `QRLabel` for a token and ignores PENDING and RETIRED rows. That matches the corrected logical identity. The function body does not need a rewrite. A comment may be updated with the unique indexes so the count is not read as a physical-copy rule.
 
-Public photo upload still needs a second restricted function. The approved shape is in DB-08. It is not ready to implement. Q-028 records why a public token plus a report id does not yet prove that the caller created that report, and why two concurrent uploads are not yet rejected by a unique index.
+Public photo upload still needs the restricted function and the anonymous-photo partial unique index. Q-028 Option C is the binding: the backend verifies a signed token before calling that function. The token is not a database column. Staff completion photographs are outside the unique index.
 
 No seventh PostgreSQL role is added. `app.user_id` and `app.role` stay unused. Staff checks, site checks, participant checks, and subscription checks stay in the API.
 
@@ -292,4 +293,4 @@ The proposed backlog contains the 63 retained stories, the 65 modified stories, 
 
 The 8 new stories are TEC-001, TEC-002, TEC-003, EQP-012, SUP-012, MSG-013, MSG-014, and NTF-009. They are included because Version 10 or the repository architecture already requires them and the candidate list missed them. They still need inclusion confirmed.
 
-The twenty original questions were open when this section was written. Q-001 through Q-027 are now resolved in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-028 remains. The Version 10 amendments for the logical QRLabel are in `DATABASE_MIGRATION_REVIEW.md` and do not replace the source dictionary.
+The twenty original questions were open when this section was written. Q-001 through Q-028 are now resolved in `OPEN_REQUIREMENTS_QUESTIONS.md`. The Version 10 amendments for the logical QRLabel are in `DATABASE_MIGRATION_REVIEW.md` and do not replace the source dictionary.

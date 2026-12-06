@@ -1,6 +1,6 @@
 # Requirements questions
 
-Status: Q-001 through Q-027 are resolved at the level stated below. Q-028 is open. Resolved items are recorded so the decision is not lost. They are not open.
+Status: Q-001 through Q-031 are resolved at the level stated below. There is no open question. Resolved items are recorded so the decision is not lost.
 
 ## Resolved decisions
 
@@ -150,7 +150,7 @@ Status: Q-001 through Q-027 are resolved at the level stated below. Q-028 is ope
 - Stories: PUB-003, SEC-006, PUB-002, PUB-004.
 - Release: Release 1.
 - Implementation still required: the second restricted function, short-lived blob authorisation, type and size checks, and orphan cleanup. `app_public_report` does not gain general reads.
-- Remaining dependency: Q-028 for how a photograph upload is bound to the report that was just created. The one-photograph limit itself is decided.
+- Remaining dependency: none. The upload binding is Q-028, Option C.
 
 ### Q-021 — What are the Stripe prices?
 
@@ -158,7 +158,7 @@ Status: Q-001 through Q-027 are resolved at the level stated below. Q-028 is ope
 - Stories: SUB-001, SUB-002, SUB-003, SUB-007, SUB-008, SUB-013.
 - Release: Release 1.
 - Implementation: the three products and prices exist in the Stripe sandbox. `@cleaning-platform/billing` reads the price ids from the environment.
-- Remaining dependency: a head office and a confirmed GST registration before Stripe Tax collects anything. Development and production must use different Stripe keys and price ids. `APP_ENV=production` rejects a test key. `APP_ENV=development` rejects a live key.
+- Remaining dependency: a head office and a confirmed GST registration before Stripe Tax collects anything. The owner confirmed on 6 December 2026 that the current work stays in the Stripe sandbox. Development and production must use different Stripe keys and price ids. `APP_ENV=production` rejects a test key. `APP_ENV=development` rejects a live key. No live registration is created in this step.
 
 ### Q-022 — How long do account tokens live?
 
@@ -176,7 +176,7 @@ Status: Q-001 through Q-027 are resolved at the level stated below. Q-028 is ope
 
 - Approved on 6 December 2026 at the business-requirements level.
 - Release 1 photograph formats are JPEG, PNG, and WebP. They live in TypeScript, not in environment variables. Another format is a reviewed security change. The backend checks file bytes. The browser's extension and MIME type are not enough.
-- `ATTACHMENT_MAX_BYTES=5242880` (5 MiB). `PUBLIC_REPORT_MAX_ATTACHMENTS=1`. Staff faults and inspections use the same types and per-file size. Version 10 does not set a staff photograph count, so none is invented. Message attachments are not declared to be photographs only.
+- `ATTACHMENT_MAX_BYTES=5242880` (5 MiB). The photograph count of 1 was later replaced by Q-029. Staff faults and inspections use the same types and per-file size. Message attachments are Q-030.
 - The PWA prepares photographs before upload: aspect ratio, orientation, no enlargement, and removal of GPS and other unnecessary EXIF data. Preparation failure does not upload the untouched camera file. The backend still validates. Version 10's WebP thumbnail stays. The worker does not recompress the stored original as routine work.
 - The public form is still one submission: resolve the token, create the report, authorise that report's upload, upload the prepared file, then validate and finalise. A failed upload retries without a second report.
 - The container is private. Production uses managed identity. The browser never receives storage credentials or other server secrets.
@@ -193,7 +193,7 @@ Status: Q-001 through Q-027 are resolved at the level stated below. Q-028 is ope
 - Expired tokens, pending uploads, and orphan blobs may be cleaned up once their approved technical rule exists. That housekeeping is not SEC-010.
 - Stories: PRV-001, PRV-002, PRV-003, PRV-004. SEC-007 through SEC-010 stay deferred.
 - Release: the privacy stories are production-launch requirements inside Release 1. Automated deletion is not.
-- Remaining dependency: the actual retention periods, for the product owner and a legal reviewer, under PRV-003.
+- Remaining dependency: none for the current build. The owner postponed PRV-003. The periods still need a legal review before production, not before development of the operational features.
 
 ### Q-025 — What client-side image processing numbers should be used?
 
@@ -218,12 +218,36 @@ Status: Q-001 through Q-027 are resolved at the level stated below. Q-028 is ope
 - Release: Release 1.
 - Remaining dependency: none.
 
-## Open questions
-
 ### Q-028 — How is a public photograph bound to the report its creator just submitted?
 
-- Stories: PUB-003, DB-08.
-- Why this is open: DB-08 is approved as a restricted function with no new table. Q-020 says the site QR token identifies the site and does not by itself permit a change to a particular report. The function can require the token hash, the report id, and a creation time inside the 600-second upload window. The token is printed in public. The report id is a UUID returned to the browser that created the report. Anyone who later learns that id, and who has the public QR, can present both during the window. The current `Attachment` index on `(businessId, entityType, entityId)` is not unique, so two concurrent calls can insert two photographs.
-- Option A, no new column: treat the report id as a bearer value for 600 seconds, and add a partial unique index so one live attachment exists for a public report. The residual risk is that possession of the report id is the permission. This index was not in the original DB-08 column list. It needs approval before it is migrated.
-- Option B, new column: store a one-time upload-token hash on the new report or its attachment, and require that secret as well as the report id. This closes the bearer-id gap. It is a schema change and is not approved.
-- Do not implement DB-08 until one option is approved. Do not treat this question as resolved by the DB-08 approval.
+- Approved on 6 December 2026 as Option C. No new table and no new column.
+- After `submit_public_report` commits, the backend signs a token for that report only. The signature covers the report id, the business id taken from that report, the purpose `PUBLIC_REPORT_PHOTO`, and an expiry 600 seconds later. The token is not stored. The signing secret is `UPLOAD_TOKEN_SIGNING_KEY`, read only by the server. The PWA receives the token, not the secret.
+- The site QR token does not authorise an upload. The backend checks the signature, purpose, and expiry before it calls the restricted database function. A claim that does not match the report is rejected. The function still takes the business from the report, not from the caller.
+- The upload SAS names that one attachment and expires at or before the signed token. It does not outlive the 600-second window.
+- Each photograph has its own signed token and its own attachment row. A retry reuses that row. A replay after the attachment is AVAILABLE cannot overwrite it. An expired token is rejected before the function runs. The maximum of three photographs is Q-029, which replaces the earlier one-photograph unique index.
+- Stories: PUB-003, PUB-009, EQP-006, QLT-006, QLT-008, SEC-006, TEC-004.
+- Release: Release 1.
+- Remaining dependency: none for the rule. The count check is not migrated yet. Options A and B are not used.
+
+### Q-029 — How many photographs may one record have?
+
+- Approved on 6 December 2026. Every photograph set has a maximum of three. A person may upload one, two, or three, and may upload none when the photograph is optional. The parent record is saved first. Each photograph is then authorised with its own signed token. This applies to the anonymous public report, a cleaner's completion photographs, an equipment fault, an inspection, and a cleaner's inspection response. Inspection before-photos and after-photos share one maximum of three on that inspection. A business logo stays a single optional image and is not part of this set.
+- Environment: `PHOTO_MAX_ATTACHMENTS=3`. It replaces `PUBLIC_REPORT_MAX_ATTACHMENTS=1`.
+- Enforcement: the upload function locks the parent and counts non-deleted photographs of that purpose. A fourth insert is rejected. The same count is backed by a database trigger so another code path cannot exceed it. There is no new column. A unique index on the parent id cannot express a maximum of three, so the earlier one-row index is withdrawn.
+- Stories: PUB-003, PUB-009, EQP-006, QLT-006, QLT-008, SEC-006, TEC-004.
+- Release: Release 1.
+- Remaining dependency: the trigger is approved and is not migrated yet.
+
+### Q-030 — Are message attachments in the current release?
+
+- Approved on 6 December 2026. Messages are text only. MSG-005 is deferred. No photograph and no other file is attached to a message until a later decision.
+- Stories: MSG-005, MSG-004.
+- Release: deferred.
+- Remaining dependency: none for the current build.
+
+### Q-031 — How many site QR replacements may be open?
+
+- Approved on 6 December 2026. A site may have one PENDING QR replacement. Another cannot be started until that replacement is cancelled or confirmed. The partial unique index is on `QRReplacement (siteId)` where `replacementStatus` is PENDING. It is not migrated yet.
+- Stories: SITE-011.
+- Release: Release 1.
+- Remaining dependency: the index is approved and is not migrated yet.

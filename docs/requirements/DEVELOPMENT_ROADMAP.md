@@ -1,10 +1,10 @@
 # Development roadmap (proposed)
 
-Status: updated from the approved decisions through Q-027 and DB-01 through DB-10. This is not an instruction to start implementation. The migration plan is `DATABASE_MIGRATION_REVIEW.md`. Q-028 still blocks public photographs.
+Status: updated through Q-028. This is not an instruction to start implementation. The applied migration is `20261206193000_account_token_and_integrity`. The remaining photograph index is described in `DATABASE_MIGRATION_REVIEW.md` and is not created yet.
 
 ## Release 1 and later
 
-145 stories are Release 1. 17 are deferred. Deferred means not scheduled now: ownership transfer, global account suspension, platform administration, reporter email, self-serve privacy actions, file export, and automated personal-data deletion. Export is the Release 2 candidate. The privacy policy, retention policy, and operator privacy procedure are Release 1 launch requirements (PRV-001 through PRV-004), not deferred deletion.
+144 stories are Release 1. 18 are deferred. Deferred means not scheduled now: ownership transfer, global account suspension, platform administration, reporter email, message attachments, self-serve privacy actions, file export, and automated personal-data deletion. Export is the Release 2 candidate. The privacy policy, retention policy, and operator privacy procedure are Release 1 launch requirements (PRV-001 through PRV-004), not deferred deletion.
 
 Operational access requires `Subscription.status = active`. Owners can still open profile and billing when it is not active. There is no grace period.
 
@@ -18,7 +18,7 @@ Operational access requires `Subscription.status = active`. Owners can still ope
 - SUB-014, the entitlement service, before any tenant screen is treated as finished. Release 1 configures only the notification centre and push.
 - SYS-001, SYS-002, and SYS-004 before mail, push, thumbnails, or Stripe retries.
 - TEC-004 before production configuration is trusted. Development Stripe keys and price ids must not be the production values.
-- PRV-001, PRV-002, PRV-003, and PRV-004 before production launch. They are not part of the first slice.
+- PRV-001, PRV-002, and PRV-004 before production launch. They are not part of the first slice. PRV-003 stays required before production, and the owner has postponed it. It is not current work.
 - Q-025 and Q-026 are answered. SEC-011 and SYS-006 are no longer blocked. Version 10's WebP thumbnail stays.
 
 Stripe, email, and blob calls stay outside database transactions.
@@ -47,7 +47,7 @@ The owner may add a role or deactivate the current role before inviting a differ
 
 Stories: SITE-010, SITE-011, the `submit_public_report` change, ATT-001, ATT-002, ATT-005, ATT-006, ATT-007, ATT-010, PUB-001, PUB-002, PUB-004, PUB-005, PUB-006, PUB-007, PUB-008, PUB-009, PUB-010.
 
-One site has one logical QR identity. Printed copies are not separate rows. `submit_public_report` already accepts one ACTIVE token and does not need a new body. PUB-003 stays blocked on Q-028. Cleanup uses the Q-026 durations.
+One site has one logical QR identity. Printed copies are not separate rows. `submit_public_report` already accepts one ACTIVE token and does not need a new body. Public photographs use the signed token from Q-028. Cleanup uses the Q-026 durations.
 
 ### Phase 4 — Daily operations
 
@@ -75,7 +75,7 @@ Dashboards read operational rows. Closing a business is deactivation plus a retr
 | 1. Register an owner | See plans, create the user and the business together, verify email, pay or resume checkout, and use only billing until the webhook sets `active` | SUB-001, AUTH-001, AUTH-002, AUTH-003, BUS-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-014, SUB-016, SEC-001 | Migrate case-insensitive email uniqueness and the subscription status check first. No new table for the transaction. |
 | 2. Invite a cleaner | Owner invites a new cleaner role, the person accepts, and the owner can deactivate a role. Restoring it sends a new invitation | EMP-003, EMP-004, EMP-005, EMP-006, EMP-009, EMP-010 | Migrate `UserRole.deactivatedAt` first. |
 | 3. Site and shift | Create a site, a weekly shift, and a cleaner assignment | SITE-001, SCH-001, SCH-002, SITE-006 | Increment 2 |
-| 4. Attendance and a text public report | Check in and out. A visitor submits a report with no photo | SITE-010, SITE-011, ATT-001, ATT-002, PUB-002, PUB-004, PUB-005 | Unique site QR token and one ACTIVE label per site. No function rewrite. Photographs wait for Q-028. |
+| 4. Attendance and a text public report | Check in and out. A visitor submits a report with no photo | SITE-010, SITE-011, ATT-001, ATT-002, PUB-002, PUB-004, PUB-005 | The QR indexes are already migrated. Photographs are a later slice. |
 | 5. Supplies through reception | Cleaner requests, supervisor approves, receptionist sees only approved rows | SUP-001, SUP-005, SUP-006, SUP-012 | Increment 3 |
 
 Later slices follow Phases 4 to 6. Each slice includes its API, the screen that uses it, the permission checks, and tests. A slice is not done when the table already exists.
@@ -90,7 +90,7 @@ Negative tests belong in every tenant slice: a cleaner cannot approve a supply r
 - Stripe customer and Checkout happen after that commit and are retried without new rows.
 - EMP-008 invites a role the person does not currently hold as an active row. EMP-010 invites restoration of a deactivated row. Acceptance in EMP-004 clears `deactivatedAt` or inserts the first row. Both depend on EMP-009 for the column.
 - SITE-010 waits on the unique token and one-active-label indexes. PUB-004 does not wait on a function rewrite.
-- PUB-003 waits on Q-028. The one-photograph limit is already decided.
+- PUB-003 allows one, two, or three photographs. It waits on the count trigger, which is approved and not migrated. The signed token is application code and is not stored. Messages stay text. One QR replacement may be pending.
 - SUB-014 is required for login selection and for every operational route.
 
 ## Risks
@@ -118,4 +118,4 @@ These items stay on the roadmap even though automated deletion is deferred:
 
 Increment 0 is infrastructure and sign-in for an existing active membership. It does not register a user. The first migration is DB-01, `AccountToken`, and it is required before verification or password reset. Shells and health checks can start before that migration. Do not start Increment 1 in the same step. Increment 1 needs two further migrations before registration code: case-insensitive email uniqueness, and the subscription status check. It does not need a new table for the registration transaction.
 
-Do not apply any migration until implementation is explicitly requested. Q-028 still blocks the public photograph function.
+Do not add another migration until implementation of the anonymous-photo index is explicitly requested. Q-028 does not block text public reports.

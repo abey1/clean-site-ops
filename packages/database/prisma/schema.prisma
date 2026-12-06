@@ -8,8 +8,10 @@
 // - Role profiles use (businessId, userId), from section 27.6.
 // - QR replacement status is PENDING, CONFIRMED, or CANCELLED, from section 26.
 // - businessAccessLevel, supervisorStatus, and employmentStatus stay strings.
-// - QRLabel.tokenHash is not unique per row until the shared-identity rule is confirmed.
-// - Partial unique indexes, checks, and immutability triggers are Stage 4.
+// - QRLabel is one logical site identity. tokenHash is unique. One ACTIVE row per site is a partial index in SQL.
+// - AccountToken stores hashed email-verification and password-reset tokens. One live token per user and purpose is a partial index in SQL.
+// - User.email case-insensitive uniqueness, Subscription.status checks, owner-role deactivation checks, and attendance immutability stay in SQL.
+// - Partial unique indexes, checks, and immutability triggers are not fully expressible here.
 
 generator client {
   provider = "prisma-client"
@@ -45,6 +47,11 @@ enum InvitationStatus {
   ACCEPTED
   EXPIRED
   REVOKED
+}
+
+enum AccountTokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
 }
 
 enum BusinessStatus {
@@ -221,6 +228,7 @@ model User {
   receptionistProfiles      ReceptionistProfile[]
   cleanerProfiles           CleanerProfile[]
   authSession               AuthSession?
+  accountTokens             AccountToken[]
   supervisedSites           Site[]                   @relation("SiteSupervisor")
   createdSites              Site[]                   @relation("SiteCreatedBy")
   createdShiftSchedules     ShiftSchedule[]          @relation("ShiftScheduleCreatedBy")
@@ -263,9 +271,10 @@ model UserRole {
   id         String       @id @default(uuid()) @db.Uuid
   userId     String       @db.Uuid
   businessId String       @db.Uuid
-  role       BusinessRole
-  createdAt  DateTime     @default(now()) @db.Timestamptz(6)
-  updatedAt  DateTime     @updatedAt @db.Timestamptz(6)
+  role          BusinessRole
+  deactivatedAt DateTime?    @db.Timestamptz(6)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime     @updatedAt @db.Timestamptz(6)
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   business Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
@@ -511,7 +520,7 @@ model QRLabel {
   installedAt         DateTime?     @db.Timestamptz(6)
   activatedAt         DateTime?     @db.Timestamptz(6)
   retiredAt           DateTime?     @db.Timestamptz(6)
-  tokenHash           String        @db.VarChar(255)
+  tokenHash           String        @unique @db.VarChar(255)
   keyVersion          Int
   createdAt           DateTime      @default(now()) @db.Timestamptz(6)
   updatedAt           DateTime      @updatedAt @db.Timestamptz(6)
@@ -526,7 +535,6 @@ model QRLabel {
   @@unique([id, siteId])
   @@index([siteId, labelStatus])
   @@index([replacementId])
-  @@index([tokenHash])
 }
 
 model QRReplacement {
@@ -872,7 +880,7 @@ model Attachment {
   @@index([businessId, entityType, entityId])
   @@index([uploadedByUserId])
   @@index([deletedByUserId])
-  @@index([status])
+  @@index([status, createdAt])
 }
 
 model AuditEvent {
@@ -905,6 +913,24 @@ model AuthSession {
   revokedAt  DateTime? @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+}
+
+// One unused token per user and purpose is enforced by a partial unique index in the migration.
+// Do not replace that with @@unique([userId, purpose]): a used token must not block the next one.
+model AccountToken {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String              @db.Uuid
+  purpose   AccountTokenPurpose
+  tokenHash String              @unique @db.VarChar(255)
+  expiresAt DateTime            @db.Timestamptz(6)
+  usedAt    DateTime?           @db.Timestamptz(6)
+  revokedAt DateTime?           @db.Timestamptz(6)
+  createdAt DateTime            @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([expiresAt])
+  @@index([userId, purpose])
 }
 
 model Invitation {

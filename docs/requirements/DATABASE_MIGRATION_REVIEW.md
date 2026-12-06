@@ -1,6 +1,6 @@
 # Database migration plan
 
-Status: DB-01 through DB-10 and Q-027 are approved, with the refinements in this document. This file does not change `schema.prisma`, does not add a migration, and does not authorise execution. Implementation waits for an explicit request. Q-028 blocks DB-08.
+Status: DB-01 through DB-10, Q-027, and Q-028 are approved. Migration `20261206193000_account_token_and_integrity` is already applied. It covered the schema changes then in `schema.prisma`, plus the email, subscription, QR, and AccountToken SQL. Do not apply that migration again. Q-028 adds one further index and a restricted function. They are not created yet. This update does not authorise that next migration.
 
 Data Dictionary Version 10 stays the source model. The amendment register below records the corrections. The PDF is not edited.
 
@@ -28,10 +28,11 @@ The business tables were empty when last inspected. Every uniqueness or check mi
 | DB-05 | Approved. Index `(status, createdAt)` on `Attachment` only. Apply with the photograph increment. |
 | DB-06 | Approved. Version 10 section 27.5 constraints, reconciled with DB-03. Email uniqueness before owner registration. Other constraints with their increments. Stop if existing rows conflict. |
 | DB-07 | Approved as a review. The current `submit_public_report` already requires one `ACTIVE` row, rejects other statuses, and does not take a caller business id. No body rewrite. |
-| DB-08 | The restricted-function approach is approved. It is not ready to implement. Q-028 is unresolved. |
+| DB-08 | Approved as Option C, with Q-029. The backend verifies a signed upload token, then calls the restricted function. Each purpose allows at most three photographs. No new table or column. The count trigger and function are not migrated yet. |
 | DB-09 | Approved. Six roles only. Grants and RLS in the same migration as the object. No event triggers. |
 | DB-10 | Approved. `Subscription.status` stays `varchar(40)`. Check constraint for the five internal statuses. Apply before owner registration. Unknown Stripe statuses map to `incomplete` in TypeScript. |
 | Q-027 | Approved. No active membership means no sign-in, with the message recorded in AUTH-004. History is kept. Another active business can still be selected. Invitation acceptance does not need that sign-in. |
+| Q-028 | Approved as Option C. Signed token, 600 seconds, purpose `PUBLIC_REPORT_PHOTO`. Secret is `UPLOAD_TOKEN_SIGNING_KEY`. Not stored. |
 
 ## Schema change register
 
@@ -48,14 +49,14 @@ The business tables were empty when last inspected. Every uniqueness or check mi
 | New constraint | `QRReplacement.newQRLabelId` belongs to the same site | Approved. M5. Custom SQL composite foreign key. Version 10 already requires it. The old-label foreign key already uses `(oldQRLabelId, siteId)`. |
 | New constraint | One open attendance, attendance immutability, one active inspection template, one conversation initiator, and the other section 27.5 checks | Approved. Split across later increments. Predicates come from Version 10, not from this plan. |
 | Function | `submit_public_report` | No body change. Optional comment in M5. |
-| Function | Public upload authorisation | Not ready. Q-028. |
+| Function | Public upload authorisation | Approved. Called only after the signed token is valid. Not written yet. |
 | Function | Expired-token cleanup, granted only to `app_worker` | Approved with DB-01 so the worker does not receive table-wide `DELETE`. |
 | Permissions | AccountToken grants; re-apply them from the provision script as an exception | Approved. M1, and the script change in the same implementation. Do not edit the script in this documentation task. |
 | Application only | Registration transactions, invitation reactivation, Q-027 sign-in refusal, Stripe status mapping, QR confirmation order | Approved. No migration for DB-04. |
 | Not approved | Dropping `labelNumber`, `locationDescription`, or `installedAt` | See DB-03. Do not migrate. |
-| Not approved | Partial unique index of one `PENDING` replacement per site | Identified for concurrency. Not part of M5 until you approve it. |
-| Not approved | Partial unique index of one live public-report attachment | Option A of Q-028. Not part of any migration until you choose it. |
-| Not approved | Upload-token hash column | Option B of Q-028. |
+| Approved index, not migrated | One PENDING QR replacement per site | Q-031. Partial unique index on `QRReplacement (siteId)` where status is PENDING. |
+| Approved trigger, not migrated | At most three photographs per parent and purpose | Q-029. A unique index cannot express this count. |
+| Not approved | Upload-token hash column | Option B. Not used. The token is signed and not stored. |
 
 ## DB-03 — Logical QRLabel
 
@@ -89,24 +90,21 @@ These columns come from Version 10 section 6.1 and are still in `schema.prisma`.
 
 Two supervisors could start two replacements for one site. Each would insert a `PENDING` label and a `PENDING` replacement. Confirmation of both cannot create two `ACTIVE` labels, because of the partial index, but the second confirmation would fail mid-transaction and leave a generated label that must not become active.
 
-A partial unique index on `QRReplacement (siteId)` where `replacementStatus = 'PENDING'` would stop the second start. That index is not in M5. Say if you want it added before the QR migration is written.
+Q-031 approves that index. It is not in the applied migration. A later migration adds it and stops if any site already has two PENDING replacements. No rows are deleted to make it fit.
 
 ## DB-08 and Q-028
 
-The approved function would take the token hash and the new report id, check that the report was created from that active label inside the 600-second upload window, and return only the business id needed for one private blob path. It would not grant `SELECT` on reports or attachments. An expired authorisation would fail the time check. Finalisation would still check bytes, type, size, and the pixel ceiling.
+Option C is approved. The site QR token still only identifies the site. It does not authorise a photograph.
 
-That does not fully meet Q-020.
+After the report commits, the API signs a token with HMAC-SHA256. The signed claims are the report id, the business id copied from that report, the purpose `PUBLIC_REPORT_PHOTO`, and an expiry 600 seconds later. `UPLOAD_TOKEN_SIGNING_KEY` is the secret. It is not stored in PostgreSQL and is not sent to the browser. The browser receives only the signed token.
 
-The site token is printed in public. It identifies the site. It does not identify the person who submitted a report. The report id is a UUID returned to the browser that created the report. Anyone who learns that id, and who can see the QR, can present both during the window. Creation time limits the window. It does not prove the caller created the report.
+The API checks the signature, purpose, and expiry before it calls the restricted function. The function confirms that the report exists and that its business id equals the signed claim. A caller-supplied business id cannot replace the report's business. `app_public_report` still receives no general `SELECT`.
 
-`Attachment` is indexed on `(businessId, entityType, entityId)` and that index is not unique. Two concurrent authorisations can insert two rows for one public report. The approved limit is one photograph.
+Each selected photograph gets its own pending attachment and its own signed token. The SAS is limited to that attachment's blob path. Its expiry is the earlier of the signed expiry and `UPLOAD_AUTHORISATION_SECONDS`.
 
-Options, neither implemented:
+Q-029 sets the maximum at three photographs for each purpose on a parent record. A unique index cannot express that maximum. The upload function locks the parent, counts non-deleted photographs of that purpose, and rejects a fourth. A trigger repeats that count so a direct insert cannot bypass the function. A retry reuses the same attachment while it is not AVAILABLE. An AVAILABLE attachment cannot be overwritten. Anonymous public photographs and a cleaner's completion photographs are counted separately. The same maximum applies to a fault, an inspection, and an inspection response. Inspection before-photos and after-photos share the inspection's three.
 
-- Option A. Keep the function. Add a partial unique index so one live attachment exists for a public report. Accept that the report id is a bearer value for 600 seconds. The index needs approval. It is not a new column.
-- Option B. Add a one-time upload-token hash. The function requires it as well as the report id. This is a new column and is not approved.
-
-DB-08 stays out of the migration sequence until you choose.
+No new table or column. The one-row anonymous index is withdrawn. The trigger is not in `20261206193000_account_token_and_integrity`. It waits for a separate request. If any parent already has more than three photographs of one purpose, that later migration stops and does not delete them.
 
 ## Migration sequence
 
@@ -173,7 +171,7 @@ Increment 1 then uses existing tables in one transaction: `User`, `Business`, ow
 - Grants: unchanged. The function grants stay as they are.
 - Tests: second active label for one site fails. Reusing a retired hash fails. Two sites cannot share a hash. Confirmation of a replacement leaves one active label. A cancelled generated label does not resolve a public report. Equipment uniqueness is unchanged. The public role still cannot select `QRLabel`.
 - Rollback: drop the new indexes and foreign key and recreate the old non-unique index. Do this only if no new rows rely on the unique token.
-- Not included: the one-pending-replacement index, and any column drop.
+- The one-pending-replacement index from Q-031 was not in the applied migration. It is a separate small migration. Column drops remain unapproved.
 
 Attendance immutability and the one-open-attendance index are a separate migration in the same increment, because they are Version 10 attendance rules rather than QR rules. Inspection-template and conversation-initiator indexes wait for those features. Each one starts with a conflict query.
 
@@ -187,18 +185,21 @@ Attendance immutability and the one-open-attendance index are a separate migrati
 - Tests: the cleanup job selects pending rows older than `PENDING_UPLOAD_SECONDS` and skips `AVAILABLE` rows.
 - Rollback: drop the index.
 
-### Held — public photograph function.
+### M7 — Photograph maximum and public upload function. Before photograph uploads are coded.
 
-- Decisions: DB-08, Q-028.
-- Stories: PUB-003.
-- Not sequenced until Q-028 is chosen.
-- If Option A is chosen, the partial unique attachment index is its own small migration, then the function.
-- If Option B is chosen, the new column needs a fresh approval and is not designed here.
+- Decisions: DB-08, Q-028, Q-029.
+- Stories: PUB-003, PUB-009, EQP-006, QLT-006, QLT-008, SEC-006.
+- Depends on: the applied attachment table. Not on a new column.
+- Custom SQL: a count trigger for three photographs per parent and purpose. A separate small migration adds the one-pending QR replacement index from Q-031.
+- Data check: any parent with more than three photographs of one purpose. If any exist, stop.
+- Function: `authorise_public_report_upload`, `SECURITY DEFINER`, fixed `search_path`. `EXECUTE` only for `app_public_report`. `PUBLIC` revoked. No table `SELECT` for that role. Staff photographs use the authenticated API and the same count.
+- Grants: re-run provisioning so the new function is not granted to `app_api` or `app_reporting`.
+- Tests: one, two, and three photographs succeed. The fourth fails. Two concurrent fourth inserts cannot both succeed. A replay does not change an AVAILABLE row. An expired token never reaches the function. Completion photographs do not consume the anonymous public count.
+- Rollback: drop the function and the trigger.
+- Not included: a stored token hash, message attachments, or a business-logo change.
 
-## What Increment 0 may start without a migration
-
-Application shells, separate pools, startup configuration checks, and health checks. Sign-in behaviour that depends on `deactivatedAt` waits for M4. Until that column exists, the only users are those created by later registration, so Increment 0 must not be treated as a finished login product for deactivated staff.
+`20261206193000_account_token_and_integrity` already applied the earlier schema changes, including AccountToken, `deactivatedAt`, the email and subscription checks, the QR indexes, and the attachment cleanup index. M1 through M6 in the sections above describe that applied work. Do not generate them again.
 
 ## Readiness
 
-The requirements are ready for an explicit request to implement M1, and only M1, as the first database change. They are not ready for DB-08. They are not an instruction to start that migration now.
+Text reports, registration, and account tokens do not need another migration. Public photographs need M7 before they are coded. This document does not authorise M7. Application code is not started by this update.

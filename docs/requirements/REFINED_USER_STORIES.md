@@ -4,7 +4,7 @@ Status: proposed backlog updated with product-owner decisions Q-001 through Q-02
 
 162 stories. AUTH-013, TEC-004, SEC-011, and PRV-001 through PRV-004 were added. Identifiers retired earlier are still not reused.
 
-Q-001 through Q-027 are resolved at the level recorded in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-028 remains open. It is the public-photograph authorisation binding, not a change to the one-photograph limit. A registered user still cannot exist without a business membership, and a user with no active membership cannot sign in.
+Q-001 through Q-031 are resolved at the level recorded in `OPEN_REQUIREMENTS_QUESTIONS.md`. A registered user still cannot exist without a business membership, and a user with no active membership cannot sign in. Photograph sets allow at most three photographs. The parent record is saved first, and each photograph then uses a signed upload token. Messages are text only for now.
 
 Staff roles are Business Owner, Supervisor, Receptionist, and Cleaner. Database logins are named separately. Tenant context means `app.business_id` inside `withBusinessContext()` unless a story says otherwise.
 
@@ -874,7 +874,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Assigned supervisor or owner
 - Priority: P1
 - Status: Foundation present
-- Description: The assigned supervisor starts a replacement. The current QRLabel stays ACTIVE. A new QRLabel is created as PENDING and linked by `newQRLabelId`. The supervisor prints that one code and replaces the physical copies. Those copies are not separate rows. Confirmation, in one transaction, retires the old QRLabel, activates the new one, sets the replacement to CONFIRMED, and fills `confirmedByUserId` and `confirmedAt`, then writes the audit event. The old row is retired before the new row is activated so the one-active index holds. Cancellation leaves the old QRLabel ACTIVE, marks the replacement CANCELLED, and keeps the generated QRLabel unused. Only PENDING, CONFIRMED, and CANCELLED are used. There is no IN_PROGRESS or PENDING_CONFIRMATION. Equipment labels do not use this workflow.
+- Description: The assigned supervisor starts a replacement. The current QRLabel stays ACTIVE. A new QRLabel is created as PENDING and linked by `newQRLabelId`. The supervisor prints that one code and replaces the physical copies. Those copies are not separate rows. Confirmation, in one transaction, retires the old QRLabel, activates the new one, sets the replacement to CONFIRMED, and fills `confirmedByUserId` and `confirmedAt`, then writes the audit event. The old row is retired before the new row is activated so the one-active index holds. Cancellation leaves the old QRLabel ACTIVE, marks the replacement CANCELLED, and keeps the generated QRLabel unused. A site can have only one PENDING replacement. Another cannot start until that one is cancelled or confirmed. Only PENDING, CONFIRMED, and CANCELLED are used. There is no IN_PROGRESS or PENDING_CONFIRMATION. Equipment labels do not use this workflow.
 - Source: Approved Q-004; V10 §6.2, preserved
 - Entities: QRLabel, QRReplacement, AuditEvent
 - Components: API, PWA
@@ -1119,16 +1119,16 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Classification: User-facing
 - Actor: Public reporter
 - Priority: P1
-- Status: Blocked
-- Description: The person submits one form. The PWA prepares the photograph first (SEC-011). The backend resolves the site QR token, creates the report, then authorises one upload for that new report id. The maximum is `PUBLIC_REPORT_MAX_ATTACHMENTS` (1) and `ATTACHMENT_MAX_BYTES` (5242880). A failed upload keeps the report and allows a retry without a second report. The client cannot send a business id, site id, or storage path. The site QR token by itself cannot authorise an upload onto a report. Poor networks retry the same authorised upload. The exact binding between the creator and that upload is Q-028 and is not settled.
-- Source: Approved Q-020, Q-023; V10 §27.2
+- Status: Not started
+- Description: The person submits one form. The PWA prepares the photograph first (SEC-011). The backend resolves the site QR token and creates the report. It then signs an upload token for that report id, the report's business id, the purpose `PUBLIC_REPORT_PHOTO`, and a 600-second expiry. The token is not stored. The signing secret stays on the server. The backend checks the signature, purpose, and expiry before it calls the restricted function. The person may attach one, two, or three photographs. The maximum is `PHOTO_MAX_ATTACHMENTS` (3), and each file must be within `ATTACHMENT_MAX_BYTES` (5242880). Each photograph has its own signed token and its own SAS, which expires no later than that token. A failed upload keeps the report and retries that same attachment. A fourth anonymous photograph is rejected. An AVAILABLE attachment cannot be overwritten. The client cannot send a business id, site id, or storage path. The site QR token by itself cannot authorise an upload.
+- Source: Approved Q-020, Q-023, Q-028; V10 §27.2
 - Entities: PublicReport, Attachment
 - Components: Public API, PWA, blob storage, worker
 - Database role: app_public_report, app_worker
-- Tenant context: A later restricted function checks the new report and its QR identity. The public role still cannot select business or site rows.
-- Dependencies: PUB-002, SEC-006, SEC-011
+- Tenant context: The restricted function checks the report created from the active site QR. The public role still cannot select business or site rows. The signed business id must match the report.
+- Dependencies: PUB-002, SEC-006, SEC-011, the photograph count check
 - Subscription: None
-- Questions: Q-028. Q-020, Q-023, and Q-025 are resolved. The open point is how the upload is bound to the person who created the report.
+- Questions: None. Q-028 is resolved.
 
 ### PUB-004 — The system resolves one site from a shared QR token
 
@@ -1136,7 +1136,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P1
 - Status: Foundation present
-- Description: submit_public_report already requires exactly one ACTIVE QRLabel for the token hash, takes the business from that label's site, and rejects every other status. That matches one logical identity per token. No change to the function body is required for the corrected QRLabel model. PENDING and RETIRED tokens stay unusable. The caller still cannot pass a business id. The comment on the function may be updated when the unique indexes are added, so a later reader does not treat the count as a physical-copy rule.
+- Description: submit_public_report already requires exactly one ACTIVE QRLabel for the token hash, takes the business from that label's site, and rejects every other status. That matches one logical identity per token. No change to the function body is required. PENDING and RETIRED tokens stay unusable. The caller still cannot pass a business id. The applied migration updated the function comment to say this.
 - Source: Approved Q-004; prisma/rls/submit-public-report.sql
 - Entities: QRLabel, Site, PublicReport
 - Components: Database function
@@ -1216,8 +1216,8 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Assigned cleaner
 - Priority: P1
 - Status: Foundation present
-- Description: The cleaner can move work to IN_PROGRESS and add completion notes or a photo. They do not dismiss the report.
-- Source: Proposal V7 §6
+- Description: The cleaner can move work to IN_PROGRESS and add completion notes. Photographs are optional. The report row is saved first. Each photograph is then uploaded with its own signed token, and `uploadedByUserId` is the cleaner. One, two, or three photographs are allowed, and a fourth is rejected. These do not count toward the anonymous public photographs. The cleaner does not dismiss the report.
+- Source: Proposal V7 §6; Approved Q-028
 - Entities: PublicReport, Attachment, AuditEvent
 - Components: API, PWA
 - Database role: app_api
@@ -1314,7 +1314,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Cleaner
 - Priority: P1
 - Status: Foundation present
-- Description: A signed-in cleaner creates an EquipmentFault as PENDING without scanning a site QR. A photograph is optional. When present, it uses the same image types and per-file size as other photographs. Version 10 does not set how many fault photographs one report may have, so Release 1 does not invent a count.
+- Description: A signed-in cleaner creates an EquipmentFault as PENDING without scanning a site QR. The fault row is saved first. Photographs are optional. When present, each one uses a signed upload token, the same image types, and the same per-file size. One, two, or three photographs are allowed, and a fourth is rejected.
 - Source: Proposal V7 §4
 - Entities: EquipmentFault, Attachment
 - Components: API, PWA
@@ -1540,17 +1540,17 @@ Implementation status: **Foundation present** means the Prisma model and table e
 
 - Classification: User-facing
 - Actor: Conversation participant
-- Priority: P1
-- Status: Not started
-- Description: The file uses the private attachment pipeline and is visible only to conversation participants. Photograph workflows use JPEG, PNG, and WebP. Version 10 does not say a message attachment must be a photograph, and it does not set a count. A non-image message file remains an open product decision and is not added here.
-- Source: V10 §27.2
+- Priority: P3
+- Status: Deferred
+- Description: Messages are text only for now. A participant cannot attach a photograph or any other file. The private file pipeline is not used for messages until a later decision.
+- Source: Approved Q-030; V10 §27.2
 - Entities: Message, Attachment
 - Components: API, blob storage, worker
 - Database role: app_api, app_worker
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: MSG-004, SEC-006
+- Dependencies: MSG-004
 - Subscription: None
-- Questions: None
+- Questions: None. Q-030 is resolved. Message attachments are deferred.
 
 ### MSG-006 — A user views conversations and history
 
@@ -1752,7 +1752,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Assigned supervisor
 - Priority: P1
 - Status: Not started
-- Description: Photographs attach to the inspection or item through the private file pipeline, after the PWA prepares them. The same types and per-file size apply. Version 10 allows before-photos and after-photos and does not set a count per item.
+- Description: The inspection record is saved first. Photographs are optional and are then uploaded with a signed token for that inspection. One, two, or three photographs are allowed on that inspection, and a fourth is rejected. The same image types and per-file size apply. Before-photos and after-photos share this maximum rather than each having a separate count of three.
 - Source: V10 §27.2; Proposal V7 §5
 - Entities: Inspection, Attachment
 - Components: API, blob storage, worker
@@ -1784,7 +1784,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Assigned cleaner
 - Priority: P1
 - Status: Foundation present
-- Description: The cleaner adds a new InspectionResponse. A later review that needs more work creates another response. Earlier responses stay.
+- Description: The cleaner adds a new InspectionResponse. The response row is saved first. Photographs are optional and are then uploaded with a signed token for that response. One, two, or three photographs are allowed, and a fourth is rejected. A later review that needs more work creates another response. Earlier responses stay.
 - Source: V10 §26; Proposal V7 §5
 - Entities: InspectionResponse, Attachment
 - Components: API, PWA
@@ -2272,8 +2272,8 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P1
 - Status: Not started
-- Description: Metadata is an Attachment row. Bytes go to a private Azure Blob container. The browser receives a short-lived upload authorisation for one parent and cannot choose the business, the path, or the container. An upload authorisation lasts `UPLOAD_AUTHORISATION_SECONDS` (600) and cannot be reused after that. A download authorisation lasts `DOWNLOAD_AUTHORISATION_SECONDS` (300). The backend checks the file bytes, not the browser's extension or MIME type, against JPEG, PNG, and WebP, and against `ATTACHMENT_MAX_BYTES`. Those three formats are TypeScript constants. Adding another format is a reviewed security change. The object stays unavailable until finalisation passes. The stored object is the client-prepared photograph, not the untouched camera file. Version 10 still requires a WebP thumbnail after validation. Client-side preparation does not remove that thumbnail. The worker does not recompress the stored original as a routine step. It validates, rejects a decoded image above `IMAGE_MAX_DECODED_PIXELS` (24000000), writes `thumbnail.webp`, and marks the attachment AVAILABLE only then. Direct calls cannot skip these checks. Public uploads use the narrower PUB-003 path. Production storage access uses managed identity. Local Azurite may use a development account key that production configuration rejects.
-- Source: Approved Q-020, Q-023, Q-025, Q-026; V10 §27.2
+- Description: Metadata is an Attachment row. Bytes go to a private Azure Blob container. The browser receives a short-lived upload authorisation for one parent and cannot choose the business, the path, or the container. An upload authorisation lasts `UPLOAD_AUTHORISATION_SECONDS` (600) and cannot be reused after that. A download authorisation lasts `DOWNLOAD_AUTHORISATION_SECONDS` (300). The backend checks the file bytes, not the browser's extension or MIME type, against JPEG, PNG, and WebP, and against `ATTACHMENT_MAX_BYTES`. Those three formats are TypeScript constants. Adding another format is a reviewed security change. The object stays unavailable until finalisation passes. The stored object is the client-prepared photograph, not the untouched camera file. Version 10 still requires a WebP thumbnail after validation. Client-side preparation does not remove that thumbnail. The worker does not recompress the stored original as a routine step. It validates, rejects a decoded image above `IMAGE_MAX_DECODED_PIXELS` (24000000), writes `thumbnail.webp`, and marks the attachment AVAILABLE only then. Direct calls cannot skip these checks. A public photograph also requires the signed upload token from Q-028 before the restricted function runs. The SAS for that attachment expires no later than the token. Public uploads use the narrower PUB-003 path. Production storage access uses managed identity. Local Azurite may use a development account key that production configuration rejects.
+- Source: Approved Q-020, Q-023, Q-025, Q-026, Q-028; V10 §27.2
 - Entities: Attachment, OutboxEvent
 - Components: API, worker, blob storage, PWA
 - Database role: app_api, app_worker, and the restricted public path for PUB-003
@@ -2412,7 +2412,7 @@ These stories are launch requirements. They are not ordinary data-entry screens.
 - Tenant context: Disposal must not delete a global User who still belongs to another business, and must not cascade operational history.
 - Dependencies: PRV-001
 - Subscription: None
-- Questions: The periods themselves are outstanding for the product owner and a legal reviewer.
+- Questions: None for the current build. The owner postponed this policy on 6 December 2026. It remains required before production, and the periods still need a legal review when that work starts.
 
 ### PRV-004 — Handle a privacy request through an authorised operator
 
@@ -2632,7 +2632,7 @@ These stories are launch requirements. They are not ordinary data-entry screens.
 - Actor: System
 - Priority: P0
 - Status: Not started
-- Description: The API and the worker load one server configuration and refuse to start when a required value is missing, not a number, out of range, or unsafe for that environment. `APP_ENV=development` accepts only a Stripe test key. `APP_ENV=production` accepts only a Stripe live key and a different set of price ids from the sandbox. Token lifetimes are positive whole seconds. Attachment limits are positive whole bytes and a public-report count of 1. Image formats are not environment variables. The PWA receives no secret and no database URL. `@cleaning-platform/billing` already checks that a Stripe secret and price ids are present. It does not yet reject a test key in production or a live key in development. Do not add a second parser for the same variables, and do not add a new package while the API shell can own this check and call the billing reader for the Stripe subset. User preferences stay in PostgreSQL. Retention policy stays in controlled documents until SEC-010 is scheduled.
+- Description: The API and the worker load one server configuration and refuse to start when a required value is missing, not a number, out of range, or unsafe for that environment. `APP_ENV=development` accepts only a Stripe test key. `APP_ENV=production` accepts only a Stripe live key and a different set of price ids from the sandbox. Token lifetimes are positive whole seconds. Attachment limits are positive whole bytes and `PHOTO_MAX_ATTACHMENTS` from 1 to 3. The approved value is 3. Image formats are not environment variables. `UPLOAD_TOKEN_SIGNING_KEY` is required before public photograph upload and is never sent to the PWA. The PWA receives no secret and no database URL. `@cleaning-platform/billing` already checks that a Stripe secret and price ids are present. It does not yet reject a test key in production or a live key in development. Do not add a second parser for the same variables, and do not add a new package while the API shell can own this check and call the billing reader for the Stripe subset. User preferences stay in PostgreSQL. Retention policy stays in controlled documents until SEC-010 is scheduled.
 - Source: Approved Q-021, Q-022, Q-023; V10 §27
 - Entities: None
 - Components: API, worker
