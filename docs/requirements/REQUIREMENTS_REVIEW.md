@@ -17,7 +17,7 @@ Do not generate these migrations until they are separately approved.
 | Change | Why |
 | --- | --- |
 | `AccountToken` | Email verification and password reset. Columns: `userId`, `purpose` (`EMAIL_VERIFICATION` or `PASSWORD_RESET`), `tokenHash` unique, `expiresAt`, `usedAt`, `createdAt`. Store the hash only. |
-| `UserRole.deactivatedAt` | One role can be inactive while another role for the same person stays active. The unique key `(userId, businessId, role)` stays. Reactivation clears `deactivatedAt` instead of inserting a second row. |
+| `UserRole.deactivatedAt` | Nullable timestamp on `UserRole`. The owner sets it to deactivate one existing role and clears it to activate that same role again. No invitation is sent for that change. A role the person has never held is still created only by accepting an invitation. The unique key `(userId, businessId, role)` stays, so reactivation does not insert a second row. |
 | Shared site QR rule | Active `QRLabel` rows for one site share one `tokenHash`. That hash maps to one site only. `tokenHash` stays non-unique. `EquipmentQRLabel.tokenHash` stays unique. |
 | Optional check on `Subscription.status` | Allowed values are `incomplete`, `active`, `past_due`, `canceled`, and `unpaid`. |
 

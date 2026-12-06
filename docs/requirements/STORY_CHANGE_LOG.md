@@ -174,6 +174,7 @@ Q-001 through Q-020 were approved on 5 December 2026. The historical rows above 
 | AUTH-011 | Deferred. A business owner cannot suspend a global account, and Release 1 has no other actor for that action. | Deferred |
 | BUS-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-016 | Onboarding transaction includes an incomplete subscription. Stripe stays outside the transaction. Unknown Stripe statuses are not active. | Release 1 |
 | EMP-008, EMP-010 | Moved from deferred to Release 1. Role replacement and additional-role invitation. Reactivation reuses the UserRole row. | Release 1 |
+| EMP-010, corrected 6 December 2026 | The owner clears `UserRole.deactivatedAt` directly. An invitation is not sent again for a role the person already holds. Invitations remain only for a new role. | Release 1 |
 | EMP-009 | Deactivates one role only. Requires a later UserRole status column. | Release 1 |
 | BUS-006, PUB-012, ATT-011, RPT-010, ADM-001 to ADM-007, ADM-010, SEC-007 to SEC-010 | Remain deferred. The decisions confirm that outcome. | Deferred or Release 2 for exports |
 | SITE-010, SITE-011, PUB-004 | Active physical copies share one site token. The current one-row token check must change. | Release 1 |

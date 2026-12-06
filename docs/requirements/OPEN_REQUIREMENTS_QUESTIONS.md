@@ -52,7 +52,7 @@ Status: Q-001 through Q-020 are resolved. Q-021 through Q-024 are not. Resolved 
 
 ### Q-007 — Employee role changes and reactivation
 
-- Approved: modified Option A. The owner chooses replace or add. Both paths use a new invitation and the same user. The old `UserRole` row is not overwritten. Reactivation accepts an invitation and clears the inactive state on the existing row.
+- Approved: modified Option A, corrected on 6 December 2026. A new role still uses an invitation. The owner chooses replace or add, and both paths invite only a role the person does not already hold. The old `UserRole` row is not overwritten. Once that row exists, the owner deactivates it by setting `UserRole.deactivatedAt` and activates it again by clearing that column. Reactivation does not send another invitation.
 - Stories: EMP-008, EMP-009, EMP-010, EMP-004.
 - Release: Release 1. These two stories are no longer deferred.
 - Implementation still required: the inactive-state column and the invitation branches.

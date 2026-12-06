@@ -632,7 +632,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Invitee
 - Priority: P1
 - Status: Foundation present
-- Description: A new person sets a password. An existing person signs in with the matching verified email. Acceptance creates or reactivates the matching UserRole and profile in one transaction. It does not insert a second row for the same user, business, and role.
+- Description: A new person sets a password. An existing person signs in with the matching verified email. Acceptance creates the UserRole and profile for a role that person does not already hold in that business. It does not turn a deactivated role back on. That is EMP-010. It does not insert a second row for the same user, business, and role.
 - Source: Approved Q-005, Q-007; V10 §16.1
 - Entities: Invitation, User, UserRole, SupervisorProfile, ReceptionistProfile, CleanerProfile, AuditEvent
 - Components: API, PWA
@@ -696,7 +696,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Business owner
 - Priority: P1
 - Status: Not started
-- Description: The owner either deactivates the current role and invites the replacement, or leaves the current role active and invites an additional role. The existing User is reused. The current role row is not overwritten.
+- Description: An invitation is only for a role this person does not already hold in the business. The owner either deactivates the current role and invites a different role, or leaves the current role active and invites an additional role. The existing User is reused. The current role row is not overwritten. Turning an existing role back on does not use an invitation.
 - Source: Approved Q-007
 - Entities: UserRole, Invitation, AuditEvent
 - Components: API, PWA
@@ -712,7 +712,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Business owner
 - Priority: P1
 - Status: Not started
-- Description: The owner deactivates one UserRole of another person in this business. Other roles in this business and memberships in other businesses stay as they are. The global account is not suspended. The role loses permission on the next request. The owner role cannot be deactivated here.
+- Description: The owner deactivates one UserRole of another person in this business by setting UserRole.deactivatedAt. The row stays. Other roles in this business and memberships in other businesses stay as they are. The global account is not suspended. The role loses permission on the next request. The owner role cannot be deactivated here. Turning it back on is EMP-010 and does not send an invitation.
 - Source: Approved Q-006, Q-007
 - Entities: UserRole, AuditEvent
 - Components: API, PWA
@@ -722,19 +722,19 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Subscription: None
 - Questions: None. Q-006 is resolved.
 
-### EMP-010 — A business owner reactivates a role by invitation
+### EMP-010 — A business owner reactivates an existing role
 
 - Classification: User-facing
 - Actor: Business owner
 - Priority: P1
 - Status: Not started
-- Description: A deactivated role is restored only when the same person accepts a new invitation for that role. The existing UserRole row is activated again. A duplicate row is not created.
-- Source: Approved Q-007
-- Entities: UserRole, Invitation, AuditEvent
+- Description: The owner clears UserRole.deactivatedAt for a role that person already holds in this business. No invitation is sent. The same row becomes active again and a duplicate row is not created. A role the person has never held still requires an invitation through EMP-008.
+- Source: Approved Q-007, corrected by the product owner on 6 December 2026
+- Entities: UserRole, AuditEvent
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: EMP-009, EMP-004
+- Dependencies: EMP-009
 - Subscription: None
 - Questions: None. Q-007 is resolved.
 

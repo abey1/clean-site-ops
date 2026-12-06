@@ -37,7 +37,7 @@ The verified owner submits business details. One transaction creates the busines
 
 Stories: EMP-001 through EMP-007, EMP-009, SITE-001 through SITE-007, SCH-001, SCH-002, SCH-006, SCH-010, SCH-012, BUS-005.
 
-Invitations, one-role deactivation, sites, shifts, and assignments. Role replacement and reactivation (EMP-008, EMP-010) follow as soon as deactivation works. QR printing is not in this phase.
+Invitations are for a role the person does not already hold. Deactivation and reactivation of an existing role are owner actions on `UserRole.deactivatedAt` (EMP-009 and EMP-010) and do not send another invitation. QR printing is not in this phase.
 
 ### Phase 3 — Shared site QR, attendance, and public reports
 
@@ -69,7 +69,7 @@ Dashboards read operational rows. Closing a business is deactivation plus a retr
 | --- | --- | --- | --- |
 | 0. Account | Register, verify email, sign in, log out, reset a forgotten password | TEC-002, TEC-003, AUTH-001, AUTH-002, AUTH-003, AUTH-004, AUTH-005, AUTH-006, AUTH-007, AUTH-008, AUTH-009, AUTH-012, AUTH-013 | Approve the `AccountToken` migration. Answer Q-022. |
 | 1. Open a business | See plans, create the business, pay or resume checkout, reach only billing until the webhook sets `active` | SUB-001, BUS-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-014, SUB-016, SEC-001 | Q-021 for live prices. Test prices are enough to build it. |
-| 2. Invite a cleaner | Owner invites, the person accepts, the owner can deactivate that one role | EMP-003, EMP-004, EMP-005, EMP-006, EMP-009 | Approve `UserRole.deactivatedAt`. |
+| 2. Invite a cleaner | Owner invites a new cleaner role, the person accepts, and the owner can deactivate or activate that existing role without another invitation | EMP-003, EMP-004, EMP-005, EMP-006, EMP-009, EMP-010 | Approve `UserRole.deactivatedAt`. |
 | 3. Site and shift | Create a site, a weekly shift, and a cleaner assignment | SITE-001, SCH-001, SCH-002, SITE-006 | Increment 2 |
 | 4. Attendance and a text public report | Check in and out. A visitor submits a report with no photo | SITE-010, PUB-004 change, ATT-001, ATT-002, PUB-002, PUB-005 | Shared-token function change |
 | 5. Supplies through reception | Cleaner requests, supervisor approves, receptionist sees only approved rows | SUP-001, SUP-005, SUP-006, SUP-012 | Increment 3 |
@@ -84,7 +84,7 @@ Negative tests belong in every tenant slice: a cleaner cannot approve a supply r
 - Password reset is in the same authentication phase, not a later release.
 - The business transaction writes `Subscription` with status `incomplete`.
 - Stripe customer and Checkout happen after that commit and are retried without new rows.
-- EMP-008 and EMP-010 are Release 1 and depend on EMP-009.
+- EMP-008 is the invitation for a new role. EMP-010 is the owner clearing `UserRole.deactivatedAt` on a role the person already holds, with no new invitation. Both depend on EMP-009.
 - SITE-010 no longer waits on a product decision. It waits on the function and constraint change.
 - PUB-003 is after the report exists, with a scoped upload and a retry.
 - SUB-014 is required for login selection and for every operational route.
