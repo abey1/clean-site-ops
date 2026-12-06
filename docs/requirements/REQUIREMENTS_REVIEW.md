@@ -4,11 +4,11 @@ Status: product-owner decisions Q-001 through Q-024 are applied to the backlog. 
 
 ## Decisions applied on 6 December 2026
 
-Q-001 through Q-026 are resolved at the level in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-027, access when every role is inactive, remains open. Owner registration now commits the User and the business membership together. That correction is in Q-001.
+Q-001 through Q-027 are resolved at the level in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-028, how a public photograph is bound to the report just created, remains open. Owner registration commits the User and the business membership together. A user with no active membership cannot sign in. Restoring a deactivated role requires a new invitation.
 
-The backlog is 162 stories. 145 are Release 1. 17 are deferred. 95 have the database table they need and no application behaviour. 50 are not started. None are blocked. Priorities are P0 24, P1 113, P2 8, and P3 17.
+The backlog is 162 stories. 145 are Release 1. 17 are deferred. 95 have the database table they need and no application behaviour. 49 are not started. 1 is blocked: PUB-003 on Q-028. Priorities are P0 24, P1 113, P2 8, and P3 17.
 
-95 + 50 + 17 = 162. 145 + 17 = 162. 24 + 113 + 8 + 17 = 162. SEC-011 and SYS-006 moved from blocked to not started after Q-025 and Q-026.
+95 + 49 + 1 + 17 = 162. 145 + 17 = 162. 24 + 113 + 8 + 17 = 162. SEC-011 and SYS-006 are not started. PUB-003 is blocked only on the upload-binding choice.
 
 ### Configuration recorded for later implementation
 
@@ -59,22 +59,22 @@ Release 1 now includes self-service password reset, email verification, one-role
 
 ### Required later schema changes
 
-Do not generate these migrations until they are separately approved.
+These changes are approved in `DATABASE_MIGRATION_REVIEW.md`. Do not generate the migrations until implementation is explicitly requested.
 
 | Change | Why |
 | --- | --- |
-| `AccountToken` | Email verification and password reset. Columns: `userId`, `purpose` (`EMAIL_VERIFICATION` or `PASSWORD_RESET`), `tokenHash` unique, `expiresAt`, `usedAt`, `revokedAt`, `createdAt`. Store the hash only. `expiresAt` is copied from the environment lifetime at insert. Partial unique index on `(userId, purpose)` where `usedAt` and `revokedAt` are both null, so only one live token exists. Index `expiresAt` for housekeeping. Consumption is one conditional update. Invitations stay on `Invitation`. |
-| `UserRole.deactivatedAt` | Nullable timestamp on `UserRole`. The owner sets it to deactivate one existing role and clears it to activate that same role again. No invitation is sent for that change. A role the person has never held is still created only by accepting an invitation. The unique key `(userId, businessId, role)` stays, so reactivation does not insert a second row. |
-| Shared site QR rule | Active `QRLabel` rows for one site share one `tokenHash`. That hash maps to one site only. `tokenHash` stays non-unique. `EquipmentQRLabel.tokenHash` stays unique. |
-| Optional check on `Subscription.status` | Allowed values are `incomplete`, `active`, `past_due`, `canceled`, and `unpaid`. |
+| `AccountToken` | Approved as DB-01. Email verification and password reset. Hash only. One live token per user and purpose. Consumption and the email or password change share one transaction. Invitations stay on `Invitation`. |
+| `UserRole.deactivatedAt` | Approved as DB-02. The owner sets it to deactivate another person's role in that business. Restoring it requires a new invitation. Acceptance clears the timestamp on the same row. |
+| Site QR identity | Approved as DB-03. One logical `QRLabel` per active site identity. `tokenHash` is unique. One ACTIVE row per site. Physical copies are not rows. Equipment tokens stay unique and are not replaced by this workflow. |
+| `Subscription.status` check | Approved as DB-10. The column stays `varchar(40)`. The check allows only `incomplete`, `active`, `past_due`, `canceled`, and `unpaid`. It is applied before owner registration. |
 
 Stripe status mapping: `active` stays active. `past_due`, `canceled`, and `unpaid` keep those names. `incomplete` and `incomplete_expired` become `incomplete`. Any other provider status, including `trialing` and `paused`, is stored as `incomplete` and is not operational access. The raw provider value is logged by the webhook handler and is not a new column. A Checkout success redirect does not change status.
 
 ### Required later database functions
 
-`submit_public_report` currently requires exactly one active `QRLabel` row for a token. That rejects a site with several physical copies. The function must accept many active rows when they share one token and one site, and reject a token that resolves to more than one site.
+`submit_public_report` already requires exactly one ACTIVE `QRLabel` for a token and ignores PENDING and RETIRED rows. That matches the corrected logical identity. The function body does not need a rewrite. A comment may be updated with the unique indexes so the count is not read as a physical-copy rule.
 
-Public photo upload needs a second restricted function. It accepts the new report id and the same token hash, checks that the report was created from that token, and returns only the business id needed for the blob path. `app_public_report` still has no general `SELECT` on `Business`, `Site`, or `PublicReport`. The QR token alone must not authorise an upload onto an older report.
+Public photo upload still needs a second restricted function. The approved shape is in DB-08. It is not ready to implement. Q-028 records why a public token plus a report id does not yet prove that the caller created that report, and why two concurrent uploads are not yet rejected by a unique index.
 
 No seventh PostgreSQL role is added. `app.user_id` and `app.role` stay unused. Staff checks, site checks, participant checks, and subscription checks stay in the API.
 
@@ -170,7 +170,7 @@ Several candidate stories are still the right work, but only after the product o
 
 ## Conflicting requirements
 
-1. Site QR identity. Data Dictionary section 2 says every physical copy for a site carries the same QR identity. Section 27.6 and Proposal Version 7 section 7 say that sharing rule is not settled. The schema indexes `QRLabel.tokenHash` and does not make it unique. `EquipmentQRLabel.tokenHash` is unique.
+1. Site QR identity. Data Dictionary section 6.1 describes one row per physical copy, while section 6.1 also says copies may share one identity and that `tokenHash` is unique per identity. The 6 December correction makes one `QRLabel` row the logical identity. Printed copies are not rows. The schema still only indexes `tokenHash`. `EquipmentQRLabel.tokenHash` is already unique. The amendment is in `DATABASE_MIGRATION_REVIEW.md`.
 
 2. QR replacement states. Section 13 still lists `IN_PROGRESS`, `PENDING_CONFIRMATION`, and `COMPLETED`. Section 26 removes those states. The schema follows section 26: `PENDING`, `CONFIRMED`, `CANCELLED`.
 
@@ -292,4 +292,4 @@ The proposed backlog contains the 63 retained stories, the 65 modified stories, 
 
 The 8 new stories are TEC-001, TEC-002, TEC-003, EQP-012, SUP-012, MSG-013, MSG-014, and NTF-009. They are included because Version 10 or the repository architecture already requires them and the candidate list missed them. They still need inclusion confirmed.
 
-The twenty original questions were open when this section was written. Q-001 through Q-026 are now resolved in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-027 remains.
+The twenty original questions were open when this section was written. Q-001 through Q-027 are now resolved in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-028 remains. The Version 10 amendments for the logical QRLabel are in `DATABASE_MIGRATION_REVIEW.md` and do not replace the source dictionary.

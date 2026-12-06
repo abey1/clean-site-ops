@@ -1,13 +1,13 @@
 # Requirements questions
 
-Status: Q-001 through Q-026 are resolved at the level stated below. Q-027 is open. Resolved items are recorded so the decision is not lost. They are not open.
+Status: Q-001 through Q-027 are resolved at the level stated below. Q-028 is open. Resolved items are recorded so the decision is not lost. They are not open.
 
 ## Resolved decisions
 
 ### Q-001 — Business creation relative to Stripe Checkout
 
 - Approved: Option A, corrected on 6 December 2026. A completed registration does not leave a User without a business membership.
-- Refinement: the owner transaction creates User, Business, owner UserRole, BusinessOwnerProfile, and an incomplete Subscription together. Email verification follows that commit. Checkout stays outside it. A rollback leaves no User. An employee joins only by invitation, creating the User and role together when the account is new, or reusing the User when it already exists. Public reporters are not users. Keep the User and business if checkout is abandoned, and do not create a second set of rows. The success page does not activate the subscription. Deactivating every role later does not delete the User. What that person can do while every role is inactive is Q-027.
+- Refinement: the owner transaction creates User, Business, owner UserRole, BusinessOwnerProfile, and an incomplete Subscription together. Email verification follows that commit. Checkout stays outside it. A rollback leaves no User. An employee joins only by invitation, creating the User and role together when the account is new, or reusing the User when it already exists. Public reporters are not users. Keep the User and business if checkout is abandoned, and do not create a second set of rows. The success page does not activate the subscription. Deactivating every role later does not delete the User. That person cannot sign in. The message is Q-027.
 - Stories: AUTH-001, AUTH-002, BUS-001, BUS-003, SUB-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-013, SUB-016.
 - Release: Release 1.
 - Implementation still required: application flow and idempotent webhooks. The tables already exist.
@@ -31,10 +31,10 @@ Status: Q-001 through Q-026 are resolved at the level stated below. Q-027 is ope
 
 ### Q-004 — Physical copies of site QR codes
 
-- Approved: Option A. Active physical copies of one site share one token. Replacement creates one new shared identity. The old identity stays active until the supervisor confirms that every registered copy has been replaced. Confirmation is atomic. Equipment QR identities stay one permanent token per equipment item.
+- Approved: Option A, corrected on 6 December 2026. A QRLabel is the logical identity for the whole site. Printed copies at the entrance, kitchen, and reception are the same record and are not tracked separately. A site has at most one ACTIVE QRLabel. `tokenHash` is globally unique, and a retired hash is not reused. Replacement still follows Version 10 section 6.2: PENDING, then CONFIRMED or CANCELLED, in the transaction described in `DATABASE_MIGRATION_REVIEW.md`. Equipment QR identities stay one permanent token per equipment item and do not use that workflow.
 - Stories: SITE-010, SITE-011, ATT-001, PUB-001, PUB-004, QLT-003.
 - Release: Release 1.
-- Implementation still required: a constraint that one active token maps to one site, and a change to `submit_public_report`, which today rejects more than one matching label row.
+- Implementation still required: a unique `tokenHash` and a partial unique index of one ACTIVE QRLabel per site. `submit_public_report` already requires one ACTIVE row and does not need a new body for this correction. `labelNumber` and `locationDescription` are not dropped in that migration.
 
 ### Q-005 — Multiple businesses and multiple roles
 
@@ -52,7 +52,7 @@ Status: Q-001 through Q-026 are resolved at the level stated below. Q-027 is ope
 
 ### Q-007 — Employee role changes and reactivation
 
-- Approved: modified Option A, corrected on 6 December 2026. A new role still uses an invitation. The owner chooses replace or add, and both paths invite only a role the person does not already hold. The old `UserRole` row is not overwritten. Once that row exists, the owner deactivates it by setting `UserRole.deactivatedAt` and activates it again by clearing that column. Reactivation does not send another invitation.
+- Approved: modified Option A, corrected again on 6 December 2026. A new role uses an invitation. The owner may leave the current role active and invite an additional role, or deactivate the current role before inviting a different one. The old row is not overwritten. Restoring a deactivated role also requires a new invitation. Acceptance clears `deactivatedAt` on the existing row and does not insert a duplicate. The earlier note that the owner clears the timestamp directly is withdrawn.
 - Stories: EMP-008, EMP-009, EMP-010, EMP-004.
 - Release: Release 1. These two stories are no longer deferred.
 - Implementation still required: the inactive-state column and the invitation branches.
@@ -150,7 +150,7 @@ Status: Q-001 through Q-026 are resolved at the level stated below. Q-027 is ope
 - Stories: PUB-003, SEC-006, PUB-002, PUB-004.
 - Release: Release 1.
 - Implementation still required: the second restricted function, short-lived blob authorisation, type and size checks, and orphan cleanup. `app_public_report` does not gain general reads.
-- Remaining dependency: none. The processing numbers are approved under Q-025.
+- Remaining dependency: Q-028 for how a photograph upload is bound to the report that was just created. The one-photograph limit itself is decided.
 
 ### Q-021 — What are the Stripe prices?
 
@@ -170,7 +170,7 @@ Status: Q-001 through Q-026 are resolved at the level stated below. Q-027 is ope
 - Stories: AUTH-002, AUTH-003, AUTH-007, AUTH-008, AUTH-013.
 - Release: Release 1.
 - Implementation still required: the AccountToken migration, which is specified and not created.
-- Remaining dependency: explicit approval of DB-01 before verification or password reset is coded. Application shells do not wait for that migration.
+- Remaining dependency: none for the lifetimes. DB-01 is approved and is the first migration when implementation is explicitly requested. Application shells do not wait for that migration.
 
 ### Q-023 — What attachment limits apply?
 
@@ -211,11 +211,19 @@ Status: Q-001 through Q-026 are resolved at the level stated below. Q-027 is ope
 - Release: Release 1.
 - Remaining dependency: none.
 
-## Open questions
-
 ### Q-027 — What may a user do when every business role is inactive?
 
-- Stories: AUTH-004, AUTH-012, EMP-009.
-- Uncertainty: registration must not create a User with no membership. Deactivation later must not delete that User. The product has not said whether a person with only inactive roles can sign in, and if so what they can see.
-- Options: reject sign-in with a message to contact an owner, or allow sign-in only to a screen that says no business is active. Password reset for an existing account is already approved either way.
-- Do not decide this in code. It does not block owner registration.
+- Approved on 6 December 2026. After the password check succeeds, sign-in stops when the user has no UserRole with `deactivatedAt` null. The screen says: "You currently have no active business membership. Please contact a business administrator to receive an employee invitation before accessing the platform." The User row is kept. An active role in another business can still be selected. Invitation acceptance does not require this sign-in. Subscription rules and the owner billing exception are unchanged.
+- Stories: AUTH-004, AUTH-012, EMP-009, EMP-004.
+- Release: Release 1.
+- Remaining dependency: none.
+
+## Open questions
+
+### Q-028 — How is a public photograph bound to the report its creator just submitted?
+
+- Stories: PUB-003, DB-08.
+- Why this is open: DB-08 is approved as a restricted function with no new table. Q-020 says the site QR token identifies the site and does not by itself permit a change to a particular report. The function can require the token hash, the report id, and a creation time inside the 600-second upload window. The token is printed in public. The report id is a UUID returned to the browser that created the report. Anyone who later learns that id, and who has the public QR, can present both during the window. The current `Attachment` index on `(businessId, entityType, entityId)` is not unique, so two concurrent calls can insert two photographs.
+- Option A, no new column: treat the report id as a bearer value for 600 seconds, and add a partial unique index so one live attachment exists for a public report. The residual risk is that possession of the report id is the permission. This index was not in the original DB-08 column list. It needs approval before it is migrated.
+- Option B, new column: store a one-time upload-token hash on the new report or its attachment, and require that secret as well as the report id. This closes the bearer-id gap. It is a schema change and is not approved.
+- Do not implement DB-08 until one option is approved. Do not treat this question as resolved by the DB-08 approval.

@@ -4,7 +4,7 @@ Status: proposed backlog updated with product-owner decisions Q-001 through Q-02
 
 162 stories. AUTH-013, TEC-004, SEC-011, and PRV-001 through PRV-004 were added. Identifiers retired earlier are still not reused.
 
-Q-001 through Q-026 are resolved at the level recorded in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-027 remains open. It asks what a user may do when every business role is inactive. It does not allow a registered user with no business membership.
+Q-001 through Q-027 are resolved at the level recorded in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-028 remains open. It is the public-photograph authorisation binding, not a change to the one-photograph limit. A registered user still cannot exist without a business membership, and a user with no active membership cannot sign in.
 
 Staff roles are Business Owner, Supervisor, Receptionist, and Cleaner. Database logins are named separately. Tenant context means `app.business_id` inside `withBusinessContext()` unless a story says otherwise.
 
@@ -26,7 +26,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Tenant context: The new business id is set in the same transaction before the business rows are inserted. The User insert is in that transaction. User itself has no business RLS.
 - Dependencies: TEC-003, BUS-001, AUTH-013
 - Subscription: The owner can still verify email and open billing while the subscription is incomplete. Operational screens wait for active.
-- Questions: None for registration. Q-027 covers a user whose roles are all later deactivated.
+- Questions: None. Q-027 is resolved. A user whose roles are all later deactivated cannot sign in. The User row stays.
 
 ### AUTH-002 — A user verifies their email address
 
@@ -66,15 +66,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Staff user
 - Priority: P0
 - Status: Foundation present
-- Description: The API checks the password hash, then the global account status, then each membership's business status and subscription. The user selects an eligible business and role. An inactive subscription blocks employees with the message that the business owner must restore access. Another active business remains available. Owners of an inactive business still reach billing management. Concurrent logins serialize on the user and share one AuthSession.
-- Source: Approved Q-005, Q-006; V10 §27.1
+- Description: The API checks the password hash, then the global account status, then each membership. A membership counts only when `UserRole.deactivatedAt` is null. If none is active, sign-in stops after the password check and the screen says: "You currently have no active business membership. Please contact a business administrator to receive an employee invitation before accessing the platform." The User row is kept. A user who still has an active role in another business can select that business. Invitation acceptance does not need this sign-in. An inactive subscription blocks employees with the message that the business owner must restore access. Owners of an inactive subscription still reach verification and billing. Concurrent logins serialize on the user and share one AuthSession.
+- Source: Approved Q-005, Q-006, Q-027; V10 §27.1
 - Entities: User, UserRole, Business, Subscription, AuthSession
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: No business context until the user selects an eligible membership. Billing routes for the owner use that business context.
 - Dependencies: TEC-003, SUB-014
 - Subscription: Operational access requires Subscription.status active.
-- Questions: None. Q-005 and Q-006 are resolved.
+- Questions: None. Q-005, Q-006, and Q-027 are resolved.
 
 ### AUTH-005 — A user logs out
 
@@ -194,7 +194,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P0
 - Status: Foundation present
-- Description: Every protected operation checks the live session, global account status, the active UserRole, and subscription eligibility. A deactivated role cannot keep working on an old token.
+- Description: Every protected operation checks the live session, global account status, the active UserRole, and subscription eligibility. Deactivation takes effect on the next request. A previously issued access token cannot keep using a role whose `deactivatedAt` is set. Other roles and other businesses are unchanged. If no active role remains, the request is rejected even though the access token has not reached its expiry.
 - Source: Approved Q-006; V10 §27.1
 - Entities: AuthSession, User, UserRole, Subscription
 - Components: API
@@ -632,7 +632,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Invitee
 - Priority: P1
 - Status: Foundation present
-- Description: There is no standalone employee registration. A new person sets a password and the acceptance transaction creates the User, the UserRole, and the role profile together. An existing person reuses that User and the same transaction adds the role. Acceptance does not turn a deactivated role back on. That is EMP-010. It does not insert a second row for the same user, business, and role. If the transaction rolls back, a brand-new User is not left behind.
+- Description: There is no standalone employee registration, and acceptance does not require an operational sign-in. A new person sets a password and the acceptance transaction creates the User, the UserRole, and the role profile together. An existing person reuses that User. If the invited role already has a deactivated row for that user and business, acceptance clears `deactivatedAt` on that row and does not insert a second one. If the person has never held the role, acceptance inserts the row. If the transaction rolls back, a brand-new User is not left behind. The owner still chooses, on a different invitation, whether to leave the current role active or deactivate it first.
 - Source: Approved Q-005, Q-007; V10 §16.1
 - Entities: Invitation, User, UserRole, SupervisorProfile, ReceptionistProfile, CleanerProfile, AuditEvent
 - Components: API, PWA
@@ -696,7 +696,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Business owner
 - Priority: P1
 - Status: Not started
-- Description: An invitation is only for a role this person does not already hold in the business. The owner either deactivates the current role and invites a different role, or leaves the current role active and invites an additional role. The existing User is reused. The current role row is not overwritten. Turning an existing role back on does not use an invitation.
+- Description: The owner either deactivates the current role and invites a different role, or leaves the current role active and invites an additional role. The existing User is reused. The current role row is not overwritten. An invitation for a role the person already holds and that is still active is rejected. Restoring a deactivated role is EMP-010 and does use a new invitation.
 - Source: Approved Q-007
 - Entities: UserRole, Invitation, AuditEvent
 - Components: API, PWA
@@ -712,7 +712,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Business owner
 - Priority: P1
 - Status: Not started
-- Description: The owner deactivates one UserRole of another person in this business by setting UserRole.deactivatedAt. The row stays. Other roles in this business and memberships in other businesses stay as they are. The global account is not suspended. The role loses permission on the next request. The owner role cannot be deactivated here. Turning it back on is EMP-010 and does not send an invitation.
+- Description: The owner deactivates one UserRole of another person in this business by setting UserRole.deactivatedAt. The row stays. Other roles in this business and memberships in other businesses stay as they are. The global account is not suspended and is not deleted. The owner's own role cannot be deactivated here. The affected role loses permission on the next request, including a request that still carries an unexpired access token. The change is written to AuditEvent in the same transaction. Restoring the role is EMP-010.
 - Source: Approved Q-006, Q-007
 - Entities: UserRole, AuditEvent
 - Components: API, PWA
@@ -728,9 +728,9 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Business owner
 - Priority: P1
 - Status: Not started
-- Description: The owner clears UserRole.deactivatedAt for a role that person already holds in this business. No invitation is sent. The same row becomes active again and a duplicate row is not created. A role the person has never held still requires an invitation through EMP-008.
-- Source: Approved Q-007, corrected by the product owner on 6 December 2026
-- Entities: UserRole, AuditEvent
+- Description: The owner does not clear `deactivatedAt` from a screen that bypasses invitations. Restoring a role sends a new invitation for that same role. When the person accepts, EMP-004 clears `deactivatedAt` on the existing row. A second UserRole row is not created. The acceptance is audited. A role the person has never held is still EMP-008.
+- Source: Approved Q-007, corrected again on 6 December 2026. The earlier direct-reactivation note is withdrawn.
+- Entities: UserRole, Invitation, AuditEvent
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
@@ -858,8 +858,8 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Business owner or assigned supervisor
 - Priority: P1
 - Status: Foundation present
-- Description: Every active physical copy for a site shares one token hash. Additional copies are additional QRLabel rows with that same hash. The current schema does not enforce the shared identity.
-- Source: Approved Q-004; V10 §6, §27.6
+- Description: One site has one logical QRLabel, not one row per printed copy. Entrance, kitchen, and reception copies are the same record and the same token. A site has at most one ACTIVE QRLabel. Historical PENDING and RETIRED rows remain. `tokenHash` is globally unique, including retired values, so an old token cannot be reused. The application does not ask for a physical location in order to register another copy. `labelNumber`, `locationDescription`, and `installedAt` still exist from Version 10 section 6.1 and are not dropped until a separate approval. The `DAMAGED` status remains in the enum and is not part of this workflow.
+- Source: Approved Q-004, corrected 6 December 2026; V10 §6 as amended in `DATABASE_MIGRATION_REVIEW.md`
 - Entities: QRLabel, AuditEvent
 - Components: API, PWA
 - Database role: app_api
@@ -874,8 +874,8 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Assigned supervisor or owner
 - Priority: P1
 - Status: Foundation present
-- Description: Replacement creates one new shared identity. The old identity stays active until the supervisor confirms that every registered physical copy has been replaced. Confirmation activates the new identity and retires the old one in one transaction.
-- Source: Approved Q-004; V10 §26
+- Description: The assigned supervisor starts a replacement. The current QRLabel stays ACTIVE. A new QRLabel is created as PENDING and linked by `newQRLabelId`. The supervisor prints that one code and replaces the physical copies. Those copies are not separate rows. Confirmation, in one transaction, retires the old QRLabel, activates the new one, sets the replacement to CONFIRMED, and fills `confirmedByUserId` and `confirmedAt`, then writes the audit event. The old row is retired before the new row is activated so the one-active index holds. Cancellation leaves the old QRLabel ACTIVE, marks the replacement CANCELLED, and keeps the generated QRLabel unused. Only PENDING, CONFIRMED, and CANCELLED are used. There is no IN_PROGRESS or PENDING_CONFIRMATION. Equipment labels do not use this workflow.
+- Source: Approved Q-004; V10 §6.2, preserved
 - Entities: QRLabel, QRReplacement, AuditEvent
 - Components: API, PWA
 - Database role: app_api
@@ -1088,7 +1088,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Public reporter
 - Priority: P1
 - Status: Foundation present
-- Description: An active shared site identity opens a page with staff login and one cleaning-report form. The page states it is not an emergency service.
+- Description: An active logical site QR identity opens a page with staff login and one cleaning-report form. Printed copies of that identity are not separate records. The page states it is not an emergency service.
 - Source: Approved Q-004; Proposal V7 §1, §6
 - Entities: QRLabel
 - Components: PWA, public API
@@ -1119,8 +1119,8 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Classification: User-facing
 - Actor: Public reporter
 - Priority: P1
-- Status: Not started
-- Description: The person submits one form. The PWA prepares the photograph first (SEC-011). The backend resolves the site QR token, creates the report, then authorises one upload for that new report id. The maximum is `PUBLIC_REPORT_MAX_ATTACHMENTS` (1) and `ATTACHMENT_MAX_BYTES` (5242880). A failed upload keeps the report and allows a retry without a second report. The client cannot send a business id, site id, or storage path. The shared QR token cannot authorise uploads to older reports. Poor networks retry the same authorised upload.
+- Status: Blocked
+- Description: The person submits one form. The PWA prepares the photograph first (SEC-011). The backend resolves the site QR token, creates the report, then authorises one upload for that new report id. The maximum is `PUBLIC_REPORT_MAX_ATTACHMENTS` (1) and `ATTACHMENT_MAX_BYTES` (5242880). A failed upload keeps the report and allows a retry without a second report. The client cannot send a business id, site id, or storage path. The site QR token by itself cannot authorise an upload onto a report. Poor networks retry the same authorised upload. The exact binding between the creator and that upload is Q-028 and is not settled.
 - Source: Approved Q-020, Q-023; V10 §27.2
 - Entities: PublicReport, Attachment
 - Components: Public API, PWA, blob storage, worker
@@ -1128,7 +1128,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Tenant context: A later restricted function checks the new report and its QR identity. The public role still cannot select business or site rows.
 - Dependencies: PUB-002, SEC-006, SEC-011
 - Subscription: None
-- Questions: None. Q-023 and Q-025 are resolved.
+- Questions: Q-028. Q-020, Q-023, and Q-025 are resolved. The open point is how the upload is bound to the person who created the report.
 
 ### PUB-004 — The system resolves one site from a shared QR token
 
@@ -1136,7 +1136,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P1
 - Status: Foundation present
-- Description: submit_public_report must treat many active QRLabel rows with the same token hash as one site and one business. The current function rejects that case because it requires exactly one matching row. The caller still cannot pass a business id.
+- Description: submit_public_report already requires exactly one ACTIVE QRLabel for the token hash, takes the business from that label's site, and rejects every other status. That matches one logical identity per token. No change to the function body is required for the corrected QRLabel model. PENDING and RETIRED tokens stay unusable. The caller still cannot pass a business id. The comment on the function may be updated when the unique indexes are added, so a later reader does not treat the count as a physical-copy rule.
 - Source: Approved Q-004; prisma/rls/submit-public-report.sql
 - Entities: QRLabel, Site, PublicReport
 - Components: Database function

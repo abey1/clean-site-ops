@@ -212,3 +212,17 @@ No previously retired identifier was reused. No story was merged or removed. The
 | SYS-006 | Q-026 durations are approved. SYS-006 is no longer blocked. | Release 1 |
 
 No story was added or removed. The backlog stays 162. Blocked stories return to zero. Q-027 does not block the whole of sign-in.
+
+## DB-01 through DB-10 and Q-027 on 6 December 2026
+
+| Story | Change from the decision | Release |
+| --- | --- | --- |
+| AUTH-004 | Q-027 is resolved. A user with no active role cannot sign in. The stated message is shown after the password check. The User row stays. | Release 1 |
+| AUTH-012 | A deactivated role fails on the next request, including an unexpired access token. | Release 1 |
+| EMP-004 | Acceptance can create the first role or clear `deactivatedAt` on the existing row. It does not require an operational sign-in. | Release 1 |
+| EMP-008 | Add-role and replace-role invitations stay. Direct reactivation is removed from this story. | Release 1 |
+| EMP-010 | The 6 December direct-clear correction is withdrawn. Restoring a role requires a new invitation. Acceptance reuses the row. | Release 1 |
+| SITE-010, SITE-011, PUB-001, PUB-004 | A QRLabel is one logical site identity. Printed copies are not rows. `tokenHash` is globally unique. One ACTIVE label per site. `submit_public_report` is not rewritten. | Release 1 |
+| PUB-003 | The photograph limit stays. The story is blocked on Q-028 because a public token plus a report id is not yet shown to satisfy Q-020. | Release 1 |
+
+No story was added or removed. The backlog stays 162. Blocked stories: PUB-003 only. Not started falls from 50 to 49. Foundation present stays 95. Deferred stays 17.
