@@ -1,8 +1,10 @@
 # Refined user stories (proposed)
 
-Status: proposed for review. This is not an approved baseline.
+Status: proposed backlog updated with product-owner decisions Q-001 through Q-020. This is not an instruction to implement.
 
-155 stories. Identifiers retained from Candidate User Stories V1.0 stay with the same number. Merged and removed identifiers are not reused. New identifiers are EQP-012, SUP-012, MSG-013, MSG-014, NTF-009, TEC-001, TEC-002, TEC-003, and ADM-010.
+156 stories after the product-owner decisions. AUTH-013 was added for account-token invalidation. Identifiers retired earlier are still not reused.
+
+Q-001 through Q-020 are resolved. Remaining questions are Q-021 through Q-024.
 
 Staff roles are Business Owner, Supervisor, Receptionist, and Cleaner. Database logins are named separately. Tenant context means `app.business_id` inside `withBusinessContext()` unless a story says otherwise.
 
@@ -10,69 +12,69 @@ Implementation status: **Foundation present** means the Prisma model and table e
 
 ## AUTH — Authentication and account access
 
-### AUTH-001 — A new owner or invitee sets account credentials
+### AUTH-001 — A prospective owner registers an account
 
 - Classification: User-facing
 - Actor: Prospective owner or invited person
-- Priority: P1
-- Status: Blocked
-- Description: A person sets a password through owner onboarding or a one-time invitation. There is no open public registration form.
-- Source: V10 §3.1, §16; Proposal V7 §1, §13
+- Priority: P0
+- Status: Foundation present
+- Description: Owner onboarding creates a User and password hash before any business exists. An invitee still sets a password through the invitation. There is no open registration for arbitrary staff.
+- Source: Approved Q-001; V10 §3.1, §16
 - Entities: User
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: Q-001, Q-013
+- Dependencies: TEC-003, AUTH-013
 - Subscription: None
-- Questions: Q-001, Q-013
+- Questions: None. Q-001 and Q-013 are resolved.
 
 ### AUTH-002 — A user verifies their email address
 
 - Classification: User-facing
 - Actor: Account holder
-- Priority: P1
-- Status: Blocked
-- Description: The system records emailVerifiedAt only after a one-time check. Invitation acceptance requires the signed-in email to match invitedEmail.
-- Source: V10 §3.1, §16.1
-- Entities: User, Invitation
-- Components: API, PWA
+- Priority: P0
+- Status: Not started
+- Description: A single-use hashed email-verification token sets emailVerifiedAt. Invitation acceptance still requires the verified email to match invitedEmail. The token table is not in the current schema.
+- Source: Approved Q-013; V10 §3.1, §16.1
+- Entities: User, AccountToken (required later)
+- Components: API, email provider
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: AUTH-001
+- Dependencies: AUTH-001, AUTH-013, Q-022
 - Subscription: None
-- Questions: Q-013
+- Questions: Q-022
 
-### AUTH-003 — A user requests a new verification or activation message
+### AUTH-003 — A user requests a new email verification link
 
 - Classification: User-facing
 - Actor: Account holder
-- Priority: P1
-- Status: Blocked
-- Description: The system sends another account message and invalidates the previous unused token. This is not the staff-invitation resend in EMP-005.
-- Source: V10 §16.1
-- Entities: User
+- Priority: P0
+- Status: Not started
+- Description: Resend sends another account email and invalidates the previous unused verification token. This is not the staff-invitation resend in EMP-005.
+- Source: Approved Q-013; V10 §16.1
+- Entities: User, AccountToken (required later)
 - Components: API, email provider
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
 - Dependencies: AUTH-002
 - Subscription: None
-- Questions: Q-003, Q-013
+- Questions: Q-022
 
-### AUTH-004 — A user logs in
+### AUTH-004 — A user logs in and selects an eligible business role
 
 - Classification: User-facing
 - Actor: Staff user
 - Priority: P0
-- Status: Not started
-- Description: The API checks the password hash and account status, then reuses one unexpired AuthSession or creates a new session id. Concurrent logins serialize on the user.
-- Source: V10 §27.1
-- Entities: User, AuthSession
+- Status: Foundation present
+- Description: The API checks the password hash, then the global account status, then each membership's business status and subscription. The user selects an eligible business and role. An inactive subscription blocks employees with the message that the business owner must restore access. Another active business remains available. Owners of an inactive business still reach billing management. Concurrent logins serialize on the user and share one AuthSession.
+- Source: Approved Q-005, Q-006; V10 §27.1
+- Entities: User, UserRole, Business, Subscription, AuthSession
 - Components: API, PWA
 - Database role: app_api
-- Tenant context: None. These tables are not business-scoped.
-- Dependencies: TEC-003
-- Subscription: None
-- Questions: None
+- Tenant context: No business context until the user selects an eligible membership. Billing routes for the owner use that business context.
+- Dependencies: TEC-003, SUB-014
+- Subscription: Operational access requires Subscription.status active.
+- Questions: None. Q-005 and Q-006 are resolved.
 
 ### AUTH-005 — A user logs out
 
@@ -106,37 +108,37 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Subscription: None
 - Questions: None
 
-### AUTH-007 — A user requests a password reset
+### AUTH-007 — A user requests a password-reset link
 
 - Classification: User-facing
-- Actor: Staff user
-- Priority: P1
-- Status: Blocked
-- Description: The system sends a single-use reset message to the account email. The raw token is not stored.
-- Source: V10 §3.1, §24
-- Entities: User
+- Actor: Account holder
+- Priority: P0
+- Status: Not started
+- Description: Forgot Password sends a single-use reset link to the account email. The response does not reveal whether the email exists. Requests are rate-limited. Only the token hash is stored.
+- Source: Approved Q-013; V10 §3.1, §24
+- Entities: User, AccountToken (required later)
 - Components: API, email provider
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: Q-013
+- Dependencies: AUTH-013, Q-022
 - Subscription: None
-- Questions: Q-013
+- Questions: Q-022
 
-### AUTH-008 — A user completes a password reset
+### AUTH-008 — A user resets a password with a single-use token
 
 - Classification: User-facing
-- Actor: Staff user
-- Priority: P1
-- Status: Blocked
-- Description: A valid reset token replaces passwordHash and revokes the current AuthSession.
-- Source: V10 §3.1, §27.1
-- Entities: User, AuthSession
+- Actor: Account holder
+- Priority: P0
+- Status: Not started
+- Description: A valid unexpired token replaces passwordHash, marks the token used, and revokes the current AuthSession so every browser must sign in again.
+- Source: Approved Q-013; V10 §27.1
+- Entities: User, AuthSession, AccountToken (required later)
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: AUTH-007
+- Dependencies: AUTH-007, AUTH-013
 - Subscription: None
-- Questions: Q-013
+- Questions: Q-022
 
 ### AUTH-009 — A user changes their password
 
@@ -170,71 +172,87 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Subscription: None
 - Questions: None
 
-### AUTH-011 — A global account is suspended or disabled
+### AUTH-011 — A business owner cannot suspend a global account
 
 - Classification: Cross-cutting security
-- Actor: Undecided
-- Priority: P2
-- Status: Blocked
-- Description: Account status is global and would lock every business. Release 1 does not give that action to a business owner.
-- Source: V10 §3.1
-- Entities: User, AuthSession
+- Actor: Business owner
+- Priority: P3
+- Status: Deferred
+- Description: Deferred as an action. Release 1 has no actor who may set User.accountStatus to SUSPENDED or DISABLED. A business owner must not do it. Login still rejects an account that is not ACTIVE.
+- Source: Approved Q-006; V10 §3.1
+- Entities: User
 - Components: API
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: Q-006
+- Dependencies: AUTH-004
 - Subscription: None
-- Questions: Q-006
+- Questions: None. Q-006 is resolved. No Release 1 actor remains.
 
-### AUTH-012 — The system rejects revoked or expired sessions
+### AUTH-012 — The system rejects revoked, expired, or ineligible sessions
+
+- Classification: Automated system
+- Actor: System
+- Priority: P0
+- Status: Foundation present
+- Description: Every protected operation checks the live session, global account status, the active UserRole, and subscription eligibility. A deactivated role cannot keep working on an old token.
+- Source: Approved Q-006; V10 §27.1
+- Entities: AuthSession, User, UserRole, Subscription
+- Components: API
+- Database role: app_api
+- Tenant context: Required. Membership is checked, then withBusinessContext.
+- Dependencies: AUTH-006, EMP-009, SUB-014
+- Subscription: Operational routes require an active subscription.
+- Questions: None. Q-006 is resolved.
+
+### AUTH-013 — The system invalidates used or expired account tokens
 
 - Classification: Automated system
 - Actor: System
 - Priority: P0
 - Status: Not started
-- Description: Protected operations require a live session and an allowed account status. An expired access token is refreshed or rejected.
-- Source: V10 §27.1
-- Entities: AuthSession, User
+- Description: Email-verification and password-reset tokens are random, hashed, single-use, and purpose-specific. A used, expired, or replaced token cannot be reused. Raw tokens are never stored or logged.
+- Source: Approved Q-013
+- Entities: AccountToken (required later), User
 - Components: API
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: AUTH-006
+- Dependencies: Q-022
 - Subscription: None
-- Questions: None
+- Questions: Q-022
 
 ## BUS — Business onboarding
 
 ### BUS-001 — An owner opens a business
 
 - Classification: User-facing
-- Actor: Business owner
+- Actor: Verified business owner
 - Priority: P1
-- Status: Blocked
-- Description: In one transaction the system creates Business, the owner UserRole, and BusinessOwnerProfile for a server-generated business id. Stripe is not inside that transaction.
-- Source: V10 §4, §13, §27.6; Proposal V7 §13
-- Entities: User, Business, UserRole, BusinessOwnerProfile
+- Status: Foundation present
+- Description: After email verification, the collected business details are saved in one transaction: a new business id, Business, the owner UserRole, BusinessOwnerProfile, and one Subscription in status incomplete. A retry resumes that business instead of creating another. Stripe is not inside the transaction.
+- Source: Approved Q-001; V10 §4, §27.6
+- Entities: User, Business, UserRole, BusinessOwnerProfile, Subscription
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: The new business id is set in the same transaction before the inserts.
-- Dependencies: AUTH-004, Q-001
-- Subscription: Access to operations follows SUB-014.
-- Questions: Q-001
+- Dependencies: AUTH-002, SUB-001
+- Subscription: Operational access waits for SUB-005.
+- Questions: None. Q-001 is resolved.
 
 ### BUS-003 — A business owner completes the business profile
 
 - Classification: User-facing
 - Actor: Business owner
 - Priority: P1
-- Status: Blocked
-- Description: The owner records legal and trading names, contact details, address, and time zone, and may attach a logo through the file pipeline.
-- Source: V10 §4; Proposal V7 §13
+- Status: Foundation present
+- Description: Required business fields are collected before BUS-001 commits them. This story is the later completion of optional profile details and the logo.
+- Source: Approved Q-001; V10 §4
 - Entities: Business, Attachment
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: BUS-001
-- Subscription: None
-- Questions: Q-001
+- Dependencies: BUS-001, SEC-006
+- Subscription: The owner can do this while restoring billing, even if operational access is off.
+- Questions: None. Q-001 is resolved.
 
 ### BUS-004 — A business owner updates business information
 
@@ -258,15 +276,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Staff user with more than one membership
 - Priority: P1
 - Status: Foundation present
-- Description: The session stores the active business and active role chosen from that user's UserRole rows. The client cannot invent a membership.
-- Source: V10 §1, §3.1
-- Entities: UserRole, AuthSession
+- Description: The session stores the active business and active role from the user's active UserRole rows. Switching rechecks membership, role permissions, business status, and subscription eligibility.
+- Source: Approved Q-005, Q-006; V10 §1
+- Entities: UserRole, Business, Subscription, AuthSession
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: The newly selected business becomes the context.
-- Dependencies: EMP-004 or BUS-001
-- Subscription: None
-- Questions: Q-005
+- Dependencies: AUTH-004
+- Subscription: An inactive business cannot be selected for operations.
+- Questions: None. Q-005 is resolved.
 
 ### BUS-006 — A business owner transfers ownership
 
@@ -274,31 +292,31 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Business owner
 - Priority: P3
 - Status: Deferred
-- Description: Not scheduled. An owner cannot invite another owner, and no transfer fields exist.
-- Source: V10 §16.1
+- Description: Deferred to a future release. Release 1 has one owner per business and no ownership transfer.
+- Source: Approved Q-008; V10 §16.1
 - Entities: UserRole, BusinessOwnerProfile
-- Components: None until approved
+- Components: None in Release 1
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: Q-008
+- Dependencies: None
 - Subscription: None
-- Questions: Q-008
+- Questions: None. Q-008 is resolved.
 
 ### BUS-007 — A business owner deactivates the business
 
 - Classification: User-facing
 - Actor: Business owner
 - Priority: P1
-- Status: Blocked
-- Description: The owner sets Business.status to INACTIVE. Rows are retained. Subscription cancellation is SUB-012. There is no delete.
-- Source: V10 §27.5; Proposal V7 §10
-- Entities: Business, Subscription, AuditEvent
+- Status: Foundation present
+- Description: The owner sets Business.status to INACTIVE and requests subscription cancellation. The database change commits even if Stripe is unavailable. An outbox job retries cancellation. Staff lose operational access. Rows are not deleted and there is no export.
+- Source: Approved Q-009; V10 §27.5
+- Entities: Business, Subscription, AuditEvent, OutboxEvent
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: BUS-001, Q-009
+- Dependencies: BUS-001, SUB-012
 - Subscription: None
-- Questions: Q-009
+- Questions: None. Q-009 is resolved.
 
 ## SUB — Subscription and billing
 
@@ -307,80 +325,80 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Classification: User-facing
 - Actor: Prospective owner
 - Priority: P1
-- Status: Blocked
-- Description: The screen shows BASIC, BUSINESS, and PROFESSIONAL and the prices the owner has approved. Prices are not stored in PostgreSQL.
-- Source: V10 §18.4, §27.6
+- Status: Not started
+- Description: The screen shows BASIC, BUSINESS, and PROFESSIONAL. Amounts come from Stripe prices, not from a local catalogue. The first onboarding step is this screen.
+- Source: Approved Q-001, Q-002; V10 §27.6
 - Entities: Subscription
 - Components: PWA, Stripe
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: Q-002
-- Subscription: This story displays the plans.
-- Questions: Q-002
+- Dependencies: Q-021
+- Subscription: Displays the three plans.
+- Questions: Q-021
 
-### SUB-002 — A business owner selects a subscription plan
+### SUB-002 — A business owner confirms a subscription plan
 
 - Classification: User-facing
 - Actor: Business owner
 - Priority: P1
-- Status: Blocked
-- Description: The owner chooses one plan for the business. Employees are not billed.
-- Source: V10 §27.6; Proposal V7 §13
+- Status: Foundation present
+- Description: After the business and incomplete subscription exist, the owner confirms the plan. Employees are not billed. A retry updates the same subscription row.
+- Source: Approved Q-001, Q-002
 - Entities: Subscription
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: BUS-001, SUB-001
 - Subscription: None
-- Questions: Q-001, Q-002
+- Questions: Q-021
 
 ### SUB-003 — A business owner completes Stripe Checkout
 
 - Classification: External integration
 - Actor: Business owner
 - Priority: P1
-- Status: Blocked
-- Description: The API creates a Checkout session for the business and does not store card details. The database transaction has already committed.
-- Source: V10 §27.6
+- Status: Not started
+- Description: The API reuses or creates a Stripe Customer for the Business, then a Checkout Session for the selected price and business id. The success page does not activate the subscription. Abandoned checkout keeps the user and business so the owner can resume.
+- Source: Approved Q-001, Q-016
 - Entities: Subscription
 - Components: API, Stripe
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: SUB-002
 - Subscription: None
-- Questions: Q-001
+- Questions: Q-021
 
-### SUB-004 — The system processes a successful subscription event
+### SUB-004 — The system processes a Stripe subscription event
 
 - Classification: External integration
 - Actor: Stripe
 - Priority: P1
-- Status: Blocked
-- Description: A verified webhook upserts Subscription by stripeSubscriptionId. Duplicate deliveries do not create a second row.
-- Source: V10 §19, §27.6
+- Status: Not started
+- Description: A verified webhook updates the one Subscription for that business. Duplicate events do not create another customer or subscription. An unknown Stripe status is stored as incomplete and is never treated as active.
+- Source: Approved Q-001, Q-002
 - Entities: Subscription, ProcessedEvent
-- Components: API webhook, worker
+- Components: API webhook
 - Database role: app_api
 - Tenant context: The business id comes from Stripe metadata, then the transaction sets context.
 - Dependencies: SUB-003, SYS-004
 - Subscription: None
-- Questions: Q-001
+- Questions: None. Q-001 and Q-002 are resolved.
 
 ### SUB-005 — The system activates the subscription
 
 - Classification: Automated system
 - Actor: System
 - Priority: P1
-- Status: Blocked
-- Description: A successful payment sets Subscription.status to the approved active value and currentPeriodEnd from the provider.
-- Source: V10 §27.6
+- Status: Foundation present
+- Description: Status becomes active only when the webhook confirms the Stripe subscription and the successful payment. currentPeriodEnd is taken from Stripe. There is no past-due grace period.
+- Source: Approved Q-002
 - Entities: Subscription
 - Components: API webhook
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SUB-004, Q-002
-- Subscription: Activation turns on the written plan rules.
-- Questions: Q-002
+- Dependencies: SUB-004
+- Subscription: Operational access starts only at active.
+- Questions: None. Q-002 is resolved.
 
 ### SUB-006 — A business owner views subscription details
 
@@ -403,144 +421,144 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Classification: External integration
 - Actor: Business owner
 - Priority: P2
-- Status: Blocked
-- Description: The owner requests a higher plan. Stripe is the billing authority, and the webhook updates the local row.
-- Source: V10 §27.6
+- Status: Not started
+- Description: The owner requests a higher plan in Stripe. The local plan changes only when the webhook confirms it.
+- Source: Approved Q-002
 - Entities: Subscription
 - Components: API, Stripe
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SUB-005, Q-002
+- Dependencies: SUB-005
 - Subscription: The new plan applies after the webhook.
-- Questions: Q-002
+- Questions: Q-021
 
 ### SUB-008 — A business owner downgrades their subscription
 
 - Classification: External integration
 - Actor: Business owner
 - Priority: P2
-- Status: Blocked
-- Description: The owner requests a lower plan. Channel entitlements change only after the webhook confirms the new plan.
-- Source: V10 §18.4, §27.6
+- Status: Not started
+- Description: The owner requests a lower plan. Notification entitlements change only after the webhook confirms the plan.
+- Source: Approved Q-002, Q-011
 - Entities: Subscription
 - Components: API, Stripe
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SUB-005, Q-002
-- Subscription: Push and the notification centre follow the new plan.
-- Questions: Q-002
+- Dependencies: SUB-005, SUB-014
+- Subscription: Only the written channel rules change.
+- Questions: Q-021
 
-### SUB-009 — A business owner updates their payment method
+### SUB-009 — A business owner updates billing in the Stripe Customer Portal
 
 - Classification: External integration
 - Actor: Business owner
-- Priority: P2
-- Status: Blocked
-- Description: The owner is sent to Stripe to replace the payment method. Card data is not stored locally.
-- Source: V10 §27.6
+- Priority: P1
+- Status: Not started
+- Description: Only the owner of that business can open the Customer Portal for payment method and billing details. Card data is not stored.
+- Source: Approved Q-016
 - Entities: Subscription
 - Components: API, Stripe Customer Portal
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: SUB-003
-- Subscription: None
-- Questions: Q-016
+- Subscription: Available to the owner even when operational access is off.
+- Questions: None. Q-016 is resolved.
 
 ### SUB-010 — The system processes a successful recurring payment
 
 - Classification: External integration
 - Actor: Stripe
 - Priority: P1
-- Status: Blocked
-- Description: A verified invoice-paid webhook refreshes currentPeriodEnd. A repeated event is idempotent.
-- Source: V10 §27.6
+- Status: Not started
+- Description: A verified invoice-paid webhook refreshes currentPeriodEnd and can return the status to active. A repeated event is idempotent.
+- Source: Approved Q-002
 - Entities: Subscription, ProcessedEvent
 - Components: API webhook
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: SUB-005, SYS-004
 - Subscription: None
-- Questions: Q-002
+- Questions: None. Q-002 is resolved.
 
 ### SUB-011 — The system handles a failed payment
 
 - Classification: External integration
 - Actor: Stripe
 - Priority: P1
-- Status: Blocked
-- Description: A failed-payment webhook sets the approved past-due or unpaid status. The API then applies SUB-014.
-- Source: V10 §27.6
+- Status: Not started
+- Description: A failed payment sets past_due or unpaid. Neither status grants operational access. There is no grace period.
+- Source: Approved Q-002, Q-006
 - Entities: Subscription
 - Components: API webhook
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SUB-005, Q-002
-- Subscription: Unpaid access is defined by SUB-014.
-- Questions: Q-002
+- Dependencies: SUB-005, SUB-014
+- Subscription: Employees lose operational access. The owner keeps billing access.
+- Questions: None. Q-002 is resolved.
 
 ### SUB-012 — A business owner cancels their subscription
 
 - Classification: User-facing
 - Actor: Business owner
 - Priority: P1
-- Status: Blocked
-- Description: Cancellation is requested in Stripe. Local status changes when the webhook confirms it. Business rows remain.
-- Source: V10 §27.6; Proposal V7 §13
-- Entities: Subscription, AuditEvent
+- Status: Not started
+- Description: Cancellation is requested in Stripe and retried from the outbox if the provider call fails. Local status becomes canceled only when Stripe confirms it. Business rows remain.
+- Source: Approved Q-009, Q-002
+- Entities: Subscription, AuditEvent, OutboxEvent
 - Components: API, Stripe
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SUB-005
-- Subscription: Entitlements end under the approved status rule.
-- Questions: Q-002, Q-009
+- Dependencies: SUB-005, BUS-007
+- Subscription: Operational access ends when status is no longer active.
+- Questions: None. Q-002 and Q-009 are resolved.
 
 ### SUB-013 — A business owner reactivates their subscription
 
 - Classification: User-facing
 - Actor: Business owner
 - Priority: P2
-- Status: Blocked
-- Description: The owner starts Checkout or the Stripe reactivation path. Access returns only after a verified webhook.
-- Source: V10 §27.6
+- Status: Not started
+- Description: The owner resumes Checkout for the same Stripe Customer and business. Access returns only after a verified webhook sets status to active.
+- Source: Approved Q-001, Q-002
 - Entities: Subscription
 - Components: API, Stripe
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: SUB-012
 - Subscription: None
-- Questions: Q-002
+- Questions: Q-021
 
-### SUB-014 — The system enforces plan channel rules
+### SUB-014 — The system evaluates subscription entitlements
 
 - Classification: Cross-cutting security
 - Actor: System
-- Priority: P1
-- Status: Blocked
-- Description: The API allows the notification centre on Business and Professional, and push on Professional only. No other feature catalog is enforced.
-- Source: V10 §18.4; Proposal V7 §8
-- Entities: Subscription, NotificationPreference
+- Priority: P0
+- Status: Not started
+- Description: One TypeScript entitlement service separates status validation, plan configuration, entitlement evaluation, and backend enforcement. Release 1 configures only the notification centre and push rules. Status must be active for operational access. Unknown statuses are not active. No feature tables are added.
+- Source: Approved Q-002, Q-011; V10 §18.4
+- Entities: Subscription
 - Components: API, worker
 - Database role: app_api, app_worker
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SUB-005, Q-011
-- Subscription: This is the entitlement story.
-- Questions: Q-011
+- Dependencies: SUB-005
+- Subscription: This is the only entitlement implementation.
+- Questions: None. Q-011 is resolved.
 
-### SUB-015 — A business owner views invoices and payment history
+### SUB-015 — A business owner views invoices in the Stripe Customer Portal
 
 - Classification: External integration
 - Actor: Business owner
 - Priority: P2
-- Status: Blocked
-- Description: The owner opens Stripe-hosted invoice history. No local invoice table is added unless Q-016 changes.
-- Source: V10 §27.6
+- Status: Not started
+- Description: Invoice history stays in Stripe. PostgreSQL keeps the Stripe customer and subscription ids already on Subscription. No local invoice table and no card data.
+- Source: Approved Q-016
 - Entities: Subscription
 - Components: PWA, Stripe Customer Portal
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SUB-003, Q-016
+- Dependencies: SUB-009
 - Subscription: None
-- Questions: Q-016
+- Questions: None. Q-016 is resolved.
 
 ### SUB-016 — The system handles duplicate or out-of-order Stripe webhooks
 
@@ -548,15 +566,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P1
 - Status: Not started
-- Description: Every webhook is signature-checked and applied idempotently. An older event must not overwrite a newer subscription state.
-- Source: V10 §19.2, §27.6
+- Description: Every webhook is signature-checked. A duplicate or older event must not create a second business, customer, or subscription, and must not turn an unknown status into active.
+- Source: Approved Q-001, Q-002
 - Entities: Subscription, ProcessedEvent
 - Components: API webhook
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: SYS-004
 - Subscription: None
-- Questions: Q-002
+- Questions: None. Q-002 is resolved.
 
 ## EMP — Staff invitations and membership
 
@@ -614,15 +632,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Invitee
 - Priority: P1
 - Status: Foundation present
-- Description: A new person sets a password. An existing person signs in. The verified email must match. User, UserRole, profile, and acceptance commit together.
-- Source: V10 §16.1
+- Description: A new person sets a password. An existing person signs in with the matching verified email. Acceptance creates or reactivates the matching UserRole and profile in one transaction. It does not insert a second row for the same user, business, and role.
+- Source: Approved Q-005, Q-007; V10 §16.1
 - Entities: Invitation, User, UserRole, SupervisorProfile, ReceptionistProfile, CleanerProfile, AuditEvent
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Context is the invitation's business, checked from the token, not from the browser.
 - Dependencies: EMP-001 or EMP-002 or EMP-003
 - Subscription: None
-- Questions: Q-005
+- Questions: None. Q-005 and Q-007 are resolved.
 
 ### EMP-005 — An authorised user resends or revokes an invitation
 
@@ -672,53 +690,53 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Subscription: None
 - Questions: None
 
-### EMP-008 — A business owner changes an employee's role
-
-- Classification: User-facing
-- Actor: Business owner
-- Priority: P3
-- Status: Deferred
-- Description: Deferred. In-place role change is not specified. The recommended path is a new invitation.
-- Source: V10 §16
-- Entities: UserRole
-- Components: None until approved
-- Database role: app_api
-- Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: Q-007
-- Subscription: None
-- Questions: Q-007
-
-### EMP-009 — An authorised user deactivates an employee in the business
+### EMP-008 — A business owner changes employee roles by invitation
 
 - Classification: User-facing
 - Actor: Business owner
 - Priority: P1
-- Status: Foundation present
-- Description: The membership ends for that business. The global User is not deleted and is not suspended. Historical rows remain.
-- Source: V10 §3.3, §27.5; Proposal V7 §10
-- Entities: UserRole, CleanerProfile, SupervisorProfile, ReceptionistProfile, AuditEvent
+- Status: Not started
+- Description: The owner either deactivates the current role and invites the replacement, or leaves the current role active and invites an additional role. The existing User is reused. The current role row is not overwritten.
+- Source: Approved Q-007
+- Entities: UserRole, Invitation, AuditEvent
+- Components: API, PWA
+- Database role: app_api
+- Tenant context: Required. Membership is checked, then withBusinessContext.
+- Dependencies: EMP-005, EMP-009
+- Subscription: None
+- Questions: None. Q-007 is resolved.
+
+### EMP-009 — A business owner deactivates one role in the business
+
+- Classification: User-facing
+- Actor: Business owner
+- Priority: P1
+- Status: Not started
+- Description: The owner deactivates one UserRole of another person in this business. Other roles in this business and memberships in other businesses stay as they are. The global account is not suspended. The role loses permission on the next request. The owner role cannot be deactivated here.
+- Source: Approved Q-006, Q-007
+- Entities: UserRole, AuditEvent
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: EMP-004
 - Subscription: None
-- Questions: Q-006
+- Questions: None. Q-006 is resolved.
 
-### EMP-010 — An authorised user reactivates an employee
+### EMP-010 — A business owner reactivates a role by invitation
 
 - Classification: User-facing
 - Actor: Business owner
-- Priority: P3
-- Status: Deferred
-- Description: Deferred with EMP-008. A new invitation is the recommended way back.
-- Source: V10 §16
-- Entities: UserRole
-- Components: None until approved
+- Priority: P1
+- Status: Not started
+- Description: A deactivated role is restored only when the same person accepts a new invitation for that role. The existing UserRole row is activated again. A duplicate row is not created.
+- Source: Approved Q-007
+- Entities: UserRole, Invitation, AuditEvent
+- Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: Q-007
+- Dependencies: EMP-009, EMP-004
 - Subscription: None
-- Questions: Q-007
+- Questions: None. Q-007 is resolved.
 
 ## SITE — Sites, assignments, and site QR labels
 
@@ -839,32 +857,32 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Classification: User-facing
 - Actor: Business owner or assigned supervisor
 - Priority: P1
-- Status: Blocked
-- Description: The user creates a QRLabel with a label number, location, and hashed token. Printing waits on the shared-token decision.
-- Source: V10 §6, §27.6; Proposal V7 §7
+- Status: Foundation present
+- Description: Every active physical copy for a site shares one token hash. Additional copies are additional QRLabel rows with that same hash. The current schema does not enforce the shared identity.
+- Source: Approved Q-004; V10 §6, §27.6
 - Entities: QRLabel, AuditEvent
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SITE-001, Q-004
+- Dependencies: SITE-001
 - Subscription: None
-- Questions: Q-004
+- Questions: None. Q-004 is resolved.
 
-### SITE-011 — A supervisor replaces a site QR label
+### SITE-011 — A supervisor replaces a site QR identity
 
 - Classification: User-facing
 - Actor: Assigned supervisor or owner
 - Priority: P1
-- Status: Blocked
-- Description: Replacement moves PENDING, then CONFIRMED or CANCELLED. Confirmation activates the new label and retires the old one in one transaction.
-- Source: V10 §26; Proposal V7 §7
+- Status: Foundation present
+- Description: Replacement creates one new shared identity. The old identity stays active until the supervisor confirms that every registered physical copy has been replaced. Confirmation activates the new identity and retires the old one in one transaction.
+- Source: Approved Q-004; V10 §26
 - Entities: QRLabel, QRReplacement, AuditEvent
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SITE-010, Q-004
+- Dependencies: SITE-010
 - Subscription: None
-- Questions: Q-004
+- Questions: None. Q-004 is resolved.
 
 ## SCH — Shift schedules
 
@@ -955,16 +973,16 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Classification: User-facing
 - Actor: Cleaner
 - Priority: P1
-- Status: Blocked
-- Description: An active site QR plus a valid assignment opens check-in. The server records the time and snapshots the expected duration. One open attendance exists per cleaner.
-- Source: V10 §5; Proposal V7 §2
+- Status: Foundation present
+- Description: An active shared site identity plus a valid assignment opens check-in. The server records the time and snapshots the expected duration. One open attendance exists per cleaner.
+- Source: Approved Q-004; V10 §5; Proposal V7 §2
 - Entities: Attendance, QRLabel, SiteAssignment, ShiftSchedule
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: SITE-006, SITE-010, TEC-001
 - Subscription: None
-- Questions: Q-004
+- Questions: None. Q-004 is resolved.
 
 ### ATT-002 — A cleaner checks out
 
@@ -1052,15 +1070,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Business owner
 - Priority: P3
 - Status: Deferred
-- Description: Deferred. On-screen review is ATT-010. Export format is not specified.
-- Source: Candidate backlog only
+- Description: Deferred to Release 2. Release 1 is the on-screen review in ATT-010. No CSV, Excel, or PDF export.
+- Source: Approved Q-019
 - Entities: Attendance
-- Components: None until approved
+- Components: None in Release 1
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: Q-019
+- Dependencies: ATT-010
 - Subscription: None
-- Questions: Q-019
+- Questions: None. Q-019 is resolved.
 
 ## PUB — Public cleaning reports
 
@@ -1069,16 +1087,16 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Classification: User-facing
 - Actor: Public reporter
 - Priority: P1
-- Status: Blocked
-- Description: An active label opens a page with staff login and a cleaning-report form. The page states it is not an emergency service.
-- Source: Proposal V7 §1, §6
+- Status: Foundation present
+- Description: An active shared site identity opens a page with staff login and one cleaning-report form. The page states it is not an emergency service.
+- Source: Approved Q-004; Proposal V7 §1, §6
 - Entities: QRLabel
 - Components: PWA, public API
 - Database role: app_public_report
 - Tenant context: The token is resolved inside the database. The client does not send a business id.
 - Dependencies: SITE-010
 - Subscription: None
-- Questions: Q-004
+- Questions: None. Q-004 is resolved.
 
 ### PUB-002 — A member of the public submits a cleaning report
 
@@ -1096,37 +1114,37 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Subscription: None
 - Questions: None
 
-### PUB-003 — A reporter attaches a photograph
+### PUB-003 — A reporter attaches a photograph to a new report
 
 - Classification: User-facing
 - Actor: Public reporter
 - Priority: P1
-- Status: Blocked
-- Description: The photo uses the restricted public upload path after the report exists. It is not the staff attachment API.
-- Source: V10 §27.2; Proposal V7 §6
+- Status: Not started
+- Description: The person submits one form. The backend creates the report first, then issues a short-lived upload scoped to that new report id. A failed upload keeps the report and allows a retry. The shared QR token cannot authorise uploads to other reports.
+- Source: Approved Q-020; V10 §27.2
 - Entities: PublicReport, Attachment
 - Components: Public API, blob storage, worker
 - Database role: app_public_report, app_worker
-- Tenant context: The follow-up function scopes the blob to the report just created.
-- Dependencies: PUB-002, Q-020, SEC-006
+- Tenant context: A later restricted function checks the new report and its QR identity. The public role still cannot select business or site rows.
+- Dependencies: PUB-002, SEC-006, Q-023
 - Subscription: None
-- Questions: Q-020
+- Questions: Q-023
 
-### PUB-004 — The system resolves the business and site from the QR token
+### PUB-004 — The system resolves one site from a shared QR token
 
 - Classification: Automated system
 - Actor: System
 - Priority: P1
 - Status: Foundation present
-- Description: submit_public_report accepts a token hash and refuses unless exactly one active label matches. The caller cannot pass a business id.
-- Source: V10 §27.4; prisma/rls/submit-public-report.sql
+- Description: submit_public_report must treat many active QRLabel rows with the same token hash as one site and one business. The current function rejects that case because it requires exactly one matching row. The caller still cannot pass a business id.
+- Source: Approved Q-004; prisma/rls/submit-public-report.sql
 - Entities: QRLabel, Site, PublicReport
 - Components: Database function
 - Database role: app_public_report
-- Tenant context: Set inside the security-definer function.
+- Tenant context: Set inside the security-definer function after the shared token resolves to one site.
 - Dependencies: SITE-010
 - Subscription: None
-- Questions: Q-004
+- Questions: None. Q-004 is resolved.
 
 ### PUB-005 — The system rate-limits public submissions
 
@@ -1230,15 +1248,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P3
 - Status: Deferred
-- Description: Deferred. Reporter contact is optional and operational email is not approved.
-- Source: Proposal V7 §6, §15
+- Description: Deferred. Release 1 does not email public reporters. Status stays visible only to authorised staff.
+- Source: Approved Q-014
 - Entities: PublicReport
-- Components: None until approved
+- Components: None in Release 1
 - Database role: app_worker
 - Tenant context: Required. The worker sets the business id from the trusted job.
-- Dependencies: Q-014, Q-003
+- Dependencies: PUB-010
 - Subscription: None
-- Questions: Q-014
+- Questions: None. Q-014 is resolved.
 
 ## EQP — Equipment and faults
 
@@ -1458,15 +1476,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Receptionist
 - Priority: P1
 - Status: Foundation present
-- Description: Reception sees only APPROVED requests for the business, with site, requester, approver, lines, and approval time.
-- Source: V10 §8.2; Proposal V7 §3
+- Description: Any receptionist in the business sees every APPROVED request, with site, requester, approver, lines, and approval time. Pending requests stay hidden. There is no office filter.
+- Source: Approved Q-015; V10 §8.2
 - Entities: SupplyRequest, SupplyRequestLine
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SUP-006, Q-015
+- Dependencies: SUP-006
 - Subscription: None
-- Questions: Q-015
+- Questions: None. Q-015 is resolved.
 
 ## MSG — Messaging
 
@@ -1701,16 +1719,16 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Classification: User-facing
 - Actor: Assigned supervisor
 - Priority: P1
-- Status: Blocked
-- Description: The supervisor scans an active label for that site. There is no separate inspection-appointment record.
-- Source: Proposal V7 §5
+- Status: Foundation present
+- Description: The supervisor scans an active shared site identity for that site. There is no separate inspection-appointment record.
+- Source: Approved Q-004; Proposal V7 §5
 - Entities: Inspection, QRLabel, Site
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: QLT-001, SITE-010, Q-004
+- Dependencies: QLT-001, SITE-010
 - Subscription: None
-- Questions: Q-004
+- Questions: None. Q-004 is resolved.
 
 ### QLT-004 — A supervisor records inspection results
 
@@ -1815,32 +1833,32 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Classification: Automated system
 - Actor: Worker
 - Priority: P1
-- Status: Blocked
-- Description: After commit, the worker creates one Notification per eligible recipient and one NotificationDelivery per channel attempt.
-- Source: V10 §18, §19.3
+- Status: Foundation present
+- Description: After commit, the worker creates one Notification per eligible recipient from the approved eight-type catalogue, and one NotificationDelivery per allowed channel. Operational email and SMS are not sent.
+- Source: Approved Q-003, Q-017; V10 §18
 - Entities: Notification, NotificationType, NotificationDelivery, OutboxEvent
 - Components: Worker
 - Database role: app_worker
 - Tenant context: Required. The worker sets the business id from the trusted job.
-- Dependencies: SYS-002, Q-017, SUB-014
-- Subscription: Channel choice follows the business plan.
-- Questions: Q-017, Q-011
+- Dependencies: SYS-002, SUB-014
+- Subscription: In-app follows the centre rules. Push follows Professional.
+- Questions: None. Q-017 is resolved.
 
 ### NTF-002 — A user views notifications or contextual alerts
 
 - Classification: User-facing
 - Actor: Staff user
 - Priority: P1
-- Status: Blocked
-- Description: Business and Professional plans have a notification centre. Basic keeps required contextual alerts on the relevant screens and has no centre.
-- Source: V10 §18.4, §18.5
+- Status: Foundation present
+- Description: Business and Professional plans have a notification centre. Basic keeps the required public-report and checkout alerts on the relevant screens and has no centre.
+- Source: Approved Q-011, Q-017; V10 §18.4, §18.5
 - Entities: Notification
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: NTF-001, SUB-014
 - Subscription: Centre requires Business or Professional.
-- Questions: Q-011
+- Questions: None. Q-011 is resolved.
 
 ### NTF-003 — A user marks a notification as read
 
@@ -1879,48 +1897,48 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Classification: User-facing
 - Actor: Staff user
 - Priority: P1
-- Status: Blocked
-- Description: Preferences are per user, business, and type. Required types stay on. A channel outside the plan cannot be enabled.
-- Source: V10 §18.3, §20.6
+- Status: Foundation present
+- Description: Preferences are per user, business, and type. Public report received and attendance checkout reminder stay on. A channel outside the plan cannot be enabled. Operational email cannot be enabled.
+- Source: Approved Q-003, Q-011, Q-017
 - Entities: NotificationPreference, NotificationType, Subscription
 - Components: API, PWA
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
 - Dependencies: NTF-009, SUB-014
 - Subscription: Push preference exists only on Professional.
-- Questions: Q-011, Q-017
+- Questions: None. Q-011 and Q-017 are resolved.
 
 ### NTF-006 — The system sends the attendance checkout reminder
 
 - Classification: Automated system
 - Actor: Worker
 - Priority: P1
-- Status: Blocked
-- Description: The specified scheduled reminder is the checkout reminder. This story is not a general reminder builder.
-- Source: Proposal V7 §2; V10 §18.5
+- Status: Foundation present
+- Description: The checkout reminder is a required alert on every plan. It is not an email and it is not a general reminder builder.
+- Source: Approved Q-017; Proposal V7 §2
 - Entities: Attendance, OutboxEvent, Notification
 - Components: Worker
 - Database role: app_worker
 - Tenant context: Required. The worker sets the business id from the trusted job.
-- Dependencies: ATT-006, Q-017
+- Dependencies: ATT-006, NTF-001
 - Subscription: Shown as a required alert on every plan.
-- Questions: Q-017
+- Questions: None. Q-017 is resolved.
 
-### NTF-007 — The system delivers push notifications where the plan allows
+### NTF-007 — The system delivers Professional push notifications
 
 - Classification: External integration
 - Actor: Worker
 - Priority: P2
-- Status: Blocked
-- Description: Push is Professional only, and only when the user enabled it. Email delivery waits on Q-003. Provider acceptance is not proof the person saw it.
-- Source: V10 §18.4, §18.7
+- Status: Not started
+- Description: Push is sent only on the Professional plan when the user enabled it. Release 1 does not send operational email or SMS. Provider acceptance is not proof the person saw the alert.
+- Source: Approved Q-003, Q-011
 - Entities: NotificationDelivery, PushSubscription
 - Components: Worker, push provider
 - Database role: app_worker
 - Tenant context: Required. The worker sets the business id from the trusted job.
-- Dependencies: NTF-001, SUB-014, Q-003
+- Dependencies: NTF-001, SUB-014
 - Subscription: Push requires Professional.
-- Questions: Q-003, Q-011
+- Questions: None. Q-003 is resolved.
 
 ### NTF-008 — The system retries a failed notification delivery
 
@@ -1943,16 +1961,16 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Classification: Automated system
 - Actor: System
 - Priority: P1
-- Status: Blocked
-- Description: Creating a UserRole also creates one preference row per active notification type for that user and business.
-- Source: V10 §18.3
+- Status: Foundation present
+- Description: Creating a UserRole also creates one preference row per active catalogue type for that user and business. Required types are created already enabled and cannot later be turned off.
+- Source: Approved Q-017; V10 §18.3
 - Entities: NotificationPreference, NotificationType, UserRole
 - Components: API
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: EMP-004, Q-017
+- Dependencies: EMP-004
 - Subscription: None
-- Questions: Q-017
+- Questions: None. Q-017 is resolved.
 
 ## RPT — Operational dashboards
 
@@ -2010,15 +2028,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Business owner
 - Priority: P3
 - Status: Deferred
-- Description: Deferred. Dashboards are on screen. Export is not specified.
-- Source: Candidate backlog only
+- Description: Deferred to Release 2. Release 1 dashboards stay on screen. No CSV, Excel, or PDF export.
+- Source: Approved Q-019
 - Entities: Attendance, SupplyRequest, EquipmentFault, Inspection, PublicReport
-- Components: None until approved
+- Components: None in Release 1
 - Database role: app_reporting
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: Q-019
+- Dependencies: RPT-001
 - Subscription: None
-- Questions: Q-019
+- Questions: None. Q-019 is resolved.
 
 ## ADM — Audit review and deferred platform administration
 
@@ -2168,21 +2186,21 @@ Implementation status: **Foundation present** means the Prisma model and table e
 
 ## SEC — Security and privacy
 
-### SEC-001 — The system checks staff authorisation
+### SEC-001 — The system checks staff authorisation on every request
 
 - Classification: Cross-cutting security
 - Actor: System
 - Priority: P0
 - Status: Not started
-- Description: Every protected action derives the user, business, and role from the session and UserRole. The client cannot supply those claims.
-- Source: V10 §20, §27.4
-- Entities: UserRole
+- Description: Every protected action derives the user, active business, and active role from the server session. It then checks that the role is still active, the business is active, the subscription allows the operation, and the entitlement service allows the feature. Tests must show that app_api permission is not enough for an action the staff role cannot perform inside their own business.
+- Source: Approved Q-006, Q-011, Q-018; V10 §27.4
+- Entities: UserRole, Business, Subscription
 - Components: API
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: AUTH-012
-- Subscription: None
-- Questions: Q-018
+- Dependencies: AUTH-012, SUB-014
+- Subscription: Operational routes require an active subscription.
+- Questions: None. Q-018 is resolved.
 
 ### SEC-002 — The system sets verified business context
 
@@ -2190,15 +2208,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P0
 - Status: Foundation present
-- Description: After the membership check, the API calls withBusinessContext. The setting is transaction-local and cleared on commit or rollback.
-- Source: packages/database/src/business-context.ts; V10 §27.4
+- Description: After the membership and subscription checks, the API calls withBusinessContext. Row-level security isolates the business. It does not apply staff role, site, participant, or entitlement rules.
+- Source: Approved Q-018; packages/database/src/business-context.ts
 - Entities: All business-scoped models
 - Components: Database package, API, worker
 - Database role: app_api, app_worker, app_reporting
 - Tenant context: This story is the context requirement.
-- Dependencies: TEC-002
+- Dependencies: TEC-002, SEC-001
 - Subscription: None
-- Questions: Q-018
+- Questions: None. Q-018 is resolved.
 
 ### SEC-003 — The system prevents cross-tenant data access
 
@@ -2254,15 +2272,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P1
 - Status: Not started
-- Description: Metadata is an Attachment row. Bytes go to private blob storage through a short-lived scoped upload. The worker validates and thumbnails after commit.
-- Source: V10 §27.2
+- Description: Metadata is an Attachment row. Bytes go to private blob storage through a short-lived upload for one parent. The worker validates type and size, then thumbnails. Public uploads use the narrower PUB-003 path. Orphan blobs are cleaned up by SYS-006.
+- Source: Approved Q-020; V10 §27.2
 - Entities: Attachment, OutboxEvent
 - Components: API, worker, blob storage
-- Database role: app_api, app_worker, and a restricted public path for PUB-003
+- Database role: app_api, app_worker, and the restricted public path for PUB-003
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: SYS-001
+- Dependencies: SYS-001, Q-023
 - Subscription: None
-- Questions: Q-020
+- Questions: Q-023
 
 ### SEC-007 — A user requests access to their personal information
 
@@ -2270,15 +2288,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Staff user
 - Priority: P3
 - Status: Deferred
-- Description: Deferred. No access-request procedure is approved.
-- Source: V10 §27.2, §28
+- Description: Deferred. Release 1 has no self-serve export. A real privacy request is an operator procedure until a retention policy is approved.
+- Source: Approved Q-012
 - Entities: User
-- Components: None until Q-012
+- Components: None in Release 1
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: Q-012
+- Dependencies: Q-024
 - Subscription: None
-- Questions: Q-012
+- Questions: Q-024
 
 ### SEC-008 — A business owner requests a business data export
 
@@ -2286,15 +2304,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Business owner
 - Priority: P3
 - Status: Deferred
-- Description: Deferred. Release 1 keeps data in the operational database and does not define an export package.
-- Source: V10 §28
+- Description: Deferred. Release 1 does not provide self-serve business export or deletion.
+- Source: Approved Q-012
 - Entities: Business
-- Components: None until Q-012
+- Components: None in Release 1
 - Database role: app_api
 - Tenant context: Required. Membership is checked, then withBusinessContext.
-- Dependencies: Q-012
+- Dependencies: Q-024
 - Subscription: None
-- Questions: Q-012
+- Questions: Q-024
 
 ### SEC-009 — A user requests account deletion
 
@@ -2302,15 +2320,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Staff user
 - Priority: P3
 - Status: Deferred
-- Description: Deferred. Foreign keys restrict deletion, and the proposal says to deactivate rather than delete.
-- Source: V10 §27.5; Proposal V7 §10
+- Description: Deferred. Release 1 deactivates access and retains operational history.
+- Source: Approved Q-012
 - Entities: User, UserRole
-- Components: None until Q-012
+- Components: None in Release 1
 - Database role: app_api
 - Tenant context: None. These tables are not business-scoped.
-- Dependencies: Q-012
+- Dependencies: Q-024
 - Subscription: None
-- Questions: Q-012
+- Questions: Q-024
 
 ### SEC-010 — The system enforces a retention and deletion policy
 
@@ -2318,15 +2336,15 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: System
 - Priority: P3
 - Status: Deferred
-- Description: Deferred. Release 1 retains operational history. Physical archive is not Release 1. No age-based delete is approved.
-- Source: V10 §28
+- Description: Deferred. No age-based deletion is approved. This decision is not permission to keep personal data forever.
+- Source: Approved Q-012; V10 §28
 - Entities: Operational history tables
-- Components: None until Q-012
+- Components: None in Release 1
 - Database role: app_worker
 - Tenant context: Not approved.
-- Dependencies: Q-012
+- Dependencies: Q-024
 - Subscription: None
-- Questions: Q-012
+- Questions: Q-024
 
 ## SYS — Background processing and operations
 

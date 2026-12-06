@@ -1,8 +1,8 @@
 # Story change log (proposed)
 
-Status: proposed for review. This is not an approved baseline.
+Status: proposed backlog updated with product-owner decisions Q-001 through Q-020. This is not an instruction to implement.
 
-Retained stories are unchanged and are not listed here. 63 stories were retained. 122 original stories are recorded below. The added table has 9 rows: 8 newly proposed stories and ADM-010, which is the deferred child of the ADM-009 split.
+Retained stories are unchanged and are not listed here. 63 stories were retained. 122 original stories are recorded below. 9 stories were added.
 
 Merged stories leave the backlog. Their surviving identifiers stay. Split counts ADM-009 once; ADM-010 is listed with the new stories.
 
@@ -158,6 +158,28 @@ Merged stories leave the backlog. Their surviving identifiers stay. Split counts
 - Deferred: 17.
 - 63 + 65 + 11 + 1 + 28 + 17 = 185.
 - Change-log rows for original stories: 122 (every story that was not retained).
-- Added table: 8 newly proposed stories plus ADM-010 from the split.
-- Proposed backlog: 63 retained + 65 modified + 17 deferred + 1 split survivor + 1 split child + 8 newly proposed = 155.
+- Added stories: 9, including ADM-010 from the split.
+- Candidate-review backlog was 155. AUTH-013 brings the proposed backlog to 156.
 - Merged and removed stories are excluded from that total.
+
+## Product-owner decisions applied
+
+Q-001 through Q-020 were approved on 5 December 2026. The historical rows above are the original candidate review. This section records what those decisions changed in the backlog.
+
+| Story | Change from the decision | Release |
+| --- | --- | --- |
+| AUTH-001, AUTH-002, AUTH-003, AUTH-007, AUTH-008 | Refined for registration, verification, and password reset. No longer blocked. | Release 1, authentication phase |
+| AUTH-013 | Added. Invalidates used or expired account tokens. | Release 1, authentication phase |
+| AUTH-004, AUTH-012, BUS-005, SEC-001 | Login and every protected request check account status, active role, business status, and subscription. | Release 1 |
+| AUTH-011 | Deferred. A business owner cannot suspend a global account, and Release 1 has no other actor for that action. | Deferred |
+| BUS-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-016 | Onboarding transaction includes an incomplete subscription. Stripe stays outside the transaction. Unknown Stripe statuses are not active. | Release 1 |
+| EMP-008, EMP-010 | Moved from deferred to Release 1. Role replacement and additional-role invitation. Reactivation reuses the UserRole row. | Release 1 |
+| EMP-009 | Deactivates one role only. Requires a later UserRole status column. | Release 1 |
+| BUS-006, PUB-012, ATT-011, RPT-010, ADM-001 to ADM-007, ADM-010, SEC-007 to SEC-010 | Remain deferred. The decisions confirm that outcome. | Deferred or Release 2 for exports |
+| SITE-010, SITE-011, PUB-004 | Active physical copies share one site token. The current one-row token check must change. | Release 1 |
+| PUB-003, SEC-006 | One public form, report first, scoped upload second, retry without a duplicate report. | Release 1 |
+| SUB-014 | Central TypeScript entitlement service. Only notification-centre and push differences. | Release 1 |
+| NTF-001, NTF-005, NTF-006, NTF-007, NTF-009 | Approved eight-type catalogue. No operational email or SMS. | Release 1 |
+| SUP-012, SUB-009, SUB-015 | Reception sees every approved request. Billing portal is owner-only. | Release 1 |
+
+No previously retired identifier was reused. No story was merged or removed by these decisions.

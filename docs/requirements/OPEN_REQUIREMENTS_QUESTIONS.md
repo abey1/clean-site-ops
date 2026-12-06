@@ -1,231 +1,187 @@
-# Open requirements questions (proposed)
+# Requirements questions
 
-Status: proposed. These questions are not decided. Story identifiers refer to `REFINED_USER_STORIES.md`.
+Status: Q-001 through Q-020 are resolved. Q-021 through Q-024 are not. Resolved items are recorded so the decision is not lost. They are not open.
 
-## Q-001 — When is a business created relative to Stripe checkout?
+## Resolved decisions
 
-- Stories: AUTH-001, BUS-001, BUS-003, SUB-002, SUB-003, SUB-004, SUB-005
-- Uncertainty: Proposal Version 7 section 13 says the owner onboarding sequence, pricing, and the billing state machine are not prescribed. The database can create `User`, `Business`, `UserRole`, and `BusinessOwnerProfile` in one transaction. Stripe cannot be part of that transaction.
-- Option A: Create the user, business, owner role, and owner profile first. Start Stripe Checkout with the business id in the metadata. Leave `Subscription.status` incomplete until the webhook marks it active.
-- Option B: Take payment first and create the business only after Stripe reports success.
-- Option C: Allow a business with no Stripe subscription until prices exist.
-- Option A advantage: the business id is stable before Checkout, and a failed payment does not leave a paid Stripe customer without a tenant. Disadvantage: an unpaid business row exists and must be blocked by SUB-014.
-- Option B advantage: no unpaid tenant. Disadvantage: the webhook must create the tenant later, so a retry can create duplicates unless the handler is idempotent on the Stripe customer.
-- Option C advantage: onboarding can be built before billing. Disadvantage: it contradicts the proposal statement that the owner establishes the business through subscription, and it needs a later cut-off rule.
-- Recommendation: Option A. It matches the rule that a PostgreSQL transaction cannot include Stripe, and it gives the webhook a business id to attach to.
-- If this waits: do not start BUS-001 or any subscription story. Authentication for an existing user can still be built.
+### Q-001 — Business creation relative to Stripe Checkout
 
-## Q-002 — Which subscription statuses and prices are in Release 1?
+- Approved: Option A, with the 13-step onboarding sequence in the decision.
+- Refinement: keep the user and business if checkout is abandoned or payment fails, and resume checkout without creating a second business, Stripe customer, or subscription. The success page does not activate the subscription.
+- Stories: AUTH-001, AUTH-002, BUS-001, BUS-003, SUB-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-013, SUB-016.
+- Release: Release 1.
+- Implementation still required: application flow and idempotent webhooks. The tables already exist.
+- Remaining dependency: Q-021 before live prices are shown.
 
-- Stories: SUB-001, SUB-005, SUB-007, SUB-008, SUB-010, SUB-011, SUB-012, SUB-013, SUB-014
-- Uncertainty: `Subscription.plan` is `BASIC`, `BUSINESS`, or `PROFESSIONAL`. `Subscription.status` is an unconstrained string. No prices are stored.
-- Option A: Use a short status list aligned with Stripe: `incomplete`, `active`, `past_due`, `canceled`, `unpaid`. Prices live in Stripe, not in PostgreSQL.
-- Option B: Wait for a full billing state machine and a local price catalog before any subscription code.
-- Option A advantage: entitlements can key off `active` and `past_due` without a new table. Disadvantage: less common Stripe statuses must be mapped deliberately.
-- Option B advantage: avoids a wrong mapping. Disadvantage: blocks every paid feature.
-- Recommendation: Option A, with the prices supplied by the owner before Checkout is shown. Do not add a price table unless Option B is chosen.
-- If this waits: SUB-014 cannot know when to restrict a business. Operational stories can still be built behind a temporary development login.
+### Q-002 — Subscription statuses and prices
 
-## Q-003 — Is operational email in Release 1?
+- Approved: Option A. Statuses are `incomplete`, `active`, `past_due`, `canceled`, and `unpaid`. Prices stay in Stripe. Plans stay BASIC, BUSINESS, and PROFESSIONAL.
+- Refinement: operational access requires `active`. There is no grace period. An unknown Stripe status is stored as `incomplete` and is not treated as active.
+- Stories: SUB-001, SUB-004, SUB-005, SUB-007, SUB-008, SUB-010, SUB-011, SUB-012, SUB-013, SUB-014, SUB-016, AUTH-004, SEC-001.
+- Release: Release 1.
+- Implementation still required: webhook mapping and the entitlement check.
+- Remaining dependency: Q-021 for the actual amounts.
 
-- Stories: NTF-007, EMP-001, EMP-002, EMP-003, AUTH-003, AUTH-007
-- Uncertainty: Version 10 section 14 says email, push, and SMS need confirmation. Proposal Version 7 says not to assume operational email. Invitation mail is a separate account message.
-- Option A: Send only account mail: invitation, activation, and password reset. Operational notifications are in-app, plus push on the Professional plan. No SMS.
-- Option B: Also send operational email for supply, fault, inspection, public report, and message events.
-- Option A advantage: matches the written caution and avoids a provider decision. Disadvantage: reception and supervisors must open the app to see events.
-- Option B advantage: matches some candidate notification stories. Disadvantage: no template, sender, or failure policy is approved, and email is personal data.
-- Recommendation: Option A for Release 1. Record invitation `emailSentAt` when the provider accepts the account email.
-- If this waits: build in-app notifications only, and leave the email flag off.
+### Q-003 — Operational email
 
-## Q-004 — Do physical copies of a site QR share one token?
+- Approved: Option A. Account mail only: invitation, activation, email verification, and password reset. No operational email and no SMS. Push follows the Professional plan. Set `Invitation.emailSentAt` when the provider accepts the invitation.
+- Stories: AUTH-003, AUTH-007, EMP-001, EMP-002, EMP-003, NTF-007, PUB-012.
+- Release: Release 1 for account mail. Operational email is out.
+- Implementation still required: the account-mail sender. No schema change beyond AccountToken.
 
-- Stories: SITE-010, SITE-011, PUB-001, PUB-004, QLT-003
-- Uncertainty: Data Dictionary section 2 says copies share one site identity. Section 27.6 says to confirm that during implementation. `QRLabel.tokenHash` is not unique.
-- Option A: One `tokenHash` for the site, shared by every active physical copy. Replacement retires that identity and issues one new identity.
-- Option B: Each `QRLabel` row has its own `tokenHash`. Copies are separate labels.
-- Option C: Leave the column non-unique and do not print or replace labels until A or B is chosen.
-- Option A advantage: a replacement has one old token and one new token. Disadvantage: a single leaked token represents every copy.
-- Option B advantage: one damaged copy can be retired without reprinting the others. Disadvantage: the section 2 relationship sketch is wrong and replacement must name a specific label, which the current replacement flow can already do.
-- Option C advantage: does not lock in a wrong rule. Disadvantage: public scan and inspection scan stay blocked.
-- Recommendation: Option C until you choose. The schema already matches C. Do not add a unique index in the meantime.
-- If this waits: staff setup can create sites without QR labels. Public reports and QR inspections wait.
+### Q-004 — Physical copies of site QR codes
 
-## Q-005 — Confirm multiple businesses and multiple roles on one user
+- Approved: Option A. Active physical copies of one site share one token. Replacement creates one new shared identity. The old identity stays active until the supervisor confirms that every registered copy has been replaced. Confirmation is atomic. Equipment QR identities stay one permanent token per equipment item.
+- Stories: SITE-010, SITE-011, ATT-001, PUB-001, PUB-004, QLT-003.
+- Release: Release 1.
+- Implementation still required: a constraint that one active token maps to one site, and a change to `submit_public_report`, which today rejects more than one matching label row.
 
-- Stories: BUS-005, EMP-004, NTF-005, NTF-009
-- Uncertainty: Version 10 proposes this and the schema already allows many `UserRole` rows. The candidate story BUS-005 still said “if supported”.
-- Option A: Accept the schema. The session stores the active business and the active role. A person joining another business gets another `UserRole` on the same `User` when the email matches.
-- Option B: One user, one business, one role.
-- Option A advantage: invitations for an existing email already work, and preferences are already scoped by business. Disadvantage: the interface must ask which business and role are active.
-- Option B advantage: a simpler session. Disadvantage: it requires a schema change and rejects an existing Version 10 rule.
-- Recommendation: Option A. It is already the data model.
-- If this waits: BUS-005 should not be shown, but the data model should not be rewritten on an assumption.
+### Q-005 — Multiple businesses and multiple roles
 
-## Q-006 — Who may suspend a global user account?
+- Approved: Option A. Many `UserRole` rows. The session holds the active business and active role. An invitation reuses the user when the verified email matches. Switching rechecks membership, role, and subscription.
+- Stories: BUS-005, EMP-004, AUTH-004.
+- Release: Release 1.
+- Implementation still required: session selection. The `UserRole` table already allows the rows.
 
-- Stories: AUTH-011, EMP-009
-- Uncertainty: `User.accountStatus` is global. Ending a job in one business is not the same action. No platform administrator exists.
-- Option A: Release 1 does not suspend the global account. A business ends that membership through EMP-009. `SUSPENDED` stays unused.
-- Option B: A business owner may set the global account to `SUSPENDED`, which locks every business.
-- Option C: Only a future platform operator may suspend a global account.
-- Option A advantage: one tenant cannot lock a person out of another tenant. Disadvantage: a compromised account cannot be frozen globally.
-- Option B advantage: a local response to abuse. Disadvantage: it crosses the tenant boundary.
-- Option C advantage: the action is audited outside the tenant. Disadvantage: it depends on Q-010.
-- Recommendation: Option A for Release 1.
-- If this waits: leave AUTH-011 deferred and implement only membership deactivation.
+### Q-006 — Role deactivation and subscription eligibility
 
-## Q-007 — Can an employee’s role be changed in place?
+- Approved: modified Option A. An owner deactivates one other person's role in that business only. Other roles and other businesses are untouched. Owners cannot suspend a global account. Employees of an inactive subscription see: "Your business subscription is currently inactive. Please contact your business owner to restore access." Another active business remains available. Owners keep account, profile, and billing access. The same checks run on every protected request, not only at login.
+- Stories: AUTH-004, AUTH-011, AUTH-012, EMP-009, BUS-005, BUS-007, SEC-001, SUB-011, SUB-014.
+- Release: Release 1. AUTH-011 is deferred because no actor may suspend the global account.
+- Implementation still required: `UserRole.deactivatedAt`, and the request checks. Login currently has no application code.
 
-- Stories: EMP-008, EMP-010
-- Uncertainty: Version 10 defines invitation into a role. It does not define editing `UserRole.role` or reversing deactivation.
-- Option A: End the membership and send a new invitation for the new role. Reactivation is a new invitation.
-- Option B: An owner changes the role on the existing `UserRole` and replaces the profile row.
-- Option A advantage: the invitation audit trail stays the source of role changes. Disadvantage: the person must accept again.
-- Option B advantage: fewer steps. Disadvantage: profile fields and permissions change without an acceptance record.
-- Recommendation: Option A.
-- If this waits: EMP-008 and EMP-010 stay deferred. Invitations and deactivation can still be built.
+### Q-007 — Employee role changes and reactivation
 
-## Q-008 — Can ownership be transferred or shared?
+- Approved: modified Option A. The owner chooses replace or add. Both paths use a new invitation and the same user. The old `UserRole` row is not overwritten. Reactivation accepts an invitation and clears the inactive state on the existing row.
+- Stories: EMP-008, EMP-009, EMP-010, EMP-004.
+- Release: Release 1. These two stories are no longer deferred.
+- Implementation still required: the inactive-state column and the invitation branches.
 
-- Stories: BUS-006
-- Uncertainty: A business owner cannot invite another owner. Each business has its own onboarding. No transfer fields exist.
-- Option A: No transfer and no second owner in Release 1.
-- Option B: Add an audited transfer that creates a second `BUSINESS_OWNER` and retires the first.
-- Option A advantage: matches the current invitation rule. Disadvantage: a departing owner has no in-product handover.
-- Option B advantage: solves that handover. Disadvantage: it is a new business rule, with billing-contact consequences.
-- Recommendation: Option A.
-- If this waits: BUS-006 stays deferred. No schema change is required.
+### Q-008 — Business ownership transfer
 
-## Q-009 — What does closing a business mean?
+- Approved: Option A. No transfer and no second owner in Release 1.
+- Stories: BUS-006.
+- Release: deferred.
+- Implementation: none in Release 1.
 
-- Stories: BUS-007, SUB-012, SEC-008, SEC-010
-- Uncertainty: `Business.status` is `ACTIVE` or `INACTIVE`. Foreign keys are `ON DELETE RESTRICT`. The proposal says to deactivate rather than delete.
-- Option A: The owner sets the business `INACTIVE` and cancels the subscription. Rows stay. Staff lose access. There is no export and no delete.
-- Option B: Deactivate, then build an export, then delete after a retention period.
-- Option A advantage: it fits the current keys and the retain-history rule. Disadvantage: personal data remains until a later policy.
-- Option B advantage: it answers a closure request more completely. Disadvantage: deletion fights the foreign keys and is not specified.
-- Recommendation: Option A for Release 1.
-- If this waits: do not add a delete-business action. An inactive status can wait with this question.
+### Q-009 — Business closure
 
-## Q-010 — Is there a platform administrator in Release 1?
+- Approved: Option A. Deactivate the business and cancel the subscription. Keep the rows. No deletion and no self-serve export. Staff lose operational access.
+- Refinement: the business update commits even if Stripe is down. An outbox job retries cancellation. Webhook confirmation is what sets `Subscription.status` to `canceled`.
+- Stories: BUS-007, SUB-012.
+- Release: Release 1.
+- Implementation still required: the outbox retry. `Business.status` already has `INACTIVE`.
 
-- Stories: ADM-001, ADM-002, ADM-003, ADM-004, ADM-005, ADM-006, ADM-007, ADM-010
-- Uncertainty: Version 10 mentions platform administration. The six database roles cannot read across businesses without bypassing row-level security. The bootstrap superuser does bypass it and must not become the administrator login.
-- Option A: No in-product platform administrator. Use the Azure portal and the Stripe Dashboard for operator work.
-- Option B: Add a reviewed function for a named operator action, still without a seventh login.
-- Option C: Add a seventh PostgreSQL role that can read all tenants.
-- Option A advantage: preserves the six-role rule and avoids a standing cross-tenant login. Disadvantage: there is no in-app list of businesses.
-- Option B advantage: a specific action can be audited. Disadvantage: every action needs its own review, and the actor still needs an identity.
-- Option C advantage: ordinary queries can see every tenant. Disadvantage: it breaks the isolation model the database was built around.
-- Recommendation: Option A. Do not add a role or a function in this planning pass.
-- If this waits: the ADM stories stay deferred. Tenant features do not depend on them.
+### Q-010 — Platform administrator
 
-## Q-011 — Are entitlements only the notification channel rules?
+- Approved: Option A. No in-product administrator, no seventh database role, and no use of the bootstrap superuser as an application login. Azure and Stripe remain the operator tools.
+- Stories: ADM-001, ADM-002, ADM-003, ADM-004, ADM-005, ADM-006, ADM-007, ADM-010.
+- Release: deferred.
+- Implementation: none in Release 1.
 
-- Stories: SUB-014, ADM-004, ADM-005, NTF-002, NTF-007
-- Uncertainty: The only written plan differences are the notification centre and PWA push. Candidate stories also assume a feature catalog and per-tenant overrides. No such tables exist.
-- Option A: Enforce only those channel rules in the API. Plans remain the `SubscriptionPlan` enum.
-- Option B: Add feature and override tables before operational work.
-- Option A advantage: it implements the rule that is actually written. Disadvantage: a later feature gate needs a new design.
-- Option B advantage: more flexible. Disadvantage: it invents a product that is not in Version 10.
-- Recommendation: Option A.
-- If this waits: do not pretend a screen is plan-gated unless it is the notification centre or push.
+### Q-011 — Subscription feature entitlements
 
-## Q-012 — What personal-data and retention actions exist in Release 1?
+- Approved: Option A. One TypeScript entitlement service. It separates status validation, plan configuration, entitlement evaluation, and backend enforcement. Release 1 configures only the notification centre and push. No feature tables. Frontend checks are not the control.
+- Stories: SUB-014, NTF-002, NTF-005, NTF-007, SEC-001.
+- Release: Release 1.
+- Implementation still required: the service. No migration.
 
-- Stories: SEC-007, SEC-008, SEC-009, SEC-010
-- Uncertainty: Version 10 says retention and deletion are not final, historical rows are retained, and physical archive is not Release 1.
-- Option A: No self-serve export or deletion. Deactivate access and keep rows. Azure backups are the restore path.
-- Option B: Define export and deletion now, including what happens to audit rows and messages.
-- Option A advantage: it matches “deactivate rather than delete” and the restricted foreign keys. Disadvantage: it does not by itself satisfy a later privacy request.
-- Option B advantage: the policy exists before user data accumulates. Disadvantage: the dictionary does not yet give the legal retention periods.
-- Recommendation: Option A, and treat a real privacy request as an operator procedure until a policy is approved.
-- If this waits: SEC-007 through SEC-010 stay deferred. Do not add delete-my-account.
+### Q-012 — Personal data and retention
 
-## Q-013 — Where are password-reset and verification tokens stored?
+- Approved: Option A. No self-serve export or deletion. Deactivate access and keep history. Privacy requests are an operator procedure until a policy exists. This is not permission to retain personal data without a later policy.
+- Stories: SEC-007, SEC-008, SEC-009, SEC-010.
+- Release: deferred.
+- Remaining dependency: Q-024, which does not block Release 1.
 
-- Stories: AUTH-002, AUTH-003, AUTH-007, AUTH-008
-- Uncertainty: Version 10 requires hashed one-time tokens for invitations. Invitations have `Invitation.tokenHash`. Password reset and a standalone email verification message have no table. `AccountToken` was reviewed and not added.
-- Option A: Approve a later migration for a hashed, expiring, single-use account token, separate from `Invitation`.
-- Option B: No self-serve reset in Release 1. Only invitation activation sets a password. A signed-in user may still change a known password.
-- Option A advantage: lost passwords can be recovered without an administrator. Disadvantage: it is a schema change and needs its own review.
-- Option B advantage: no new table. Disadvantage: a user who forgets a password is stuck.
-- Recommendation: Option B for the first increment, and Option A before real users depend on the system. AUTH-009 does not need the new table.
-- If this waits: do not build reset screens, and do not store raw tokens in `User` or in logs.
+### Q-013 — Password reset and verification tokens
 
-## Q-014 — Does the platform email a public reporter when a report is resolved?
+- Approved: Option A. This replaces the earlier suggestion to defer reset. Release 1 includes verification, resend, forgot password, reset, token invalidation, and session revocation.
+- Stories: AUTH-002, AUTH-003, AUTH-007, AUTH-008, AUTH-013. AUTH-009 remains the signed-in password change and does not need a token.
+- Release: Release 1 authentication phase.
+- Implementation still required: the `AccountToken` migration, which is documented and not created. Raw tokens must not be stored or logged. Reset responses must not reveal whether an email exists.
+- Remaining dependency: Q-022 for the lifetimes.
 
-- Stories: PUB-012
-- Uncertainty: Reporter email is optional. Operational email is unconfirmed. The public login cannot read staff data or historical reports.
-- Option A: Do not contact the reporter. Status is visible only to staff.
-- Option B: If `reporterEmail` is present, send one resolution message from the worker.
-- Option A advantage: no extra personal-data flow and no implied emergency service. Disadvantage: the reporter gets no outcome.
-- Option B advantage: closes the loop. Disadvantage: it needs Q-003 and a rule for wrong or hostile addresses.
-- Recommendation: Option A.
-- If this waits: PUB-012 stays deferred. Staff workflow does not depend on it.
+### Q-014 — Public reporter resolution email
 
-## Q-015 — Which approved supply requests can reception see?
+- Approved: Option A. No email to reporters. Staff see the status. Reporters have no accounts.
+- Stories: PUB-012.
+- Release: deferred.
+- Implementation: none.
 
-- Stories: SUP-012
-- Uncertainty: Version 10’s proposed default is all approved requests in the business, with an optional office scope that is not modelled.
-- Option A: Any receptionist in the business sees every `APPROVED` request. Pending requests stay hidden.
-- Option B: Add a location scope before building the screen.
-- Option A advantage: it matches the written default and needs no new column. Disadvantage: a multi-office company shares one queue.
-- Option B advantage: closer to a depot model. Disadvantage: `receptionLocation` is only a profile note, not a request scope.
-- Recommendation: Option A.
-- If this waits: SUP-012 can still be specified as Option A. Change it only if you reject the default.
+### Q-015 — Reception supply request visibility
 
-## Q-016 — Where does invoice history live?
+- Approved: Option A. Every receptionist sees every approved request in the business. Unapproved requests stay hidden. No office filter.
+- Stories: SUP-012.
+- Release: Release 1.
+- Implementation still required: the application query. The tables exist.
 
-- Stories: SUB-015
-- Uncertainty: There is no invoice table. Card data must not be stored.
-- Option A: Link the owner to the Stripe Customer Portal. Store only the Stripe customer and subscription ids already on `Subscription`.
-- Option B: Persist invoice snapshots in PostgreSQL.
-- Option A advantage: Stripe remains the billing record and no card data approaches the database. Disadvantage: the product has no offline invoice archive.
-- Option B advantage: a local report is possible. Disadvantage: a new entity and a webhook mapping that Version 10 did not define.
-- Recommendation: Option A.
-- If this waits: hide invoice history. Checkout can still be discussed under Q-001.
+### Q-016 — Invoice history
 
-## Q-017 — Which notification types exist, and which are required?
+- Approved: Option A. Stripe Customer Portal for invoices, billing details, and payment methods. The Stripe Customer belongs to the Business. Only that business's owner can open the portal.
+- Stories: SUB-009, SUB-015.
+- Release: Release 1 for the portal entry. Invoice storage is out.
+- Implementation still required: the portal session. No invoice table.
 
-- Stories: NTF-001, NTF-005, NTF-006, NTF-009
-- Uncertainty: `NotificationType` exists and has no rows. Required types cannot be disabled. The proposal names events but not the required or optional split.
-- Option A: Approve this set, all optional except the two marked required: supply submitted, supply decided, equipment fault reported, equipment fault completed, inspection response submitted, public report received (required alert), attendance checkout reminder (required alert), message received.
-- Option B: You supply a different list before any notification code.
-- Option A advantage: it covers the events the proposal names and keeps Basic-plan alerts for the two time-sensitive cases. Disadvantage: the required or optional split is a proposal, not a quoted rule.
-- Option B advantage: the catalog is yours. Disadvantage: NTF-001 cannot be seeded.
-- Recommendation: Option A as the starting catalog, changed wherever you mark a type required or dropped.
-- If this waits: contextual screens can still show current records. Persisted notifications wait.
+### Q-017 — Notification types
 
-## Q-018 — Should row-level security also receive the user and the staff role?
+- Approved: Option A. The eight types and required or optional split are listed in `REQUIREMENTS_REVIEW.md`. Required alerts cannot be disabled. Plan channel rules still apply. No operational email.
+- Stories: NTF-001, NTF-002, NTF-005, NTF-006, NTF-009.
+- Release: Release 1.
+- Implementation still required: seed data, not created in this task.
 
-- Stories: SEC-001, SEC-002, SEC-003
-- Uncertainty: Version 10 section 27.4 sets `app.user_id` and `app.role` as well as `app.business_id`. The built helper and policies use only `app.business_id`.
-- Option A: Keep business-only row-level security. The API checks the staff role, site assignment, and participant membership.
-- Option B: Also set the user and role, and add database policies for those checks.
-- Option A advantage: it matches the code and tests already built, and it keeps staff rules in one application layer. Disadvantage: a bug in the API can use `app_api` inside the right business more broadly than the staff role allows. Row-level security still stops cross-business reads.
-- Option B advantage: closer to the section 27.4 example. Disadvantage: it rewrites policies before any feature exists, and the example policy still only compares `businessId`.
-- Recommendation: Option A. Treat the extra settings as unused unless a later security review requires them.
-- If this waits: no migration is required. Application stories must still perform the permission checks.
+### Q-018 — Row-Level Security context
 
-## Q-019 — Are exports in Release 1?
+- Approved: Option A. Database isolation stays on `businessId`. The API enforces membership, role, site assignment, participant membership, subscription, and entitlements. No user or staff-role policies in Release 1.
+- Stories: SEC-001, SEC-002, SEC-003.
+- Release: Release 1.
+- Implementation still required: negative tests where `app_api` could write a row the staff role must not touch.
+- Schema change: none.
 
-- Stories: ATT-011, RPT-010
-- Uncertainty: Dashboards are specified. File export is not.
-- Option A: On-screen views only.
-- Option B: CSV export for attendance and the owner dashboard.
-- Option A advantage: no extra personal-data file to protect. Disadvantage: payroll remains entirely outside, which is already the intent, but so does any spreadsheet.
-- Option B advantage: owners can take data out. Disadvantage: export scope, columns, and authorisation are undefined.
-- Recommendation: Option A.
-- If this waits: both stories stay deferred.
+### Q-019 — Report exports
 
-## Q-020 — How does a public photo upload learn the business id?
+- Approved: Option A for Release 1. On-screen views only. Exports are Release 2 candidates.
+- Stories: ATT-011, RPT-010.
+- Release: deferred to Release 2.
+- Implementation: none in Release 1.
 
-- Stories: PUB-003, SEC-006
-- Uncertainty: Blob keys in section 27.2 start with `businesses/{businessId}/...`. The public login must not receive a general read of `Site` or `Business`. `submit_public_report` resolves the token inside the database.
-- Option A: Submit the report text first through `submit_public_report`. A second restricted function then accepts a photo only for that new report id and token.
-- Option B: A restricted function returns the business id and site name for a token, and the browser uploads before the report exists.
-- Option A advantage: the public client never receives a tenant id to reuse, and an abandoned form creates no blob. Disadvantage: the photo is a follow-up step, so a failed upload leaves a report without a photo.
-- Option B advantage: one form submission. Disadvantage: the browser learns the business id, and unused uploads need the orphan cleanup already described in section 27.2.
-- Recommendation: Option A.
-- If this waits: PUB-002 can be text-only. PUB-003 waits.
+### Q-020 — Public report photo uploads
+
+- Approved: Option A, with one form for the reporter and two backend steps. The token is the only tenant input. Create the report, then authorise an upload for that report id. A failed upload does not duplicate the report. The retry is allowed.
+- Stories: PUB-003, SEC-006, PUB-002, PUB-004.
+- Release: Release 1.
+- Implementation still required: the second restricted function, short-lived blob authorisation, type and size checks, and orphan cleanup. `app_public_report` does not gain general reads.
+- Remaining dependency: Q-023 for the numeric limits.
+
+## Open questions
+
+### Q-021 — What are the Stripe prices?
+
+- Stories: SUB-001, SUB-002, SUB-003, SUB-007, SUB-008, SUB-013.
+- Uncertainty: the three plans are approved. The amounts are not.
+- Options: supply a Stripe price id for BASIC, BUSINESS, and PROFESSIONAL, or delay Checkout until those ids exist.
+- Recommendation: create the three prices in Stripe and record the ids in environment configuration, not in PostgreSQL.
+- If this waits: plan selection and Checkout cannot show a real amount. The rest of onboarding can be built against test prices.
+
+### Q-022 — How long do account tokens live?
+
+- Stories: AUTH-002, AUTH-003, AUTH-007, AUTH-008, AUTH-013.
+- Uncertainty: the mechanism is approved. The lifetimes are not. Invitation expiry is already seven days and is not part of this question.
+- Options: choose the lifetimes now, or block token implementation until they are chosen.
+- Recommendation: email verification expires after 24 hours. Password reset expires after 1 hour. A resend invalidates the previous unused token of that purpose.
+- If this waits: the authentication slice can build login and logout, and should not invent a lifetime in code.
+
+### Q-023 — What attachment limits apply?
+
+- Stories: PUB-003, SEC-006, and the staff photo stories that use the same pipeline.
+- Uncertainty: Version 10 requires type and size checks and does not give the numbers.
+- Options: set the limits before the upload slice, or ship uploads without a stated maximum.
+- Recommendation: JPEG, PNG, and WebP only; one public-report photo; 5 MB original; reject other types. Staff inspections and faults can use the same type and size rules, with a later decision if they need more files.
+- If this waits: text-only public reports can still be built. Photo upload should wait.
+
+### Q-024 — What retention periods apply to personal data?
+
+- Stories: SEC-007, SEC-008, SEC-009, SEC-010.
+- Uncertainty: Release 1 keeps operational history and does not delete it. A formal privacy policy is still absent.
+- Options: approve periods later, or pull deletion into Release 1.
+- Recommendation: leave the deferred stories deferred. Do not treat Q-012 as a permanent retention approval.
+- If this waits: Release 1 is unchanged. A real privacy request is handled outside the product.

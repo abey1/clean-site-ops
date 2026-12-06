@@ -1,6 +1,63 @@
 # Requirements review (proposed)
 
-Status: proposed for review. This is not an approved requirements baseline. No schema, application, or Git change is authorised by this document.
+Status: product-owner decisions Q-001 through Q-020 are applied to the backlog. This document is still not an instruction to implement, migrate, or commit.
+
+## Decisions applied on 5 December 2026
+
+All 20 questions are resolved at the requirements level. The approved option and the refinements are recorded in `OPEN_REQUIREMENTS_QUESTIONS.md`. Four new questions remain: Q-021 prices, Q-022 token lifetimes, Q-023 attachment limits, and Q-024 retention periods.
+
+The backlog is now 156 stories: the previous 155, plus AUTH-013. 139 are Release 1. 17 are deferred. None are blocked. 95 have the database table they need and no application behaviour. 44 are not started because the application, an integration, or a required column or function is absent.
+
+Release 1 now includes self-service password reset, email verification, one-role deactivation, role change by invitation, shared site QR identity, subscription checks on every protected request, and a central TypeScript entitlement service. It still excludes platform administration, ownership transfer, operational email, reporter email, exports, and self-serve deletion.
+
+### Required later schema changes
+
+Do not generate these migrations until they are separately approved.
+
+| Change | Why |
+| --- | --- |
+| `AccountToken` | Email verification and password reset. Columns: `userId`, `purpose` (`EMAIL_VERIFICATION` or `PASSWORD_RESET`), `tokenHash` unique, `expiresAt`, `usedAt`, `createdAt`. Store the hash only. |
+| `UserRole.deactivatedAt` | One role can be inactive while another role for the same person stays active. The unique key `(userId, businessId, role)` stays. Reactivation clears `deactivatedAt` instead of inserting a second row. |
+| Shared site QR rule | Active `QRLabel` rows for one site share one `tokenHash`. That hash maps to one site only. `tokenHash` stays non-unique. `EquipmentQRLabel.tokenHash` stays unique. |
+| Optional check on `Subscription.status` | Allowed values are `incomplete`, `active`, `past_due`, `canceled`, and `unpaid`. |
+
+Stripe status mapping: `active` stays active. `past_due`, `canceled`, and `unpaid` keep those names. `incomplete` and `incomplete_expired` become `incomplete`. Any other provider status, including `trialing` and `paused`, is stored as `incomplete` and is not operational access. The raw provider value is logged by the webhook handler and is not a new column. A Checkout success redirect does not change status.
+
+### Required later database functions
+
+`submit_public_report` currently requires exactly one active `QRLabel` row for a token. That rejects a site with several physical copies. The function must accept many active rows when they share one token and one site, and reject a token that resolves to more than one site.
+
+Public photo upload needs a second restricted function. It accepts the new report id and the same token hash, checks that the report was created from that token, and returns only the business id needed for the blob path. `app_public_report` still has no general `SELECT` on `Business`, `Site`, or `PublicReport`. The QR token alone must not authorise an upload onto an older report.
+
+No seventh PostgreSQL role is added. `app.user_id` and `app.role` stay unused. Staff checks, site checks, participant checks, and subscription checks stay in the API.
+
+### Notification catalogue to seed later
+
+| Code | Classification | Channel note |
+| --- | --- | --- |
+| `SUPPLY_REQUEST_SUBMITTED` | OPTIONAL | In-app where the plan allows a centre |
+| `SUPPLY_REQUEST_DECIDED` | OPTIONAL | Same |
+| `EQUIPMENT_FAULT_REPORTED` | OPTIONAL | Same |
+| `EQUIPMENT_FAULT_COMPLETED` | OPTIONAL | Same |
+| `INSPECTION_RESPONSE_SUBMITTED` | OPTIONAL | Same |
+| `PUBLIC_REPORT_RECEIVED` | REQUIRED | Alert on every plan. Centre only on Business and Professional |
+| `ATTENDANCE_CHECKOUT_REMINDER` | REQUIRED | Same |
+| `MESSAGE_RECEIVED` | OPTIONAL | Push only on Professional, and only when enabled |
+
+`defaultEmailEnabled` is false for every type. Release 1 account mail is invitation, activation, verification, and password reset. It is not a `NotificationType`.
+
+### What the current implementation does not match
+
+The tables for the Release 1 entities exist. These approved behaviours do not:
+
+- No `AccountToken` table, so verification and reset cannot be stored safely.
+- `UserRole` has no inactive state, so deactivating one role would require deleting the row.
+- `submit_public_report` rejects the approved shared site token.
+- `withBusinessContext()` does not check subscription status or staff role. That remains correct for row-level security, and the API must add those checks.
+- There is no entitlement service and no `NotificationType` seed.
+- One Prisma client cannot serve `app_api`, `app_worker`, and `app_public_report` together.
+
+The sections below are the original candidate review. Where they say a question is open, the decision record overrides them.
 
 Reviewed on 5 December 2026 against Data Dictionary Version 10 (November 2026), Business Proposal Version 7 (December 2026), and Candidate User Stories V1.0.
 
@@ -188,4 +245,4 @@ The proposed backlog contains the 63 retained stories, the 65 modified stories, 
 
 The 8 new stories are TEC-001, TEC-002, TEC-003, EQP-012, SUP-012, MSG-013, MSG-014, and NTF-009. They are included because Version 10 or the repository architecture already requires them and the candidate list missed them. They still need inclusion confirmed.
 
-Twenty questions are recorded. None of them has been treated as decided.
+The twenty original questions were open when this section was written. They are now resolved in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-021 through Q-024 are the questions that remain.
