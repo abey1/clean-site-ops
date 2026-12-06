@@ -4,7 +4,7 @@ Status: product-owner decisions Q-001 through Q-020 are applied to the backlog. 
 
 ## Decisions applied on 5 December 2026
 
-All 20 questions are resolved at the requirements level. The approved option and the refinements are recorded in `OPEN_REQUIREMENTS_QUESTIONS.md`. Four new questions remain: Q-021 prices, Q-022 token lifetimes, Q-023 attachment limits, and Q-024 retention periods.
+The original questions and Q-021 are resolved at the requirements level. The approved option and the refinements are recorded in `OPEN_REQUIREMENTS_QUESTIONS.md`. Three questions remain: Q-022 token lifetimes, Q-023 attachment limits, and Q-024 retention periods.
 
 The backlog is now 156 stories: the previous 155, plus AUTH-013. 139 are Release 1. 17 are deferred. None are blocked. 95 have the database table they need and no application behaviour. 44 are not started because the application, an integration, or a required column or function is absent.
 
@@ -245,4 +245,4 @@ The proposed backlog contains the 63 retained stories, the 65 modified stories, 
 
 The 8 new stories are TEC-001, TEC-002, TEC-003, EQP-012, SUP-012, MSG-013, MSG-014, and NTF-009. They are included because Version 10 or the repository architecture already requires them and the candidate list missed them. They still need inclusion confirmed.
 
-The twenty original questions were open when this section was written. They are now resolved in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-021 through Q-024 are the questions that remain.
+The twenty original questions were open when this section was written. They are now resolved in `OPEN_REQUIREMENTS_QUESTIONS.md`. Q-021 is also resolved. Q-022 through Q-024 remain.

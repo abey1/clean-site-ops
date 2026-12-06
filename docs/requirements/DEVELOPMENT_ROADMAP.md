@@ -31,7 +31,7 @@ A person can register, verify email, sign in, refresh, log out, change a known p
 
 Stories: SUB-001, BUS-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-009, SUB-014, SUB-016, SEC-001, SEC-002.
 
-The verified owner submits business details. One transaction creates the business, owner role, owner profile, and an `incomplete` subscription. Checkout and webhooks come after commit. Abandoned checkout resumes the same records. Q-021 should be answered before a real price is shown. Test prices can be used until then.
+The verified owner submits business details. One transaction creates the business, owner role, owner profile, and an `incomplete` subscription. Checkout and webhooks come after commit. Abandoned checkout resumes the same records. The monthly prices are 200, 599, and 1059 AUD before GST. Their Stripe price ids are environment configuration.
 
 ### Phase 2 — People, sites, and shifts
 
@@ -68,7 +68,7 @@ Dashboards read operational rows. Closing a business is deactivation plus a retr
 | Increment | What the user can do | Stories | Before coding |
 | --- | --- | --- | --- |
 | 0. Account | Register, verify email, sign in, log out, reset a forgotten password | TEC-002, TEC-003, AUTH-001, AUTH-002, AUTH-003, AUTH-004, AUTH-005, AUTH-006, AUTH-007, AUTH-008, AUTH-009, AUTH-012, AUTH-013 | Approve the `AccountToken` migration. Answer Q-022. |
-| 1. Open a business | See plans, create the business, pay or resume checkout, reach only billing until the webhook sets `active` | SUB-001, BUS-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-014, SUB-016, SEC-001 | Q-021 for live prices. Test prices are enough to build it. |
+| 1. Open a business | See plans, create the business, pay or resume checkout, reach only billing until the webhook sets `active` | SUB-001, BUS-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-014, SUB-016, SEC-001 | Prices are set. This still waits for the authenticated API. |
 | 2. Invite a cleaner | Owner invites a new cleaner role, the person accepts, and the owner can deactivate or activate that existing role without another invitation | EMP-003, EMP-004, EMP-005, EMP-006, EMP-009, EMP-010 | Approve `UserRole.deactivatedAt`. |
 | 3. Site and shift | Create a site, a weekly shift, and a cleaner assignment | SITE-001, SCH-001, SCH-002, SITE-006 | Increment 2 |
 | 4. Attendance and a text public report | Check in and out. A visitor submits a report with no photo | SITE-010, PUB-004 change, ATT-001, ATT-002, PUB-002, PUB-005 | Shared-token function change |

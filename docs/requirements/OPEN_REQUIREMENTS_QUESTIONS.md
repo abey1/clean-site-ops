@@ -1,6 +1,6 @@
 # Requirements questions
 
-Status: Q-001 through Q-020 are resolved. Q-021 through Q-024 are not. Resolved items are recorded so the decision is not lost. They are not open.
+Status: Q-001 through Q-021 are resolved. Q-022 through Q-024 are not. Resolved items are recorded so the decision is not lost. They are not open.
 
 ## Resolved decisions
 
@@ -11,7 +11,7 @@ Status: Q-001 through Q-020 are resolved. Q-021 through Q-024 are not. Resolved 
 - Stories: AUTH-001, AUTH-002, BUS-001, BUS-003, SUB-001, SUB-002, SUB-003, SUB-004, SUB-005, SUB-013, SUB-016.
 - Release: Release 1.
 - Implementation still required: application flow and idempotent webhooks. The tables already exist.
-- Remaining dependency: Q-021 before live prices are shown.
+- Remaining dependency: none. The monthly prices are recorded under Q-021.
 
 ### Q-002 — Subscription statuses and prices
 
@@ -20,7 +20,7 @@ Status: Q-001 through Q-020 are resolved. Q-021 through Q-024 are not. Resolved 
 - Stories: SUB-001, SUB-004, SUB-005, SUB-007, SUB-008, SUB-010, SUB-011, SUB-012, SUB-013, SUB-014, SUB-016, AUTH-004, SEC-001.
 - Release: Release 1.
 - Implementation still required: webhook mapping and the entitlement check.
-- Remaining dependency: Q-021 for the actual amounts.
+- Remaining dependency: none. The amounts are recorded under Q-021.
 
 ### Q-003 — Operational email
 
@@ -152,15 +152,15 @@ Status: Q-001 through Q-020 are resolved. Q-021 through Q-024 are not. Resolved 
 - Implementation still required: the second restricted function, short-lived blob authorisation, type and size checks, and orphan cleanup. `app_public_report` does not gain general reads.
 - Remaining dependency: Q-023 for the numeric limits.
 
-## Open questions
-
 ### Q-021 — What are the Stripe prices?
 
+- Approved on 6 December 2026. BASIC is 200 AUD per month, BUSINESS is 599 AUD per month, and PROFESSIONAL is 1059 AUD per month. The amounts are the price before GST. Stripe price ids stay in environment configuration, not in PostgreSQL. Usage-based bandwidth billing is not part of this integration.
 - Stories: SUB-001, SUB-002, SUB-003, SUB-007, SUB-008, SUB-013.
-- Uncertainty: the three plans are approved. The amounts are not.
-- Options: supply a Stripe price id for BASIC, BUSINESS, and PROFESSIONAL, or delay Checkout until those ids exist.
-- Recommendation: create the three prices in Stripe and record the ids in environment configuration, not in PostgreSQL.
-- If this waits: plan selection and Checkout cannot show a real amount. The rest of onboarding can be built against test prices.
+- Release: Release 1.
+- Implementation: the three products and prices exist in the Stripe sandbox. `@cleaning-platform/billing` reads the price ids from the environment.
+- Remaining dependency: a head office and a confirmed GST registration before Stripe Tax collects anything. Q-022 through Q-024 are unrelated.
+
+## Open questions
 
 ### Q-022 — How long do account tokens live?
 

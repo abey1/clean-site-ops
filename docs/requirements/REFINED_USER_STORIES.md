@@ -4,7 +4,7 @@ Status: proposed backlog updated with product-owner decisions Q-001 through Q-02
 
 156 stories after the product-owner decisions. AUTH-013 was added for account-token invalidation. Identifiers retired earlier are still not reused.
 
-Q-001 through Q-020 are resolved. Remaining questions are Q-021 through Q-024.
+Q-001 through Q-021 are resolved. Remaining questions are Q-022 through Q-024.
 
 Staff roles are Business Owner, Supervisor, Receptionist, and Cleaner. Database logins are named separately. Tenant context means `app.business_id` inside `withBusinessContext()` unless a story says otherwise.
 
