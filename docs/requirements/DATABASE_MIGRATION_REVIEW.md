@@ -1,6 +1,6 @@
 # Database migration plan
 
-Status: DB-01 through DB-10, Q-027, and Q-028 are approved. Migration `20261206193000_account_token_and_integrity` is already applied. It covered the schema changes then in `schema.prisma`, plus the email, subscription, QR, and AccountToken SQL. Do not apply that migration again. Q-028 adds one further index and a restricted function. They are not created yet. This update does not authorise that next migration.
+Status: DB-01 through DB-10, Q-027, and Q-028 are approved. Migration `20261206193000_account_token_and_integrity` is already applied. It covered the schema changes then in `schema.prisma`, plus the email, subscription, QR, and AccountToken SQL. Do not apply that migration again. `20261206210300_one_pending_qr_replacement` and `20261206210400_photograph_maximum` are applied, with `20261206210500_photograph_count_uses_business` so the count sees the row's business under row security. `labelNumber`, `locationDescription`, and `installedAt` stay. The signed upload function is not created.
 
 Data Dictionary Version 10 stays the source model. The amendment register below records the corrections. The PDF is not edited.
 
@@ -28,7 +28,7 @@ The business tables were empty when last inspected. Every uniqueness or check mi
 | DB-05 | Approved. Index `(status, createdAt)` on `Attachment` only. Apply with the photograph increment. |
 | DB-06 | Approved. Version 10 section 27.5 constraints, reconciled with DB-03. Email uniqueness before owner registration. Other constraints with their increments. Stop if existing rows conflict. |
 | DB-07 | Approved as a review. The current `submit_public_report` already requires one `ACTIVE` row, rejects other statuses, and does not take a caller business id. No body rewrite. |
-| DB-08 | Approved as Option C, with Q-029. The backend verifies a signed upload token, then calls the restricted function. Each purpose allows at most three photographs. No new table or column. The count trigger and function are not migrated yet. |
+| DB-08 | Approved as Option C, with Q-029. The backend verifies a signed upload token, then calls the restricted function. Each purpose allows at most three photographs. No new table or column. The count trigger is applied. The upload function is not written. |
 | DB-09 | Approved. Six roles only. Grants and RLS in the same migration as the object. No event triggers. |
 | DB-10 | Approved. `Subscription.status` stays `varchar(40)`. Check constraint for the five internal statuses. Apply before owner registration. Unknown Stripe statuses map to `incomplete` in TypeScript. |
 | Q-027 | Approved. No active membership means no sign-in, with the message recorded in AUTH-004. History is kept. Another active business can still be selected. Invitation acceptance does not need that sign-in. |
@@ -54,8 +54,8 @@ The business tables were empty when last inspected. Every uniqueness or check mi
 | Permissions | AccountToken grants; re-apply them from the provision script as an exception | Approved. M1, and the script change in the same implementation. Do not edit the script in this documentation task. |
 | Application only | Registration transactions, invitation reactivation, Q-027 sign-in refusal, Stripe status mapping, QR confirmation order | Approved. No migration for DB-04. |
 | Not approved | Dropping `labelNumber`, `locationDescription`, or `installedAt` | See DB-03. Do not migrate. |
-| Approved index, not migrated | One PENDING QR replacement per site | Q-031. Partial unique index on `QRReplacement (siteId)` where status is PENDING. |
-| Approved trigger, not migrated | At most three photographs per parent and purpose | Q-029. A unique index cannot express this count. |
+| Applied index | One PENDING QR replacement per site | Q-031. `20261206210300_one_pending_qr_replacement`. Partial unique index on `QRReplacement (siteId)` where status is PENDING. |
+| Applied trigger | At most three photographs per parent and purpose | Q-029. `20261206210400_photograph_maximum` and `20261206210500_photograph_count_uses_business`. A unique index cannot express this count. |
 | Not approved | Upload-token hash column | Option B. Not used. The token is signed and not stored. |
 
 ## DB-03 — Logical QRLabel
@@ -90,7 +90,7 @@ These columns come from Version 10 section 6.1 and are still in `schema.prisma`.
 
 Two supervisors could start two replacements for one site. Each would insert a `PENDING` label and a `PENDING` replacement. Confirmation of both cannot create two `ACTIVE` labels, because of the partial index, but the second confirmation would fail mid-transaction and leave a generated label that must not become active.
 
-Q-031 approves that index. It is not in the applied migration. A later migration adds it and stops if any site already has two PENDING replacements. No rows are deleted to make it fit.
+Q-031 approves that index. `20261206210300_one_pending_qr_replacement` adds it and stops if any site already has two PENDING replacements. No rows are deleted to make it fit.
 
 ## DB-08 and Q-028
 
@@ -104,7 +104,7 @@ Each selected photograph gets its own pending attachment and its own signed toke
 
 Q-029 sets the maximum at three photographs for each purpose on a parent record. A unique index cannot express that maximum. The upload function locks the parent, counts non-deleted photographs of that purpose, and rejects a fourth. A trigger repeats that count so a direct insert cannot bypass the function. A retry reuses the same attachment while it is not AVAILABLE. An AVAILABLE attachment cannot be overwritten. Anonymous public photographs and a cleaner's completion photographs are counted separately. The same maximum applies to a fault, an inspection, and an inspection response. Inspection before-photos and after-photos share the inspection's three.
 
-No new table or column. The one-row anonymous index is withdrawn. The trigger is not in `20261206193000_account_token_and_integrity`. It waits for a separate request. If any parent already has more than three photographs of one purpose, that later migration stops and does not delete them.
+No new table or column. The one-row anonymous index is withdrawn. The trigger is in `20261206210400_photograph_maximum`. `20261206210500_photograph_count_uses_business` sets `app.business_id` from the attachment before counting, because the function runs as the table owner and row security would otherwise hide the rows. If any parent already has more than three photographs of one purpose, the migration stops and does not delete them. The signed upload function is still not written.
 
 ## Migration sequence
 
@@ -171,7 +171,7 @@ Increment 1 then uses existing tables in one transaction: `User`, `Business`, ow
 - Grants: unchanged. The function grants stay as they are.
 - Tests: second active label for one site fails. Reusing a retired hash fails. Two sites cannot share a hash. Confirmation of a replacement leaves one active label. A cancelled generated label does not resolve a public report. Equipment uniqueness is unchanged. The public role still cannot select `QRLabel`.
 - Rollback: drop the new indexes and foreign key and recreate the old non-unique index. Do this only if no new rows rely on the unique token.
-- The one-pending-replacement index from Q-031 was not in the applied migration. It is a separate small migration. Column drops remain unapproved.
+- The one-pending-replacement index from Q-031 is applied in `20261206210300_one_pending_qr_replacement`. Column drops remain unapproved. `labelNumber`, `locationDescription`, and `installedAt` stay.
 
 Attendance immutability and the one-open-attendance index are a separate migration in the same increment, because they are Version 10 attendance rules rather than QR rules. Inspection-template and conversation-initiator indexes wait for those features. Each one starts with a conflict query.
 
@@ -190,7 +190,7 @@ Attendance immutability and the one-open-attendance index are a separate migrati
 - Decisions: DB-08, Q-028, Q-029.
 - Stories: PUB-003, PUB-009, EQP-006, QLT-006, QLT-008, SEC-006.
 - Depends on: the applied attachment table. Not on a new column.
-- Custom SQL: a count trigger for three photographs per parent and purpose. A separate small migration adds the one-pending QR replacement index from Q-031.
+- Custom SQL: the count trigger is applied in `20261206210400_photograph_maximum` and corrected in `20261206210500_photograph_count_uses_business`. The one-pending QR replacement index is applied in `20261206210300_one_pending_qr_replacement`.
 - Data check: any parent with more than three photographs of one purpose. If any exist, stop.
 - Function: `authorise_public_report_upload`, `SECURITY DEFINER`, fixed `search_path`. `EXECUTE` only for `app_public_report`. `PUBLIC` revoked. No table `SELECT` for that role. Staff photographs use the authenticated API and the same count.
 - Grants: re-run provisioning so the new function is not granted to `app_api` or `app_reporting`.
@@ -202,4 +202,4 @@ Attendance immutability and the one-open-attendance index are a separate migrati
 
 ## Readiness
 
-Text reports, registration, and account tokens do not need another migration. Public photographs need M7 before they are coded. This document does not authorise M7. Application code is not started by this update.
+Text reports, registration, and account tokens do not need another migration. The photograph count and the one-pending replacement index are applied. Public photograph uploads still need `authorise_public_report_upload` before they are coded. Application code is not started by this update.

@@ -1,0 +1,203 @@
+Source external ID,Target external ID,Link type,Planning note
+TEC-003,AUTH-001,Blocks,Prerequisite is sequenced earlier.
+BUS-001,AUTH-001,Relates,"Same registration transaction. Scheduled together. No Blocks link, so the pair cannot cycle."
+AUTH-013,AUTH-001,Blocks,Prerequisite is sequenced earlier.
+AUTH-001,AUTH-002,Blocks,Prerequisite is sequenced earlier.
+AUTH-013,AUTH-002,Blocks,Prerequisite is sequenced earlier.
+AUTH-002,AUTH-003,Blocks,Prerequisite is sequenced earlier.
+TEC-003,AUTH-004,Blocks,Prerequisite is sequenced earlier.
+SUB-014,AUTH-004,Blocks,Prerequisite is sequenced earlier.
+AUTH-004,AUTH-005,Blocks,Prerequisite is sequenced earlier.
+AUTH-004,AUTH-006,Blocks,Prerequisite is sequenced earlier.
+AUTH-013,AUTH-007,Blocks,Prerequisite is sequenced earlier.
+AUTH-007,AUTH-008,Blocks,Prerequisite is sequenced earlier.
+AUTH-013,AUTH-008,Blocks,Prerequisite is sequenced earlier.
+AUTH-004,AUTH-009,Blocks,Prerequisite is sequenced earlier.
+AUTH-004,AUTH-010,Blocks,Prerequisite is sequenced earlier.
+AUTH-004,AUTH-011,Blocks,Backlog dependency. Deferred work stays unscheduled.
+AUTH-006,AUTH-012,Blocks,Prerequisite is sequenced earlier.
+EMP-009,AUTH-012,Sequenced without a Blocks link,deactivatedAt is already applied. The request check does not wait for the owner screen that sets it.
+SUB-014,AUTH-012,Blocks,Prerequisite is sequenced earlier.
+SUB-001,BUS-001,Blocks,Prerequisite is sequenced earlier.
+AUTH-001,BUS-001,Relates,"Same registration transaction. Scheduled together. No Blocks link, so the pair cannot cycle."
+BUS-001,BUS-003,Blocks,Prerequisite is sequenced earlier.
+SEC-006,BUS-003,Blocks,Prerequisite is sequenced earlier.
+BUS-003,BUS-004,Blocks,Prerequisite is sequenced earlier.
+AUTH-004,BUS-005,Blocks,Prerequisite is sequenced earlier.
+BUS-001,BUS-007,Blocks,Prerequisite is sequenced earlier.
+SUB-012,BUS-007,Relates,Closing a business is deactivation plus Stripe cancellation. Scheduled together. No Blocks link.
+BUS-001,SUB-002,Blocks,Prerequisite is sequenced earlier.
+SUB-001,SUB-002,Blocks,Prerequisite is sequenced earlier.
+SUB-002,SUB-003,Blocks,Prerequisite is sequenced earlier.
+SUB-003,SUB-004,Blocks,Prerequisite is sequenced earlier.
+SYS-004,SUB-004,Blocks,Prerequisite is sequenced earlier.
+SUB-004,SUB-005,Blocks,Prerequisite is sequenced earlier.
+SUB-005,SUB-006,Blocks,Prerequisite is sequenced earlier.
+SUB-005,SUB-007,Blocks,Prerequisite is sequenced earlier.
+SUB-005,SUB-008,Blocks,Prerequisite is sequenced earlier.
+SUB-014,SUB-008,Blocks,Prerequisite is sequenced earlier.
+SUB-003,SUB-009,Blocks,Prerequisite is sequenced earlier.
+SUB-005,SUB-010,Blocks,Prerequisite is sequenced earlier.
+SYS-004,SUB-010,Blocks,Prerequisite is sequenced earlier.
+SUB-005,SUB-011,Blocks,Prerequisite is sequenced earlier.
+SUB-014,SUB-011,Blocks,Prerequisite is sequenced earlier.
+SUB-005,SUB-012,Blocks,Prerequisite is sequenced earlier.
+BUS-007,SUB-012,Relates,Closing a business is deactivation plus Stripe cancellation. Scheduled together. No Blocks link.
+SUB-012,SUB-013,Blocks,Prerequisite is sequenced earlier.
+SUB-005,SUB-014,Sequenced without a Blocks link,SUB-014 reads Subscription.status. Sign-in is tested with a seeded active membership. SUB-005 remains the webhook that writes active.
+SUB-009,SUB-015,Blocks,Prerequisite is sequenced earlier.
+SYS-004,SUB-016,Blocks,Prerequisite is sequenced earlier.
+BUS-001,EMP-001,Blocks,Prerequisite is sequenced earlier.
+BUS-001,EMP-002,Blocks,Prerequisite is sequenced earlier.
+BUS-001,EMP-003,Blocks,Prerequisite is sequenced earlier.
+EMP-001,EMP-004,Sequenced without a Blocks link,The story accepts any one invitation type. EMP-003 is the predecessor used for the first acceptance.
+EMP-002,EMP-004,Sequenced without a Blocks link,The story accepts any one invitation type. EMP-003 is the predecessor used for the first acceptance.
+EMP-003,EMP-004,Blocks,Prerequisite is sequenced earlier.
+EMP-001,EMP-005,Sequenced without a Blocks link,Resend and revoke is built with the cleaner invitation. The supervisor invitation reuses that behaviour.
+EMP-004,EMP-006,Blocks,Prerequisite is sequenced earlier.
+EMP-004,EMP-007,Blocks,Prerequisite is sequenced earlier.
+EMP-005,EMP-008,Blocks,Prerequisite is sequenced earlier.
+EMP-009,EMP-008,Blocks,Prerequisite is sequenced earlier.
+EMP-004,EMP-009,Blocks,Prerequisite is sequenced earlier.
+EMP-009,EMP-010,Blocks,Prerequisite is sequenced earlier.
+BUS-001,SITE-001,Blocks,Prerequisite is sequenced earlier.
+SITE-001,SITE-002,Blocks,Prerequisite is sequenced earlier.
+SITE-002,SITE-003,Blocks,Prerequisite is sequenced earlier.
+SITE-001,SITE-004,Blocks,Prerequisite is sequenced earlier.
+EMP-004,SITE-005,Blocks,Prerequisite is sequenced earlier.
+SITE-001,SITE-005,Blocks,Prerequisite is sequenced earlier.
+SCH-001,SITE-006,Blocks,Prerequisite is sequenced earlier.
+EMP-004,SITE-006,Blocks,Prerequisite is sequenced earlier.
+SITE-006,SITE-007,Blocks,Prerequisite is sequenced earlier.
+SITE-001,SITE-010,Blocks,Prerequisite is sequenced earlier.
+SITE-010,SITE-011,Blocks,Prerequisite is sequenced earlier.
+SITE-001,SCH-001,Blocks,Prerequisite is sequenced earlier.
+SCH-001,SCH-002,Blocks,Prerequisite is sequenced earlier.
+SITE-006,SCH-006,Blocks,Prerequisite is sequenced earlier.
+SCH-001,SCH-010,Blocks,Prerequisite is sequenced earlier.
+SCH-001,SCH-012,Blocks,Prerequisite is sequenced earlier.
+SITE-006,ATT-001,Blocks,Prerequisite is sequenced earlier.
+SITE-010,ATT-001,Blocks,Prerequisite is sequenced earlier.
+TEC-001,ATT-001,Blocks,Prerequisite is sequenced earlier.
+ATT-001,ATT-002,Blocks,Prerequisite is sequenced earlier.
+ATT-001,ATT-005,Blocks,Prerequisite is sequenced earlier.
+ATT-001,ATT-006,Blocks,Prerequisite is sequenced earlier.
+NTF-006,ATT-006,Sequenced without a Blocks link,Attendance records the reminder condition first. NTF-006 delivers it after the notification centre exists.
+SYS-002,ATT-006,Blocks,Prerequisite is sequenced earlier.
+ATT-001,ATT-007,Blocks,Prerequisite is sequenced earlier.
+ATT-001,ATT-010,Blocks,Prerequisite is sequenced earlier.
+ATT-010,ATT-011,Blocks,Backlog dependency. Deferred work stays unscheduled.
+SITE-010,PUB-001,Blocks,Prerequisite is sequenced earlier.
+PUB-004,PUB-002,Blocks,Prerequisite is sequenced earlier.
+PUB-002,PUB-003,Blocks,Prerequisite is sequenced earlier.
+SEC-006,PUB-003,Blocks,Prerequisite is sequenced earlier.
+SEC-011,PUB-003,Blocks,Prerequisite is sequenced earlier.
+SITE-010,PUB-004,Blocks,Prerequisite is sequenced earlier.
+PUB-002,PUB-005,Blocks,Prerequisite is sequenced earlier.
+PUB-002,PUB-006,Blocks,Prerequisite is sequenced earlier.
+SITE-005,PUB-007,Blocks,Prerequisite is sequenced earlier.
+PUB-002,PUB-007,Blocks,Prerequisite is sequenced earlier.
+PUB-007,PUB-008,Blocks,Prerequisite is sequenced earlier.
+PUB-008,PUB-009,Blocks,Prerequisite is sequenced earlier.
+SEC-006,PUB-009,Blocks,Prerequisite is sequenced earlier.
+PUB-006,PUB-010,Blocks,Prerequisite is sequenced earlier.
+PUB-010,PUB-012,Blocks,Backlog dependency. Deferred work stays unscheduled.
+SITE-001,EQP-001,Blocks,Prerequisite is sequenced earlier.
+EQP-001,EQP-002,Blocks,Prerequisite is sequenced earlier.
+EQP-001,EQP-003,Blocks,Prerequisite is sequenced earlier.
+EQP-001,EQP-006,Blocks,Prerequisite is sequenced earlier.
+SEC-006,EQP-006,Blocks,Prerequisite is sequenced earlier.
+SEC-011,EQP-006,Blocks,Prerequisite is sequenced earlier.
+EQP-006,EQP-009,Blocks,Prerequisite is sequenced earlier.
+EQP-001,EQP-010,Blocks,Prerequisite is sequenced earlier.
+EQP-001,EQP-011,Blocks,Prerequisite is sequenced earlier.
+EQP-001,EQP-012,Blocks,Prerequisite is sequenced earlier.
+BUS-001,SUP-001,Blocks,Prerequisite is sequenced earlier.
+SUP-001,SUP-002,Blocks,Prerequisite is sequenced earlier.
+SUP-001,SUP-003,Blocks,Prerequisite is sequenced earlier.
+SUP-001,SUP-005,Blocks,Prerequisite is sequenced earlier.
+SITE-006,SUP-005,Blocks,Prerequisite is sequenced earlier.
+SUP-005,SUP-006,Blocks,Prerequisite is sequenced earlier.
+SYS-001,SUP-006,Blocks,Prerequisite is sequenced earlier.
+SUP-006,SUP-012,Blocks,Prerequisite is sequenced earlier.
+EMP-004,MSG-001,Blocks,Prerequisite is sequenced earlier.
+MSG-001,MSG-002,Blocks,Prerequisite is sequenced earlier.
+MSG-001,MSG-004,Blocks,Prerequisite is sequenced earlier.
+SYS-001,MSG-004,Blocks,Prerequisite is sequenced earlier.
+MSG-004,MSG-005,Blocks,Backlog dependency. Deferred work stays unscheduled.
+MSG-004,MSG-006,Blocks,Prerequisite is sequenced earlier.
+MSG-006,MSG-007,Blocks,Prerequisite is sequenced earlier.
+MSG-007,MSG-008,Blocks,Prerequisite is sequenced earlier.
+MSG-004,MSG-009,Blocks,Prerequisite is sequenced earlier.
+MSG-004,MSG-010,Blocks,Prerequisite is sequenced earlier.
+MSG-004,MSG-012,Blocks,Prerequisite is sequenced earlier.
+SYS-001,MSG-012,Blocks,Prerequisite is sequenced earlier.
+MSG-006,MSG-013,Blocks,Prerequisite is sequenced earlier.
+MSG-006,MSG-014,Blocks,Prerequisite is sequenced earlier.
+SITE-001,QLT-001,Blocks,Prerequisite is sequenced earlier.
+QLT-001,QLT-002,Blocks,Prerequisite is sequenced earlier.
+TEC-001,QLT-002,Blocks,Prerequisite is sequenced earlier.
+QLT-001,QLT-003,Blocks,Prerequisite is sequenced earlier.
+SITE-010,QLT-003,Blocks,Prerequisite is sequenced earlier.
+QLT-003,QLT-004,Blocks,Prerequisite is sequenced earlier.
+QLT-004,QLT-006,Blocks,Prerequisite is sequenced earlier.
+SEC-006,QLT-006,Blocks,Prerequisite is sequenced earlier.
+SEC-011,QLT-006,Blocks,Prerequisite is sequenced earlier.
+QLT-004,QLT-007,Blocks,Prerequisite is sequenced earlier.
+QLT-007,QLT-008,Blocks,Prerequisite is sequenced earlier.
+SEC-006,QLT-008,Blocks,Prerequisite is sequenced earlier.
+SEC-011,QLT-008,Blocks,Prerequisite is sequenced earlier.
+QLT-008,QLT-009,Blocks,Prerequisite is sequenced earlier.
+QLT-004,QLT-010,Blocks,Prerequisite is sequenced earlier.
+SYS-002,NTF-001,Blocks,Prerequisite is sequenced earlier.
+SUB-014,NTF-001,Blocks,Prerequisite is sequenced earlier.
+NTF-001,NTF-002,Blocks,Prerequisite is sequenced earlier.
+SUB-014,NTF-002,Blocks,Prerequisite is sequenced earlier.
+NTF-002,NTF-003,Blocks,Prerequisite is sequenced earlier.
+NTF-003,NTF-004,Blocks,Prerequisite is sequenced earlier.
+NTF-009,NTF-005,Blocks,Prerequisite is sequenced earlier.
+SUB-014,NTF-005,Blocks,Prerequisite is sequenced earlier.
+ATT-006,NTF-006,Blocks,Prerequisite is sequenced earlier.
+NTF-001,NTF-006,Blocks,Prerequisite is sequenced earlier.
+NTF-001,NTF-007,Blocks,Prerequisite is sequenced earlier.
+SUB-014,NTF-007,Blocks,Prerequisite is sequenced earlier.
+NTF-007,NTF-008,Blocks,Prerequisite is sequenced earlier.
+NTF-001,NTF-008,Blocks,Prerequisite is sequenced earlier.
+EMP-004,NTF-009,Blocks,Prerequisite is sequenced earlier.
+SITE-005,RPT-002,Blocks,Prerequisite is sequenced earlier.
+RPT-001,RPT-002,Blocks,Prerequisite is sequenced earlier.
+EMP-004,RPT-003,Blocks,Prerequisite is sequenced earlier.
+RPT-001,RPT-010,Blocks,Backlog dependency. Deferred work stays unscheduled.
+ADM-006,ADM-007,Blocks,Backlog dependency. Deferred work stays unscheduled.
+SEC-005,ADM-009,Blocks,Prerequisite is sequenced earlier.
+AUTH-012,SEC-001,Blocks,Prerequisite is sequenced earlier.
+SUB-014,SEC-001,Blocks,Prerequisite is sequenced earlier.
+TEC-002,SEC-002,Blocks,Prerequisite is sequenced earlier.
+SEC-001,SEC-002,Blocks,Prerequisite is sequenced earlier.
+SEC-002,SEC-003,Blocks,Prerequisite is sequenced earlier.
+TEC-002,SEC-004,Blocks,Prerequisite is sequenced earlier.
+SEC-002,SEC-005,Blocks,Prerequisite is sequenced earlier.
+SYS-001,SEC-006,Blocks,Prerequisite is sequenced earlier.
+SEC-011,SEC-006,Blocks,Prerequisite is sequenced earlier.
+PRV-004,SEC-007,Blocks,Backlog dependency. Deferred work stays unscheduled.
+PRV-004,SEC-008,Blocks,Backlog dependency. Deferred work stays unscheduled.
+PRV-003,SEC-009,Blocks,Backlog dependency. Deferred work stays unscheduled.
+PRV-004,SEC-009,Blocks,Backlog dependency. Deferred work stays unscheduled.
+PRV-003,SEC-010,Blocks,Backlog dependency. Deferred work stays unscheduled.
+TEC-004,SEC-011,Blocks,Prerequisite is sequenced earlier.
+PRV-001,PRV-002,Blocks,Prerequisite is sequenced earlier.
+PRV-003,PRV-002,Blocks,Prerequisite is sequenced earlier.
+PRV-001,PRV-003,Blocks,Prerequisite is sequenced earlier.
+PRV-002,PRV-004,Blocks,Prerequisite is sequenced earlier.
+PRV-003,PRV-004,Blocks,Prerequisite is sequenced earlier.
+SEC-002,SYS-001,Blocks,Prerequisite is sequenced earlier.
+TEC-002,SYS-002,Blocks,Prerequisite is sequenced earlier.
+SYS-001,SYS-002,Blocks,Prerequisite is sequenced earlier.
+SYS-002,SYS-003,Blocks,Prerequisite is sequenced earlier.
+SYS-002,SYS-004,Blocks,Prerequisite is sequenced earlier.
+SYS-003,SYS-005,Blocks,Prerequisite is sequenced earlier.
+SYS-002,SYS-006,Blocks,Prerequisite is sequenced earlier.
+SYS-007,SYS-008,Blocks,Prerequisite is sequenced earlier.
+TEC-003,SYS-009,Blocks,Prerequisite is sequenced earlier.
+TEC-003,TEC-002,Blocks,Prerequisite is sequenced earlier.
+TEC-003,TEC-004,Blocks,Prerequisite is sequenced earlier.

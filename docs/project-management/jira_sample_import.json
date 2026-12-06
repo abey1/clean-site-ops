@@ -1,0 +1,258 @@
+{
+  "users": [
+    {
+      "name": "5faf4c0414da2600685bd5b8",
+      "active": true,
+      "fullname": "Project owner"
+    }
+  ],
+  "links": [
+    {
+      "name": "Blocks",
+      "sourceId": "TEC-003",
+      "destinationId": "AUTH-004"
+    },
+    {
+      "name": "Blocks",
+      "sourceId": "TEC-003",
+      "destinationId": "TEC-002"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Cleaning Operations Platform Import Test",
+      "key": "CLNTEST",
+      "description": "Disposable sample for the JSON importer. Delete this project before importing the full backlog.",
+      "versions": [
+        {
+          "name": "Release 1",
+          "released": false
+        }
+      ],
+      "issues": [
+        {
+          "externalId": "EPIC-TEC",
+          "workType": "Epic",
+          "issueType": "Epic",
+          "summary": "TEC — Technical enablers",
+          "description": "Epic for Technical enablers.\nStories: TEC-001, TEC-002, TEC-003, TEC-004.\nEpic Link on each story points at this epic's externalId.\nThis epic is not placed in a sprint.",
+          "status": "To Do",
+          "priority": "Highest",
+          "reporter": "5faf4c0414da2600685bd5b8",
+          "labels": [
+            "release-1",
+            "epic-tec"
+          ],
+          "customFieldValues": [
+            {
+              "fieldName": "Epic Name",
+              "fieldType": "com.pyxis.greenhopper.jira:gh-epic-label",
+              "value": "Technical enablers"
+            }
+          ]
+        },
+        {
+          "externalId": "EPIC-AUTH",
+          "workType": "Epic",
+          "issueType": "Epic",
+          "summary": "AUTH — Authentication and account access",
+          "description": "Epic for Authentication and account access.\nStories: AUTH-001, AUTH-002, AUTH-003, AUTH-004, AUTH-005, AUTH-006, AUTH-007, AUTH-008, AUTH-009, AUTH-010, AUTH-011, AUTH-012, AUTH-013.\nEpic Link on each story points at this epic's externalId.\nThis epic is not placed in a sprint.",
+          "status": "To Do",
+          "priority": "Highest",
+          "reporter": "5faf4c0414da2600685bd5b8",
+          "labels": [
+            "release-1",
+            "epic-auth"
+          ],
+          "customFieldValues": [
+            {
+              "fieldName": "Epic Name",
+              "fieldType": "com.pyxis.greenhopper.jira:gh-epic-label",
+              "value": "Authentication and account access"
+            }
+          ]
+        },
+        {
+          "externalId": "TEC-003",
+          "workType": "Story",
+          "issueType": "Story",
+          "summary": "TEC-003 — Add the API, worker, and PWA shells",
+          "description": "TEC-003\n\nOriginal story\nClassification: Technical enabler\nActor: System\nPriority: P0\nStatus: Not started\nDescription: Create the three application packages in the monorepo with health and configuration only. No feature screens are part of this story.\nSource: V10 §27; apps/README.md\nEntities: None\nComponents: API, worker, PWA\nDatabase role: Configured but unused until TEC-002\nTenant context: None. These tables are not business-scoped.\nDependencies: None\nSubscription: None\nQuestions: None\n\nPlanning\nImplementation sequence: 1\nPlanned sprint: Sprint 01 — Foundations\nOriginal priority: P0\nStory points: 8\nOriginal estimate: 16 hours\nFix version: Release 1\nEpic: Technical enablers\nDatabase migration: No new migration. The tables and approved constraints this story needs are already applied.\n\nStatus rule\nThis work item is To Do. Foundation present means the database table exists and the application behaviour is not implemented. It is not Done.",
+          "status": "To Do",
+          "priority": "Highest",
+          "reporter": "5faf4c0414da2600685bd5b8",
+          "labels": [
+            "release-1",
+            "not-started",
+            "p0",
+            "epic-tec",
+            "sprint-01",
+            "seq-001"
+          ],
+          "fixedVersions": [
+            "Release 1"
+          ],
+          "customFieldValues": [
+            {
+              "fieldName": "Epic Link",
+              "fieldType": "com.pyxis.greenhopper.jira:gh-epic-link",
+              "value": "EPIC-TEC"
+            },
+            {
+              "fieldName": "Story Points",
+              "fieldType": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+              "value": "8"
+            },
+            {
+              "fieldName": "Sprint",
+              "fieldType": "com.pyxis.greenhopper.jira:gh-sprint",
+              "value": [
+                {
+                  "rapidViewId": null,
+                  "state": "FUTURE",
+                  "name": "Sprint 01 — Foundations"
+                }
+              ]
+            }
+          ],
+          "originalEstimate": "PT16H"
+        },
+        {
+          "externalId": "TEC-002",
+          "workType": "Story",
+          "issueType": "Story",
+          "summary": "TEC-002 — Give each runtime process its own database login",
+          "description": "TEC-002\n\nOriginal story\nClassification: Technical enabler\nActor: System\nPriority: P0\nStatus: Not started\nDescription: The API, worker, public-report endpoint, and reporting process each have a pool. They do not share getPrismaClient() across logins.\nSource: packages/database/src/client.ts; V10 §27\nEntities: All models\nComponents: API, worker, public endpoint, reporting\nDatabase role: app_api, app_worker, app_public_report, app_reporting\nTenant context: Each process sets context only for its own work.\nDependencies: TEC-003\nSubscription: None\nQuestions: None\n\nPlanning\nImplementation sequence: 2\nPlanned sprint: Sprint 01 — Foundations\nOriginal priority: P0\nStory points: 3\nOriginal estimate: 6 hours\nFix version: Release 1\nEpic: Technical enablers\nDatabase migration: No new migration. The tables and approved constraints this story needs are already applied.\n\nStatus rule\nThis work item is To Do. Foundation present means the database table exists and the application behaviour is not implemented. It is not Done.",
+          "status": "To Do",
+          "priority": "Highest",
+          "reporter": "5faf4c0414da2600685bd5b8",
+          "labels": [
+            "release-1",
+            "not-started",
+            "p0",
+            "epic-tec",
+            "sprint-01",
+            "seq-002"
+          ],
+          "fixedVersions": [
+            "Release 1"
+          ],
+          "customFieldValues": [
+            {
+              "fieldName": "Epic Link",
+              "fieldType": "com.pyxis.greenhopper.jira:gh-epic-link",
+              "value": "EPIC-TEC"
+            },
+            {
+              "fieldName": "Story Points",
+              "fieldType": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+              "value": "3"
+            },
+            {
+              "fieldName": "Sprint",
+              "fieldType": "com.pyxis.greenhopper.jira:gh-sprint",
+              "value": [
+                {
+                  "rapidViewId": null,
+                  "state": "FUTURE",
+                  "name": "Sprint 01 — Foundations"
+                }
+              ]
+            }
+          ],
+          "originalEstimate": "PT6H"
+        },
+        {
+          "externalId": "AUTH-013",
+          "workType": "Story",
+          "issueType": "Story",
+          "summary": "AUTH-013 — The system invalidates used or expired account tokens",
+          "description": "AUTH-013\n\nOriginal story\nClassification: Automated system\nActor: System\nPriority: P0\nStatus: Not started\nDescription: Email-verification and password-reset tokens are cryptographically random, stored only as hashes, bound to one user and one purpose, and single-use. `expiresAt` is written when the token is issued from the environment lifetime then in force. A replacement for the same user and purpose revokes the previous unused token inside one transaction. A partial unique index allows only one unused unrevoked token per user and purpose, so concurrent issuance cannot leave two live tokens. Consumption is one conditional update. Expired tokens may be deleted as technical housekeeping. That cleanup is not personal-data disposal. Staff invitations stay on Invitation, with `INVITATION_LIFETIME_SECONDS` of 604800 (seven days), which matches Version 10.\nSource: Approved Q-013, Q-022\nEntities: AccountToken (required later), User, Invitation\nComponents: API\nDatabase role: app_api\nTenant context: None. These tables are not business-scoped.\nDependencies: Coding waits for the approved AccountToken migration.\nSubscription: None\nQuestions: None. Q-022 is resolved.\n\nPlanning\nImplementation sequence: 5\nPlanned sprint: Sprint 02 — Sign in\nOriginal priority: P0\nStory points: 2\nOriginal estimate: 4 hours\nFix version: Release 1\nEpic: Authentication and account access\nDatabase migration: No new migration. The tables and approved constraints this story needs are already applied.\n\nStatus rule\nThis work item is To Do. Foundation present means the database table exists and the application behaviour is not implemented. It is not Done.",
+          "status": "To Do",
+          "priority": "Highest",
+          "reporter": "5faf4c0414da2600685bd5b8",
+          "labels": [
+            "release-1",
+            "not-started",
+            "p0",
+            "epic-auth",
+            "sprint-02",
+            "seq-005"
+          ],
+          "fixedVersions": [
+            "Release 1"
+          ],
+          "customFieldValues": [
+            {
+              "fieldName": "Epic Link",
+              "fieldType": "com.pyxis.greenhopper.jira:gh-epic-link",
+              "value": "EPIC-AUTH"
+            },
+            {
+              "fieldName": "Story Points",
+              "fieldType": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+              "value": "2"
+            },
+            {
+              "fieldName": "Sprint",
+              "fieldType": "com.pyxis.greenhopper.jira:gh-sprint",
+              "value": [
+                {
+                  "rapidViewId": null,
+                  "state": "FUTURE",
+                  "name": "Sprint 02 — Sign in"
+                }
+              ]
+            }
+          ],
+          "originalEstimate": "PT4H"
+        },
+        {
+          "externalId": "AUTH-004",
+          "workType": "Story",
+          "issueType": "Story",
+          "summary": "AUTH-004 — A user logs in and selects an eligible business role",
+          "description": "AUTH-004\n\nOriginal story\nClassification: User-facing\nActor: Staff user\nPriority: P0\nStatus: Foundation present\nDescription: The API checks the password hash, then the global account status, then each membership. A membership counts only when `UserRole.deactivatedAt` is null. If none is active, sign-in stops after the password check and the screen says: \"You currently have no active business membership. Please contact a business administrator to receive an employee invitation before accessing the platform.\" The User row is kept. A user who still has an active role in another business can select that business. Invitation acceptance does not need this sign-in. An inactive subscription blocks employees with the message that the business owner must restore access. Owners of an inactive subscription still reach verification and billing. Concurrent logins serialize on the user and share one AuthSession.\nSource: Approved Q-005, Q-006, Q-027; V10 §27.1\nEntities: User, UserRole, Business, Subscription, AuthSession\nComponents: API, PWA\nDatabase role: app_api\nTenant context: No business context until the user selects an eligible membership. Billing routes for the owner use that business context.\nDependencies: TEC-003, SUB-014\nSubscription: Operational access requires Subscription.status active.\nQuestions: None. Q-005, Q-006, and Q-027 are resolved.\n\nPlanning\nImplementation sequence: 7\nPlanned sprint: Sprint 02 — Sign in\nOriginal priority: P0\nStory points: 5\nOriginal estimate: 10 hours\nFix version: Release 1\nEpic: Authentication and account access\nDatabase migration: No new migration. The tables and approved constraints this story needs are already applied.\n\nStatus rule\nThis work item is To Do. Foundation present means the database table exists and the application behaviour is not implemented. It is not Done.",
+          "status": "To Do",
+          "priority": "Highest",
+          "reporter": "5faf4c0414da2600685bd5b8",
+          "labels": [
+            "release-1",
+            "foundation-present",
+            "p0",
+            "epic-auth",
+            "sprint-02",
+            "seq-007"
+          ],
+          "fixedVersions": [
+            "Release 1"
+          ],
+          "customFieldValues": [
+            {
+              "fieldName": "Epic Link",
+              "fieldType": "com.pyxis.greenhopper.jira:gh-epic-link",
+              "value": "EPIC-AUTH"
+            },
+            {
+              "fieldName": "Story Points",
+              "fieldType": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+              "value": "5"
+            },
+            {
+              "fieldName": "Sprint",
+              "fieldType": "com.pyxis.greenhopper.jira:gh-sprint",
+              "value": [
+                {
+                  "rapidViewId": null,
+                  "state": "FUTURE",
+                  "name": "Sprint 02 — Sign in"
+                }
+              ]
+            }
+          ],
+          "originalEstimate": "PT10H"
+        }
+      ]
+    }
+  ]
+}
