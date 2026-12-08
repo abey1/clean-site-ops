@@ -1,5 +1,5 @@
 import type { Prisma } from "./generated/client.js";
-import { getPrismaClient } from "./client.js";
+import { clientForBusinessContext } from "./client.js";
 
 declare const verifiedBusinessIdBrand: unique symbol;
 
@@ -32,15 +32,16 @@ export function verifiedBusinessId(businessId: string): VerifiedBusinessId {
  * business context. The setting ends when the transaction commits or rolls
  * back, including when the connection returns to the pool.
  *
- * The API connects as app_api. A worker connects as app_worker and calls this
- * with the business id from the trusted job. A reporting process connects as
- * app_reporting and uses the same helper; its login remains select-only.
+ * The API process uses the app_api pool. The worker uses app_worker and passes
+ * the business id from the trusted job. A reporting process uses app_reporting.
+ * app_public_report is rejected: that pool must not take a caller-supplied
+ * business id.
  */
 export async function withBusinessContext<T>(
   businessId: VerifiedBusinessId,
   run: (tx: Prisma.TransactionClient) => Promise<T>,
 ): Promise<T> {
-  const prisma = getPrismaClient();
+  const prisma = clientForBusinessContext();
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT set_config('app.business_id', ${businessId}, true)`;
     return run(tx);

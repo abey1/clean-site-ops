@@ -116,7 +116,7 @@ Tenant means the column Stage 5 will use for `app.business_id`. “Through paren
 
 ## Runtime client
 
-`getPrismaClient()` in `packages/database/src/client.ts` creates one `PrismaClient` per process. It requires `DATABASE_URL` and refuses to start without it. The API process must use `app_api`. The worker process must use `app_worker`. `DATABASE_POOL_MAX` defaults to 5.
+`getPrismaClient(role)` in `packages/database/src/client.ts` creates one `PrismaClient` per runtime login. The API pool, the worker pool, the public-report pool, and the reporting pool are not interchangeable. `DATABASE_POOL_MAX` defaults to 5 for each pool. The API process opens `app_api` and `app_public_report`. The worker opens `app_worker`. A reporting process opens `app_reporting` and does not run in the other processes.
 
 `withBusinessContext()` sets transaction-local `app.business_id` and runs the query on that transaction. The caller passes a business id only after membership or a trusted job has been verified.
 

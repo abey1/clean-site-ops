@@ -12,7 +12,8 @@
   "scripts": {
     "validate": "prisma validate",
     "generate": "prisma generate",
-    "build": "prisma generate && tsc -p tsconfig.json"
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "test": "node --test test/pools.test.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

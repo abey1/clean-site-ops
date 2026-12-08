@@ -33,7 +33,7 @@ const sites = await withBusinessContext(businessId, (tx) => tx.site.findMany());
 
 `withBusinessContext` opens a Prisma interactive transaction, runs the `set_config` statement with the business id as a bound parameter, and runs the callback on that same transaction client. When the transaction commits or rolls back, PostgreSQL discards the setting before the connection returns to the pool. Do not use `set_config(..., false)` for a request. That form would stay on the session and could leak into the next request on a pooled connection.
 
-The API process sets `DATABASE_URL` to `app_api`. The worker sets it to `app_worker` and calls the same helper for each business-specific job. A reporting process sets it to `app_reporting`, calls the same helper, and remains select-only because that login has no insert, update, or delete grant. `DIRECT_DATABASE_URL` stays on `app_migrator` and is used only by Prisma migrations.
+`withBusinessContext` uses the process pool. In the API that pool is `app_api`. The worker pool is `app_worker`, and each business-specific job passes the business id stored on that job. A reporting process uses `app_reporting`, calls the same helper, and remains select-only because that login has no insert, update, or delete grant. `app_public_report` has its own pool and cannot call this helper. The public-report function sets the business from the QR label. `DIRECT_DATABASE_URL` stays on `app_migrator` and is used only by Prisma migrations.
 
 ## What is installed now
 

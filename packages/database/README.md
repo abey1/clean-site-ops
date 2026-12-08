@@ -19,7 +19,9 @@ pnpm db:generate
 
 `prisma.config.ts` reads `DIRECT_DATABASE_URL` for Prisma CLI commands. That URL must use `app_migrator`.
 
-`getPrismaClient()` reads `DATABASE_URL` when a process first asks for the client. The API process must set that to `app_api`. The worker process must set it to `app_worker`. `DATABASE_POOL_MAX` defaults to 5. One client is reused for the life of the process.
+`getPrismaClient(role)` keeps one pool per runtime login: `app_api`, `app_worker`, `app_public_report`, and `app_reporting`. A call for one role never returns the client created for another. `getPrismaClient()` with no argument uses the process role, from `DB_USER` or from the user in `DATABASE_URL`. Those two must name the same role when both are set. `DATABASE_POOL_MAX` defaults to 5 for each pool.
+
+The API process opens `app_api` and `app_public_report`. The worker process opens only `app_worker`. A reporting process opens only `app_reporting` by setting `DB_USER=app_reporting`. It does not run inside the API or the worker. Passwords are separate: `DB_PASSWORD` belongs to `DB_USER`, and `PUBLIC_REPORT_DB_PASSWORD`, `WORKER_DB_PASSWORD`, and `REPORTING_DB_PASSWORD` belong to the other roles. The pool user is the role name, not the bootstrap administrator.
 
 ```typescript
 import { getPrismaClient, verifiedBusinessId, withBusinessContext } from "@cleaning-platform/database";

@@ -1,19 +1,24 @@
+import {
+  assertRuntimePool,
+  closePrismaClients,
+} from "@cleaning-platform/database";
 import { buildApp } from "./app.js";
 import { readServerConfig } from "./config.js";
-import { assertDatabaseLogin, readDatabaseLogin } from "./database.js";
+
+const apiPools = ["app_api", "app_public_report"] as const;
 
 try {
   const config = readServerConfig();
-  const login = readDatabaseLogin();
-  if (login) {
-    await assertDatabaseLogin(login);
+  if (databaseSettingsPresent(process.env)) {
+    await assertRuntimePool("app_api");
+    await assertRuntimePool("app_public_report");
   }
   const app = buildApp();
   app.log.info(
     {
       appEnv: config.appEnv,
-      dbUser: login?.user,
-      dbHost: login?.host,
+      pools: databaseSettingsPresent(process.env) ? apiPools : [],
+      dbHost: process.env["DB_HOST"]?.trim() || undefined,
     },
     "backend configuration loaded",
   );
@@ -21,6 +26,7 @@ try {
   const shutdown = async (signal: string) => {
     app.log.info({ signal }, "backend shutting down");
     await app.close();
+    await closePrismaClients();
     process.exit(0);
   };
   process.once("SIGTERM", () => {
@@ -32,8 +38,21 @@ try {
 
   await app.listen({ host: config.listenHost, port: config.port });
 } catch (error) {
-  const message =
-    error instanceof Error ? error.message : "Backend failed to start.";
+  const message = error instanceof Error ? error.message : "Backend failed to start.";
   console.error(message);
+  await closePrismaClients();
   process.exit(1);
+}
+
+function databaseSettingsPresent(env: NodeJS.ProcessEnv): boolean {
+  const keys = [
+    "DATABASE_URL",
+    "DB_HOST",
+    "DB_PORT",
+    "DB_NAME",
+    "DB_USER",
+    "DB_PASSWORD",
+    "PUBLIC_REPORT_DB_PASSWORD",
+  ];
+  return keys.some((key) => (env[key]?.trim() ?? "") !== "");
 }

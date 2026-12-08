@@ -74,7 +74,9 @@ pnpm db:generate
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `postgres` | Bootstrap administrator and database name. Not an application login. |
 | `POSTGRES_HOST_PORT` | host | Published database port. This machine uses `5433` because `5432` is already taken. |
 | `POSTGRES_API_PASSWORD` | `api` | Password for `app_api`, passed as `DB_PASSWORD`. |
-| `POSTGRES_WORKER_PASSWORD` | `worker` | Password for `app_worker`, passed as `DB_PASSWORD`. |
+| `POSTGRES_PUBLIC_REPORT_PASSWORD` | `api` | Password for the separate `app_public_report` pool, passed as `PUBLIC_REPORT_DB_PASSWORD`. |
+| `POSTGRES_WORKER_PASSWORD` | `worker` | Password for `app_worker`, passed as `DB_PASSWORD`. The worker does not receive the other role passwords. |
+| `POSTGRES_REPORTING_PASSWORD` | reporting process | Password for `app_reporting`. Not passed to the API, worker, or PWA. |
 | `APP_ENV` | `api`, `worker` | `development` or `production`. |
 | `API_HOST_PORT`, `PWA_HOST_PORT` | host | Published application ports. |
 | `VITE_API_BASE_URL` | `pwa` | Browser-facing API address. |

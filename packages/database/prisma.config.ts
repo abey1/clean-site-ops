@@ -6,8 +6,8 @@ import { defineConfig, env } from "prisma/config";
 const packageDir = dirname(fileURLToPath(import.meta.url));
 loadEnv({ path: resolve(packageDir, "../../.env") });
 
-// Prisma CLI uses the migration login. Runtime processes use DATABASE_URL
-// with app_api or app_worker, set by that process, not this file.
+// Prisma CLI uses the migration login. Runtime pools use their own roles.
+// This file does not choose app_api, app_worker, app_public_report, or app_reporting.
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
