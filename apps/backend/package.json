@@ -3,12 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./settings": {
+      "types": "./dist/settings.d.ts",
+      "import": "./dist/settings.js"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "node scripts/dev-watch.mjs",
     "start": "node dist/index.js"
   },
   "dependencies": {
+    "@cleaning-platform/billing": "workspace:*",
     "@cleaning-platform/database": "workspace:*",
     "fastify": "5.12.8"
   },

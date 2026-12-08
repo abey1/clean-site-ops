@@ -191,6 +191,9 @@ importers:
 
   apps/backend:
     dependencies:
+      '@cleaning-platform/billing':
+        specifier: workspace:*
+        version: link:../../packages/billing
       '@cleaning-platform/database':
         specifier: workspace:*
         version: link:../../packages/database
@@ -238,6 +241,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@cleaning-platform/backend':
+        specifier: workspace:*
+        version: link:../backend
       '@cleaning-platform/database':
         specifier: workspace:*
         version: link:../../packages/database

@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "tsc -p tsconfig.json && node --test dist/status.test.js dist/events.test.js"
+    "test": "tsc -p tsconfig.json && node --test dist/status.test.js dist/events.test.js dist/config.test.js"
   },
   "dependencies": {
     "stripe": "23.2.0"

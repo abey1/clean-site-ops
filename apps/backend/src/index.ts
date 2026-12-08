@@ -2,6 +2,7 @@ import {
   assertRuntimePool,
   closePrismaClients,
 } from "@cleaning-platform/database";
+import { readApiSettings } from "./api-settings.js";
 import { buildApp } from "./app.js";
 import { readServerConfig } from "./config.js";
 
@@ -9,6 +10,7 @@ const apiPools = ["app_api", "app_public_report"] as const;
 
 try {
   const config = readServerConfig();
+  const settings = readApiSettings(process.env, config.appEnv);
   if (databaseSettingsPresent(process.env)) {
     await assertRuntimePool("app_api");
     await assertRuntimePool("app_public_report");
@@ -17,6 +19,8 @@ try {
   app.log.info(
     {
       appEnv: config.appEnv,
+      photoMaxAttachments: settings.photoMaxAttachments,
+      uploadTokenConfigured: settings.uploadTokenSigningKey !== null,
       pools: databaseSettingsPresent(process.env) ? apiPools : [],
       dbHost: process.env["DB_HOST"]?.trim() || undefined,
     },

@@ -77,7 +77,13 @@ pnpm db:generate
 | `POSTGRES_PUBLIC_REPORT_PASSWORD` | `api` | Password for the separate `app_public_report` pool, passed as `PUBLIC_REPORT_DB_PASSWORD`. |
 | `POSTGRES_WORKER_PASSWORD` | `worker` | Password for `app_worker`, passed as `DB_PASSWORD`. The worker does not receive the other role passwords. |
 | `POSTGRES_REPORTING_PASSWORD` | reporting process | Password for `app_reporting`. Not passed to the API, worker, or PWA. |
-| `APP_ENV` | `api`, `worker` | `development` or `production`. |
+| `APP_ENV` | `api`, `worker` | `development` or `production`. Development accepts only a Stripe test key. Production accepts only a live key and rejects the sandbox price ids. |
+| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_BASIC`, `STRIPE_PRICE_BUSINESS`, `STRIPE_PRICE_PROFESSIONAL`, `STRIPE_PORTAL_CONFIGURATION_ID` | `api` | Stripe settings. The worker and the PWA do not receive them. |
+| `INVITATION_LIFETIME_SECONDS`, `EMAIL_VERIFICATION_LIFETIME_SECONDS`, `PASSWORD_RESET_LIFETIME_SECONDS`, `PHOTO_MAX_ATTACHMENTS`, `IMAGE_OUTPUT_MAX_EDGE_PX`, `IMAGE_OUTPUT_WEBP_QUALITY_PERCENT`, `IMAGE_OUTPUT_WEBP_RETRY_QUALITY_PERCENT`, `UPLOAD_AUTHORISATION_SECONDS`, `DOWNLOAD_AUTHORISATION_SECONDS` | `api` | Positive whole numbers. `PHOTO_MAX_ATTACHMENTS` is 1, 2, or 3. |
+| `ATTACHMENT_MAX_BYTES`, `IMAGE_MAX_DECODED_PIXELS` | `api`, `worker` | Positive whole numbers. |
+| `PENDING_UPLOAD_SECONDS`, `ORPHAN_BLOB_GRACE_SECONDS` | `worker` | Positive whole seconds. |
+| `UPLOAD_TOKEN_SIGNING_KEY` | `api` | Optional until public photograph upload. Never sent to the PWA. |
+| `AZURITE_ACCOUNT_NAME`, `AZURITE_ACCOUNT_KEY` | `api`, `worker` | Development only. Production refuses to start when either is set. |
 | `API_HOST_PORT`, `PWA_HOST_PORT` | host | Published application ports. |
 | `VITE_API_BASE_URL` | `pwa` | Browser-facing API address. |
 

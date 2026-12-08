@@ -12,6 +12,17 @@ const PRICE_ENV: Record<PlanCode, string> = {
   PROFESSIONAL: "STRIPE_PRICE_PROFESSIONAL",
 };
 
+/** Sandbox price ids. Production must use a different set. */
+export const SANDBOX_PRICE_IDS: PlanCatalog = {
+  BASIC: "price_1UjWHNCyKJT0q7nx8xrVtfzl",
+  BUSINESS: "price_1UjWHOCyKJT0q7nxRDRrfQzq",
+  PROFESSIONAL: "price_1UjWHQCyKJT0q7nxwxRebVkc",
+};
+
+export const SANDBOX_PORTAL_CONFIGURATION_ID = "bpc_1UjWINCyKJT0q7nxFkDV6QL3";
+
+const SANDBOX_PRICE_ID_LIST: readonly string[] = Object.values(SANDBOX_PRICE_IDS);
+
 export function isPlanCode(value: string): value is PlanCode {
   return (PLAN_CODES as readonly string[]).includes(value);
 }
@@ -20,11 +31,36 @@ export function planCatalogFromEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): PlanCatalog {
   const catalog = {} as PlanCatalog;
+  const seen = new Set<string>();
   for (const plan of PLAN_CODES) {
     const envName = PRICE_ENV[plan];
-    catalog[plan] = requirePriceId(env[envName], envName);
+    const priceId = requirePriceId(env[envName], envName);
+    if (seen.has(priceId)) {
+      throw new BillingConfigError("Stripe price ids must be different for each plan.");
+    }
+    seen.add(priceId);
+    catalog[plan] = priceId;
   }
   return catalog;
+}
+
+/** Production must not keep the sandbox prices or the sandbox portal. */
+export function assertProductionCatalog(
+  catalog: PlanCatalog,
+  portalConfigurationId: string,
+): void {
+  for (const plan of PLAN_CODES) {
+    if (SANDBOX_PRICE_ID_LIST.includes(catalog[plan])) {
+      throw new BillingConfigError(
+        `${PRICE_ENV[plan]} must not use a sandbox price id when APP_ENV is production.`,
+      );
+    }
+  }
+  if (portalConfigurationId === SANDBOX_PORTAL_CONFIGURATION_ID) {
+    throw new BillingConfigError(
+      "STRIPE_PORTAL_CONFIGURATION_ID must not use the sandbox portal when APP_ENV is production.",
+    );
+  }
 }
 
 export function priceIdForPlan(catalog: PlanCatalog, plan: PlanCode): string {

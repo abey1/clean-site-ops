@@ -2,18 +2,21 @@ import {
   assertRuntimePool,
   closePrismaClients,
 } from "@cleaning-platform/database";
+import { readWorkerSettings } from "@cleaning-platform/backend/settings";
 import { buildApp } from "./app.js";
 import { readServerConfig } from "./config.js";
 
 try {
   const config = readServerConfig();
+  const settings = readWorkerSettings(process.env);
   if (databaseSettingsPresent(process.env)) {
     await assertRuntimePool("app_worker");
   }
   const app = buildApp();
   app.log.info(
     {
-      appEnv: config.appEnv,
+      appEnv: settings.appEnv,
+      attachmentMaxBytes: settings.attachmentMaxBytes,
       pools: databaseSettingsPresent(process.env) ? ["app_worker"] : [],
       dbHost: process.env["DB_HOST"]?.trim() || undefined,
     },

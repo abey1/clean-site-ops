@@ -9,6 +9,7 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
+    "@cleaning-platform/backend": "workspace:*",
     "@cleaning-platform/database": "workspace:*",
     "fastify": "5.12.8"
   },

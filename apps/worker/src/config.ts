@@ -1,7 +1,9 @@
+import { readAppEnvironment, type AppEnvironment } from "@cleaning-platform/backend/settings";
+
 export const DEFAULT_PORT = 3002;
 const DEFAULT_LISTEN_HOST = "127.0.0.1";
 
-export type AppEnvironment = "development" | "production";
+export type { AppEnvironment };
 
 export type ServerConfig = {
   appEnv: AppEnvironment;
@@ -18,7 +20,7 @@ export function readServerConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): ServerConfig {
   return {
-    appEnv: readAppEnv(env["APP_ENV"]),
+    appEnv: readAppEnvironment(env),
     port: readPort(env["PORT"]),
     listenHost: readListenHost(env["LISTEN_HOST"]),
   };
@@ -30,17 +32,6 @@ function readListenHost(value: string | undefined): string {
     return DEFAULT_LISTEN_HOST;
   }
   return raw;
-}
-
-function readAppEnv(value: string | undefined): AppEnvironment {
-  const raw = value?.trim() ?? "";
-  if (raw === "") {
-    return "development";
-  }
-  if (raw === "development" || raw === "production") {
-    return raw;
-  }
-  throw new Error("APP_ENV must be development or production.");
 }
 
 function readPort(value: string | undefined): number {
