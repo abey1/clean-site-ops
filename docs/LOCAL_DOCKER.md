@@ -1,0 +1,90 @@
+# Local Docker development
+
+`docker compose up -d --build` starts four containers on the `cleaning_platform_net` network:
+
+| Service | Container | Image | Host address | Container listen |
+| --- | --- | --- | --- | --- |
+| `postgres` | `cleaning-platform-postgres` | `cleaning-platform-postgres:17.12` | `127.0.0.1:${POSTGRES_HOST_PORT}` | `5432` |
+| `api` | `cleaning-platform-api` | `cleaning-platform-api:development` | `127.0.0.1:${API_HOST_PORT}` | `0.0.0.0:3001` |
+| `worker` | `cleaning-platform-worker` | `cleaning-platform-worker:development` | not published | `0.0.0.0:3002` |
+| `pwa` | `cleaning-platform-pwa` | `cleaning-platform-pwa:development` | `127.0.0.1:${PWA_HOST_PORT}` | `0.0.0.0:5173` |
+
+PostgreSQL stays on the official `postgres:17.12` image. The named volume `cleaning_platform_postgres_data` is not removed by `docker compose down`.
+
+The API uses `app_api`. The worker uses `app_worker`. Neither receives the bootstrap administrator password. The PWA receives `VITE_API_BASE_URL` only. That value is the browser address, `http://127.0.0.1:3001` by default, because the browser runs on the host. Inside the Docker network the API host name is `api` and the database host name is `postgres`.
+
+Passwords stay in the local `.env` file. They are passed into the API and worker process environments when the containers start. They are not written into Docker image layers.
+
+## Start and stop
+
+From the repository root:
+
+```powershell
+docker compose up -d --build
+```
+
+`pnpm dev:up` runs that same command. `pnpm db:up` starts only `postgres`.
+
+Stop the containers and keep the database volume:
+
+```powershell
+docker compose down
+```
+
+`pnpm dev:down` and `pnpm db:down` do the same. Do not add `-v`.
+
+## Logs, restart, and rebuild
+
+```powershell
+docker compose logs -f api
+docker compose logs -f worker
+docker compose logs -f pwa
+docker compose logs -f postgres
+
+docker compose restart api
+docker compose up -d --build --no-deps api
+docker compose up -d --build --no-deps worker
+docker compose up -d --build --no-deps pwa
+```
+
+`--no-deps` rebuilds one application image without recreating PostgreSQL. Source edits under `apps/backend/src`, `apps/worker/src`, and `apps/frontend/src` are mounted into the containers, so those edits do not need an image rebuild. Rebuild when a dependency, Dockerfile, or lockfile changes.
+
+## Database commands
+
+Run these from the host. They use the published PostgreSQL port and the existing role scripts. They do not run inside the API or worker containers.
+
+```powershell
+pnpm db:provision-roles
+pnpm db:migrate
+pnpm db:generate
+```
+
+`pnpm db:migrate` uses `DIRECT_DATABASE_URL` and the `app_migrator` login. The API and worker do not use that login.
+
+## Open the applications
+
+- PWA: `http://127.0.0.1:5173/` when `PWA_HOST_PORT` is `5173`.
+- API health: `http://127.0.0.1:3001/health` when `API_HOST_PORT` is `3001`.
+- Worker health is checked inside the container: `docker compose exec worker node -e "fetch('http://127.0.0.1:3002/health').then(async (response) => console.log(response.status, await response.text()))"`
+
+## Environment variables
+
+| Name | Used by | Purpose |
+| --- | --- | --- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `postgres` | Bootstrap administrator and database name. Not an application login. |
+| `POSTGRES_HOST_PORT` | host | Published database port. This machine uses `5433` because `5432` is already taken. |
+| `POSTGRES_API_PASSWORD` | `api` | Password for `app_api`, passed as `DB_PASSWORD`. |
+| `POSTGRES_WORKER_PASSWORD` | `worker` | Password for `app_worker`, passed as `DB_PASSWORD`. |
+| `APP_ENV` | `api`, `worker` | `development` or `production`. |
+| `API_HOST_PORT`, `PWA_HOST_PORT` | host | Published application ports. |
+| `VITE_API_BASE_URL` | `pwa` | Browser-facing API address. |
+
+`DB_HOST` is `postgres`, `DB_PORT` is `5432`, and `DB_NAME` is the database name. Those values are set by Compose for the API and worker.
+
+## Troubleshooting
+
+- Port `5173` or `3001` is already in use. Stop the host process, or change `PWA_HOST_PORT` or `API_HOST_PORT` in `.env`, and set `VITE_API_BASE_URL` to the same API host port.
+- The API or worker restarts and the log says `DB_USER must be app_api` or `app_worker`. The Compose service is pointing at the wrong role. Do not put `cleaning_platform_admin` in `DB_USER`.
+- The API or worker cannot reach PostgreSQL. Wait until `docker compose ps` shows `postgres` as healthy, then run `pnpm db:provision-roles` if the role passwords in `.env` have not been applied.
+- A source edit does not appear. The file must be under the mounted `src` directory. The API and worker poll that directory once a second, and Vite polls when `CHOKIDAR_USEPOLLING=1`, because Docker Desktop on Windows does not deliver file-change events into the container. Dependency changes need `docker compose up -d --build --no-deps <service>`.
+- `docker compose down -v` deletes `cleaning_platform_postgres_data`. Do not use `-v` for a normal stop.

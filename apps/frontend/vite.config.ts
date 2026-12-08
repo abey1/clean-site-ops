@@ -11,8 +11,12 @@ export default defineConfig({
   envDir: packageRoot,
   plugins: [react()],
   server: {
-    host: "127.0.0.1",
+    host: process.env["VITE_HOST"]?.trim() || "127.0.0.1",
     port: 5173,
     strictPort: true,
+    watch: {
+      usePolling: process.env["CHOKIDAR_USEPOLLING"] === "1",
+      interval: 1000,
+    },
   },
 });

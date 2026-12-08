@@ -5,13 +5,17 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "dev": "node scripts/dev-watch.mjs",
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "fastify": "5.12.8"
+    "fastify": "5.12.8",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "tsx": "^4.23.15",
     "typescript": "7.0.2"
   }
 }

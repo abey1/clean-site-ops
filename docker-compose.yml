@@ -30,6 +30,125 @@ services:
       retries: 12
       start_period: 20s
 
+  api:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      target: development
+    image: cleaning-platform-api:development
+    container_name: cleaning-platform-api
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 15s
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      PORT: "3001"
+      LISTEN_HOST: 0.0.0.0
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-cleaning_platform}
+      DB_USER: app_api
+      DB_PASSWORD: ${POSTGRES_API_PASSWORD:?Set POSTGRES_API_PASSWORD in .env}
+      CHOKIDAR_USEPOLLING: "1"
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-3001}:3001"
+    volumes:
+      - ./apps/backend/src:/app/apps/backend/src
+    networks:
+      - cleaning_platform_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+      target: development
+    image: cleaning-platform-worker:development
+    container_name: cleaning-platform-worker
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 15s
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      PORT: "3002"
+      LISTEN_HOST: 0.0.0.0
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-cleaning_platform}
+      DB_USER: app_worker
+      DB_PASSWORD: ${POSTGRES_WORKER_PASSWORD:?Set POSTGRES_WORKER_PASSWORD in .env}
+      CHOKIDAR_USEPOLLING: "1"
+    volumes:
+      - ./apps/worker/src:/app/apps/worker/src
+    networks:
+      - cleaning_platform_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3002/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+
+  pwa:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      target: development
+    image: cleaning-platform-pwa:development
+    container_name: cleaning-platform-pwa
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 15s
+    environment:
+      VITE_HOST: 0.0.0.0
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://127.0.0.1:3001}
+      CHOKIDAR_USEPOLLING: "1"
+    ports:
+      - "127.0.0.1:${PWA_HOST_PORT:-5173}:5173"
+    volumes:
+      - ./apps/frontend/src:/app/apps/frontend/src
+      - ./apps/frontend/index.html:/app/apps/frontend/index.html
+    networks:
+      - cleaning_platform_net
+    depends_on:
+      api:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5173/').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+
 networks:
   cleaning_platform_net:
     name: cleaning_platform_net

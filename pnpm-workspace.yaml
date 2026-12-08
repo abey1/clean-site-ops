@@ -6,4 +6,5 @@ packages:
 # scripts unless they are named here.
 allowBuilds:
   '@prisma/engines': true
+  esbuild: true
   prisma: true

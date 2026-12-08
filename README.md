@@ -19,6 +19,8 @@ Node.js 26.13.1 LTS is the version this workspace expects. It was installed with
 
 `tsconfig.base.json` is the strict compiler baseline. `@cleaning-platform/database` extends it. The base file is not compiled by itself.
 
+The local application stack is documented in `docs/LOCAL_DOCKER.md`. `docker compose up -d --build` starts PostgreSQL, the API, the worker, and the PWA. `pnpm db:up` still starts only PostgreSQL.
+
 ## Local PostgreSQL
 
 The database name is `cleaning_platform`. The server listens on port 5432 inside the container. The host port is `POSTGRES_HOST_PORT`, published only on `127.0.0.1`.

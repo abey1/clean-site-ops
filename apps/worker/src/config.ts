@@ -1,11 +1,12 @@
 export const DEFAULT_PORT = 3002;
-export const LISTEN_HOST = "127.0.0.1";
+const DEFAULT_LISTEN_HOST = "127.0.0.1";
 
 export type AppEnvironment = "development" | "production";
 
 export type ServerConfig = {
   appEnv: AppEnvironment;
   port: number;
+  listenHost: string;
 };
 
 /**
@@ -19,7 +20,16 @@ export function readServerConfig(
   return {
     appEnv: readAppEnv(env["APP_ENV"]),
     port: readPort(env["PORT"]),
+    listenHost: readListenHost(env["LISTEN_HOST"]),
   };
+}
+
+function readListenHost(value: string | undefined): string {
+  const raw = value?.trim() ?? "";
+  if (raw === "") {
+    return DEFAULT_LISTEN_HOST;
+  }
+  return raw;
 }
 
 function readAppEnv(value: string | undefined): AppEnvironment {
