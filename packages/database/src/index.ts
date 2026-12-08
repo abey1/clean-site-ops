@@ -2,6 +2,7 @@ export {
   assertRuntimePool,
   closePrismaClients,
   getPrismaClient,
+  probeDatabase,
   runtimeRoles,
 } from "./client.js";
 export type { RuntimeRole } from "./client.js";

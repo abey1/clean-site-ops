@@ -3,6 +3,7 @@ import { afterEach, describe, it } from "node:test";
 import {
   closePrismaClients,
   getPrismaClient,
+  probeDatabase,
   withBusinessContext,
   verifiedBusinessId,
 } from "../dist/index.js";
@@ -93,6 +94,24 @@ describe("runtime pools", () => {
       (error) => {
         assert.equal(error instanceof Error, true);
         assert.match(error.message, /app_api, app_worker, app_public_report, or app_reporting/);
+        assert.equal(error.message.includes("secret-value"), false);
+        return true;
+      },
+    );
+  });
+
+  it("reports a failed database probe without the password", { timeout: 15000 }, async () => {
+    clearEnv();
+    process.env.DB_HOST = "127.0.0.1";
+    process.env.DB_PORT = "1";
+    process.env.DB_NAME = "cleaning_platform";
+    process.env.DB_USER = "app_api";
+    process.env.DB_PASSWORD = "secret-value";
+    await assert.rejects(
+      () => probeDatabase("app_api"),
+      (error) => {
+        assert.equal(error instanceof Error, true);
+        assert.equal(error.message, "The database health probe failed.");
         assert.equal(error.message.includes("secret-value"), false);
         return true;
       },

@@ -23,6 +23,8 @@ pnpm db:generate
 
 The API process opens `app_api` and `app_public_report`. The worker process opens only `app_worker`. A reporting process opens only `app_reporting` by setting `DB_USER=app_reporting`. It does not run inside the API or the worker. Passwords are separate: `DB_PASSWORD` belongs to `DB_USER`, and `PUBLIC_REPORT_DB_PASSWORD`, `WORKER_DB_PASSWORD`, and `REPORTING_DB_PASSWORD` belong to the other roles. The pool user is the role name, not the bootstrap administrator.
 
+`probeDatabase(role)` runs `SELECT 1` on that pool. It does not read a tenant table and does not set `app.business_id`. A failed probe throws `The database health probe failed.` and does not include the connection string.
+
 ```typescript
 import { getPrismaClient, verifiedBusinessId, withBusinessContext } from "@cleaning-platform/database";
 

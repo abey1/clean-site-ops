@@ -118,6 +118,8 @@ Tenant means the column Stage 5 will use for `app.business_id`. “Through paren
 
 `getPrismaClient(role)` in `packages/database/src/client.ts` creates one `PrismaClient` per runtime login. The API pool, the worker pool, the public-report pool, and the reporting pool are not interchangeable. `DATABASE_POOL_MAX` defaults to 5 for each pool. The API process opens `app_api` and `app_public_report`. The worker opens `app_worker`. A reporting process opens `app_reporting` and does not run in the other processes.
 
+`probeDatabase(role)` checks that pool with `SELECT 1`. The health routes use it. The probe does not read a tenant table and does not set `app.business_id`.
+
 `withBusinessContext()` sets transaction-local `app.business_id` and runs the query on that transaction. The caller passes a business id only after membership or a trusted job has been verified.
 
 `prisma.config.ts` reads `DIRECT_DATABASE_URL` for Prisma CLI commands. That URL uses `app_migrator`. Generating the client does not connect as the bootstrap administrator and does not create tables.

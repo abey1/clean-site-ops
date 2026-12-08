@@ -61,6 +61,20 @@ export function clientForBusinessContext(): PrismaClient {
   return getPrismaClient(role);
 }
 
+/**
+ * Confirm this pool can reach PostgreSQL.
+ * The probe is `SELECT 1`. It does not read a tenant table and does not set `app.business_id`.
+ * A driver failure is replaced so the message cannot contain a connection string or password.
+ */
+export async function probeDatabase(role: RuntimeRole): Promise<void> {
+  try {
+    const prisma = getPrismaClient(role);
+    await prisma.$queryRaw`SELECT 1`;
+  } catch {
+    throw new Error("The database health probe failed.");
+  }
+}
+
 /** Open the pool and require the session role to be the requested login. */
 export async function assertRuntimePool(role: RuntimeRole): Promise<void> {
   const prisma = getPrismaClient(role);

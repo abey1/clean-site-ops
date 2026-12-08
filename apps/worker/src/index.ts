@@ -1,6 +1,7 @@
 import {
   assertRuntimePool,
   closePrismaClients,
+  probeDatabase,
 } from "@cleaning-platform/database";
 import { readWorkerSettings } from "@cleaning-platform/backend/settings";
 import { buildApp } from "./app.js";
@@ -12,7 +13,12 @@ try {
   if (databaseSettingsPresent(process.env)) {
     await assertRuntimePool("app_worker");
   }
-  const app = buildApp();
+  const app = buildApp(async () => {
+    if (!databaseSettingsPresent(process.env)) {
+      throw new Error("The database health probe failed.");
+    }
+    await probeDatabase("app_worker");
+  });
   app.log.info(
     {
       appEnv: settings.appEnv,

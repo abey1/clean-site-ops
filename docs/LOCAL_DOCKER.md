@@ -64,8 +64,8 @@ pnpm db:generate
 ## Open the applications
 
 - PWA: `http://127.0.0.1:5173/` when `PWA_HOST_PORT` is `5173`.
-- API health: `http://127.0.0.1:3001/health` when `API_HOST_PORT` is `3001`.
-- Worker health is checked inside the container: `docker compose exec worker node -e "fetch('http://127.0.0.1:3002/health').then(async (response) => console.log(response.status, await response.text()))"`
+- API health: `http://127.0.0.1:3001/health` when `API_HOST_PORT` is `3001`. A healthy response is `{"status":"ok","service":"backend","database":"ok"}`. The database field means `app_api` and `app_public_report` each ran `SELECT 1`. HTTP 503 means the process is up and that probe failed. The response has no tenant rows and no connection string.
+- Worker health is checked inside the container: `docker compose exec worker node -e "fetch('http://127.0.0.1:3002/health').then(async (response) => console.log(response.status, await response.text()))"`. Its database field covers the `app_worker` pool only.
 
 ## Environment variables
 
@@ -93,6 +93,6 @@ pnpm db:generate
 
 - Port `5173` or `3001` is already in use. Stop the host process, or change `PWA_HOST_PORT` or `API_HOST_PORT` in `.env`, and set `VITE_API_BASE_URL` to the same API host port.
 - The API or worker restarts and the log says `DB_USER must be app_api` or `app_worker`. The Compose service is pointing at the wrong role. Do not put `cleaning_platform_admin` in `DB_USER`.
-- The API or worker cannot reach PostgreSQL. Wait until `docker compose ps` shows `postgres` as healthy, then run `pnpm db:provision-roles` if the role passwords in `.env` have not been applied.
+- The API or worker cannot reach PostgreSQL. `GET /health` returns HTTP 503 and `"database":"unavailable"`. Wait until `docker compose ps` shows `postgres` as healthy, then run `pnpm db:provision-roles` if the role passwords in `.env` have not been applied.
 - A source edit does not appear. The file must be under the mounted `src` directory. The API and worker poll that directory once a second, and Vite polls when `CHOKIDAR_USEPOLLING=1`, because Docker Desktop on Windows does not deliver file-change events into the container. Dependency changes need `docker compose up -d --build --no-deps <service>`.
 - `docker compose down -v` deletes `cleaning_platform_postgres_data`. Do not use `-v` for a normal stop.
