@@ -14,6 +14,9 @@ $ready$;
 SELECT public.apply_business_root_rls('public."Business"');
 
 SELECT public.apply_direct_business_rls('public."UserRole"');
+-- Sign-in lists one user's roles before a business is chosen. The policy is
+-- created in 20261210090000_sign_in_membership_read. Re-applying business
+-- isolation above does not remove that extra SELECT policy.
 SELECT public.apply_direct_business_rls('public."BusinessOwnerProfile"');
 SELECT public.apply_direct_business_rls('public."SupervisorProfile"');
 SELECT public.apply_direct_business_rls('public."ReceptionistProfile"');

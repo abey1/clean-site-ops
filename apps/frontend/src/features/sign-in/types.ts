@@ -1,0 +1,48 @@
+export type SignInFormProps = {
+  email: string;
+  password: string;
+  submitting: boolean;
+  error: "credentials" | "account" | null;
+  onEmailChange: (email: string) => void;
+  onPasswordChange: (password: string) => void;
+  onSubmit: () => void;
+};
+
+export type NoMembershipNoticeProps = {
+  onBackToSignIn: () => void;
+};
+
+export type MembershipChoice = {
+  id: string;
+  businessName: string;
+  role: "Owner" | "Supervisor" | "Receptionist" | "Cleaner";
+  selectable: boolean;
+  notice: "subscription-inactive" | "owner-limited" | "business-inactive" | null;
+};
+
+export type RoleSelectionProps = {
+  memberships: MembershipChoice[];
+  onContinue: (membershipId: string) => void;
+  onBackToSignIn: () => void;
+};
+
+export type SignedInSummaryProps = {
+  businessName: string;
+  role: MembershipChoice["role"];
+  access: "operations" | "owner-limited";
+  destinationNote: string | null;
+  onOpenDestination: (destination: "verification" | "billing") => void;
+  onBackToSignIn: () => void;
+};
+
+export type SignInView =
+  | "sign-in"
+  | "no-membership"
+  | "role-selection"
+  | "signed-in";
+
+export type SignInFlowProps =
+  | { view: "sign-in"; signIn: SignInFormProps }
+  | { view: "no-membership"; noMembership: NoMembershipNoticeProps }
+  | { view: "role-selection"; roleSelection: RoleSelectionProps }
+  | { view: "signed-in"; signedIn: SignedInSummaryProps };

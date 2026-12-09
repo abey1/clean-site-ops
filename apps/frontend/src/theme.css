@@ -1,0 +1,149 @@
+/* Application theme. Colors and type come from the sign-in screens. */
+@import "tailwindcss";
+
+/*
+ * Every semantic token resolves through `light-dark()`, so it follows the
+ * computed `color-scheme` of the element it is used on. The page keeps
+ * `color-scheme: light dark` (system preference); any subtree can force a
+ * scheme with `.scheme-light` / `.scheme-dark` without a theme store.
+ */
+:root {
+  color-scheme: light dark;
+  color: CanvasText;
+  background-color: Canvas;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    "Noto Sans",
+    sans-serif;
+  line-height: 1.5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Brand */
+  --brand: #0f766e;
+  --brand-dark: #134e4a;
+  --brand-accent: #14b8a6;
+
+  /* Surfaces and text */
+  --card: light-dark(#ffffff, #0f1c20);
+  --card-foreground: light-dark(#0f172a, #e4eef0);
+  --surface-subtle: light-dark(#f8fafc, #13242a);
+  --foreground: light-dark(#0f172a, #e4eef0);
+  --muted-foreground: light-dark(#475569, #9bb0b6);
+  --border: light-dark(#e2e8f0, #22363d);
+  --input: light-dark(#8593a7, #4b646c);
+  --input-background: light-dark(#ffffff, #0b1518);
+
+  /* Interactive */
+  --primary: light-dark(#0f766e, #2dd4bf);
+  --primary-hover: light-dark(#134e4a, #5eead4);
+  --primary-foreground: light-dark(#ffffff, #042f2e);
+  --primary-soft: light-dark(#f0fdfa, #10302f);
+  --primary-soft-border: light-dark(#99f6e4, #1d5450);
+  --primary-soft-foreground: light-dark(#134e4a, #99f6e4);
+  --secondary-hover: light-dark(#f1f5f9, #172b31);
+  --ring: light-dark(#0f766e, #2dd4bf);
+
+  /* Feedback */
+  --success: light-dark(#15803d, #4ade80);
+  --success-soft: light-dark(#f0fdf4, #0f2a1b);
+  --success-soft-border: light-dark(#bbf7d0, #1d4d31);
+  --warning: light-dark(#d97706, #fbbf24);
+  --warning-foreground: light-dark(#92400e, #fcd34d);
+  --warning-soft: light-dark(#fffbeb, #2a2010);
+  --warning-soft-border: light-dark(#fde68a, #5b4413);
+  --destructive: light-dark(#dc2626, #f87171);
+  --destructive-foreground: light-dark(#b91c1c, #fca5a5);
+  --destructive-soft: light-dark(#fef2f2, #2e1414);
+  --destructive-soft-border: light-dark(#fecaca, #6b2424);
+
+  /* Elevation and shape */
+  --shadow-card: light-dark(
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 1px 2px rgb(0 0 0 / 0.3)
+  );
+  --radius: 0.5rem;
+  --radius-card: 1rem;
+}
+
+.scheme-light {
+  color-scheme: light;
+}
+
+.scheme-dark {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
+
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-accent: var(--brand-accent);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-border: var(--primary-soft-border);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-border: var(--success-soft-border);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-border: var(--warning-soft-border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-border: var(--destructive-soft-border);
+
+  --shadow-card: var(--shadow-card);
+  --radius-md: var(--radius);
+  --radius-card: var(--radius-card);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border);
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
