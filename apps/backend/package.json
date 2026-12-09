@@ -7,6 +7,10 @@
     "./settings": {
       "types": "./dist/settings.d.ts",
       "import": "./dist/settings.js"
+    },
+    "./entitlement": {
+      "types": "./dist/entitlement.d.ts",
+      "import": "./dist/entitlement.js"
     }
   },
   "scripts": {
