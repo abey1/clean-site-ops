@@ -9,10 +9,13 @@ type View =
   | { name: "choose"; memberships: MembershipChoice[] }
   | {
       name: "signed-in";
+      sessionId: string;
       businessName: string;
       role: MembershipChoice["role"];
       access: "operations" | "owner-limited";
       destinationNote: string | null;
+      loggingOut: boolean;
+      logoutError: string | null;
     };
 
 type SignInResponse =
@@ -39,6 +42,28 @@ export function SignInExperience() {
     setView({ name: "sign-in", error: null });
   }
 
+  async function leave(sessionId: string) {
+    setView((current) =>
+      current.name === "signed-in"
+        ? { ...current, loggingOut: true, logoutError: null }
+        : current,
+    );
+    const result = await requestLogOut(sessionId);
+    if ("error" in result) {
+      setView((current) =>
+        current.name === "signed-in" && current.sessionId === sessionId
+          ? {
+              ...current,
+              loggingOut: false,
+              logoutError: "Log out could not be completed. Try again.",
+            }
+          : current,
+      );
+      return;
+    }
+    reset();
+  }
+
   async function submit(membershipId?: string) {
     setSubmitting(true);
     try {
@@ -63,10 +88,13 @@ export function SignInExperience() {
       setPassword("");
       setView({
         name: "signed-in",
+        sessionId: result.sessionId,
         businessName: result.businessName,
         role: result.role,
         access: result.access,
         destinationNote: null,
+        loggingOut: false,
+        logoutError: null,
       });
     } finally {
       setSubmitting(false);
@@ -91,24 +119,29 @@ export function SignInExperience() {
     );
   }
   if (view.name === "signed-in") {
+    const signedIn = view;
     return (
       <SignInFlow
         view="signed-in"
         signedIn={{
-          businessName: view.businessName,
-          role: view.role,
-          access: view.access,
-          destinationNote: view.destinationNote,
+          businessName: signedIn.businessName,
+          role: signedIn.role,
+          access: signedIn.access,
+          destinationNote: signedIn.destinationNote,
+          loggingOut: signedIn.loggingOut,
+          logoutError: signedIn.logoutError,
           onOpenDestination: (destination) => {
             setView({
-              ...view,
+              ...signedIn,
               destinationNote:
                 destination === "verification"
                   ? "Email verification opens in a later step."
                   : "Billing opens in a later step.",
             });
           },
-          onBackToSignIn: reset,
+          onLogOut: () => {
+            void leave(signedIn.sessionId);
+          },
         }}
       />
     );
@@ -153,4 +186,23 @@ async function requestSignIn(
     return { error: "unavailable" };
   }
   return body;
+}
+
+async function requestLogOut(
+  sessionId: string,
+): Promise<{ outcome: "logged-out" } | { error: "unavailable" }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/log-out`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (!response.ok) {
+    return { error: "unavailable" };
+  }
+  return { outcome: "logged-out" };
 }

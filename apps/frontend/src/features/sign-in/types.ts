@@ -31,8 +31,10 @@ export type SignedInSummaryProps = {
   role: MembershipChoice["role"];
   access: "operations" | "owner-limited";
   destinationNote: string | null;
+  loggingOut: boolean;
+  logoutError: string | null;
   onOpenDestination: (destination: "verification" | "billing") => void;
-  onBackToSignIn: () => void;
+  onLogOut: () => void;
 };
 
 export type SignInView =

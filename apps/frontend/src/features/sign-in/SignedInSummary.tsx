@@ -1,8 +1,9 @@
 import {
   AlertCircle,
-  ArrowLeft,
   CheckCircle2,
   CreditCard,
+  Loader2,
+  LogOut,
   MailCheck,
   ShieldCheck,
 } from "lucide-react";
@@ -25,8 +26,10 @@ export function SignedInSummary({
   role,
   access,
   destinationNote,
+  loggingOut,
+  logoutError,
   onOpenDestination,
-  onBackToSignIn,
+  onLogOut,
 }: SignedInSummaryProps) {
   return (
     <Card className="@sm:px-8 @sm:py-8">
@@ -100,14 +103,28 @@ export function SignedInSummary({
 
       <CardFooter className="gap-4">
         <Separator />
+        {logoutError ? (
+          <Alert variant="destructive" role="alert">
+            <AlertCircle aria-hidden="true" />
+            <AlertDescription>{logoutError}</AlertDescription>
+          </Alert>
+        ) : null}
         <Button
-          variant="ghost"
+          variant="outline"
           className="w-full @sm:w-auto @sm:self-start"
-          onClick={onBackToSignIn}
+          disabled={loggingOut}
+          onClick={onLogOut}
         >
-          <ArrowLeft aria-hidden="true" />
-          <span>Back to sign in</span>
+          {loggingOut ? (
+            <Loader2 aria-hidden="true" className="motion-safe:animate-spin" />
+          ) : (
+            <LogOut aria-hidden="true" />
+          )}
+          <span>{loggingOut ? "Logging out…" : "Log out"}</span>
         </Button>
+        <p role="status" aria-live="polite" className="sr-only">
+          {loggingOut ? "Logging out…" : ""}
+        </p>
       </CardFooter>
     </Card>
   );

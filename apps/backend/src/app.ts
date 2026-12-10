@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance } from "fastify";
+import { logOut } from "./log-out.js";
 import { signIn } from "./sign-in.js";
 
 export type HealthReport = {
@@ -50,6 +51,26 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
       return result;
     } catch {
       app.log.warn("sign-in failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/log-out", async (request, reply) => {
+    const body = request.body;
+    if (body === null || typeof body !== "object") {
+      reply.code(400);
+      return { error: "session" };
+    }
+    const sessionId = (body as Record<string, unknown>)["sessionId"];
+    if (typeof sessionId !== "string") {
+      reply.code(400);
+      return { error: "session" };
+    }
+    try {
+      return await logOut(sessionId);
+    } catch {
+      app.log.warn("log-out failed");
       reply.code(503);
       return { error: "unavailable" };
     }
