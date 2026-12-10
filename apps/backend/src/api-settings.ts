@@ -1,4 +1,5 @@
 import { readBillingConfig, type BillingConfig } from "@cleaning-platform/billing";
+import { readAccessTokenSigningKey } from "./access-token.js";
 import {
   PHOTOGRAPH_FORMATS,
   readAppEnvironment,
@@ -23,6 +24,7 @@ export type ApiSettings = SharedLimits & {
   uploadAuthorisationSeconds: number;
   downloadAuthorisationSeconds: number;
   uploadTokenSigningKey: string | null;
+  accessTokenSigningKey: string | null;
   storage: StorageSettings | null;
   billing: BillingConfig;
 };
@@ -99,6 +101,7 @@ export function readApiSettings(
       "DOWNLOAD_AUTHORISATION_SECONDS",
     ),
     uploadTokenSigningKey: readUploadTokenSigningKey(env["UPLOAD_TOKEN_SIGNING_KEY"]),
+    accessTokenSigningKey: readAccessTokenSigningKey(env["ACCESS_TOKEN_SIGNING_KEY"]),
     storage: readStorageSettings(env),
     billing: readBillingConfig(env, appEnv),
   };

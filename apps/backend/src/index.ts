@@ -28,6 +28,7 @@ try {
       appEnv: config.appEnv,
       photoMaxAttachments: settings.photoMaxAttachments,
       uploadTokenConfigured: settings.uploadTokenSigningKey !== null,
+      accessTokenConfigured: settings.accessTokenSigningKey !== null,
       pools: databaseSettingsPresent(process.env) ? apiPools : [],
       dbHost: process.env["DB_HOST"]?.trim() || undefined,
     },

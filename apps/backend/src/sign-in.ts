@@ -1,7 +1,7 @@
 import { getPrismaClient } from "@cleaning-platform/database";
 import { verifyPassword } from "./password.js";
 
-const SESSION_LIFETIME_MS = 12 * 60 * 60 * 1000;
+export const SESSION_LIFETIME_MS = 12 * 60 * 60 * 1000;
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -47,6 +47,7 @@ describe("server settings", () => {
   it("starts the API without the upload signing key", () => {
     const settings = readApiSettings(apiEnv());
     assert.equal(settings.uploadTokenSigningKey, null);
+    assert.equal(settings.accessTokenSigningKey, null);
     assert.equal(settings.photoMaxAttachments, 3);
     assert.throws(
       () => requireUploadTokenSigningKey(settings),
@@ -56,10 +57,15 @@ describe("server settings", () => {
 
   it("keeps secrets out of the client-visible limits", () => {
     const settings = readApiSettings(
-      apiEnv({ UPLOAD_TOKEN_SIGNING_KEY: signingKey, DATABASE_URL: "postgresql://app_api:secret@localhost/db" }),
+      apiEnv({
+        UPLOAD_TOKEN_SIGNING_KEY: signingKey,
+        ACCESS_TOKEN_SIGNING_KEY: "access-token-signing-key",
+        DATABASE_URL: "postgresql://app_api:secret@localhost/db",
+      }),
     );
     const visible = JSON.stringify(clientVisibleLimits(settings));
     assert.equal(visible.includes(signingKey), false);
+    assert.equal(visible.includes("access-token-signing-key"), false);
     assert.equal(visible.includes("rk_test_settings_example"), false);
     assert.equal(visible.includes("DATABASE_URL"), false);
     assert.equal(visible.includes("postgresql"), false);

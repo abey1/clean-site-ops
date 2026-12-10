@@ -1,5 +1,13 @@
 import Fastify, { type FastifyInstance } from "fastify";
+import { readAccessTokenSigningKey } from "./access-token.js";
 import { logOut } from "./log-out.js";
+import {
+  clearRefreshCookie,
+  readRefreshSessionId,
+  refreshCookie,
+  refreshCookieIsSecure,
+} from "./refresh-cookie.js";
+import { refreshSession } from "./refresh-session.js";
 import { signIn } from "./sign-in.js";
 
 export type HealthReport = {
@@ -47,6 +55,8 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
       });
       if ("error" in result) {
         reply.code(result.error === "account" ? 403 : result.error === "selection" ? 400 : 401);
+      } else if (result.outcome === "signed-in") {
+        reply.header("Set-Cookie", refreshCookie(result.sessionId, refreshCookieIsSecure()));
       }
       return result;
     } catch {
@@ -57,6 +67,7 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
   });
 
   app.post("/log-out", async (request, reply) => {
+    reply.header("Set-Cookie", clearRefreshCookie(refreshCookieIsSecure()));
     const body = request.body;
     if (body === null || typeof body !== "object") {
       reply.code(400);
@@ -71,6 +82,40 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
       return await logOut(sessionId);
     } catch {
       app.log.warn("log-out failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/session/refresh", async (request, reply) => {
+    let signingKey: string | null;
+    try {
+      signingKey = readAccessTokenSigningKey(process.env["ACCESS_TOKEN_SIGNING_KEY"]);
+    } catch {
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+    if (signingKey === null) {
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+    const sessionId = readRefreshSessionId(request.headers.cookie);
+    try {
+      const result = await refreshSession(sessionId, signingKey);
+      if ("error" in result) {
+        reply.header("Set-Cookie", clearRefreshCookie(refreshCookieIsSecure()));
+        reply.code(401);
+        return result;
+      }
+      if (sessionId !== null) {
+        reply.header("Set-Cookie", refreshCookie(sessionId, refreshCookieIsSecure()));
+      }
+      return {
+        accessToken: result.token,
+        expiresAt: result.expiresAt.toISOString(),
+      };
+    } catch {
+      app.log.warn("session refresh failed");
       reply.code(503);
       return { error: "unavailable" };
     }
