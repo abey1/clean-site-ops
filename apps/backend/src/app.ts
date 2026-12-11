@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import { readAccessTokenSigningKey } from "./access-token.js";
+import { authorizeStaffAction, parseAction, readBearerToken } from "./authorize-staff-action.js";
 import { logOut } from "./log-out.js";
 import {
   clearRefreshCookie,
@@ -26,7 +27,7 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
     if (typeof origin === "string" && allowedOrigins.has(origin)) {
       reply.header("Access-Control-Allow-Origin", origin);
       reply.header("Vary", "Origin");
-      reply.header("Access-Control-Allow-Headers", "Content-Type");
+      reply.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
       reply.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     }
     if (request.method === "OPTIONS") {
@@ -116,6 +117,48 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
       };
     } catch {
       app.log.warn("session refresh failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/operations/access", async (request, reply) => {
+    let signingKey: string | null;
+    try {
+      signingKey = readAccessTokenSigningKey(process.env["ACCESS_TOKEN_SIGNING_KEY"]);
+    } catch {
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+    if (signingKey === null) {
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+    const body = request.body;
+    if (body === null || typeof body !== "object") {
+      reply.code(400);
+      return { error: "session" };
+    }
+    const record = body as Record<string, unknown>;
+    const membershipId = typeof record["membershipId"] === "string" ? record["membershipId"] : null;
+    const action = typeof record["action"] === "string" ? record["action"] : null;
+    if (membershipId === null || action === null || parseAction(action) === null) {
+      reply.code(400);
+      return { error: action !== null && parseAction(action) === null ? "action" : "session" };
+    }
+    try {
+      const result = await authorizeStaffAction({
+        accessToken: readBearerToken(request.headers.authorization),
+        membershipId,
+        action,
+        signingKey,
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("staff authorisation failed");
       reply.code(503);
       return { error: "unavailable" };
     }
