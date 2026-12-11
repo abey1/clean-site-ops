@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import { readAccessTokenSigningKey } from "./access-token.js";
+import { authorizeOperationalAccess } from "./authorize-operation.js";
 import { authorizeStaffAction, parseAction, readBearerToken } from "./authorize-staff-action.js";
 import { logOut } from "./log-out.js";
 import {
@@ -142,23 +143,25 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
     const record = body as Record<string, unknown>;
     const membershipId = typeof record["membershipId"] === "string" ? record["membershipId"] : null;
     const action = typeof record["action"] === "string" ? record["action"] : null;
-    if (membershipId === null || action === null || parseAction(action) === null) {
+    if (action !== null && parseAction(action) === null) {
       reply.code(400);
-      return { error: action !== null && parseAction(action) === null ? "action" : "session" };
+      return { error: "action" };
+    }
+    if (membershipId === null) {
+      reply.code(400);
+      return { error: "session" };
     }
     try {
-      const result = await authorizeStaffAction({
-        accessToken: readBearerToken(request.headers.authorization),
-        membershipId,
-        action,
-        signingKey,
-      });
+      const accessToken = readBearerToken(request.headers.authorization);
+      const result = action === null
+        ? await authorizeOperationalAccess({ accessToken, membershipId, signingKey })
+        : await authorizeStaffAction({ accessToken, membershipId, action, signingKey });
       if ("error" in result) {
         reply.code(result.error === "session" ? 401 : 403);
       }
       return result;
     } catch {
-      app.log.warn("staff authorisation failed");
+      app.log.warn(action === null ? "operational access check failed" : "staff authorisation failed");
       reply.code(503);
       return { error: "unavailable" };
     }
