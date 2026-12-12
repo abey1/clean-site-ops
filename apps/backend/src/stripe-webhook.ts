@@ -3,13 +3,19 @@ import {
   interpretStripeEvent,
   type PlanCatalog,
 } from "@cleaning-platform/billing";
-import { verifiedBusinessId, withBusinessContext } from "@cleaning-platform/database";
+import {
+  verifiedBusinessId,
+  withBusinessContext,
+  type Prisma,
+} from "@cleaning-platform/database";
 
 type StripeEvent = Parameters<typeof interpretStripeEvent>[0];
 
 const handlerName = "sub004-stripe";
+const orderHandlerName = "sub016-order";
 const knownStripeStatuses = new Set(["active", "past_due", "canceled", "unpaid", "incomplete"]);
-const namespace = uuidToBytes("6f1e4b1a-7c2d-4e5f-8a9b-0c1d2e3f4a5b");
+const stripeNamespace = uuidToBytes("6f1e4b1a-7c2d-4e5f-8a9b-0c1d2e3f4a5b");
+const orderNamespace = uuidToBytes("c4e8a1d2-6b30-4f7a-9e15-2d8c0b7a6f41");
 
 export type StripeWebhookResult = {
   outcome: "updated" | "already-processed" | "ignored";
@@ -18,7 +24,8 @@ export type StripeWebhookResult = {
 
 /**
  * Apply one verified Stripe event to the existing subscription for its business.
- * A repeated event does nothing. This does not set the subscription active.
+ * A repeated event does nothing. An older event does not replace a newer status
+ * or a stored Stripe id. This does not set the subscription active.
  */
 export async function applyVerifiedStripeEvent(
   event: StripeEvent,
@@ -31,6 +38,7 @@ export async function applyVerifiedStripeEvent(
   }
   const businessId = sync.businessId;
   const recordId = processedEventIdForStripeEvent(event.id);
+  const occurredSeconds = Math.floor(sync.occurredAt.getTime() / 1000);
   return withBusinessContext(verifiedBusinessId(businessId), async (tx) => {
     const rows = await tx.$queryRaw<Array<{ id: string | null }>>`
       SELECT public.current_business_id()::text AS id
@@ -48,7 +56,7 @@ export async function applyVerifiedStripeEvent(
     }
     const current = await tx.subscription.findUnique({
       where: { businessId },
-      select: { id: true },
+      select: { id: true, stripeCustomerId: true, stripeSubscriptionId: true },
     });
     if (current === null) {
       return { outcome: "ignored" as const, stripeStatus };
@@ -69,21 +77,40 @@ export async function applyVerifiedStripeEvent(
     if (inserted[0]?.id === undefined) {
       return { outcome: "already-processed" as const, stripeStatus: null };
     }
+    const watermarkId = processedEventIdForBusinessOrder(businessId);
+    await tx.$executeRaw`
+      INSERT INTO "ProcessedEvent" ("id", "eventId", "handlerName", "processedAt")
+      VALUES (${randomUUID()}::uuid, ${watermarkId}::uuid, ${orderHandlerName}, to_timestamp(0))
+      ON CONFLICT ("eventId", "handlerName") DO NOTHING
+    `;
+    const locked = await tx.$queryRaw<Array<{ older: boolean }>>`
+      SELECT ("processedAt" > to_timestamp(${occurredSeconds})) AS older
+      FROM "ProcessedEvent"
+      WHERE "eventId" = ${watermarkId}::uuid AND "handlerName" = ${orderHandlerName}
+      FOR UPDATE
+    `;
+    const older = locked[0]?.older;
+    if (older === undefined) {
+      throw new Error("The webhook event order was not recorded.");
+    }
     const data: {
       stripeCustomerId?: string;
       stripeSubscriptionId?: string;
       status?: "incomplete" | "past_due" | "canceled" | "unpaid";
     } = {};
-    if (sync.stripeCustomerId !== null) {
+    if (sync.stripeCustomerId !== null && (!older || current.stripeCustomerId === null)) {
       data.stripeCustomerId = sync.stripeCustomerId;
     }
-    if (sync.stripeSubscriptionId !== null) {
+    if (sync.stripeSubscriptionId !== null && (!older || current.stripeSubscriptionId === null)) {
       data.stripeSubscriptionId = sync.stripeSubscriptionId;
     }
-    if (sync.status !== null && sync.status !== "active") {
+    if (!older && sync.status !== null && sync.status !== "active") {
       data.status = sync.status;
     }
     if (Object.keys(data).length === 0) {
+      if (!older) {
+        await advanceWebhookOrder(tx, watermarkId, occurredSeconds);
+      }
       return { outcome: "ignored" as const, stripeStatus };
     }
     const saved = await tx.subscription.updateMany({
@@ -93,17 +120,36 @@ export async function applyVerifiedStripeEvent(
     if (saved.count !== 1) {
       throw new Error("The subscription was not updated.");
     }
+    if (!older) {
+      await advanceWebhookOrder(tx, watermarkId, occurredSeconds);
+    }
     return { outcome: "updated" as const, stripeStatus };
   });
 }
 
 export function processedEventIdForStripeEvent(stripeEventId: string): string {
-  const hash = createHash("sha1").update(namespace).update(stripeEventId, "utf8").digest();
-  const bytes = Buffer.from(hash.subarray(0, 16));
-  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x50;
-  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
-  const hex = bytes.toString("hex");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  return uuidV5(stripeNamespace, stripeEventId);
+}
+
+export function processedEventIdForBusinessOrder(businessId: string): string {
+  return uuidV5(orderNamespace, businessId);
+}
+
+async function advanceWebhookOrder(
+  tx: Prisma.TransactionClient,
+  watermarkId: string,
+  occurredSeconds: number,
+): Promise<void> {
+  const saved = await tx.$executeRaw`
+    UPDATE "ProcessedEvent"
+    SET "processedAt" = to_timestamp(${occurredSeconds})
+    WHERE "eventId" = ${watermarkId}::uuid
+      AND "handlerName" = ${orderHandlerName}
+      AND "processedAt" <= to_timestamp(${occurredSeconds})
+  `;
+  if (saved !== 1) {
+    throw new Error("The webhook event order was not recorded.");
+  }
 }
 
 function unrecognisedStatus(event: StripeEvent): string | null {
@@ -115,6 +161,15 @@ function unrecognisedStatus(event: StripeEvent): string | null {
     return null;
   }
   return status;
+}
+
+function uuidV5(namespace: Buffer, name: string): string {
+  const hash = createHash("sha1").update(namespace).update(name, "utf8").digest();
+  const bytes = Buffer.from(hash.subarray(0, 16));
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x50;
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+  const hex = bytes.toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 function uuidToBytes(value: string): Buffer {
