@@ -11,6 +11,10 @@
     "./entitlement": {
       "types": "./dist/entitlement.d.ts",
       "import": "./dist/entitlement.js"
+    },
+    "./outbox": {
+      "types": "./dist/outbox-event.d.ts",
+      "import": "./dist/outbox-event.js"
     }
   },
   "scripts": {
