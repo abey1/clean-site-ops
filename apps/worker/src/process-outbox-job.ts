@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { Prisma } from "@cleaning-platform/database";
 import { assertProcessLogin } from "./process-login.js";
 import { openTrustedBusiness } from "./trusted-business.js";
@@ -7,12 +8,13 @@ const uuidPattern =
 
 export type ProcessedJob<T> =
   | { outcome: "processed"; value: T; processedEventId: string }
+  | { outcome: "already-processed"; processedEventId: string }
   | { outcome: "skipped" };
 
 /**
  * Run one published outbox job as app_worker.
- * The business id is taken from that job, and the handler runs in that business only.
- * A finished job records one ProcessedEvent with no business payload.
+ * The business change and the ProcessedEvent row commit together.
+ * The same event and handler do nothing the next time.
  */
 export async function processOutboxJob<T>(
   job: { eventId: string; businessId: string },
@@ -47,18 +49,35 @@ export async function processOutboxJob<T>(
       return { outcome: "skipped" as const };
     }
     const businessId = row.businessId;
-    const value = await run(tx, { businessId, eventId: row.id });
-    const processed = await tx.processedEvent.create({
-      data: {
-        eventId: row.id,
-        handlerName: name,
-      },
+    const recorded = await tx.processedEvent.findUnique({
+      where: { eventId_handlerName: { eventId: row.id, handlerName: name } },
       select: { id: true },
     });
+    if (recorded !== null) {
+      return { outcome: "already-processed" as const, processedEventId: recorded.id };
+    }
+    const inserted = await tx.$queryRaw<Array<{ id: string }>>`
+      INSERT INTO "ProcessedEvent" ("id", "eventId", "handlerName")
+      VALUES (${randomUUID()}::uuid, ${row.id}::uuid, ${name})
+      ON CONFLICT ("eventId", "handlerName") DO NOTHING
+      RETURNING "id"
+    `;
+    const processedId = inserted[0]?.id;
+    if (processedId === undefined) {
+      const existing = await tx.processedEvent.findUnique({
+        where: { eventId_handlerName: { eventId: row.id, handlerName: name } },
+        select: { id: true },
+      });
+      if (existing === null) {
+        throw new Error("The outbox job was already processed.");
+      }
+      return { outcome: "already-processed" as const, processedEventId: existing.id };
+    }
+    const value = await run(tx, { businessId, eventId: row.id });
     return {
       outcome: "processed" as const,
       value,
-      processedEventId: processed.id,
+      processedEventId: processedId,
     };
   });
 }
