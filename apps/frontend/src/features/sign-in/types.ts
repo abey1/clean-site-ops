@@ -36,6 +36,15 @@ export type SignedInSummaryProps = {
   changingPassword: boolean;
   passwordChangeError: "current" | "password" | "session" | "unavailable" | null;
   passwordChanged: boolean;
+  profileName: string;
+  profilePhone: string;
+  profileStatus: "loading" | "ready" | "unavailable";
+  savingProfile: boolean;
+  profileError: "name" | "profile" | "session" | "unavailable" | null;
+  profileSaved: boolean;
+  onProfileNameChange: (name: string) => void;
+  onProfilePhoneChange: (phone: string) => void;
+  onSaveProfile: () => void;
   onOpenDestination: (destination: "verification" | "billing") => void;
   onChangePassword: (currentPassword: string, newPassword: string) => void;
   onLogOut: () => void;

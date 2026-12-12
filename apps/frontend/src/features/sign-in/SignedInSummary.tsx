@@ -45,6 +45,15 @@ export function SignedInSummary({
   changingPassword,
   passwordChangeError,
   passwordChanged,
+  profileName,
+  profilePhone,
+  profileStatus,
+  savingProfile,
+  profileError,
+  profileSaved,
+  onProfileNameChange,
+  onProfilePhoneChange,
+  onSaveProfile,
   onOpenDestination,
   onChangePassword,
   onLogOut,
@@ -117,6 +126,18 @@ export function SignedInSummary({
             ) : null}
           </div>
         )}
+        <ProfileForm
+          name={profileName}
+          phone={profilePhone}
+          status={profileStatus}
+          saving={savingProfile}
+          error={profileError}
+          saved={profileSaved}
+          disabled={loggingOut}
+          onNameChange={onProfileNameChange}
+          onPhoneChange={onProfilePhoneChange}
+          onSave={onSaveProfile}
+        />
         <PasswordChangeForm
           changing={changingPassword}
           error={passwordChangeError}
@@ -152,6 +173,113 @@ export function SignedInSummary({
         </p>
       </CardFooter>
     </Card>
+  );
+}
+
+const PROFILE_ERRORS: Record<
+  Exclude<SignedInSummaryProps["profileError"], null>,
+  string
+> = {
+  name: "Enter your name.",
+  profile: "Name must be 160 characters or fewer, and phone must be 30 characters or fewer.",
+  session: "This session cannot update your details. Sign in again.",
+  unavailable: "Your details could not be saved. Try again.",
+};
+
+function ProfileForm({
+  name,
+  phone,
+  status,
+  saving,
+  error,
+  saved,
+  disabled,
+  onNameChange,
+  onPhoneChange,
+  onSave,
+}: {
+  name: string;
+  phone: string;
+  status: SignedInSummaryProps["profileStatus"];
+  saving: boolean;
+  error: SignedInSummaryProps["profileError"];
+  saved: boolean;
+  disabled: boolean;
+  onNameChange: (name: string) => void;
+  onPhoneChange: (phone: string) => void;
+  onSave: () => void;
+}) {
+  const id = useId();
+  const nameId = `${id}-name`;
+  const phoneId = `${id}-phone`;
+  const errorId = `${id}-profile-error`;
+  const errorMessage = error ? PROFILE_ERRORS[error] : null;
+  const busy = saving || status === "loading" || disabled;
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    onSave();
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4" aria-busy={saving}>
+      <Separator />
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={nameId}>Name</Label>
+        <Input
+          id={nameId}
+          name="name"
+          autoComplete="name"
+          value={name}
+          disabled={busy}
+          aria-invalid={error === "name" || error === "profile" || undefined}
+          aria-describedby={errorMessage ? errorId : undefined}
+          onChange={(event) => onNameChange(event.target.value)}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={phoneId}>Phone</Label>
+        <Input
+          id={phoneId}
+          name="tel"
+          type="tel"
+          autoComplete="tel"
+          value={phone}
+          disabled={busy}
+          aria-invalid={error === "profile" || undefined}
+          aria-describedby={errorMessage ? errorId : undefined}
+          onChange={(event) => onPhoneChange(event.target.value)}
+        />
+      </div>
+      {status === "loading" ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Loading your details…
+        </p>
+      ) : null}
+      {status === "unavailable" && error === null ? (
+        <Alert variant="destructive">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>Your details could not be loaded. Try again.</AlertDescription>
+        </Alert>
+      ) : null}
+      {saved ? (
+        <Alert variant="success" role="status">
+          <CheckCircle2 aria-hidden="true" />
+          <AlertDescription>Your details have been saved.</AlertDescription>
+        </Alert>
+      ) : null}
+      {errorMessage ? (
+        <Alert variant="destructive" id={errorId}>
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{errorMessage}</AlertDescription>
+        </Alert>
+      ) : null}
+      <Button type="submit" variant="outline" className="w-full @sm:w-auto @sm:self-start" disabled={busy}>
+        {saving ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+        <span>{saving ? "Saving…" : "Save details"}</span>
+      </Button>
+    </form>
   );
 }
 

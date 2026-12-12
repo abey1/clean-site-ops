@@ -6,6 +6,7 @@ import { changePassword } from "./change-password.js";
 import { confirmPasswordReset } from "./confirm-password-reset.js";
 import { logOut } from "./log-out.js";
 import { requestPasswordReset } from "./password-reset.js";
+import { readProfile, updateProfile } from "./profile.js";
 import {
   clearRefreshCookie,
   readRefreshSessionId,
@@ -229,6 +230,46 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
       return result;
     } catch {
       app.log.warn("password change failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.get("/profile", async (request, reply) => {
+    const query = request.query;
+    const sessionId =
+      query !== null && typeof query === "object"
+        ? (query as Record<string, unknown>)["sessionId"]
+        : undefined;
+    try {
+      const result = await readProfile({ sessionId });
+      if ("error" in result) {
+        reply.code(401);
+      }
+      return result;
+    } catch {
+      app.log.warn("profile read failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/profile", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await updateProfile({
+        sessionId: record["sessionId"],
+        name: record["name"],
+        phone: record["phone"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 400);
+      }
+      return result;
+    } catch {
+      app.log.warn("profile update failed");
       reply.code(503);
       return { error: "unavailable" };
     }
