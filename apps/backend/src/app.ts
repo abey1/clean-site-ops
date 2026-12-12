@@ -15,6 +15,7 @@ import {
 } from "./refresh-cookie.js";
 import { refreshSession } from "./refresh-session.js";
 import { signIn } from "./sign-in.js";
+import { readVerifiedBusinessId } from "./verified-business.js";
 
 export type HealthReport = {
   status: "ok" | "unavailable";
@@ -162,8 +163,15 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
         : await authorizeStaffAction({ accessToken, membershipId, action, signingKey });
       if ("error" in result) {
         reply.code(result.error === "session" ? 401 : 403);
+        return result;
       }
-      return result;
+      const businessId = await readVerifiedBusinessId(result.businessId);
+      if (businessId === null) {
+        app.log.warn("verified business context was not set");
+        reply.code(503);
+        return { error: "unavailable" };
+      }
+      return { ...result, businessId };
     } catch {
       app.log.warn(action === null ? "operational access check failed" : "staff authorisation failed");
       reply.code(503);
