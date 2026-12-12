@@ -139,6 +139,9 @@ export function SignInForm({
                 </>
               )}
             </Button>
+            <a href="/plans" className="text-center text-sm font-medium text-primary">
+              View plans
+            </a>
           </div>
 
           <p role="status" aria-live="polite" className="sr-only">

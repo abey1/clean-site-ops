@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance } from "fastify";
+import type { SubscriptionPlanQuote } from "@cleaning-platform/billing";
 import { readAccessTokenSigningKey } from "./access-token.js";
 import { authorizeOperationalAccess } from "./authorize-operation.js";
 import { authorizeStaffAction, parseAction, readBearerToken } from "./authorize-staff-action.js";
@@ -6,6 +7,7 @@ import { changePassword } from "./change-password.js";
 import { confirmPasswordReset } from "./confirm-password-reset.js";
 import { logOut } from "./log-out.js";
 import { requestPasswordReset } from "./password-reset.js";
+import { listPublishedPlans, publishPlanQuote } from "./plans.js";
 import { readProfile, updateProfile } from "./profile.js";
 import {
   clearRefreshCookie,
@@ -25,7 +27,10 @@ export type HealthReport = {
 
 const allowedOrigins = new Set(["http://127.0.0.1:5173", "http://localhost:5173"]);
 
-export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
+export function buildApp(
+  probeDatabase: () => Promise<void>,
+  listPlans: () => Promise<SubscriptionPlanQuote[]> = listPublishedPlans,
+): FastifyInstance {
   const app = Fastify({ logger: true });
 
   app.addHook("onRequest", async (request, reply) => {
@@ -278,6 +283,17 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
       return result;
     } catch {
       app.log.warn("profile update failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.get("/plans", async (_request, reply) => {
+    try {
+      const plans = (await listPlans()).map(publishPlanQuote);
+      return { plans };
+    } catch {
+      app.log.warn("plan catalogue failed");
       reply.code(503);
       return { error: "unavailable" };
     }
