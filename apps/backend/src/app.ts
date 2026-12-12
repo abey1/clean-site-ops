@@ -3,6 +3,7 @@ import { readAccessTokenSigningKey } from "./access-token.js";
 import { authorizeOperationalAccess } from "./authorize-operation.js";
 import { authorizeStaffAction, parseAction, readBearerToken } from "./authorize-staff-action.js";
 import { logOut } from "./log-out.js";
+import { requestPasswordReset } from "./password-reset.js";
 import {
   clearRefreshCookie,
   readRefreshSessionId,
@@ -162,6 +163,28 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
       return result;
     } catch {
       app.log.warn(action === null ? "operational access check failed" : "staff authorisation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/password-reset", async (request, reply) => {
+    const body = request.body;
+    const email =
+      body !== null && typeof body === "object"
+        ? (body as Record<string, unknown>)["email"]
+        : undefined;
+    try {
+      const result = await requestPasswordReset({
+        email,
+        clientAddress: request.ip,
+      });
+      if ("error" in result) {
+        reply.code(result.error === "rate" ? 429 : 400);
+      }
+      return result;
+    } catch {
+      app.log.warn("password reset request failed");
       reply.code(503);
       return { error: "unavailable" };
     }
