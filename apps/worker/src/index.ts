@@ -6,11 +6,13 @@ import {
 import { readWorkerSettings } from "@cleaning-platform/backend/settings";
 import { buildApp } from "./app.js";
 import { readServerConfig } from "./config.js";
+import { assertProcessLogin } from "./process-login.js";
 
 try {
   const config = readServerConfig();
   const settings = readWorkerSettings(process.env);
   if (databaseSettingsPresent(process.env)) {
+    assertProcessLogin("app_worker");
     await assertRuntimePool("app_worker");
   }
   const app = buildApp(async () => {

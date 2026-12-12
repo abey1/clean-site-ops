@@ -6,6 +6,7 @@ import {
 import { readApiSettings } from "./api-settings.js";
 import { buildApp } from "./app.js";
 import { readServerConfig } from "./config.js";
+import { assertProcessLogin } from "./process-login.js";
 
 const apiPools = ["app_api", "app_public_report"] as const;
 
@@ -13,6 +14,7 @@ try {
   const config = readServerConfig();
   const settings = readApiSettings(process.env, config.appEnv);
   if (databaseSettingsPresent(process.env)) {
+    assertProcessLogin("app_api");
     await assertRuntimePool("app_api");
     await assertRuntimePool("app_public_report");
   }
