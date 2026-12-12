@@ -16,6 +16,7 @@ export { BillingConfigError } from "./errors.js";
 export { interpretStripeEvent, verifyStripeEvent } from "./events.js";
 export type { SubscriptionSync, SubscriptionSyncAction } from "./events.js";
 export {
+  isHigherPlan,
   isPlanCode,
   PLAN_CODES,
   planCatalogFromEnv,
@@ -29,4 +30,6 @@ export {
   LOCAL_SUBSCRIPTION_STATUSES,
   mapStripeSubscriptionStatus,
 } from "./status.js";
+export { upgradeStripeSubscription } from "./upgrade.js";
+export type { UpgradeStripeSubscriptionInput } from "./upgrade.js";
 export type { LocalSubscriptionStatus } from "./status.js";

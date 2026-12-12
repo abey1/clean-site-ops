@@ -1,7 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
   interpretStripeEvent,
+  isHigherPlan,
+  isPlanCode,
   type PlanCatalog,
+  type PlanCode,
 } from "@cleaning-platform/billing";
 import {
   verifiedBusinessId,
@@ -28,9 +31,11 @@ export type StripeWebhookResult = {
  * period end, or stored Stripe id. A paid invoice that names the subscription
  * and includes a period end sets status active and currentPeriodEnd. A later
  * paid invoice refreshes that period and returns incomplete, active, past_due,
- * or unpaid to active. Canceled stays canceled. Hosted Checkout leaves that
- * business id on the subscription, and that invoice can still open an
- * incomplete subscription after a newer Checkout event.
+ * or unpaid to active. Canceled stays canceled. A higher plan is stored only
+ * when a subscription update or paid invoice names that price and the event
+ * is not older. A lower or equal price leaves the stored plan. Hosted Checkout
+ * leaves that business id on the subscription, and that invoice can still open
+ * an incomplete subscription after a newer Checkout event.
  */
 export async function applyVerifiedStripeEvent(
   event: StripeEvent,
@@ -63,6 +68,7 @@ export async function applyVerifiedStripeEvent(
       where: { businessId },
       select: {
         id: true,
+        plan: true,
         status: true,
         stripeCustomerId: true,
         stripeSubscriptionId: true,
@@ -106,6 +112,7 @@ export async function applyVerifiedStripeEvent(
     const data: {
       stripeCustomerId?: string;
       stripeSubscriptionId?: string;
+      plan?: PlanCode;
       status?: "incomplete" | "active" | "past_due" | "canceled" | "unpaid";
       currentPeriodEnd?: Date;
     } = {};
@@ -125,6 +132,15 @@ export async function applyVerifiedStripeEvent(
       data.currentPeriodEnd = activation.currentPeriodEnd;
     } else if (!older && sync.status !== null && sync.status !== "active") {
       data.status = sync.status;
+    }
+    if (
+      !older &&
+      sync.plan !== null &&
+      isPlanCode(current.plan) &&
+      isHigherPlan(current.plan, sync.plan) &&
+      confirmsHigherPlan(event)
+    ) {
+      data.plan = sync.plan;
     }
     if (Object.keys(data).length === 0) {
       if (!older) {
@@ -209,6 +225,10 @@ function businessUuid(value: unknown): string | null {
   }
   const normalised = value.toLowerCase();
   return normalised === "00000000-0000-0000-0000-000000000000" ? null : normalised;
+}
+
+function confirmsHigherPlan(event: StripeEvent): boolean {
+  return event.type === "customer.subscription.updated" || event.type === "invoice.paid";
 }
 
 function renewsFromPaidInvoice(status: string): boolean {

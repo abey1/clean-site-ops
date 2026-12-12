@@ -151,6 +151,7 @@ describe("stripe subscription webhook", { concurrency: 1, timeout: 60000 }, () =
       status: "trialing",
       customer: "cus_sub004_second",
       subscriptionId: "sub_sub004_second",
+      priceId: "price_sub004_basic",
     }));
     assert.equal(moved.statusCode, 200);
     assert.deepEqual(moved.json(), { outcome: "updated" });
@@ -746,7 +747,7 @@ describe("stripe subscription webhook", { concurrency: 1, timeout: 60000 }, () =
       second.businessId,
       "cus_sub011_other",
       "sub_sub011_other",
-      { created: 1_700_000_080 },
+      { created: 1_700_000_080, priceId: "price_sub004_basic" },
     ));
     assert.equal(otherOpened.statusCode, 200);
     assert.deepEqual(otherOpened.json(), { outcome: "updated" });
@@ -946,7 +947,7 @@ function subscriptionEvent(eventId, businessId, input) {
     items: {
       data: [
         {
-          price: { id: "price_sub004_professional" },
+          price: { id: input.priceId ?? "price_sub004_business" },
           current_period_end: 1_800_000_000,
         },
       ],
@@ -964,7 +965,14 @@ function invoiceEvent(eventId, businessId, customer, subscriptionId, options = {
     parent: options.omitSubscription ? {} : { subscription_details: { subscription: subscriptionId } },
     lines: periodEnd === null
       ? { data: [] }
-      : { data: [{ price: { id: "price_sub004_professional" }, period: { end: periodEnd } }] },
+      : {
+          data: [
+            {
+              price: { id: options.priceId ?? "price_sub004_business" },
+              period: { end: periodEnd },
+            },
+          ],
+        },
   }, options.created);
 }
 

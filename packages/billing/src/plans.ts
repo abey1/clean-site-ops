@@ -27,6 +27,17 @@ export function isPlanCode(value: string): value is PlanCode {
   return (PLAN_CODES as readonly string[]).includes(value);
 }
 
+const PLAN_RANK: Record<PlanCode, number> = {
+  BASIC: 0,
+  BUSINESS: 1,
+  PROFESSIONAL: 2,
+};
+
+/** True when the next plan is strictly above the stored plan. */
+export function isHigherPlan(current: PlanCode, next: PlanCode): boolean {
+  return PLAN_RANK[next] > PLAN_RANK[current];
+}
+
 export function planCatalogFromEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): PlanCatalog {
