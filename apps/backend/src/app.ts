@@ -9,6 +9,7 @@ import { logOut } from "./log-out.js";
 import { requestPasswordReset } from "./password-reset.js";
 import { listPublishedPlans, publishPlanQuote } from "./plans.js";
 import { readProfile, updateProfile } from "./profile.js";
+import { registerOwner } from "./register-owner.js";
 import {
   clearRefreshCookie,
   readRefreshSessionId,
@@ -294,6 +295,31 @@ export function buildApp(
       return { plans };
     } catch {
       app.log.warn("plan catalogue failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/register", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await registerOwner({
+        plan: record["plan"],
+        name: record["name"],
+        email: record["email"],
+        password: record["password"],
+        legalName: record["legalName"],
+        businessEmail: record["businessEmail"],
+        timezone: record["timezone"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "email" ? 409 : 400);
+      }
+      return result;
+    } catch {
+      app.log.warn("owner registration failed");
       reply.code(503);
       return { error: "unavailable" };
     }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AlertCircle, Hexagon, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -99,11 +99,19 @@ function PlansBody({ state, onRetry }: { state: PlansState; onRetry: () => void 
             <CardTitle as="h2">{plan.plan}</CardTitle>
             <CardDescription>{plan.productName}</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-1">
-            <p className="text-2xl font-semibold tracking-tight">
-              {formatAmount(plan.currency, plan.unitAmount)}
-            </p>
-            <p className="text-sm text-muted-foreground">{priceCaption(plan.interval)}</p>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <p className="text-2xl font-semibold tracking-tight">
+                {formatAmount(plan.currency, plan.unitAmount)}
+              </p>
+              <p className="text-sm text-muted-foreground">{priceCaption(plan.interval)}</p>
+            </div>
+            <a
+              href={`/register?plan=${plan.plan}`}
+              className={buttonVariants({ size: "lg", className: "w-full" })}
+            >
+              Register
+            </a>
           </CardContent>
         </Card>
       ))}
