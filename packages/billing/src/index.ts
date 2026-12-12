@@ -1,3 +1,5 @@
+export { cancelStripeSubscription } from "./cancel.js";
+export type { CancelStripeSubscriptionInput } from "./cancel.js";
 export { listSubscriptionPlans } from "./catalog.js";
 export type { SubscriptionPlanQuote } from "./catalog.js";
 export { createSubscriptionCheckout } from "./checkout.js";
