@@ -15,6 +15,7 @@ import { confirmPasswordReset } from "./confirm-password-reset.js";
 import { confirmSubscriptionPlan, readOwnerSubscription } from "./confirm-subscription-plan.js";
 import { deactivateBusiness } from "./deactivate-business.js";
 import { requestSubscriptionCancellation } from "./request-subscription-cancellation.js";
+import { requestSubscriptionDowngrade } from "./request-subscription-downgrade.js";
 import { requestSubscriptionUpgrade } from "./request-subscription-upgrade.js";
 import { startBillingPortal } from "./start-billing-portal.js";
 import { startSubscriptionCheckout } from "./start-subscription-checkout.js";
@@ -419,6 +420,29 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("business deactivation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/subscription/downgrade", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await requestSubscriptionDowngrade({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        plan: record["plan"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "forbidden" ? 403 : result.error === "session" ? 401 : 409,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("subscription downgrade failed");
       reply.code(503);
       return { error: "unavailable" };
     }

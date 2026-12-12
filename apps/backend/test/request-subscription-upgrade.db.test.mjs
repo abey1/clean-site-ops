@@ -270,7 +270,7 @@ describe("subscription upgrade", { concurrency: 1, timeout: 120000 }, () => {
     );
     assert.equal(lowered.outcome, "updated");
     stored = await subscriptionFor(email);
-    assert.equal(stored.plan, "PROFESSIONAL");
+    assert.equal(stored.plan, "BUSINESS");
     assert.equal(stored.status, "active");
     assert.equal(stored.currentPeriodEnd, "1900000000");
 

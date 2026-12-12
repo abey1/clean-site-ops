@@ -1,7 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
   interpretStripeEvent,
-  isHigherPlan,
   isPlanCode,
   type PlanCatalog,
   type PlanCode,
@@ -31,9 +30,9 @@ export type StripeWebhookResult = {
  * period end, or stored Stripe id. A paid invoice that names the subscription
  * and includes a period end sets status active and currentPeriodEnd. A later
  * paid invoice refreshes that period and returns incomplete, active, past_due,
- * or unpaid to active. Canceled stays canceled. A higher plan is stored only
+ * or unpaid to active. Canceled stays canceled. A different plan is stored
  * when a subscription update or paid invoice names that price and the event
- * is not older. A lower or equal price leaves the stored plan. Hosted Checkout
+ * is not older. The same price leaves the stored plan. Hosted Checkout
  * leaves that business id on the subscription, and that invoice can still open
  * an incomplete subscription after a newer Checkout event.
  */
@@ -137,8 +136,8 @@ export async function applyVerifiedStripeEvent(
       !older &&
       sync.plan !== null &&
       isPlanCode(current.plan) &&
-      isHigherPlan(current.plan, sync.plan) &&
-      confirmsHigherPlan(event)
+      sync.plan !== current.plan &&
+      confirmsPlanPrice(event)
     ) {
       data.plan = sync.plan;
     }
@@ -227,7 +226,7 @@ function businessUuid(value: unknown): string | null {
   return normalised === "00000000-0000-0000-0000-000000000000" ? null : normalised;
 }
 
-function confirmsHigherPlan(event: StripeEvent): boolean {
+function confirmsPlanPrice(event: StripeEvent): boolean {
   return event.type === "customer.subscription.updated" || event.type === "invoice.paid";
 }
 
