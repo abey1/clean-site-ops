@@ -40,6 +40,8 @@ export function SignedInSummary({
   role,
   access,
   destinationNote,
+  sendingVerification,
+  verificationNote,
   loggingOut,
   logoutError,
   changingPassword,
@@ -54,6 +56,7 @@ export function SignedInSummary({
   onProfileNameChange,
   onProfilePhoneChange,
   onSaveProfile,
+  onResendVerification,
   onOpenDestination,
   onChangePassword,
   onLogOut,
@@ -105,10 +108,11 @@ export function SignedInSummary({
               <Button
                 variant="outline"
                 className="w-full"
-                onClick={() => onOpenDestination("verification")}
+                disabled={sendingVerification || loggingOut}
+                onClick={onResendVerification}
               >
                 <MailCheck aria-hidden="true" />
-                <span>Email verification</span>
+                <span>{sendingVerification ? "Sending…" : "Email verification"}</span>
               </Button>
               <Button
                 variant="outline"
@@ -119,6 +123,11 @@ export function SignedInSummary({
                 <span>Billing</span>
               </Button>
             </div>
+            {verificationNote ? (
+              <p role="status" className="text-sm text-muted-foreground">
+                {verificationNote}
+              </p>
+            ) : null}
             {destinationNote ? (
               <p role="status" className="text-sm text-muted-foreground">
                 {destinationNote}

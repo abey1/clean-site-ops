@@ -14,6 +14,8 @@ type View =
       role: MembershipChoice["role"];
       access: "operations" | "owner-limited";
       destinationNote: string | null;
+      sendingVerification: boolean;
+      verificationNote: string | null;
       loggingOut: boolean;
       logoutError: string | null;
       changingPassword: boolean;
@@ -118,6 +120,25 @@ export function SignInExperience() {
     });
   }
 
+  async function resendVerification(sessionId: string) {
+    setView((current) =>
+      current.name === "signed-in" && current.sessionId === sessionId
+        ? { ...current, sendingVerification: true, verificationNote: null }
+        : current,
+    );
+    const result = await requestVerificationResend(sessionId);
+    setView((current) => {
+      if (current.name !== "signed-in" || current.sessionId !== sessionId) {
+        return current;
+      }
+      return {
+        ...current,
+        sendingVerification: false,
+        verificationNote: verificationMessage(result),
+      };
+    });
+  }
+
   async function changePassword(sessionId: string, currentPassword: string, newPassword: string) {
     setView((current) =>
       current.name === "signed-in"
@@ -202,6 +223,8 @@ export function SignInExperience() {
         role: result.role,
         access: result.access,
         destinationNote: null,
+        sendingVerification: false,
+        verificationNote: null,
         loggingOut: false,
         logoutError: null,
         changingPassword: false,
@@ -247,6 +270,8 @@ export function SignInExperience() {
           role: signedIn.role,
           access: signedIn.access,
           destinationNote: signedIn.destinationNote,
+          sendingVerification: signedIn.sendingVerification,
+          verificationNote: signedIn.verificationNote,
           loggingOut: signedIn.loggingOut,
           logoutError: signedIn.logoutError,
           changingPassword: signedIn.changingPassword,
@@ -275,13 +300,13 @@ export function SignInExperience() {
           onSaveProfile: () => {
             void saveProfile(signedIn.sessionId, signedIn.profileName, signedIn.profilePhone);
           },
-          onOpenDestination: (destination) => {
+          onResendVerification: () => {
+            void resendVerification(signedIn.sessionId);
+          },
+          onOpenDestination: () => {
             setView({
               ...signedIn,
-              destinationNote:
-                destination === "verification"
-                  ? "Email verification opens in a later step."
-                  : "Billing opens in a later step.",
+              destinationNote: "Billing opens in a later step.",
             });
           },
           onChangePassword: (currentPassword, newPassword) => {
@@ -453,4 +478,49 @@ async function requestProfileSave(
     return { error: body.error };
   }
   return { error: "unavailable" };
+}
+
+type VerificationResendResult =
+  | { outcome: "sent" | "verified" }
+  | { error: "session" | "rate" | "unavailable" };
+
+async function requestVerificationResend(sessionId: string): Promise<VerificationResendResult> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/verify-email/resend`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "sent" || body.outcome === "verified") {
+    return { outcome: body.outcome };
+  }
+  if (body.error === "session" || body.error === "rate") {
+    return { error: body.error };
+  }
+  return { error: "unavailable" };
+}
+
+function verificationMessage(result: VerificationResendResult): string {
+  if ("outcome" in result) {
+    return result.outcome === "verified"
+      ? "This email is already verified."
+      : "A new verification message has been sent.";
+  }
+  if (result.error === "rate") {
+    return "Too many attempts. Try again later.";
+  }
+  if (result.error === "session") {
+    return "This session cannot send a verification message. Sign in again.";
+  }
+  return "The verification message could not be sent. Try again.";
 }

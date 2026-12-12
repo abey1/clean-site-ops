@@ -31,6 +31,8 @@ export type SignedInSummaryProps = {
   role: MembershipChoice["role"];
   access: "operations" | "owner-limited";
   destinationNote: string | null;
+  sendingVerification: boolean;
+  verificationNote: string | null;
   loggingOut: boolean;
   logoutError: string | null;
   changingPassword: boolean;
@@ -45,7 +47,8 @@ export type SignedInSummaryProps = {
   onProfileNameChange: (name: string) => void;
   onProfilePhoneChange: (phone: string) => void;
   onSaveProfile: () => void;
-  onOpenDestination: (destination: "verification" | "billing") => void;
+  onResendVerification: () => void;
+  onOpenDestination: (destination: "billing") => void;
   onChangePassword: (currentPassword: string, newPassword: string) => void;
   onLogOut: () => void;
 };

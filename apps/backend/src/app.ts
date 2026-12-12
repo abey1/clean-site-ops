@@ -11,6 +11,7 @@ import { requestPasswordReset } from "./password-reset.js";
 import { listPublishedPlans, publishPlanQuote } from "./plans.js";
 import { readProfile, updateProfile } from "./profile.js";
 import { registerOwner } from "./register-owner.js";
+import { resendEmailVerification } from "./resend-email-verification.js";
 import {
   clearRefreshCookie,
   readRefreshSessionId,
@@ -220,6 +221,26 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("email verification failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/verify-email/resend", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await resendEmailVerification({
+        sessionId: record["sessionId"],
+        clientAddress: request.ip,
+      });
+      if ("error" in result) {
+        reply.code(result.error === "rate" ? 429 : 401);
+      }
+      return result;
+    } catch {
+      app.log.warn("verification resend failed");
       reply.code(503);
       return { error: "unavailable" };
     }
