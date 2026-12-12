@@ -1,3 +1,4 @@
+import { CheckoutReturnExperience } from "./features/billing/CheckoutReturnExperience";
 import { PlansExperience } from "./features/plans/PlansExperience";
 import { RegisterExperience } from "./features/register/RegisterExperience";
 import { ResetPasswordExperience } from "./features/reset-password/ResetPasswordExperience";
@@ -7,7 +8,11 @@ import { VerifyEmailExperience } from "./features/verify-email/VerifyEmailExperi
 export function App() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   const screen =
-    path === "/reset-password" ? (
+    path === "/checkout/success" ? (
+      <CheckoutReturnExperience returned />
+    ) : path === "/checkout/cancel" ? (
+      <CheckoutReturnExperience returned={false} />
+    ) : path === "/reset-password" ? (
       <ResetPasswordExperience />
     ) : path === "/verify-email" ? (
       <VerifyEmailExperience />

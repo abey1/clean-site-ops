@@ -81,11 +81,11 @@ export async function confirmSubscriptionPlan(input: {
   return { outcome: "confirmed", plan };
 }
 
-async function openOwnerBusiness(input: {
+export async function openOwnerBusiness(input: {
   sessionId: unknown;
   membershipId: unknown;
   now?: Date;
-}): Promise<{ businessId: string } | { error: "session" | "forbidden" }> {
+}): Promise<{ businessId: string; userId: string } | { error: "session" | "forbidden" }> {
   if (
     typeof input.sessionId !== "string" ||
     !uuidPattern.test(input.sessionId) ||
@@ -128,7 +128,7 @@ async function openOwnerBusiness(input: {
     if (role.role !== "BUSINESS_OWNER") {
       return { error: "forbidden" as const };
     }
-    return { businessId: role.businessId };
+    return { businessId: role.businessId, userId: presented.userId };
   });
 }
 

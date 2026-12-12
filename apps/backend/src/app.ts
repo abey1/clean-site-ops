@@ -7,6 +7,7 @@ import { changePassword } from "./change-password.js";
 import { confirmEmailVerification } from "./confirm-email-verification.js";
 import { confirmPasswordReset } from "./confirm-password-reset.js";
 import { confirmSubscriptionPlan, readOwnerSubscription } from "./confirm-subscription-plan.js";
+import { startSubscriptionCheckout } from "./start-subscription-checkout.js";
 import { logOut } from "./log-out.js";
 import { requestPasswordReset } from "./password-reset.js";
 import { listPublishedPlans, publishPlanQuote } from "./plans.js";
@@ -344,6 +345,28 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("subscription read failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/subscription/checkout", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await startSubscriptionCheckout({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "forbidden" ? 403 : result.error === "subscription" ? 409 : 401,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("subscription checkout failed");
       reply.code(503);
       return { error: "unavailable" };
     }

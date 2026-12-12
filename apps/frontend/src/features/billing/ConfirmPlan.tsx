@@ -33,7 +33,9 @@ export function ConfirmPlan({
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [selected, setSelected] = useState<PlanCode | null>(null);
   const [saving, setSaving] = useState(false);
+  const [startingCheckout, setStartingCheckout] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,6 +67,20 @@ export function ConfirmPlan({
     }
     setState({ ...state, current: result.plan });
     setMessage("Your plan is confirmed.");
+    setCheckoutError(null);
+  }
+
+  async function openCheckout() {
+    if (state.status !== "ready" || selected !== state.current || startingCheckout) return;
+    setStartingCheckout(true);
+    setCheckoutError(null);
+    const result = await requestCheckout(sessionId, membershipId);
+    if ("error" in result) {
+      setStartingCheckout(false);
+      setCheckoutError("Checkout could not be started. Try again.");
+      return;
+    }
+    window.location.assign(result.url);
   }
 
   return (
@@ -129,9 +145,24 @@ export function ConfirmPlan({
               {message}
             </p>
           ) : null}
-          <Button type="button" disabled={saving || selected === null} onClick={() => void confirm()}>
+          <Button type="button" disabled={saving || startingCheckout || selected === null} onClick={() => void confirm()}>
             {saving ? "Saving…" : "Confirm plan"}
           </Button>
+          {selected !== null && selected === state.current ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={saving || startingCheckout}
+              onClick={() => void openCheckout()}
+            >
+              {startingCheckout ? "Opening checkout…" : "Continue to checkout"}
+            </Button>
+          ) : null}
+          {checkoutError !== null ? (
+            <p role="alert" className="text-sm text-destructive">
+              {checkoutError}
+            </p>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -181,6 +212,36 @@ async function requestPlanConfirm(
     return { plan: body.plan };
   }
   if (body.error === "plan") return { error: "plan" };
+  return { error: "unavailable" };
+}
+
+async function requestCheckout(
+  sessionId: string,
+  membershipId: string,
+): Promise<{ url: string } | { error: "unavailable" }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/subscription/checkout`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; url?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; url?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (
+    body.outcome === "started" &&
+    typeof body.url === "string" &&
+    body.url.startsWith("https://checkout.stripe.com/")
+  ) {
+    return { url: body.url };
+  }
   return { error: "unavailable" };
 }
 
