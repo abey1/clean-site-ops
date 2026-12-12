@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
 import type { SignedInSummaryProps } from "./types";
+import { ConfirmPlan } from "../billing/ConfirmPlan";
 
 const PASSWORD_CHANGE_ERRORS: Record<
   Exclude<SignedInSummaryProps["passwordChangeError"], null>,
@@ -57,7 +58,10 @@ export function SignedInSummary({
   onProfilePhoneChange,
   onSaveProfile,
   onResendVerification,
-  onOpenDestination,
+  billingOpen,
+  onToggleBilling,
+  sessionId,
+  membershipId,
   onChangePassword,
   onLogOut,
 }: SignedInSummaryProps) {
@@ -117,12 +121,15 @@ export function SignedInSummary({
               <Button
                 variant="outline"
                 className="w-full"
-                onClick={() => onOpenDestination("billing")}
+                onClick={onToggleBilling}
               >
                 <CreditCard aria-hidden="true" />
                 <span>Billing</span>
               </Button>
             </div>
+            {billingOpen ? (
+              <ConfirmPlan sessionId={sessionId} membershipId={membershipId} />
+            ) : null}
             {verificationNote ? (
               <p role="status" className="text-sm text-muted-foreground">
                 {verificationNote}

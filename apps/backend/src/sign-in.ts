@@ -25,6 +25,7 @@ export type MembershipChoice = {
 export type SignedInMembership = {
   outcome: "signed-in";
   sessionId: string;
+  membershipId: string;
   businessName: string;
   role: RoleLabel;
   access: "operations" | "owner-limited";
@@ -99,6 +100,7 @@ export async function signIn(input: {
   return {
     outcome: "signed-in",
     sessionId,
+    membershipId: requested.id,
     businessName: requested.businessName,
     role: requested.role,
     access: requested.access,

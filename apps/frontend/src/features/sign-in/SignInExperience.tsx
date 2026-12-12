@@ -10,6 +10,7 @@ type View =
   | {
       name: "signed-in";
       sessionId: string;
+      membershipId: string;
       businessName: string;
       role: MembershipChoice["role"];
       access: "operations" | "owner-limited";
@@ -27,6 +28,7 @@ type View =
       savingProfile: boolean;
       profileError: "name" | "profile" | "session" | "unavailable" | null;
       profileSaved: boolean;
+      billingOpen: boolean;
     };
 
 type SignInResponse =
@@ -36,6 +38,7 @@ type SignInResponse =
   | {
       outcome: "signed-in";
       sessionId: string;
+      membershipId: string;
       businessName: string;
       role: MembershipChoice["role"];
       access: "operations" | "owner-limited";
@@ -216,9 +219,14 @@ export function SignInExperience() {
         return;
       }
       setPassword("");
+      if (typeof result.membershipId !== "string" || result.membershipId === "") {
+        setView({ name: "sign-in", error: "credentials" });
+        return;
+      }
       setView({
         name: "signed-in",
         sessionId: result.sessionId,
+        membershipId: result.membershipId,
         businessName: result.businessName,
         role: result.role,
         access: result.access,
@@ -236,6 +244,7 @@ export function SignInExperience() {
         savingProfile: false,
         profileError: null,
         profileSaved: false,
+        billingOpen: false,
       });
       void loadProfile(result.sessionId);
     } finally {
@@ -269,6 +278,8 @@ export function SignInExperience() {
           businessName: signedIn.businessName,
           role: signedIn.role,
           access: signedIn.access,
+          sessionId: signedIn.sessionId,
+          membershipId: signedIn.membershipId,
           destinationNote: signedIn.destinationNote,
           sendingVerification: signedIn.sendingVerification,
           verificationNote: signedIn.verificationNote,
@@ -303,11 +314,13 @@ export function SignInExperience() {
           onResendVerification: () => {
             void resendVerification(signedIn.sessionId);
           },
-          onOpenDestination: () => {
-            setView({
-              ...signedIn,
-              destinationNote: "Billing opens in a later step.",
-            });
+          billingOpen: signedIn.billingOpen,
+          onToggleBilling: () => {
+            setView((current) =>
+              current.name === "signed-in" && current.sessionId === signedIn.sessionId
+                ? { ...current, billingOpen: !current.billingOpen, destinationNote: null }
+                : current,
+            );
           },
           onChangePassword: (currentPassword, newPassword) => {
             void changePassword(signedIn.sessionId, currentPassword, newPassword);

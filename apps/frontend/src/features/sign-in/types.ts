@@ -48,7 +48,10 @@ export type SignedInSummaryProps = {
   onProfilePhoneChange: (phone: string) => void;
   onSaveProfile: () => void;
   onResendVerification: () => void;
-  onOpenDestination: (destination: "billing") => void;
+  sessionId: string;
+  membershipId: string;
+  billingOpen: boolean;
+  onToggleBilling: () => void;
   onChangePassword: (currentPassword: string, newPassword: string) => void;
   onLogOut: () => void;
 };

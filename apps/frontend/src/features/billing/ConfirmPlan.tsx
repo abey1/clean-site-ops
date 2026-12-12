@@ -1,0 +1,243 @@
+import { useEffect, useState } from "react";
+import { AlertCircle, Loader2 } from "lucide-react";
+
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { shell } from "@/shell";
+
+const planCodes = ["BASIC", "BUSINESS", "PROFESSIONAL"] as const;
+
+type PlanCode = (typeof planCodes)[number];
+
+type PublicPlan = {
+  plan: PlanCode;
+  productName: string;
+  currency: string;
+  unitAmount: number;
+  interval: string;
+};
+
+type LoadState =
+  | { status: "loading" }
+  | { status: "unavailable" }
+  | { status: "ready"; plans: PublicPlan[]; current: PlanCode };
+
+export function ConfirmPlan({
+  sessionId,
+  membershipId,
+}: {
+  sessionId: string;
+  membershipId: string;
+}) {
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<LoadState>({ status: "loading" });
+  const [selected, setSelected] = useState<PlanCode | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadConfirmation(sessionId, membershipId).then((result) => {
+      if (cancelled) return;
+      setState(result);
+      if (result.status === "ready") {
+        setSelected(result.current);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt, membershipId, sessionId]);
+
+  async function confirm() {
+    if (selected === null || saving || state.status !== "ready") return;
+    setSaving(true);
+    setMessage(null);
+    const result = await requestPlanConfirm(sessionId, membershipId, selected);
+    setSaving(false);
+    if ("error" in result) {
+      setMessage(
+        result.error === "plan"
+          ? "Choose Basic, Business, or Professional."
+          : "The plan could not be saved. Try again.",
+      );
+      return;
+    }
+    setState({ ...state, current: result.plan });
+    setMessage("Your plan is confirmed.");
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="text-base font-semibold">Confirm plan</h2>
+      {state.status === "loading" ? (
+        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+          Loading plans…
+        </p>
+      ) : null}
+      {state.status === "unavailable" ? (
+        <div className="flex flex-col gap-3">
+          <Alert variant="destructive">
+            <AlertCircle aria-hidden="true" />
+            <AlertDescription>The plans could not be loaded. Try again.</AlertDescription>
+          </Alert>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setState({ status: "loading" });
+              setAttempt((current) => current + 1);
+            }}
+          >
+            Try again
+          </Button>
+        </div>
+      ) : null}
+      {state.status === "ready" ? (
+        <div className="flex flex-col gap-3">
+          {state.plans.map((plan) => {
+            const isSelected = selected === plan.plan;
+            const isCurrent = state.current === plan.plan;
+            return (
+              <button
+                key={plan.plan}
+                type="button"
+                aria-pressed={isSelected}
+                className={
+                  isSelected
+                    ? "flex flex-col items-start gap-1 rounded-xl border border-primary bg-card px-4 py-3 text-left"
+                    : "flex flex-col items-start gap-1 rounded-xl border border-border bg-card px-4 py-3 text-left"
+                }
+                onClick={() => {
+                  setSelected(plan.plan);
+                  setMessage(null);
+                }}
+              >
+                <span className="text-sm font-semibold">{plan.plan}</span>
+                <span className="text-sm text-muted-foreground">{plan.productName}</span>
+                <span className="text-base font-semibold">
+                  {formatAmount(plan.currency, plan.unitAmount)}
+                </span>
+                <span className="text-sm text-muted-foreground">{priceCaption(plan.interval)}</span>
+                {isCurrent ? <span className="text-sm font-medium text-primary">Current plan</span> : null}
+              </button>
+            );
+          })}
+          {message !== null ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {message}
+            </p>
+          ) : null}
+          <Button type="button" disabled={saving || selected === null} onClick={() => void confirm()}>
+            {saving ? "Saving…" : "Confirm plan"}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+async function loadConfirmation(sessionId: string, membershipId: string): Promise<LoadState> {
+  try {
+    const [plansResponse, subscriptionResponse] = await Promise.all([
+      fetch(`${shell.apiBaseUrl}/plans`),
+      fetch(
+        `${shell.apiBaseUrl}/subscription?${new URLSearchParams({ sessionId, membershipId }).toString()}`,
+      ),
+    ]);
+    if (!plansResponse.ok || !subscriptionResponse.ok) return { status: "unavailable" };
+    const plans = readPlans(await plansResponse.json());
+    const current = readCurrentPlan(await subscriptionResponse.json());
+    if (plans === null || current === null) return { status: "unavailable" };
+    return { status: "ready", plans, current };
+  } catch {
+    return { status: "unavailable" };
+  }
+}
+
+async function requestPlanConfirm(
+  sessionId: string,
+  membershipId: string,
+  plan: PlanCode,
+): Promise<{ plan: PlanCode } | { error: "plan" | "unavailable" }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/subscription/plan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId, plan }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; plan?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; plan?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "confirmed" && isPlanCode(body.plan)) {
+    return { plan: body.plan };
+  }
+  if (body.error === "plan") return { error: "plan" };
+  return { error: "unavailable" };
+}
+
+function readCurrentPlan(body: unknown): PlanCode | null {
+  if (body === null || typeof body !== "object" || !("plan" in body)) return null;
+  return isPlanCode(body.plan) ? body.plan : null;
+}
+
+function readPlans(body: unknown): PublicPlan[] | null {
+  if (body === null || typeof body !== "object" || !("plans" in body)) return null;
+  const plans = body.plans;
+  if (!Array.isArray(plans) || plans.length !== planCodes.length) return null;
+  const parsed: PublicPlan[] = [];
+  for (let index = 0; index < planCodes.length; index += 1) {
+    const expected = planCodes[index];
+    if (expected === undefined) return null;
+    const plan = readPlan(plans[index], expected);
+    if (plan === null) return null;
+    parsed.push(plan);
+  }
+  return parsed;
+}
+
+function readPlan(value: unknown, expected: PlanCode): PublicPlan | null {
+  if (value === null || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  if (record["plan"] !== expected) return null;
+  if (typeof record["productName"] !== "string" || record["productName"].trim() === "") return null;
+  if (typeof record["currency"] !== "string" || record["currency"].trim() === "") return null;
+  if (typeof record["interval"] !== "string" || record["interval"].trim() === "") return null;
+  if (typeof record["unitAmount"] !== "number" || !Number.isInteger(record["unitAmount"])) return null;
+  if (record["unitAmount"] < 0) return null;
+  return {
+    plan: expected,
+    productName: record["productName"],
+    currency: record["currency"],
+    unitAmount: record["unitAmount"],
+    interval: record["interval"],
+  };
+}
+
+function isPlanCode(value: unknown): value is PlanCode {
+  return value === "BASIC" || value === "BUSINESS" || value === "PROFESSIONAL";
+}
+
+function formatAmount(currency: string, unitAmount: number): string {
+  try {
+    return new Intl.NumberFormat("en-AU", {
+      style: "currency",
+      currency: currency.toUpperCase(),
+    }).format(unitAmount / 100);
+  } catch {
+    return `${(unitAmount / 100).toFixed(2)} ${currency.toUpperCase()}`;
+  }
+}
+
+function priceCaption(interval: string): string {
+  if (interval === "month") return "per month, before GST";
+  return `per ${interval}, before GST`;
+}
