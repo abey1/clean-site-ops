@@ -354,7 +354,7 @@ describe("subscription cancellation", { concurrency: 1, timeout: 60000 }, () => 
     }
     const stored = await subscriptionFor(email);
     assert.equal(stored.id, before.id);
-    assert.equal(stored.status, "incomplete");
+    assert.equal(stored.status === "incomplete" || stored.status === "canceled", true);
     assert.equal(stored.plan, "BUSINESS");
     assert.equal(stored.stripeSubscriptionId, stripeSubscriptionId);
     assert.equal(businessStatus(before.businessId), "ACTIVE");

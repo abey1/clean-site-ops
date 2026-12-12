@@ -23,8 +23,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
-import type { SignedInSummaryProps } from "./types";
+import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { ConfirmPlan, SubscriptionSummary, UpdateBillingButton } from "../billing/ConfirmPlan";
+import type { SignedInSummaryProps } from "./types";
 
 const PASSWORD_CHANGE_ERRORS: Record<
   Exclude<SignedInSummaryProps["passwordChangeError"], null>,
@@ -40,6 +41,8 @@ export function SignedInSummary({
   businessName,
   role,
   access,
+  businessInactive,
+  onDeactivated,
   destinationNote,
   sendingVerification,
   verificationNote,
@@ -113,7 +116,9 @@ export function SignedInSummary({
             <Alert variant="warning" role="status">
               <AlertCircle aria-hidden="true" />
               <AlertDescription>
-                Operations are unavailable until the subscription is active.
+                {businessInactive
+                  ? "This business is inactive. Operations stay closed. Email verification and billing remain available."
+                  : "Operations are unavailable until the subscription is active."}
               </AlertDescription>
             </Alert>
             <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2">
@@ -150,6 +155,14 @@ export function SignedInSummary({
             ) : null}
           </div>
         )}
+        {role === "Owner" && !businessInactive ? (
+          <DeactivateBusiness
+            sessionId={sessionId}
+            membershipId={membershipId}
+            disabled={loggingOut}
+            onDeactivated={onDeactivated}
+          />
+        ) : null}
         <ProfileForm
           name={profileName}
           phone={profilePhone}

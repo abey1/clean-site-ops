@@ -4,7 +4,11 @@ import {
   createStripeClient,
   readBillingConfig,
 } from "@cleaning-platform/billing";
-import { verifiedBusinessId, withBusinessContext } from "@cleaning-platform/database";
+import {
+  verifiedBusinessId,
+  withBusinessContext,
+  type Prisma,
+} from "@cleaning-platform/database";
 import { appendAuditEvent } from "./audit-event.js";
 import { openOwnerBusiness } from "./confirm-subscription-plan.js";
 import { enqueueOutboxEvent } from "./outbox-event.js";
@@ -32,50 +36,65 @@ export async function requestSubscriptionCancellation(
     membershipId: unknown;
     now?: Date;
   },
-  cancel: (input: CancelSubscriptionRequest) => Promise<void> = liveCancelClient(),
+  cancel: (input: CancelSubscriptionRequest) => Promise<void> = cancelLiveSubscription,
 ): Promise<CancellationRequestResult> {
   const opened = await openOwnerBusiness(input);
   if ("error" in opened) {
     return opened;
   }
-  const prepared = await withBusinessContext(verifiedBusinessId(opened.businessId), async (tx) => {
-    const subscription = await tx.subscription.findUnique({
-      where: { businessId: opened.businessId },
-      select: { id: true, status: true, stripeSubscriptionId: true },
-    });
-    const stripeSubscriptionId = subscription?.stripeSubscriptionId ?? null;
-    if (
-      subscription === null ||
-      stripeSubscriptionId === null ||
-      !stripeSubscriptionId.startsWith("sub_")
-    ) {
-      return { outcome: "missing" as const };
-    }
-    const job = await enqueueOutboxEvent(tx, {
-      businessId: opened.businessId,
-      eventType: "subscription.cancel",
-      entityType: "Subscription",
-      entityId: subscription.id,
-      deduplicationKey: cancellationKey(opened.businessId),
-    });
-    if (job.queued) {
-      await appendAuditEvent(tx, {
-        businessId: opened.businessId,
-        actorUserId: opened.userId,
-        entityType: "Subscription",
-        entityId: subscription.id,
-        action: "SUBSCRIPTION_CANCEL_REQUESTED",
-        beforeData: { status: subscription.status },
-        afterData: { requested: true },
-      });
-    }
-    return { outcome: "ready" as const, job };
-  });
+  const prepared = await withBusinessContext(verifiedBusinessId(opened.businessId), (tx) =>
+    queueSubscriptionCancellation(tx, opened),
+  );
   if (prepared.outcome === "missing") {
     return { error: "subscription" };
   }
   await attemptSubscriptionCancellation(prepared.job, cancel);
   return { outcome: "requested" };
+}
+
+/**
+ * Queue the cancellation on the caller's open business transaction.
+ * A missing Stripe subscription id queues nothing. The same business does not
+ * queue a second job.
+ */
+export async function queueSubscriptionCancellation(
+  tx: Prisma.TransactionClient,
+  input: { businessId: string; userId: string },
+): Promise<
+  | { outcome: "missing" }
+  | { outcome: "ready"; job: { eventId: string; businessId: string } }
+> {
+  const subscription = await tx.subscription.findUnique({
+    where: { businessId: input.businessId },
+    select: { id: true, status: true, stripeSubscriptionId: true },
+  });
+  const stripeSubscriptionId = subscription?.stripeSubscriptionId ?? null;
+  if (
+    subscription === null ||
+    stripeSubscriptionId === null ||
+    !stripeSubscriptionId.startsWith("sub_")
+  ) {
+    return { outcome: "missing" };
+  }
+  const job = await enqueueOutboxEvent(tx, {
+    businessId: input.businessId,
+    eventType: "subscription.cancel",
+    entityType: "Subscription",
+    entityId: subscription.id,
+    deduplicationKey: cancellationKey(input.businessId),
+  });
+  if (job.queued) {
+    await appendAuditEvent(tx, {
+      businessId: input.businessId,
+      actorUserId: input.userId,
+      entityType: "Subscription",
+      entityId: subscription.id,
+      action: "SUBSCRIPTION_CANCEL_REQUESTED",
+      beforeData: { status: subscription.status },
+      afterData: { requested: true },
+    });
+  }
+  return { outcome: "ready", job };
 }
 
 export async function attemptSubscriptionCancellation(
@@ -174,9 +193,7 @@ function cancellationKey(businessId: string): string {
   return `sub012-cancel-${businessId.toLowerCase()}`;
 }
 
-function liveCancelClient(): (input: CancelSubscriptionRequest) => Promise<void> {
-  return async (input) => {
-    const billing = readBillingConfig();
-    await cancelStripeSubscription(createStripeClient(billing.secretKey), input);
-  };
+export async function cancelLiveSubscription(input: CancelSubscriptionRequest): Promise<void> {
+  const billing = readBillingConfig();
+  await cancelStripeSubscription(createStripeClient(billing.secretKey), input);
 }

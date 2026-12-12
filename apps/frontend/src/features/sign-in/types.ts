@@ -30,6 +30,8 @@ export type SignedInSummaryProps = {
   businessName: string;
   role: MembershipChoice["role"];
   access: "operations" | "owner-limited";
+  businessInactive: boolean;
+  onDeactivated: () => void;
   destinationNote: string | null;
   sendingVerification: boolean;
   verificationNote: string | null;

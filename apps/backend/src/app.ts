@@ -13,6 +13,7 @@ import { changePassword } from "./change-password.js";
 import { confirmEmailVerification } from "./confirm-email-verification.js";
 import { confirmPasswordReset } from "./confirm-password-reset.js";
 import { confirmSubscriptionPlan, readOwnerSubscription } from "./confirm-subscription-plan.js";
+import { deactivateBusiness } from "./deactivate-business.js";
 import { requestSubscriptionCancellation } from "./request-subscription-cancellation.js";
 import { startBillingPortal } from "./start-billing-portal.js";
 import { startSubscriptionCheckout } from "./start-subscription-checkout.js";
@@ -397,6 +398,26 @@ export function buildApp(
       return { outcome: result.outcome };
     } catch {
       app.log.warn("stripe webhook failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/business/deactivate", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await deactivateBusiness({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "forbidden" ? 403 : 401);
+      }
+      return result;
+    } catch {
+      app.log.warn("business deactivation failed");
       reply.code(503);
       return { error: "unavailable" };
     }

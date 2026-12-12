@@ -14,6 +14,7 @@ type View =
       businessName: string;
       role: MembershipChoice["role"];
       access: "operations" | "owner-limited";
+      businessInactive: boolean;
       destinationNote: string | null;
       sendingVerification: boolean;
       verificationNote: string | null;
@@ -42,6 +43,7 @@ type SignInResponse =
       businessName: string;
       role: MembershipChoice["role"];
       access: "operations" | "owner-limited";
+      businessInactive?: boolean;
     };
 
 export function SignInExperience() {
@@ -230,6 +232,7 @@ export function SignInExperience() {
         businessName: result.businessName,
         role: result.role,
         access: result.access,
+        businessInactive: result.businessInactive === true,
         destinationNote: null,
         sendingVerification: false,
         verificationNote: null,
@@ -278,6 +281,14 @@ export function SignInExperience() {
           businessName: signedIn.businessName,
           role: signedIn.role,
           access: signedIn.access,
+          businessInactive: signedIn.businessInactive,
+          onDeactivated: () => {
+            setView((current) =>
+              current.name === "signed-in" && current.sessionId === signedIn.sessionId
+                ? { ...current, access: "owner-limited", businessInactive: true }
+                : current,
+            );
+          },
           sessionId: signedIn.sessionId,
           membershipId: signedIn.membershipId,
           destinationNote: signedIn.destinationNote,

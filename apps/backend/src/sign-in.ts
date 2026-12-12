@@ -29,6 +29,7 @@ export type SignedInMembership = {
   businessName: string;
   role: RoleLabel;
   access: "operations" | "owner-limited";
+  businessInactive: boolean;
 };
 
 export type SignInResult =
@@ -39,6 +40,7 @@ export type SignInResult =
 
 type LoadedMembership = MembershipChoice & {
   access: SignedInMembership["access"];
+  businessInactive: boolean;
 };
 
 /**
@@ -104,6 +106,7 @@ export async function signIn(input: {
     businessName: requested.businessName,
     role: requested.role,
     access: requested.access,
+    businessInactive: requested.businessInactive,
   };
 }
 
@@ -144,6 +147,7 @@ function describeMembership(
   const businessName = business.tradingName?.trim() || business.legalName;
   const label = ROLE_LABELS[role.role];
   const businessActive = business.status === "ACTIVE";
+  const businessInactive = !businessActive;
   const subscriptionActive = subscriptionStatus === "active";
   if (role.role === "BUSINESS_OWNER") {
     if (businessActive && subscriptionActive) {
@@ -154,6 +158,7 @@ function describeMembership(
         selectable: true,
         notice: null,
         access: "operations",
+        businessInactive,
       };
     }
     return {
@@ -163,6 +168,7 @@ function describeMembership(
       selectable: true,
       notice: "owner-limited",
       access: "owner-limited",
+      businessInactive,
     };
   }
   if (businessActive && subscriptionActive) {
@@ -173,6 +179,7 @@ function describeMembership(
       selectable: true,
       notice: null,
       access: "operations",
+      businessInactive,
     };
   }
   return {
@@ -182,6 +189,7 @@ function describeMembership(
     selectable: false,
     notice: businessActive ? "subscription-inactive" : "business-inactive",
     access: "operations",
+    businessInactive,
   };
 }
 

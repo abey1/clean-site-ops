@@ -20,7 +20,7 @@ export type AuditRecord = {
 };
 
 export type AuditedChangeResult<T> =
-  | { error: "session" | "subscription" }
+  | { error: "session" | "subscription" | "business" }
   | { outcome: "recorded"; value: T; auditId: string };
 
 /**
@@ -71,7 +71,7 @@ export async function appendAuditEvent(
 
 /**
  * Check the membership, then run the change and its audit insert together.
- * A rejected session or subscription does not open the business transaction.
+ * A rejected session, inactive business, or subscription does not open the business transaction.
  */
 export async function recordAuditedChange<T>(input: {
   accessToken: string | null;

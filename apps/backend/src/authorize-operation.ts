@@ -1,4 +1,4 @@
-import { getPrismaClient, verifiedBusinessId } from "@cleaning-platform/database";
+import { getPrismaClient, verifiedBusinessId, withBusinessContext } from "@cleaning-platform/database";
 import { verifyAccessToken } from "./access-token.js";
 import { enforceSubscription } from "./entitlement.js";
 
@@ -10,12 +10,13 @@ const businessRoles = ["BUSINESS_OWNER", "SUPERVISOR", "RECEPTIONIST", "CLEANER"
 export type OperationalRole = (typeof businessRoles)[number];
 
 export type OperationalAccess =
-  | { error: "session" | "subscription" }
+  | { error: "session" | "subscription" | "business" }
   | { outcome: "allowed"; businessId: string; role: OperationalRole };
 
 /**
  * Gate for an operational request.
- * Membership is read first. The business context is set only after that role
+ * Membership is read first. An inactive business is refused before the
+ * subscription is read. The business context is set only after that role
  * is still active for the session's user.
  */
 export async function authorizeOperationalAccess(input: {
@@ -69,6 +70,16 @@ export async function authorizeOperationalAccess(input: {
   });
   if (membership === null) {
     return { error: "session" };
+  }
+
+  const business = await withBusinessContext(verifiedBusinessId(membership.businessId), (tx) =>
+    tx.business.findUnique({
+      where: { id: membership.businessId },
+      select: { status: true },
+    }),
+  );
+  if (business === null || business.status !== "ACTIVE") {
+    return { error: "business" };
   }
 
   const entitlement = await enforceSubscription(verifiedBusinessId(membership.businessId));
