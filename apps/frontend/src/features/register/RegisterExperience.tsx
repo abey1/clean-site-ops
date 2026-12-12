@@ -117,7 +117,10 @@ function RegistrationForm({ plan }: { plan: PlanCode }) {
           <CardContent>
             {registered ? (
               <div className="flex flex-col gap-4">
-                <p role="status">Your account has been created. Sign in to continue.</p>
+                <p role="status">
+                  Your account has been created. A verification message has been sent. Sign in to
+                  continue.
+                </p>
                 <a href="/" className="text-sm font-medium text-primary">
                   Sign in
                 </a>
@@ -181,6 +184,11 @@ function RegistrationForm({ plan }: { plan: PlanCode }) {
                     <AlertCircle aria-hidden="true" />
                     <AlertDescription>{messageFor(error)}</AlertDescription>
                   </Alert>
+                ) : null}
+                {error === "email-taken" ? (
+                  <a href="/" className="text-sm font-medium text-primary">
+                    Sign in
+                  </a>
                 ) : null}
                 <Button type="submit" size="lg" disabled={submitting}>
                   {submitting ? (
@@ -301,7 +309,7 @@ function messageFor(error: FormError): string {
     case "timezone":
       return "Enter a valid timezone, such as Australia/Adelaide.";
     case "email-taken":
-      return "An account with this email already exists.";
+      return "An account with this email already exists. Sign in to continue with that business.";
     case "registration":
       return "Check the form and try again.";
     case "unavailable":

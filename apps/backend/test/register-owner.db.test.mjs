@@ -10,12 +10,19 @@ const fileValues = readEnvFile(
   resolve(dirname(fileURLToPath(import.meta.url)), "../../..", ".env"),
 );
 const saved = new Map(
-  ["DATABASE_URL", "DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"].map((key) => [
-    key,
-    process.env[key],
-  ]),
+  [
+    "DATABASE_URL",
+    "DB_HOST",
+    "DB_PORT",
+    "DB_NAME",
+    "DB_USER",
+    "DB_PASSWORD",
+    "EMAIL_VERIFICATION_LIFETIME_SECONDS",
+  ].map((key) => [key, process.env[key]]),
 );
 useRole("app_api", fileValues.POSTGRES_API_PASSWORD || "");
+process.env.EMAIL_VERIFICATION_LIFETIME_SECONDS =
+  fileValues.EMAIL_VERIFICATION_LIFETIME_SECONDS || "86400";
 
 const { closePrismaClients, getPrismaClient, verifiedBusinessId, withBusinessContext } =
   await import("@cleaning-platform/database");
@@ -241,6 +248,7 @@ BEGIN
   END IF;
   SELECT array_agg("businessId") INTO businesses FROM "UserRole" WHERE "userId" = ANY(ids);
   DELETE FROM "AuthSession" WHERE "userId" = ANY(ids);
+  DELETE FROM "AccountToken" WHERE "userId" = ANY(ids);
   DELETE FROM "BusinessOwnerProfile" WHERE "userId" = ANY(ids);
   DELETE FROM "UserRole" WHERE "userId" = ANY(ids);
   IF businesses IS NOT NULL THEN

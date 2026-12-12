@@ -1,7 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { isPlanCode, type PlanCode } from "@cleaning-platform/billing";
-import { verifiedBusinessId, withBusinessContext } from "@cleaning-platform/database";
+import {
+  AccountTokenPurpose,
+  verifiedBusinessId,
+  withBusinessContext,
+} from "@cleaning-platform/database";
+import { issueAccountToken } from "./account-token.js";
 import { hashPassword } from "./password.js";
+import { readWholeNumber } from "./settings.js";
+import {
+  deliverVerificationMail,
+  verificationLink,
+  verificationPublicOrigin,
+} from "./verification-mail.js";
 
 export type RegisterOwnerInput = {
   plan: unknown;
@@ -15,6 +26,7 @@ export type RegisterOwnerInput = {
 
 export type RegisterOwnerResult =
   | { outcome: "registered" }
+  | { outcome: "registered"; verification: "unsent" }
   | { error: "plan" | "registration" | "email" };
 
 /**
@@ -36,8 +48,9 @@ export async function registerOwner(input: RegisterOwnerInput): Promise<Register
   }
   const businessId = randomUUID();
   const userId = randomUUID();
+  let committed: RegisterOwnerResult;
   try {
-    return await withBusinessContext(verifiedBusinessId(businessId), async (tx) => {
+    committed = await withBusinessContext(verifiedBusinessId(businessId), async (tx) => {
       const existing = await tx.user.findFirst({
         where: { email: { equals: fields.email, mode: "insensitive" } },
         select: { id: true },
@@ -80,6 +93,31 @@ export async function registerOwner(input: RegisterOwnerInput): Promise<Register
     }
     throw error;
   }
+  if (!("outcome" in committed)) {
+    return committed;
+  }
+  try {
+    await sendOwnerVerification(userId, fields.email);
+  } catch {
+    return { outcome: "registered", verification: "unsent" };
+  }
+  return { outcome: "registered" };
+}
+
+/** Issue the verification token only after the owner transaction has committed. */
+async function sendOwnerVerification(userId: string, email: string): Promise<void> {
+  const issued = await issueAccountToken({
+    userId,
+    purpose: AccountTokenPurpose.EMAIL_VERIFICATION,
+    lifetimeSeconds: readWholeNumber(
+      process.env["EMAIL_VERIFICATION_LIFETIME_SECONDS"],
+      "EMAIL_VERIFICATION_LIFETIME_SECONDS",
+    ),
+  });
+  deliverVerificationMail({
+    to: email,
+    link: verificationLink(verificationPublicOrigin(), issued.token),
+  });
 }
 
 function registrationFields(input: RegisterOwnerInput): {

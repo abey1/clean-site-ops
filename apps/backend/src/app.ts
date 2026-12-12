@@ -316,8 +316,12 @@ export function buildApp(
       });
       if ("error" in result) {
         reply.code(result.error === "email" ? 409 : 400);
+        return result;
       }
-      return result;
+      if ("verification" in result) {
+        app.log.warn("verification message failed");
+      }
+      return { outcome: "registered" };
     } catch {
       app.log.warn("owner registration failed");
       reply.code(503);
