@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { readAccessTokenSigningKey } from "./access-token.js";
 import { authorizeOperationalAccess } from "./authorize-operation.js";
 import { authorizeStaffAction, parseAction, readBearerToken } from "./authorize-staff-action.js";
+import { confirmPasswordReset } from "./confirm-password-reset.js";
 import { logOut } from "./log-out.js";
 import { requestPasswordReset } from "./password-reset.js";
 import {
@@ -185,6 +186,27 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
       return result;
     } catch {
       app.log.warn("password reset request failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/password-reset/confirm", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await confirmPasswordReset({
+        token: record["token"],
+        password: record["password"],
+        clientAddress: request.ip,
+      });
+      if ("error" in result) {
+        reply.code(result.error === "rate" ? 429 : 400);
+      }
+      return result;
+    } catch {
+      app.log.warn("password reset confirm failed");
       reply.code(503);
       return { error: "unavailable" };
     }
