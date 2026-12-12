@@ -163,6 +163,11 @@ export function ConfirmPlan({
               {checkoutError}
             </p>
           ) : null}
+          <UpdateBillingButton
+            sessionId={sessionId}
+            membershipId={membershipId}
+            disabled={saving || startingCheckout}
+          />
         </div>
       ) : null}
     </div>
@@ -285,6 +290,86 @@ function readPlan(value: unknown, expected: PlanCode): PublicPlan | null {
 
 function isPlanCode(value: unknown): value is PlanCode {
   return value === "BASIC" || value === "BUSINESS" || value === "PROFESSIONAL";
+}
+
+export function UpdateBillingButton({
+  sessionId,
+  membershipId,
+  disabled = false,
+}: {
+  sessionId: string;
+  membershipId: string;
+  disabled?: boolean;
+}) {
+  const [opening, setOpening] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function openPortal() {
+    if (opening) return;
+    setOpening(true);
+    setMessage(null);
+    const result = await requestPortal(sessionId, membershipId);
+    if ("error" in result) {
+      setOpening(false);
+      setMessage(
+        result.error === "subscription"
+          ? "Continue to checkout before updating billing details."
+          : "Billing details could not be opened. Try again.",
+      );
+      return;
+    }
+    window.location.assign(result.url);
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full"
+        disabled={disabled || opening}
+        onClick={() => void openPortal()}
+      >
+        {opening ? "Opening billing…" : "Update billing"}
+      </Button>
+      {message !== null ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {message}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+async function requestPortal(
+  sessionId: string,
+  membershipId: string,
+): Promise<{ url: string } | { error: "subscription" | "unavailable" }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/subscription/portal`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; url?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; url?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (
+    body.outcome === "started" &&
+    typeof body.url === "string" &&
+    body.url.startsWith("https://billing.stripe.com/")
+  ) {
+    return { url: body.url };
+  }
+  if (body.error === "subscription") return { error: "subscription" };
+  return { error: "unavailable" };
 }
 
 function formatAmount(currency: string, unitAmount: number): string {

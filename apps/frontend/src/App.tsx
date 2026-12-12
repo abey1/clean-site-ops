@@ -1,3 +1,4 @@
+import { BillingPortalReturn } from "./features/billing/BillingPortalReturn";
 import { CheckoutReturnExperience } from "./features/billing/CheckoutReturnExperience";
 import { PlansExperience } from "./features/plans/PlansExperience";
 import { RegisterExperience } from "./features/register/RegisterExperience";
@@ -8,7 +9,9 @@ import { VerifyEmailExperience } from "./features/verify-email/VerifyEmailExperi
 export function App() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   const screen =
-    path === "/checkout/success" ? (
+    path === "/billing/return" ? (
+      <BillingPortalReturn />
+    ) : path === "/checkout/success" ? (
       <CheckoutReturnExperience returned />
     ) : path === "/checkout/cancel" ? (
       <CheckoutReturnExperience returned={false} />
