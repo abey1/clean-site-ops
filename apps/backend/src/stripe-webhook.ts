@@ -26,9 +26,11 @@ export type StripeWebhookResult = {
  * Apply one verified Stripe event to the existing subscription for its business.
  * A repeated event does nothing. An older event does not replace a newer status,
  * period end, or stored Stripe id. A paid invoice that names the subscription
- * and includes a period end sets status active and currentPeriodEnd. Hosted
- * Checkout leaves that business id on the subscription, and that invoice can
- * still open an incomplete subscription after a newer Checkout event.
+ * and includes a period end sets status active and currentPeriodEnd. A later
+ * paid invoice refreshes that period and returns incomplete, active, past_due,
+ * or unpaid to active. Canceled stays canceled. Hosted Checkout leaves that
+ * business id on the subscription, and that invoice can still open an
+ * incomplete subscription after a newer Checkout event.
  */
 export async function applyVerifiedStripeEvent(
   event: StripeEvent,
@@ -114,7 +116,11 @@ export async function applyVerifiedStripeEvent(
       data.stripeSubscriptionId = sync.stripeSubscriptionId;
     }
     const activation = paidInvoiceActivation(event, sync);
-    if (activation !== null && (!older || current.status === "incomplete")) {
+    if (
+      activation !== null &&
+      renewsFromPaidInvoice(current.status) &&
+      (!older || current.status === "incomplete")
+    ) {
       data.status = activation.status;
       data.currentPeriodEnd = activation.currentPeriodEnd;
     } else if (!older && sync.status !== null && sync.status !== "active") {
@@ -203,6 +209,10 @@ function businessUuid(value: unknown): string | null {
   }
   const normalised = value.toLowerCase();
   return normalised === "00000000-0000-0000-0000-000000000000" ? null : normalised;
+}
+
+function renewsFromPaidInvoice(status: string): boolean {
+  return status === "incomplete" || status === "active" || status === "past_due" || status === "unpaid";
 }
 
 function paidInvoiceActivation(
