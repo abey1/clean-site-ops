@@ -4,6 +4,7 @@ import { readAccessTokenSigningKey } from "./access-token.js";
 import { authorizeOperationalAccess } from "./authorize-operation.js";
 import { authorizeStaffAction, parseAction, readBearerToken } from "./authorize-staff-action.js";
 import { changePassword } from "./change-password.js";
+import { confirmEmailVerification } from "./confirm-email-verification.js";
 import { confirmPasswordReset } from "./confirm-password-reset.js";
 import { logOut } from "./log-out.js";
 import { requestPasswordReset } from "./password-reset.js";
@@ -202,6 +203,23 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("password reset request failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/verify-email", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await confirmEmailVerification({ token: record["token"] });
+      if ("error" in result) {
+        reply.code(400);
+      }
+      return result;
+    } catch {
+      app.log.warn("email verification failed");
       reply.code(503);
       return { error: "unavailable" };
     }
