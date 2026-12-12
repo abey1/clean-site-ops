@@ -5,7 +5,7 @@ const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type SubscriptionView =
-  | { plan: PlanCode; status: string }
+  | { plan: PlanCode; status: string; currentPeriodEnd: string | null }
   | { error: "session" | "forbidden" | "subscription" };
 
 export type ConfirmPlanResult =
@@ -28,13 +28,17 @@ export async function readOwnerSubscription(input: {
   const subscription = await withBusinessContext(verifiedBusinessId(opened.businessId), (tx) =>
     tx.subscription.findUnique({
       where: { businessId: opened.businessId },
-      select: { plan: true, status: true },
+      select: { plan: true, status: true, currentPeriodEnd: true },
     }),
   );
   if (subscription === null || !isPlanCode(subscription.plan)) {
     return { error: "subscription" };
   }
-  return { plan: subscription.plan, status: subscription.status };
+  return {
+    plan: subscription.plan,
+    status: subscription.status,
+    currentPeriodEnd: subscription.currentPeriodEnd?.toISOString() ?? null,
+  };
 }
 
 /**

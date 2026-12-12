@@ -147,7 +147,9 @@ function interpretInvoice(
   return {
     ...base,
     action: "sync",
-    businessId: businessIdFromMetadata(invoice.metadata),
+    businessId:
+      businessIdFromMetadata(invoice.metadata) ??
+      businessIdFromSubscriptionDetails(invoice),
     stripeCustomerId: idOf(invoice.customer, "cus_"),
     stripeSubscriptionId: subscriptionId,
     plan: priceId === null ? null : planForPriceId(catalog, priceId),
@@ -219,6 +221,22 @@ function priceIdFromInvoiceLine(line: Stripe.InvoiceLineItem): string | null {
   const pricing = recordOf(line);
   const price = pricing["price"];
   return idOf(price, "price_");
+}
+
+function businessIdFromSubscriptionDetails(invoice: Stripe.Invoice): string | null {
+  const parent = recordOf(invoice)["parent"];
+  if (!isRecord(parent)) {
+    return null;
+  }
+  const details = parent["subscription_details"];
+  if (!isRecord(details)) {
+    return null;
+  }
+  const metadata = details["metadata"];
+  if (!isRecord(metadata) || typeof metadata["businessId"] !== "string") {
+    return null;
+  }
+  return businessIdFromMetadata({ businessId: metadata["businessId"] });
 }
 
 function subscriptionIdFromInvoice(invoice: Stripe.Invoice): string | null {

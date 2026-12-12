@@ -415,6 +415,57 @@ describe("stripe subscription webhook", { concurrency: 1, timeout: 60000 }, () =
     await app.close();
   });
 
+  it("activates an incomplete subscription from the hosted paid invoice", async () => {
+    const owner = await registerOwner(sample(uniqueEmail("hosted", "sub005"), "BASIC"));
+    assert.equal(owner.outcome, "registered");
+    const first = await subscriptionFor("hosted", "sub005");
+    const app = buildApp(async () => {});
+    const checkout = await postEvent(app, signed(
+      "evt_sub005_hosted_checkout",
+      "checkout.session.completed",
+      {
+        id: "cs_sub005_hosted",
+        object: "checkout.session",
+        mode: "subscription",
+        payment_status: "paid",
+        customer: "cus_sub005_hosted",
+        subscription: "sub_sub005_hosted",
+        metadata: { businessId: first.businessId },
+      },
+      1_700_000_300,
+    ));
+    assert.equal(checkout.statusCode, 200);
+    assert.deepEqual(checkout.json(), { outcome: "updated" });
+
+    const paid = await postEvent(app, hostedInvoice(
+      "evt_sub005_hosted_invoice",
+      first.businessId,
+      1_700_000_250,
+      1_800_000_000,
+    ));
+    assert.equal(paid.statusCode, 200);
+    assert.deepEqual(paid.json(), { outcome: "updated" });
+    let stored = await subscriptionFor("hosted", "sub005");
+    assert.equal(stored.status, "active");
+    assert.equal(stored.plan, "BASIC");
+    assert.equal(stored.currentPeriodEnd, "1800000000");
+    assert.equal(stored.stripeCustomerId, "cus_sub005_hosted");
+    assert.equal(stored.stripeSubscriptionId, "sub_sub005_hosted");
+
+    const older = await postEvent(app, hostedInvoice(
+      "evt_sub005_hosted_older",
+      first.businessId,
+      1_700_000_100,
+      1_900_000_000,
+    ));
+    assert.equal(older.statusCode, 200);
+    assert.deepEqual(older.json(), { outcome: "ignored" });
+    stored = await subscriptionFor("hosted", "sub005");
+    assert.equal(stored.status, "active");
+    assert.equal(stored.currentPeriodEnd, "1800000000");
+    await app.close();
+  });
+
   it("rejects a webhook that is not signed", async () => {
     await registerOwner(sample(uniqueEmail("unsigned"), "BASIC"));
     const app = buildApp(async () => {});
@@ -497,6 +548,23 @@ function invoiceEvent(eventId, businessId, customer, subscriptionId, options = {
       ? { data: [] }
       : { data: [{ price: { id: "price_sub004_professional" }, period: { end: periodEnd } }] },
   }, options.created);
+}
+
+function hostedInvoice(eventId, businessId, created, periodEnd) {
+  return signed(eventId, "invoice.paid", {
+    id: eventId,
+    object: "invoice",
+    customer: "cus_sub005_hosted",
+    metadata: {},
+    parent: {
+      type: "subscription_details",
+      subscription_details: {
+        subscription: "sub_sub005_hosted",
+        metadata: { businessId },
+      },
+    },
+    lines: { data: [{ period: { end: periodEnd } }] },
+  }, created);
 }
 
 function checkoutEvent(eventId, businessId, created) {

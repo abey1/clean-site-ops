@@ -24,7 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
 import type { SignedInSummaryProps } from "./types";
-import { ConfirmPlan, UpdateBillingButton } from "../billing/ConfirmPlan";
+import { ConfirmPlan, SubscriptionSummary, UpdateBillingButton } from "../billing/ConfirmPlan";
 
 const PASSWORD_CHANGE_ERRORS: Record<
   Exclude<SignedInSummaryProps["passwordChangeError"], null>,
@@ -102,7 +102,10 @@ export function SignedInSummary({
               <span>You can use this business.</span>
             </p>
             {role === "Owner" ? (
-              <UpdateBillingButton sessionId={sessionId} membershipId={membershipId} />
+              <>
+                <SubscriptionSummary sessionId={sessionId} membershipId={membershipId} />
+                <UpdateBillingButton sessionId={sessionId} membershipId={membershipId} />
+              </>
             ) : null}
           </div>
         ) : (

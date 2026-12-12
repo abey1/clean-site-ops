@@ -20,7 +20,13 @@ type PublicPlan = {
 type LoadState =
   | { status: "loading" }
   | { status: "unavailable" }
-  | { status: "ready"; plans: PublicPlan[]; current: PlanCode };
+  | {
+      status: "ready";
+      plans: PublicPlan[];
+      current: PlanCode;
+      subscriptionStatus: string;
+      currentPeriodEnd: string | null;
+    };
 
 export function ConfirmPlan({
   sessionId,
@@ -112,6 +118,11 @@ export function ConfirmPlan({
       ) : null}
       {state.status === "ready" ? (
         <div className="flex flex-col gap-3">
+          <SubscriptionDetails
+            plan={state.current}
+            status={state.subscriptionStatus}
+            currentPeriodEnd={state.currentPeriodEnd}
+          />
           {state.plans.map((plan) => {
             const isSelected = selected === plan.plan;
             const isCurrent = state.current === plan.plan;
@@ -184,9 +195,15 @@ async function loadConfirmation(sessionId: string, membershipId: string): Promis
     ]);
     if (!plansResponse.ok || !subscriptionResponse.ok) return { status: "unavailable" };
     const plans = readPlans(await plansResponse.json());
-    const current = readCurrentPlan(await subscriptionResponse.json());
-    if (plans === null || current === null) return { status: "unavailable" };
-    return { status: "ready", plans, current };
+    const subscription = readSubscription(await subscriptionResponse.json());
+    if (plans === null || subscription === null) return { status: "unavailable" };
+    return {
+      status: "ready",
+      plans,
+      current: subscription.plan,
+      subscriptionStatus: subscription.status,
+      currentPeriodEnd: subscription.currentPeriodEnd,
+    };
   } catch {
     return { status: "unavailable" };
   }
@@ -250,9 +267,145 @@ async function requestCheckout(
   return { error: "unavailable" };
 }
 
-function readCurrentPlan(body: unknown): PlanCode | null {
-  if (body === null || typeof body !== "object" || !("plan" in body)) return null;
-  return isPlanCode(body.plan) ? body.plan : null;
+export function SubscriptionSummary({
+  sessionId,
+  membershipId,
+}: {
+  sessionId: string;
+  membershipId: string;
+}) {
+  const [state, setState] = useState<
+    | { status: "loading" }
+    | { status: "unavailable" }
+    | { status: "ready"; plan: PlanCode; subscriptionStatus: string; currentPeriodEnd: string | null }
+  >({ status: "loading" });
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadSubscription(sessionId, membershipId).then((result) => {
+      if (!cancelled) setState(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [membershipId, sessionId]);
+
+  if (state.status === "loading") {
+    return (
+      <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+        Loading subscription…
+      </p>
+    );
+  }
+  if (state.status === "unavailable") {
+    return <p role="status" className="text-sm text-muted-foreground">Subscription details could not be loaded.</p>;
+  }
+  return (
+    <SubscriptionDetails
+      plan={state.plan}
+      status={state.subscriptionStatus}
+      currentPeriodEnd={state.currentPeriodEnd}
+    />
+  );
+}
+
+export function SubscriptionDetails({
+  plan,
+  status,
+  currentPeriodEnd,
+}: {
+  plan: string;
+  status: string;
+  currentPeriodEnd: string | null;
+}) {
+  return (
+    <section aria-label="Subscription" className="flex flex-col gap-2">
+      <h2 className="text-base font-semibold">Subscription</h2>
+      <dl className="flex flex-col divide-y divide-border rounded-xl border border-border bg-surface-subtle">
+        <Detail label="Plan" value={planLabel(plan)} />
+        <Detail label="Status" value={statusLabel(status)} />
+        <Detail label="Period end" value={periodLabel(currentPeriodEnd)} />
+      </dl>
+    </section>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 px-4 py-3 @xs:flex-row @xs:items-baseline @xs:justify-between @xs:gap-4">
+      <dt className="shrink-0 text-sm text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-[15px] font-semibold break-words text-foreground @xs:text-right">{value}</dd>
+    </div>
+  );
+}
+
+function planLabel(plan: string): string {
+  if (plan === "BASIC") return "Basic";
+  if (plan === "BUSINESS") return "Business";
+  if (plan === "PROFESSIONAL") return "Professional";
+  return plan;
+}
+
+function statusLabel(status: string): string {
+  if (status === "incomplete") return "Incomplete";
+  if (status === "active") return "Active";
+  if (status === "past_due") return "Past due";
+  if (status === "canceled") return "Canceled";
+  if (status === "unpaid") return "Unpaid";
+  return status;
+}
+
+function periodLabel(currentPeriodEnd: string | null): string {
+  if (currentPeriodEnd === null) return "No billing period yet";
+  const parsed = new Date(currentPeriodEnd);
+  if (Number.isNaN(parsed.getTime())) return "No billing period yet";
+  return new Intl.DateTimeFormat("en-AU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(parsed);
+}
+
+async function loadSubscription(
+  sessionId: string,
+  membershipId: string,
+): Promise<
+  | { status: "unavailable" }
+  | { status: "ready"; plan: PlanCode; subscriptionStatus: string; currentPeriodEnd: string | null }
+> {
+  try {
+    const response = await fetch(
+      `${shell.apiBaseUrl}/subscription?${new URLSearchParams({ sessionId, membershipId }).toString()}`,
+    );
+    if (!response.ok) return { status: "unavailable" };
+    const subscription = readSubscription(await response.json());
+    if (subscription === null) return { status: "unavailable" };
+    return {
+      status: "ready",
+      plan: subscription.plan,
+      subscriptionStatus: subscription.status,
+      currentPeriodEnd: subscription.currentPeriodEnd,
+    };
+  } catch {
+    return { status: "unavailable" };
+  }
+}
+
+function readSubscription(
+  body: unknown,
+): { plan: PlanCode; status: string; currentPeriodEnd: string | null } | null {
+  if (body === null || typeof body !== "object") return null;
+  const record = body as Record<string, unknown>;
+  if (!isPlanCode(record["plan"])) return null;
+  if (typeof record["status"] !== "string" || record["status"].trim() === "") return null;
+  if (record["currentPeriodEnd"] !== null && typeof record["currentPeriodEnd"] !== "string") return null;
+  return {
+    plan: record["plan"],
+    status: record["status"],
+    currentPeriodEnd: record["currentPeriodEnd"],
+  };
 }
 
 function readPlans(body: unknown): PublicPlan[] | null {

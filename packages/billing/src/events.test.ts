@@ -59,6 +59,38 @@ describe("interpretStripeEvent", () => {
     assert.equal(sync.currentPeriodEnd?.toISOString(), "2027-01-15T08:00:00.000Z");
   });
 
+  it("reads the business from the subscription when the invoice has none", () => {
+    const sync = interpretStripeEvent(
+      event("invoice.paid", {
+        id: "in_hosted",
+        object: "invoice",
+        customer: "cus_test",
+        metadata: {},
+        parent: {
+          type: "subscription_details",
+          subscription_details: {
+            subscription: "sub_test",
+            metadata: { businessId },
+          },
+        },
+        lines: {
+          data: [
+            {
+              pricing: { price_details: { price: "price_business" } },
+              period: { end: 1_800_000_000 },
+            },
+          ],
+        },
+      }),
+      catalog,
+    );
+    assert.equal(sync.action, "sync");
+    assert.equal(sync.businessId, businessId);
+    assert.equal(sync.stripeSubscriptionId, "sub_test");
+    assert.equal(sync.status, "active");
+    assert.equal(sync.currentPeriodEnd?.toISOString(), "2027-01-15T08:00:00.000Z");
+  });
+
   it("maps a failed payment to past_due and a trial to incomplete", () => {
     const failed = interpretStripeEvent(
       event("invoice.payment_failed", {

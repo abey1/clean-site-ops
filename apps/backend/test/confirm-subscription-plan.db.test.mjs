@@ -87,7 +87,7 @@ describe("subscription plan confirmation", { timeout: 60000 }, () => {
       sessionId: opened.sessionId,
       membershipId,
     });
-    assert.deepEqual(loaded, { plan: "BUSINESS", status: "incomplete" });
+    assert.deepEqual(loaded, { plan: "BUSINESS", status: "incomplete", currentPeriodEnd: null });
 
     const rejected = await confirmSubscriptionPlan({
       sessionId: opened.sessionId,

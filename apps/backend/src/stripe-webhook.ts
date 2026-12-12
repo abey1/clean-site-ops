@@ -26,13 +26,15 @@ export type StripeWebhookResult = {
  * Apply one verified Stripe event to the existing subscription for its business.
  * A repeated event does nothing. An older event does not replace a newer status,
  * period end, or stored Stripe id. A paid invoice that names the subscription
- * and includes a period end sets status active and currentPeriodEnd.
+ * and includes a period end sets status active and currentPeriodEnd. Hosted
+ * Checkout leaves that business id on the subscription, and that invoice can
+ * still open an incomplete subscription after a newer Checkout event.
  */
 export async function applyVerifiedStripeEvent(
   event: StripeEvent,
   catalog: PlanCatalog,
 ): Promise<StripeWebhookResult> {
-  const sync = interpretStripeEvent(event, catalog);
+  const sync = withInvoiceBusiness(event, interpretStripeEvent(event, catalog));
   const stripeStatus = unrecognisedStatus(event);
   if (sync.action !== "sync" || sync.businessId === null) {
     return { outcome: "ignored", stripeStatus };
@@ -57,7 +59,12 @@ export async function applyVerifiedStripeEvent(
     }
     const current = await tx.subscription.findUnique({
       where: { businessId },
-      select: { id: true, stripeCustomerId: true, stripeSubscriptionId: true },
+      select: {
+        id: true,
+        status: true,
+        stripeCustomerId: true,
+        stripeSubscriptionId: true,
+      },
     });
     if (current === null) {
       return { outcome: "ignored" as const, stripeStatus };
@@ -107,7 +114,7 @@ export async function applyVerifiedStripeEvent(
       data.stripeSubscriptionId = sync.stripeSubscriptionId;
     }
     const activation = paidInvoiceActivation(event, sync);
-    if (!older && activation !== null) {
+    if (activation !== null && (!older || current.status === "incomplete")) {
       data.status = activation.status;
       data.currentPeriodEnd = activation.currentPeriodEnd;
     } else if (!older && sync.status !== null && sync.status !== "active") {
@@ -156,6 +163,46 @@ async function advanceWebhookOrder(
   if (saved !== 1) {
     throw new Error("The webhook event order was not recorded.");
   }
+}
+
+const businessIdPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function withInvoiceBusiness<T extends { businessId: string | null }>(
+  event: StripeEvent,
+  sync: T,
+): T {
+  if (sync.businessId !== null) {
+    return sync;
+  }
+  if (event.type !== "invoice.paid" && event.type !== "invoice.payment_failed") {
+    return sync;
+  }
+  const businessId = invoiceBusinessId(event);
+  return businessId === null ? sync : { ...sync, businessId };
+}
+
+function invoiceBusinessId(event: StripeEvent): string | null {
+  const invoice = event.data.object;
+  if (typeof invoice !== "object" || invoice === null) {
+    return null;
+  }
+  const record = invoice as {
+    metadata?: { businessId?: unknown };
+    parent?: { subscription_details?: { metadata?: { businessId?: unknown } } };
+  };
+  return (
+    businessUuid(record.metadata?.businessId) ??
+    businessUuid(record.parent?.subscription_details?.metadata?.businessId)
+  );
+}
+
+function businessUuid(value: unknown): string | null {
+  if (typeof value !== "string" || !businessIdPattern.test(value)) {
+    return null;
+  }
+  const normalised = value.toLowerCase();
+  return normalised === "00000000-0000-0000-0000-000000000000" ? null : normalised;
 }
 
 function paidInvoiceActivation(
