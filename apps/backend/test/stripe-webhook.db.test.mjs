@@ -59,6 +59,7 @@ after(async () => {
     where: {
       OR: [
         { email: { startsWith: "sub004-", mode: "insensitive" } },
+        { email: { startsWith: "sub005-", mode: "insensitive" } },
         { email: { startsWith: "sub016-", mode: "insensitive" } },
       ],
     },
@@ -78,7 +79,7 @@ after(async () => {
 });
 
 describe("stripe subscription webhook", { concurrency: 1, timeout: 60000 }, () => {
-  it("updates one subscription and does not activate it", async () => {
+  it("updates one subscription and activates a paid invoice", async () => {
     const processedBefore = processedCount();
     const owner = await registerOwner(sample(uniqueEmail("owner"), "BUSINESS"));
     const other = await registerOwner(sample(uniqueEmail("other"), "BASIC"));
@@ -137,10 +138,11 @@ describe("stripe subscription webhook", { concurrency: 1, timeout: 60000 }, () =
     assert.equal(paid.statusCode, 200);
     assert.deepEqual(paid.json(), { outcome: "updated" });
     stored = await subscriptionFor("owner");
-    assert.equal(stored.status, "incomplete");
+    assert.equal(stored.status, "active");
     assert.equal(stored.plan, "BUSINESS");
-    assert.equal(stored.currentPeriodEnd, null);
+    assert.equal(stored.currentPeriodEnd, "1800000000");
     assert.equal(stored.stripeSubscriptionId, "sub_sub004_owner");
+    assert.equal(subscriptionCount("owner"), 1);
 
     const moved = await postEvent(app, subscriptionEvent("evt_sub004_moved", second.businessId, {
       status: "trialing",
@@ -266,6 +268,153 @@ describe("stripe subscription webhook", { concurrency: 1, timeout: 60000 }, () =
     await app.close();
   });
 
+  it("activates only when the paid invoice names the subscription and period", async () => {
+    const email = uniqueEmail("paid", "sub005");
+    const owner = await registerOwner(sample(email, "BUSINESS"));
+    const other = await registerOwner(sample(uniqueEmail("other", "sub005"), "BASIC"));
+    assert.equal(owner.outcome, "registered");
+    assert.equal(other.outcome, "registered");
+    const first = await subscriptionFor("paid", "sub005");
+    const app = buildApp(async () => {});
+    const processedBefore = processedCount();
+
+    const subscriptionActive = await postEvent(app, subscriptionEvent("evt_sub005_sub", first.businessId, {
+      status: "active",
+      customer: "cus_sub005_owner",
+      subscriptionId: "sub_sub005_owner",
+      created: 1_700_000_100,
+    }));
+    assert.equal(subscriptionActive.statusCode, 200);
+    assert.deepEqual(subscriptionActive.json(), { outcome: "updated" });
+    let stored = await subscriptionFor("paid", "sub005");
+    assert.equal(stored.status, "incomplete");
+    assert.equal(stored.plan, "BUSINESS");
+    assert.equal(stored.currentPeriodEnd, null);
+    assert.equal(stored.stripeCustomerId, "cus_sub005_owner");
+    assert.equal(stored.stripeSubscriptionId, "sub_sub005_owner");
+
+    const checkout = await postEvent(app, checkoutEvent("evt_sub005_checkout", first.businessId, 1_700_000_150));
+    assert.equal(checkout.statusCode, 200);
+    assert.deepEqual(checkout.json(), { outcome: "updated" });
+    stored = await subscriptionFor("paid", "sub005");
+    assert.equal(stored.status, "incomplete");
+    assert.equal(stored.currentPeriodEnd, null);
+
+    const unpaidPeriod = await postEvent(app, invoiceEvent(
+      "evt_sub005_no_period",
+      first.businessId,
+      "cus_sub005_owner",
+      "sub_sub005_owner",
+      { created: 1_700_000_180, periodEnd: null },
+    ));
+    assert.equal(unpaidPeriod.statusCode, 200);
+    assert.deepEqual(unpaidPeriod.json(), { outcome: "updated" });
+    stored = await subscriptionFor("paid", "sub005");
+    assert.equal(stored.status, "incomplete");
+    assert.equal(stored.currentPeriodEnd, null);
+
+    const missingSubscription = await postEvent(app, invoiceEvent(
+      "evt_sub005_no_sub",
+      first.businessId,
+      "cus_sub005_owner",
+      "sub_sub005_owner",
+      { created: 1_700_000_190, omitSubscription: true },
+    ));
+    assert.equal(missingSubscription.statusCode, 200);
+    assert.deepEqual(missingSubscription.json(), { outcome: "ignored" });
+    stored = await subscriptionFor("paid", "sub005");
+    assert.equal(stored.status, "incomplete");
+
+    const paid = await postEvent(app, invoiceEvent(
+      "evt_sub005_paid",
+      first.businessId,
+      "cus_sub005_owner",
+      "sub_sub005_owner",
+      { created: 1_700_000_200 },
+    ));
+    assert.equal(paid.statusCode, 200);
+    assert.deepEqual(paid.json(), { outcome: "updated" });
+    stored = await subscriptionFor("paid", "sub005");
+    assert.equal(stored.id, first.id);
+    assert.equal(stored.status, "active");
+    assert.equal(stored.plan, "BUSINESS");
+    assert.equal(stored.currentPeriodEnd, "1800000000");
+    assert.equal(stored.stripeCustomerId, "cus_sub005_owner");
+    assert.equal(stored.stripeSubscriptionId, "sub_sub005_owner");
+    assert.equal(subscriptionCount("paid", "sub005"), 1);
+    assert.equal(userCount("sub005"), 2);
+    const open = await app.inject({
+      method: "POST",
+      url: "/sign-in",
+      headers: { "content-type": "application/json" },
+      payload: { email, password },
+    });
+    assert.equal(open.statusCode, 200);
+    assert.equal(open.json().access, "operations");
+
+    const replay = await postEvent(app, invoiceEvent(
+      "evt_sub005_paid",
+      first.businessId,
+      "cus_sub005_other",
+      "sub_sub005_other",
+      { created: 1_700_000_200, periodEnd: 1_900_000_000 },
+    ));
+    assert.equal(replay.statusCode, 200);
+    assert.deepEqual(replay.json(), { outcome: "already-processed" });
+    stored = await subscriptionFor("paid", "sub005");
+    assert.equal(stored.status, "active");
+    assert.equal(stored.currentPeriodEnd, "1800000000");
+    assert.equal(stored.stripeCustomerId, "cus_sub005_owner");
+    assert.equal(stored.stripeSubscriptionId, "sub_sub005_owner");
+
+    const older = await postEvent(app, invoiceEvent(
+      "evt_sub005_older",
+      first.businessId,
+      "cus_sub005_older",
+      "sub_sub005_older",
+      { created: 1_700_000_050, periodEnd: 1_900_000_000 },
+    ));
+    assert.equal(older.statusCode, 200);
+    assert.deepEqual(older.json(), { outcome: "ignored" });
+    stored = await subscriptionFor("paid", "sub005");
+    assert.equal(stored.status, "active");
+    assert.equal(stored.currentPeriodEnd, "1800000000");
+    assert.equal(stored.stripeSubscriptionId, "sub_sub005_owner");
+
+    const failed = await postEvent(app, invoiceEvent(
+      "evt_sub005_failed",
+      first.businessId,
+      "cus_sub005_owner",
+      "sub_sub005_owner",
+      { created: 1_700_000_250, type: "invoice.payment_failed", periodEnd: 1_900_000_000 },
+    ));
+    assert.equal(failed.statusCode, 200);
+    assert.deepEqual(failed.json(), { outcome: "updated" });
+    stored = await subscriptionFor("paid", "sub005");
+    assert.equal(stored.status, "past_due");
+    assert.notEqual(stored.status, "active");
+    assert.equal(stored.plan, "BUSINESS");
+    assert.equal(stored.currentPeriodEnd, "1800000000");
+    assert.equal(subscriptionCount("paid", "sub005"), 1);
+    const limited = await app.inject({
+      method: "POST",
+      url: "/sign-in",
+      headers: { "content-type": "application/json" },
+      payload: { email, password },
+    });
+    assert.equal(limited.statusCode, 200);
+    assert.equal(limited.json().access, "owner-limited");
+
+    const otherStored = await subscriptionFor("other", "sub005");
+    assert.equal(otherStored.status, "incomplete");
+    assert.equal(otherStored.stripeCustomerId, null);
+    assert.equal(otherStored.currentPeriodEnd, null);
+    assert.equal(subscriptionCount("other", "sub005"), 1);
+    assert.equal(processedCount(), processedBefore + 6);
+    assert.equal(orderSeconds(first.businessId), "1700000250");
+    await app.close();
+  });
+
   it("rejects a webhook that is not signed", async () => {
     await registerOwner(sample(uniqueEmail("unsigned"), "BASIC"));
     const app = buildApp(async () => {});
@@ -336,22 +485,30 @@ function subscriptionEvent(eventId, businessId, input) {
   }, input.created);
 }
 
-function invoiceEvent(eventId, businessId, customer, subscriptionId) {
-  return signed(eventId, "invoice.paid", {
-    id: "in_sub004",
+function invoiceEvent(eventId, businessId, customer, subscriptionId, options = {}) {
+  const periodEnd = options.periodEnd === undefined ? 1_800_000_000 : options.periodEnd;
+  return signed(eventId, options.type ?? "invoice.paid", {
+    id: eventId,
     object: "invoice",
     customer,
     metadata: { businessId },
-    parent: { subscription_details: { subscription: subscriptionId } },
-    lines: {
-      data: [
-        {
-          price: { id: "price_sub004_professional" },
-          period: { end: 1_800_000_000 },
-        },
-      ],
-    },
-  });
+    parent: options.omitSubscription ? {} : { subscription_details: { subscription: subscriptionId } },
+    lines: periodEnd === null
+      ? { data: [] }
+      : { data: [{ price: { id: "price_sub004_professional" }, period: { end: periodEnd } }] },
+  }, options.created);
+}
+
+function checkoutEvent(eventId, businessId, created) {
+  return signed(eventId, "checkout.session.completed", {
+    id: "cs_sub005",
+    object: "checkout.session",
+    mode: "subscription",
+    payment_status: "paid",
+    customer: "cus_sub005_owner",
+    subscription: "sub_sub005_owner",
+    metadata: { businessId },
+  }, created);
 }
 
 function signed(eventId, type, object, created = Math.floor(Date.now() / 1000)) {
@@ -402,7 +559,7 @@ function uniqueEmail(label, prefix = "sub004") {
 
 function subscriptionFor(label, prefix = "sub004") {
   const output = adminValue(
-    `SELECT s.id || '|' || s.plan || '|' || s.status || '|' || coalesce(s."stripeCustomerId", '') || '|' || coalesce(s."stripeSubscriptionId", '') || '|' || coalesce(s."currentPeriodEnd"::text, '') || '|' || b.id FROM "Subscription" s JOIN "Business" b ON b.id = s."businessId" JOIN "UserRole" r ON r."businessId" = b.id AND r.role = 'BUSINESS_OWNER' JOIN "User" u ON u.id = r."userId" WHERE u.email ILIKE '${prefix}-${label}-%@example.test'`,
+    `SELECT s.id || '|' || s.plan || '|' || s.status || '|' || coalesce(s."stripeCustomerId", '') || '|' || coalesce(s."stripeSubscriptionId", '') || '|' || coalesce(floor(extract(epoch FROM s."currentPeriodEnd"))::bigint::text, '') || '|' || b.id FROM "Subscription" s JOIN "Business" b ON b.id = s."businessId" JOIN "UserRole" r ON r."businessId" = b.id AND r.role = 'BUSINESS_OWNER' JOIN "User" u ON u.id = r."userId" WHERE u.email ILIKE '${prefix}-${label}-%@example.test'`,
   );
   const [id, plan, status, stripeCustomerId, stripeSubscriptionId, currentPeriodEnd, businessId] =
     output.split("|");
@@ -483,7 +640,7 @@ DECLARE
   businesses uuid[];
 BEGIN
   DELETE FROM "ProcessedEvent" WHERE "handlerName" IN ('sub004-stripe', 'sub016-order');
-  SELECT array_agg(id) INTO ids FROM "User" WHERE email ILIKE 'sub004-%@example.test' OR email ILIKE 'sub016-%@example.test';
+  SELECT array_agg(id) INTO ids FROM "User" WHERE email ILIKE 'sub004-%@example.test' OR email ILIKE 'sub005-%@example.test' OR email ILIKE 'sub016-%@example.test';
   IF ids IS NULL THEN
     RETURN;
   END IF;
@@ -497,7 +654,7 @@ BEGIN
     DELETE FROM "Business" WHERE id = ANY(businesses);
   END IF;
   DELETE FROM "User" WHERE id = ANY(ids);
-  IF EXISTS (SELECT 1 FROM "User" WHERE email ILIKE 'sub004-%@example.test' OR email ILIKE 'sub016-%@example.test') THEN
+  IF EXISTS (SELECT 1 FROM "User" WHERE email ILIKE 'sub004-%@example.test' OR email ILIKE 'sub005-%@example.test' OR email ILIKE 'sub016-%@example.test') THEN
     RAISE EXCEPTION 'webhook users remain';
   END IF;
   IF EXISTS (SELECT 1 FROM "ProcessedEvent" WHERE "handlerName" IN ('sub004-stripe', 'sub016-order')) THEN

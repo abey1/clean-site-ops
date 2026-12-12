@@ -24,8 +24,9 @@ export type StripeWebhookResult = {
 
 /**
  * Apply one verified Stripe event to the existing subscription for its business.
- * A repeated event does nothing. An older event does not replace a newer status
- * or a stored Stripe id. This does not set the subscription active.
+ * A repeated event does nothing. An older event does not replace a newer status,
+ * period end, or stored Stripe id. A paid invoice that names the subscription
+ * and includes a period end sets status active and currentPeriodEnd.
  */
 export async function applyVerifiedStripeEvent(
   event: StripeEvent,
@@ -96,7 +97,8 @@ export async function applyVerifiedStripeEvent(
     const data: {
       stripeCustomerId?: string;
       stripeSubscriptionId?: string;
-      status?: "incomplete" | "past_due" | "canceled" | "unpaid";
+      status?: "incomplete" | "active" | "past_due" | "canceled" | "unpaid";
+      currentPeriodEnd?: Date;
     } = {};
     if (sync.stripeCustomerId !== null && (!older || current.stripeCustomerId === null)) {
       data.stripeCustomerId = sync.stripeCustomerId;
@@ -104,7 +106,11 @@ export async function applyVerifiedStripeEvent(
     if (sync.stripeSubscriptionId !== null && (!older || current.stripeSubscriptionId === null)) {
       data.stripeSubscriptionId = sync.stripeSubscriptionId;
     }
-    if (!older && sync.status !== null && sync.status !== "active") {
+    const activation = paidInvoiceActivation(event, sync);
+    if (!older && activation !== null) {
+      data.status = activation.status;
+      data.currentPeriodEnd = activation.currentPeriodEnd;
+    } else if (!older && sync.status !== null && sync.status !== "active") {
       data.status = sync.status;
     }
     if (Object.keys(data).length === 0) {
@@ -150,6 +156,19 @@ async function advanceWebhookOrder(
   if (saved !== 1) {
     throw new Error("The webhook event order was not recorded.");
   }
+}
+
+function paidInvoiceActivation(
+  event: StripeEvent,
+  sync: ReturnType<typeof interpretStripeEvent>,
+): { status: "active"; currentPeriodEnd: Date } | null {
+  if (event.type !== "invoice.paid" || sync.status !== "active") {
+    return null;
+  }
+  if (sync.stripeSubscriptionId === null || sync.currentPeriodEnd === null) {
+    return null;
+  }
+  return { status: "active", currentPeriodEnd: sync.currentPeriodEnd };
 }
 
 function unrecognisedStatus(event: StripeEvent): string | null {
