@@ -1,5 +1,11 @@
 import Fastify, { type FastifyInstance } from "fastify";
-import type { SubscriptionPlanQuote } from "@cleaning-platform/billing";
+import {
+  createStripeClient,
+  readBillingConfig,
+  requireWebhookSecret,
+  verifyStripeEvent,
+  type SubscriptionPlanQuote,
+} from "@cleaning-platform/billing";
 import { readAccessTokenSigningKey } from "./access-token.js";
 import { authorizeOperationalAccess } from "./authorize-operation.js";
 import { authorizeStaffAction, parseAction, readBearerToken } from "./authorize-staff-action.js";
@@ -22,6 +28,7 @@ import {
 } from "./refresh-cookie.js";
 import { refreshSession } from "./refresh-session.js";
 import { signIn } from "./sign-in.js";
+import { applyVerifiedStripeEvent } from "./stripe-webhook.js";
 import { readVerifiedBusinessId } from "./verified-business.js";
 
 export type HealthReport = {
@@ -37,6 +44,7 @@ export function buildApp(
   listPlans: () => Promise<SubscriptionPlanQuote[]> = listPublishedPlans,
 ): FastifyInstance {
   const app = Fastify({ logger: true });
+  keepJsonBody(app);
 
   app.addHook("onRequest", async (request, reply) => {
     const origin = request.headers.origin;
@@ -350,6 +358,48 @@ export function buildApp(
     }
   });
 
+  app.post("/stripe/webhook", async (request, reply) => {
+    let secret: string;
+    let billing;
+    try {
+      billing = readBillingConfig();
+      secret = requireWebhookSecret(billing);
+    } catch {
+      app.log.warn("stripe webhook is not configured");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+    const signature = request.headers["stripe-signature"];
+    if (!Buffer.isBuffer(request.body) || typeof signature !== "string" || signature.trim() === "") {
+      reply.code(400);
+      return { error: "signature" };
+    }
+    let event;
+    try {
+      event = verifyStripeEvent(
+        createStripeClient(billing.secretKey),
+        request.body,
+        signature,
+        secret,
+      );
+    } catch {
+      app.log.warn("stripe webhook signature rejected");
+      reply.code(400);
+      return { error: "signature" };
+    }
+    try {
+      const result = await applyVerifiedStripeEvent(event, billing.plans);
+      if (result.stripeStatus !== null) {
+        app.log.info({ stripeStatus: result.stripeStatus }, "unrecognised stripe subscription status");
+      }
+      return { outcome: result.outcome };
+    } catch {
+      app.log.warn("stripe webhook failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
   app.post("/subscription/checkout", async (request, reply) => {
     const body = request.body;
     const record =
@@ -447,4 +497,27 @@ export function buildApp(
   });
 
   return app;
+}
+
+function keepJsonBody(app: FastifyInstance): void {
+  app.removeContentTypeParser("application/json");
+  app.addContentTypeParser("application/json", { parseAs: "buffer" }, (request, body, done) => {
+    const buffer = Buffer.isBuffer(body) ? body : Buffer.from(body);
+    const path = request.url.split("?")[0];
+    if (path === "/stripe/webhook") {
+      done(null, buffer);
+      return;
+    }
+    if (buffer.length === 0) {
+      done(null, null);
+      return;
+    }
+    try {
+      done(null, JSON.parse(buffer.toString("utf8")) as unknown);
+    } catch {
+      const invalid = new Error("Body is not valid JSON.") as Error & { statusCode: number };
+      invalid.statusCode = 400;
+      done(invalid, undefined);
+    }
+  });
 }

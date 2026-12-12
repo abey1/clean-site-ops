@@ -1,0 +1,409 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { after, describe, it } from "node:test";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const fileValues = readEnvFile(
+  resolve(dirname(fileURLToPath(import.meta.url)), "../../..", ".env"),
+);
+const savedKeys = [
+  "DATABASE_URL",
+  "DB_HOST",
+  "DB_PORT",
+  "DB_NAME",
+  "DB_USER",
+  "DB_PASSWORD",
+  "EMAIL_VERIFICATION_LIFETIME_SECONDS",
+  "APP_ENV",
+  "STRIPE_SECRET_KEY",
+  "STRIPE_PRICE_BASIC",
+  "STRIPE_PRICE_BUSINESS",
+  "STRIPE_PRICE_PROFESSIONAL",
+  "STRIPE_PORTAL_CONFIGURATION_ID",
+  "STRIPE_WEBHOOK_SECRET",
+];
+const saved = new Map(savedKeys.map((key) => [key, process.env[key]]));
+const webhookSecret = "whsec_sub004_local_secret";
+process.env.DB_HOST = "127.0.0.1";
+process.env.DB_PORT = fileValues.POSTGRES_HOST_PORT || "5432";
+process.env.DB_NAME = fileValues.POSTGRES_DB || "cleaning_platform";
+process.env.DB_USER = "app_api";
+process.env.DB_PASSWORD = fileValues.POSTGRES_API_PASSWORD || "";
+process.env.EMAIL_VERIFICATION_LIFETIME_SECONDS = "86400";
+process.env.APP_ENV = "development";
+process.env.STRIPE_SECRET_KEY = "sk_test_sub004_local";
+process.env.STRIPE_PRICE_BASIC = "price_sub004_basic";
+process.env.STRIPE_PRICE_BUSINESS = "price_sub004_business";
+process.env.STRIPE_PRICE_PROFESSIONAL = "price_sub004_professional";
+process.env.STRIPE_PORTAL_CONFIGURATION_ID = "bpc_sub004_local";
+process.env.STRIPE_WEBHOOK_SECRET = webhookSecret;
+delete process.env.DATABASE_URL;
+
+const { createStripeClient } = await import("@cleaning-platform/billing");
+const { closePrismaClients, getPrismaClient, verifiedBusinessId, withBusinessContext } =
+  await import("@cleaning-platform/database");
+const { buildApp } = await import("../dist/app.js");
+const { registerOwner } = await import("../dist/register-owner.js");
+
+const prisma = getPrismaClient("app_api");
+const stripe = createStripeClient("sk_test_sub004_local");
+const password = "correct-horse";
+
+after(async () => {
+  adminCleanup();
+  const remaining = await prisma.user.count({
+    where: { email: { startsWith: "sub004-", mode: "insensitive" } },
+  });
+  const processed = Number(
+    adminValue(`SELECT count(*) FROM "ProcessedEvent" WHERE "handlerName" = 'sub004-stripe'`),
+  );
+  await closePrismaClients();
+  for (const [key, value] of saved) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  assert.equal(remaining, 0);
+  assert.equal(processed, 0);
+});
+
+describe("stripe subscription webhook", { concurrency: 1, timeout: 60000 }, () => {
+  it("updates one subscription and does not activate it", async () => {
+    const owner = await registerOwner(sample(uniqueEmail("owner"), "BUSINESS"));
+    const other = await registerOwner(sample(uniqueEmail("other"), "BASIC"));
+    assert.equal(owner.outcome, "registered");
+    assert.equal(other.outcome, "registered");
+    const first = await subscriptionFor("owner");
+    const second = await subscriptionFor("other");
+    const app = buildApp(async () => {});
+
+    const activated = await postEvent(app, subscriptionEvent("evt_sub004_active", first.businessId, {
+      status: "active",
+      customer: "cus_sub004_owner",
+      subscriptionId: "sub_sub004_owner",
+    }));
+    assert.equal(activated.statusCode, 200);
+    assert.deepEqual(activated.json(), { outcome: "updated" });
+    let stored = await subscriptionFor("owner");
+    assert.equal(stored.id, first.id);
+    assert.equal(stored.plan, "BUSINESS");
+    assert.equal(stored.status, "incomplete");
+    assert.equal(stored.stripeCustomerId, "cus_sub004_owner");
+    assert.equal(stored.stripeSubscriptionId, "sub_sub004_owner");
+    assert.equal(stored.currentPeriodEnd, null);
+    assert.equal(subscriptionCount("owner"), 1);
+
+    const replay = await postEvent(app, subscriptionEvent("evt_sub004_active", first.businessId, {
+      status: "canceled",
+      customer: "cus_sub004_other",
+      subscriptionId: "sub_sub004_other",
+    }));
+    assert.equal(replay.statusCode, 200);
+    assert.deepEqual(replay.json(), { outcome: "already-processed" });
+    stored = await subscriptionFor("owner");
+    assert.equal(stored.status, "incomplete");
+    assert.equal(stored.stripeCustomerId, "cus_sub004_owner");
+    assert.equal(stored.stripeSubscriptionId, "sub_sub004_owner");
+
+    await withBusinessContext(verifiedBusinessId(first.businessId), (tx) =>
+      tx.subscription.update({ where: { id: stored.id }, data: { status: "past_due" } }),
+    );
+    const paused = await postEvent(app, subscriptionEvent("evt_sub004_paused", first.businessId, {
+      status: "paused",
+      customer: "cus_sub004_owner",
+      subscriptionId: "sub_sub004_owner",
+    }));
+    assert.equal(paused.statusCode, 200);
+    assert.deepEqual(paused.json(), { outcome: "updated" });
+    stored = await subscriptionFor("owner");
+    assert.equal(stored.status, "incomplete");
+    assert.notEqual(stored.status, "active");
+
+    const paid = await postEvent(
+      app,
+      invoiceEvent("evt_sub004_paid", first.businessId, "cus_sub004_owner", "sub_sub004_owner"),
+    );
+    assert.equal(paid.statusCode, 200);
+    assert.deepEqual(paid.json(), { outcome: "updated" });
+    stored = await subscriptionFor("owner");
+    assert.equal(stored.status, "incomplete");
+    assert.equal(stored.plan, "BUSINESS");
+    assert.equal(stored.currentPeriodEnd, null);
+    assert.equal(stored.stripeSubscriptionId, "sub_sub004_owner");
+
+    const moved = await postEvent(app, subscriptionEvent("evt_sub004_moved", second.businessId, {
+      status: "trialing",
+      customer: "cus_sub004_second",
+      subscriptionId: "sub_sub004_second",
+    }));
+    assert.equal(moved.statusCode, 200);
+    assert.deepEqual(moved.json(), { outcome: "updated" });
+    const otherStored = await subscriptionFor("other");
+    assert.equal(otherStored.stripeCustomerId, "cus_sub004_second");
+    assert.equal(otherStored.status, "incomplete");
+    stored = await subscriptionFor("owner");
+    assert.equal(stored.stripeCustomerId, "cus_sub004_owner");
+
+    const missing = await postEvent(app, subscriptionEvent("evt_sub004_missing", randomUUID(), {
+      status: "active",
+      customer: "cus_sub004_missing",
+      subscriptionId: "sub_sub004_missing",
+    }));
+    assert.equal(missing.statusCode, 200);
+    assert.deepEqual(missing.json(), { outcome: "ignored" });
+    assert.equal(subscriptionCount("owner"), 1);
+    assert.equal(subscriptionCount("other"), 1);
+    assert.equal(processedCount(), 4);
+    await app.close();
+  });
+
+  it("rejects a webhook that is not signed", async () => {
+    await registerOwner(sample(uniqueEmail("unsigned"), "BASIC"));
+    const app = buildApp(async () => {});
+    const event = subscriptionEvent("evt_sub004_unsigned", randomUUID(), {
+      status: "active",
+      customer: "cus_sub004_unsigned",
+      subscriptionId: "sub_sub004_unsigned",
+    });
+    const before = processedCount();
+    const rejected = await app.inject({
+      method: "POST",
+      url: "/stripe/webhook",
+      headers: {
+        "content-type": "application/json",
+        "stripe-signature": "t=1,v1=not-a-signature",
+      },
+      payload: event.payload,
+    });
+    assert.equal(rejected.statusCode, 400);
+    assert.deepEqual(rejected.json(), { error: "signature" });
+    assert.equal(processedCount(), before);
+
+    delete process.env.STRIPE_WEBHOOK_SECRET;
+    const unconfigured = await app.inject({
+      method: "POST",
+      url: "/stripe/webhook",
+      headers: {
+        "content-type": "application/json",
+        "stripe-signature": event.header,
+      },
+      payload: event.payload,
+    });
+    process.env.STRIPE_WEBHOOK_SECRET = webhookSecret;
+    assert.equal(unconfigured.statusCode, 503);
+    assert.deepEqual(unconfigured.json(), { error: "unavailable" });
+
+    const signIn = await app.inject({
+      method: "POST",
+      url: "/sign-in",
+      headers: { "content-type": "application/json" },
+      payload: { email: "nobody@example.test", password: "nope" },
+    });
+    assert.equal(signIn.statusCode, 401);
+    assert.equal(signIn.json().error, "credentials");
+    const stored = await subscriptionFor("unsigned");
+    assert.equal(stored.status, "incomplete");
+    assert.equal(stored.stripeCustomerId, null);
+    assert.equal(stored.stripeSubscriptionId, null);
+    await app.close();
+  });
+});
+
+function subscriptionEvent(eventId, businessId, input) {
+  return signed(eventId, "customer.subscription.updated", {
+    id: input.subscriptionId,
+    object: "subscription",
+    customer: input.customer,
+    status: input.status,
+    metadata: { businessId },
+    items: {
+      data: [
+        {
+          price: { id: "price_sub004_professional" },
+          current_period_end: 1_800_000_000,
+        },
+      ],
+    },
+  });
+}
+
+function invoiceEvent(eventId, businessId, customer, subscriptionId) {
+  return signed(eventId, "invoice.paid", {
+    id: "in_sub004",
+    object: "invoice",
+    customer,
+    metadata: { businessId },
+    parent: { subscription_details: { subscription: subscriptionId } },
+    lines: {
+      data: [
+        {
+          price: { id: "price_sub004_professional" },
+          period: { end: 1_800_000_000 },
+        },
+      ],
+    },
+  });
+}
+
+function signed(eventId, type, object) {
+  const payload = JSON.stringify({
+    id: eventId,
+    object: "event",
+    api_version: "2026-11-18.endive",
+    created: Math.floor(Date.now() / 1000),
+    type,
+    data: { object },
+    livemode: false,
+    pending_webhooks: 0,
+    request: null,
+  });
+  return {
+    payload,
+    header: stripe.webhooks.generateTestHeaderString({ payload, secret: webhookSecret }),
+  };
+}
+
+function postEvent(app, event) {
+  return app.inject({
+    method: "POST",
+    url: "/stripe/webhook",
+    headers: {
+      "content-type": "application/json",
+      "stripe-signature": event.header,
+    },
+    payload: event.payload,
+  });
+}
+
+function sample(email, plan) {
+  return {
+    plan,
+    name: "Ada Owner",
+    email,
+    password,
+    legalName: "Ada Cleaning Pty Ltd",
+    businessEmail: `office-${email}`,
+    timezone: "Australia/Adelaide",
+  };
+}
+
+function uniqueEmail(label) {
+  return `sub004-${label}-${randomUUID()}@example.test`;
+}
+
+function subscriptionFor(label) {
+  const output = adminValue(
+    `SELECT s.id || '|' || s.plan || '|' || s.status || '|' || coalesce(s."stripeCustomerId", '') || '|' || coalesce(s."stripeSubscriptionId", '') || '|' || coalesce(s."currentPeriodEnd"::text, '') || '|' || b.id FROM "Subscription" s JOIN "Business" b ON b.id = s."businessId" JOIN "UserRole" r ON r."businessId" = b.id AND r.role = 'BUSINESS_OWNER' JOIN "User" u ON u.id = r."userId" WHERE u.email ILIKE 'sub004-${label}-%@example.test'`,
+  );
+  const [id, plan, status, stripeCustomerId, stripeSubscriptionId, currentPeriodEnd, businessId] =
+    output.split("|");
+  return {
+    id,
+    plan,
+    status,
+    stripeCustomerId: stripeCustomerId === "" ? null : stripeCustomerId,
+    stripeSubscriptionId: stripeSubscriptionId === "" ? null : stripeSubscriptionId,
+    currentPeriodEnd: currentPeriodEnd === "" ? null : currentPeriodEnd,
+    businessId,
+  };
+}
+
+function subscriptionCount(label) {
+  return Number(
+    adminValue(
+      `SELECT count(*) FROM "Subscription" s JOIN "UserRole" r ON r."businessId" = s."businessId" AND r.role = 'BUSINESS_OWNER' JOIN "User" u ON u.id = r."userId" WHERE u.email ILIKE 'sub004-${label}-%@example.test'`,
+    ),
+  );
+}
+
+function processedCount() {
+  return Number(
+    adminValue(`SELECT count(*) FROM "ProcessedEvent" WHERE "handlerName" = 'sub004-stripe'`),
+  );
+}
+
+function adminValue(sql) {
+  return execFileSync(
+    "docker",
+    [
+      "exec",
+      "cleaning-platform-postgres",
+      "psql",
+      "-U",
+      "cleaning_platform_admin",
+      "-d",
+      "cleaning_platform",
+      "-tA",
+      "-c",
+      sql,
+    ],
+    { encoding: "utf8" },
+  ).trim();
+}
+
+function adminCleanup() {
+  execFileSync(
+    "docker",
+    [
+      "exec",
+      "cleaning-platform-postgres",
+      "psql",
+      "-U",
+      "cleaning_platform_admin",
+      "-d",
+      "cleaning_platform",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-c",
+      `DO $$
+DECLARE
+  ids uuid[];
+  businesses uuid[];
+BEGIN
+  DELETE FROM "ProcessedEvent" WHERE "handlerName" = 'sub004-stripe';
+  SELECT array_agg(id) INTO ids FROM "User" WHERE email ILIKE 'sub004-%@example.test';
+  IF ids IS NULL THEN
+    RETURN;
+  END IF;
+  SELECT array_agg("businessId") INTO businesses FROM "UserRole" WHERE "userId" = ANY(ids);
+  DELETE FROM "AuthSession" WHERE "userId" = ANY(ids);
+  DELETE FROM "AccountToken" WHERE "userId" = ANY(ids);
+  DELETE FROM "BusinessOwnerProfile" WHERE "userId" = ANY(ids);
+  DELETE FROM "UserRole" WHERE "userId" = ANY(ids);
+  IF businesses IS NOT NULL THEN
+    DELETE FROM "Subscription" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "Business" WHERE id = ANY(businesses);
+  END IF;
+  DELETE FROM "User" WHERE id = ANY(ids);
+  IF EXISTS (SELECT 1 FROM "User" WHERE email ILIKE 'sub004-%@example.test') THEN
+    RAISE EXCEPTION 'sub004 users remain';
+  END IF;
+  IF EXISTS (SELECT 1 FROM "ProcessedEvent" WHERE "handlerName" = 'sub004-stripe') THEN
+    RAISE EXCEPTION 'sub004 processed events remain';
+  END IF;
+END $$;`,
+    ],
+    { stdio: "pipe" },
+  );
+}
+
+function readEnvFile(filePath) {
+  const values = {};
+  for (const line of readFileSync(filePath, "utf8").split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (trimmed === "" || trimmed.startsWith("#")) continue;
+    const separator = trimmed.indexOf("=");
+    if (separator === -1) continue;
+    let value = trimmed.slice(separator + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    values[trimmed.slice(0, separator).trim()] = value;
+  }
+  return values;
+}
