@@ -33,7 +33,11 @@ export type SignedInSummaryProps = {
   destinationNote: string | null;
   loggingOut: boolean;
   logoutError: string | null;
+  changingPassword: boolean;
+  passwordChangeError: "current" | "password" | "session" | "unavailable" | null;
+  passwordChanged: boolean;
   onOpenDestination: (destination: "verification" | "billing") => void;
+  onChangePassword: (currentPassword: string, newPassword: string) => void;
   onLogOut: () => void;
 };
 

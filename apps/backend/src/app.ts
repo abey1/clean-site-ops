@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { readAccessTokenSigningKey } from "./access-token.js";
 import { authorizeOperationalAccess } from "./authorize-operation.js";
 import { authorizeStaffAction, parseAction, readBearerToken } from "./authorize-staff-action.js";
+import { changePassword } from "./change-password.js";
 import { confirmPasswordReset } from "./confirm-password-reset.js";
 import { logOut } from "./log-out.js";
 import { requestPasswordReset } from "./password-reset.js";
@@ -207,6 +208,27 @@ export function buildApp(probeDatabase: () => Promise<void>): FastifyInstance {
       return result;
     } catch {
       app.log.warn("password reset confirm failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/password-change", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await changePassword({
+        sessionId: record["sessionId"],
+        currentPassword: record["currentPassword"],
+        newPassword: record["newPassword"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 400);
+      }
+      return result;
+    } catch {
+      app.log.warn("password change failed");
       reply.code(503);
       return { error: "unavailable" };
     }

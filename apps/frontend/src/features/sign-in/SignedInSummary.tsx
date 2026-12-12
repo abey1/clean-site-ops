@@ -1,7 +1,9 @@
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   AlertCircle,
   CheckCircle2,
   CreditCard,
+  KeyRound,
   Loader2,
   LogOut,
   MailCheck,
@@ -17,9 +19,21 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
 import type { SignedInSummaryProps } from "./types";
+
+const PASSWORD_CHANGE_ERRORS: Record<
+  Exclude<SignedInSummaryProps["passwordChangeError"], null>,
+  string
+> = {
+  current: "The current password is not correct.",
+  password: "Enter a new password.",
+  session: "This session cannot change the password. Sign in again.",
+  unavailable: "The password could not be changed. Try again.",
+};
 
 export function SignedInSummary({
   businessName,
@@ -28,7 +42,11 @@ export function SignedInSummary({
   destinationNote,
   loggingOut,
   logoutError,
+  changingPassword,
+  passwordChangeError,
+  passwordChanged,
   onOpenDestination,
+  onChangePassword,
   onLogOut,
 }: SignedInSummaryProps) {
   return (
@@ -99,6 +117,13 @@ export function SignedInSummary({
             ) : null}
           </div>
         )}
+        <PasswordChangeForm
+          changing={changingPassword}
+          error={passwordChangeError}
+          changed={passwordChanged}
+          disabled={loggingOut}
+          onSubmit={onChangePassword}
+        />
       </CardContent>
 
       <CardFooter className="gap-4">
@@ -127,5 +152,102 @@ export function SignedInSummary({
         </p>
       </CardFooter>
     </Card>
+  );
+}
+
+function PasswordChangeForm({
+  changing,
+  error,
+  changed,
+  disabled,
+  onSubmit,
+}: {
+  changing: boolean;
+  error: SignedInSummaryProps["passwordChangeError"];
+  changed: boolean;
+  disabled: boolean;
+  onSubmit: (currentPassword: string, newPassword: string) => void;
+}) {
+  const id = useId();
+  const currentId = `${id}-current-password`;
+  const newId = `${id}-new-password`;
+  const errorId = `${id}-password-error`;
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const errorMessage = error ? PASSWORD_CHANGE_ERRORS[error] : null;
+  const wasChanged = useRef(false);
+
+  useEffect(() => {
+    if (changed && !wasChanged.current) {
+      setCurrentPassword("");
+      setNewPassword("");
+    }
+    wasChanged.current = changed;
+  }, [changed]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (changing || disabled) return;
+    if (currentPassword === "" || newPassword === "") {
+      event.currentTarget.reportValidity();
+      return;
+    }
+    onSubmit(currentPassword, newPassword);
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4" aria-busy={changing}>
+      <Separator />
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={currentId}>Current password</Label>
+        <Input
+          id={currentId}
+          type="password"
+          name="current-password"
+          autoComplete="current-password"
+          required
+          value={currentPassword}
+          disabled={changing || disabled}
+          aria-invalid={error === "current" || undefined}
+          aria-describedby={errorMessage ? errorId : undefined}
+          onChange={(event) => setCurrentPassword(event.target.value)}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={newId}>New password</Label>
+        <Input
+          id={newId}
+          type="password"
+          name="new-password"
+          autoComplete="new-password"
+          required
+          value={newPassword}
+          disabled={changing || disabled}
+          aria-invalid={error === "password" || undefined}
+          aria-describedby={errorMessage ? errorId : undefined}
+          onChange={(event) => setNewPassword(event.target.value)}
+        />
+      </div>
+      {changed ? (
+        <Alert variant="success" role="status">
+          <CheckCircle2 aria-hidden="true" />
+          <AlertDescription>Your password has been changed.</AlertDescription>
+        </Alert>
+      ) : null}
+      {errorMessage ? (
+        <Alert variant="destructive" id={errorId}>
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{errorMessage}</AlertDescription>
+        </Alert>
+      ) : null}
+      <Button type="submit" variant="outline" className="w-full @sm:w-auto @sm:self-start" disabled={changing || disabled}>
+        {changing ? (
+          <Loader2 aria-hidden="true" className="motion-safe:animate-spin" />
+        ) : (
+          <KeyRound aria-hidden="true" />
+        )}
+        <span>{changing ? "Changing…" : "Change password"}</span>
+      </Button>
+    </form>
   );
 }

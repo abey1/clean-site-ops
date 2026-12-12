@@ -16,6 +16,9 @@ type View =
       destinationNote: string | null;
       loggingOut: boolean;
       logoutError: string | null;
+      changingPassword: boolean;
+      passwordChangeError: "current" | "password" | "session" | "unavailable" | null;
+      passwordChanged: boolean;
     };
 
 type SignInResponse =
@@ -40,6 +43,39 @@ export function SignInExperience() {
     setPassword("");
     setSubmitting(false);
     setView({ name: "sign-in", error: null });
+  }
+
+  async function changePassword(sessionId: string, currentPassword: string, newPassword: string) {
+    setView((current) =>
+      current.name === "signed-in"
+        ? {
+            ...current,
+            changingPassword: true,
+            passwordChangeError: null,
+            passwordChanged: false,
+          }
+        : current,
+    );
+    const result = await requestPasswordChange(sessionId, currentPassword, newPassword);
+    setView((current) => {
+      if (current.name !== "signed-in" || current.sessionId !== sessionId) {
+        return current;
+      }
+      if ("error" in result) {
+        return {
+          ...current,
+          changingPassword: false,
+          passwordChangeError: result.error,
+          passwordChanged: false,
+        };
+      }
+      return {
+        ...current,
+        changingPassword: false,
+        passwordChangeError: null,
+        passwordChanged: true,
+      };
+    });
   }
 
   async function leave(sessionId: string) {
@@ -95,6 +131,9 @@ export function SignInExperience() {
         destinationNote: null,
         loggingOut: false,
         logoutError: null,
+        changingPassword: false,
+        passwordChangeError: null,
+        passwordChanged: false,
       });
     } finally {
       setSubmitting(false);
@@ -130,6 +169,9 @@ export function SignInExperience() {
           destinationNote: signedIn.destinationNote,
           loggingOut: signedIn.loggingOut,
           logoutError: signedIn.logoutError,
+          changingPassword: signedIn.changingPassword,
+          passwordChangeError: signedIn.passwordChangeError,
+          passwordChanged: signedIn.passwordChanged,
           onOpenDestination: (destination) => {
             setView({
               ...signedIn,
@@ -138,6 +180,9 @@ export function SignInExperience() {
                   ? "Email verification opens in a later step."
                   : "Billing opens in a later step.",
             });
+          },
+          onChangePassword: (currentPassword, newPassword) => {
+            void changePassword(signedIn.sessionId, currentPassword, newPassword);
           },
           onLogOut: () => {
             void leave(signedIn.sessionId);
@@ -205,4 +250,37 @@ async function requestLogOut(
     return { error: "unavailable" };
   }
   return { outcome: "logged-out" };
+}
+
+async function requestPasswordChange(
+  sessionId: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<
+  | { outcome: "changed" }
+  | { error: "current" | "password" | "session" | "unavailable" }
+> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/password-change`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, currentPassword, newPassword }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: string; error?: string };
+  try {
+    body = (await response.json()) as { outcome?: string; error?: string };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "changed") {
+    return { outcome: "changed" };
+  }
+  if (body.error === "current" || body.error === "password" || body.error === "session") {
+    return { error: body.error };
+  }
+  return { error: "unavailable" };
 }
