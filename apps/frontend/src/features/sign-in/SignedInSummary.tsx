@@ -37,6 +37,7 @@ import { RegisterEquipment } from "../equipment/RegisterEquipment";
 import { RegisterSupply } from "../supplies/RegisterSupply";
 import { RequestSupplies } from "../supplies/RequestSupplies";
 import { SupplyRequests } from "../supplies/SupplyRequests";
+import { ApprovedSupplyRequests } from "../supplies/ApprovedSupplyRequests";
 import { SupplyCatalogue } from "../supplies/SupplyCatalogue";
 import { CreateSite } from "../sites/CreateSite";
 import { SiteList } from "../sites/SiteList";
@@ -199,6 +200,9 @@ export function SignedInSummary({
                 onRestored={() => setRestorationKey((value) => value + 1)}
                 onRoleInvited={() => setRestorationKey((value) => value + 1)}
               />
+            ) : null}
+            {role === "Receptionist" ? (
+              <ApprovedSupplyRequests sessionId={sessionId} membershipId={membershipId} />
             ) : null}
             {role === "Owner" || role === "Receptionist" ? (
               <RegisterSupply sessionId={sessionId} membershipId={membershipId} onRegistered={() => setSupplyKey((value) => value + 1)} />

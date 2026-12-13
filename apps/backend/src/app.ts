@@ -61,6 +61,7 @@ import { updateSupplyItem } from "./update-supply-item.js";
 import { registerSupplyItem } from "./register-supply-item.js";
 import { listRequestSites, requestSupplies } from "./request-supplies.js";
 import { decideSupplyRequest, listSupplyRequests } from "./review-supply-request.js";
+import { listApprovedSupplyRequests } from "./list-approved-supply-requests.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1447,6 +1448,22 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("supply request decision failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/supplies/approved", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listApprovedSupplyRequests({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("approved supply requests failed");
       reply.code(503);
       return { error: "unavailable" };
     }
