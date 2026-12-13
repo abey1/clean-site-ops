@@ -7,6 +7,7 @@ import { AssignSupervisor, type SupervisorChoice } from "./AssignSupervisor";
 import { type CleanerChoice } from "./AssignCleaner";
 import { CreateShift } from "./CreateShift";
 import { RegisterSiteQr } from "./RegisterSiteQr";
+import { ReplaceSiteQr } from "./ReplaceSiteQr";
 import { DeactivateSite } from "./DeactivateSite";
 import { UpdateSite, type SiteDetails } from "./UpdateSite";
 
@@ -17,6 +18,12 @@ type Site = SiteDetails & {
   id: string;
   status: SiteStatus;
   supervisorName: string | null;
+};
+
+type PendingReplacement = {
+  id: string;
+  siteId: string;
+  labelNumber: number;
 };
 
 type ListError = "session" | "closed" | "unavailable";
@@ -52,6 +59,8 @@ export function SiteList({
   const [cleanerListError, setCleanerListError] = useState(false);
   const [activeQrSiteIds, setActiveQrSiteIds] = useState<string[] | null>(null);
   const [qrListError, setQrListError] = useState(false);
+  const [pendingReplacements, setPendingReplacements] = useState<PendingReplacement[] | null>(null);
+  const [replacementListError, setReplacementListError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -76,6 +85,16 @@ export function SiteList({
         setQrListError(false);
         setActiveQrSiteIds(result.siteIds);
       });
+      void requestReplacements(sessionId, membershipId).then((result) => {
+        if (cancelled) return;
+        if ("error" in result) {
+          setReplacementListError(true);
+          setPendingReplacements(null);
+          return;
+        }
+        setReplacementListError(false);
+        setPendingReplacements(result.replacements);
+      });
       void requestCleaners(sessionId, membershipId).then((result) => {
         if (cancelled) return;
         if ("error" in result) {
@@ -91,6 +110,8 @@ export function SiteList({
       setCleanerListError(false);
       setActiveQrSiteIds(null);
       setQrListError(false);
+      setPendingReplacements(null);
+      setReplacementListError(false);
     }
     if (role !== "Owner") {
       setSupervisors(null);
@@ -146,6 +167,12 @@ export function SiteList({
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
           <AlertDescription>Site codes could not be loaded. Try again.</AlertDescription>
+        </Alert>
+      ) : null}
+      {replacementListError ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>Site code replacements could not be loaded. Try again.</AlertDescription>
         </Alert>
       ) : null}
       {cleanerListError ? (
@@ -216,6 +243,27 @@ export function SiteList({
                   onRegistered={() => {
                     setActiveQrSiteIds((current) =>
                       current !== null && current.includes(site.id) ? current : [...(current ?? []), site.id],
+                    );
+                  }}
+                />
+              ) : null}
+              {site.status !== "INACTIVE" && (role === "Owner" || role === "Supervisor") ? (
+                <ReplaceSiteQr
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  siteId={site.id}
+                  siteName={site.siteName}
+                  registered={(activeQrSiteIds ?? []).includes(site.id)}
+                  pending={pendingReplacements?.find((item) => item.siteId === site.id) ?? null}
+                  onStarted={(replacement) => {
+                    setPendingReplacements((current) => [
+                      ...(current ?? []).filter((item) => item.siteId !== site.id),
+                      { id: replacement.id, siteId: site.id, labelNumber: replacement.labelNumber },
+                    ]);
+                  }}
+                  onFinished={() => {
+                    setPendingReplacements((current) =>
+                      (current ?? []).filter((item) => item.siteId !== site.id),
                     );
                   }}
                 />
@@ -318,6 +366,54 @@ async function requestSites(
     return { error: "closed" };
   }
   return { error: "unavailable" };
+}
+
+async function requestReplacements(
+  sessionId: string,
+  membershipId: string,
+): Promise<{ replacements: PendingReplacement[] } | { error: ListError }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/sites/qr/replacements`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; replacements?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; replacements?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "listed" && Array.isArray(body.replacements)) {
+    const replacements: PendingReplacement[] = [];
+    for (const item of body.replacements) {
+      const replacement = readReplacement(item);
+      if (replacement !== null) replacements.push(replacement);
+    }
+    return { replacements };
+  }
+  if (body.error === "session") return { error: "session" };
+  if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
+}
+
+function readReplacement(value: unknown): PendingReplacement | null {
+  if (value === null || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  if (
+    typeof record["id"] !== "string" ||
+    typeof record["siteId"] !== "string" ||
+    typeof record["labelNumber"] !== "number"
+  ) {
+    return null;
+  }
+  return { id: record["id"], siteId: record["siteId"], labelNumber: record["labelNumber"] };
 }
 
 function readSite(value: unknown): Site | null {
