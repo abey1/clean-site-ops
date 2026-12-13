@@ -53,6 +53,12 @@ import { listAssignedReports, startAssignedReport } from "./progress-public-repo
 import { listEquipment } from "./list-equipment.js";
 import { registerEquipment } from "./register-equipment.js";
 import { reprintEquipment } from "./reprint-equipment.js";
+import {
+  authoriseFaultPhotograph,
+  listReportableEquipment,
+  markFaultPhotographReady,
+  reportEquipmentFault,
+} from "./report-equipment-fault.js";
 import { updateEquipment } from "./update-equipment.js";
 import { listPublicReports } from "./list-public-reports.js";
 import { reviewAttendance } from "./review-attendance.js";
@@ -1255,6 +1261,84 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("equipment reprint failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/faults/equipment", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listReportableEquipment({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : 403);
+      return result;
+    } catch {
+      app.log.warn("reportable equipment list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/faults", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await reportEquipmentFault({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        equipmentId: record["equipmentId"],
+        faultTitle: record["faultTitle"],
+        description: record["description"],
+        severity: record["severity"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "equipment" ? 404 : result.error === "fault" ? 400 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("equipment fault report failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/faults/photograph", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await authoriseFaultPhotograph({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        faultId: record["faultId"],
+        attachmentId: record["attachmentId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "fault" ? 404 : result.error === "limit" ? 429 : result.error === "subscription" ? 402 : result.error === "storage" ? 503 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("fault photograph authorisation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/faults/photograph/ready", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await markFaultPhotographReady({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        faultId: record["faultId"],
+        attachmentId: record["attachmentId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "fault" ? 404 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("fault photograph queue failed");
       reply.code(503);
       return { error: "unavailable" };
     }
