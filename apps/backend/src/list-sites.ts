@@ -29,6 +29,7 @@ export type SiteRecord = {
   timezone: string;
   accessInstructions: string | null;
   status: SiteStatus;
+  supervisorName: string | null;
 };
 
 export type ListSitesResult =
@@ -79,13 +80,35 @@ export async function listSites(input: {
         timezone: true,
         accessInstructions: true,
         status: true,
+        supervisor: { select: { name: true } },
       },
     });
   });
   if (sites === null) {
     return blocked ?? { error: "business" };
   }
-  return { outcome: "listed", sites };
+  return {
+    outcome: "listed",
+    sites: sites.map((site) => ({
+      id: site.id,
+      siteCode: site.siteCode,
+      siteName: site.siteName,
+      clientName: site.clientName,
+      addressLine1: site.addressLine1,
+      addressLine2: site.addressLine2,
+      suburb: site.suburb,
+      state: site.state,
+      postcode: site.postcode,
+      country: site.country,
+      siteContactName: site.siteContactName,
+      siteContactEmail: site.siteContactEmail,
+      phone: site.phone,
+      timezone: site.timezone,
+      accessInstructions: site.accessInstructions,
+      status: site.status,
+      supervisorName: site.supervisor?.name ?? null,
+    })),
+  };
 }
 
 async function operationalGate(

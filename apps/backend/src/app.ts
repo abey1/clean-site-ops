@@ -28,6 +28,7 @@ import { createSite } from "./create-site.js";
 import { listSites } from "./list-sites.js";
 import { updateSite } from "./update-site.js";
 import { deactivateSite } from "./deactivate-site.js";
+import { assignSiteSupervisor, listSiteSupervisors } from "./assign-site-supervisor.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
@@ -683,6 +684,52 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("site deactivation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/supervisors", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listSiteSupervisors({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("site supervisor list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/supervisor", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await assignSiteSupervisor({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        siteId: record["siteId"],
+        supervisorUserId: record["supervisorUserId"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "supervisor"
+            ? 400
+            : result.error === "site"
+              ? 404
+              : result.error === "session"
+                ? 401
+                : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("site supervisor assignment failed");
       reply.code(503);
       return { error: "unavailable" };
     }

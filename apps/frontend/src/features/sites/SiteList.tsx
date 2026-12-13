@@ -3,6 +3,7 @@ import { AlertCircle, MapPin } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { shell } from "../../shell";
+import { AssignSupervisor, type SupervisorChoice } from "./AssignSupervisor";
 import { DeactivateSite } from "./DeactivateSite";
 import { UpdateSite, type SiteDetails } from "./UpdateSite";
 
@@ -12,6 +13,7 @@ type SiteStatus = "DRAFT" | "ACTIVE" | "INACTIVE";
 type Site = SiteDetails & {
   id: string;
   status: SiteStatus;
+  supervisorName: string | null;
 };
 
 type ListError = "session" | "closed" | "unavailable";
@@ -41,6 +43,8 @@ export function SiteList({
 }) {
   const [sites, setSites] = useState<Site[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
+  const [supervisors, setSupervisors] = useState<SupervisorChoice[] | null>(null);
+  const [supervisorListError, setSupervisorListError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,10 +58,27 @@ export function SiteList({
       setError(null);
       setSites(result.sites);
     });
+    if (role !== "Owner") {
+      setSupervisors(null);
+      setSupervisorListError(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+    void requestSupervisors(sessionId, membershipId).then((result) => {
+      if (cancelled) return;
+      if ("error" in result) {
+        setSupervisorListError(true);
+        setSupervisors(null);
+        return;
+      }
+      setSupervisorListError(false);
+      setSupervisors(result.supervisors);
+    });
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId, refreshKey]);
+  }, [sessionId, membershipId, refreshKey, role]);
 
   const errorMessage = error === null ? null : LIST_ERRORS[error];
 
@@ -77,6 +98,15 @@ export function SiteList({
           <AlertCircle aria-hidden="true" />
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
+      ) : null}
+      {role === "Owner" && supervisorListError ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>Supervisors could not be loaded. Try again.</AlertDescription>
+        </Alert>
+      ) : null}
+      {role === "Owner" && supervisors !== null && supervisors.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No active supervisors are in this business.</p>
       ) : null}
       {sites !== null && sites.length === 0 ? (
         <p role="status" className="text-sm text-muted-foreground">
@@ -107,6 +137,11 @@ export function SiteList({
                 {site.suburb} {site.state} {site.postcode}, {site.country}
               </span>
               <span className="text-sm text-muted-foreground">{site.timezone}</span>
+              <span className="text-sm text-muted-foreground">
+                {site.supervisorName !== null && site.supervisorName !== ""
+                  ? `Supervisor · ${site.supervisorName}`
+                  : "No supervisor"}
+              </span>
               {site.clientName !== null && site.clientName !== "" ? (
                 <span className="text-sm text-muted-foreground">Client · {site.clientName}</span>
               ) : null}
@@ -121,6 +156,25 @@ export function SiteList({
               ) : null}
               {site.accessInstructions !== null && site.accessInstructions !== "" ? (
                 <span className="text-sm text-muted-foreground">{site.accessInstructions}</span>
+              ) : null}
+              {role === "Owner" && supervisors !== null && supervisors.length > 0 ? (
+                <AssignSupervisor
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  siteId={site.id}
+                  siteName={site.siteName}
+                  supervisorName={site.supervisorName}
+                  supervisors={supervisors}
+                  onAssigned={(supervisorName) => {
+                    setSites((current) =>
+                      current === null
+                        ? current
+                        : current.map((item) =>
+                            item.id === site.id ? { ...item, supervisorName } : item,
+                          ),
+                    );
+                  }}
+                />
               ) : null}
               <UpdateSite
                 sessionId={sessionId}
@@ -218,13 +272,15 @@ function readSite(value: unknown): Site | null {
   const siteContactEmail = optionalString(record["siteContactEmail"]);
   const phone = optionalString(record["phone"]);
   const accessInstructions = optionalString(record["accessInstructions"]);
+  const supervisorName = optionalString(record["supervisorName"]);
   if (
     addressLine2 === undefined ||
     clientName === undefined ||
     siteContactName === undefined ||
     siteContactEmail === undefined ||
     phone === undefined ||
-    accessInstructions === undefined
+    accessInstructions === undefined ||
+    supervisorName === undefined
   ) {
     return null;
   }
@@ -245,7 +301,46 @@ function readSite(value: unknown): Site | null {
     timezone: record["timezone"],
     accessInstructions,
     status,
+    supervisorName,
   };
+}
+
+async function requestSupervisors(
+  sessionId: string,
+  membershipId: string,
+): Promise<{ supervisors: SupervisorChoice[] } | { error: ListError }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/sites/supervisors`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; supervisors?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; supervisors?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "listed" && Array.isArray(body.supervisors)) {
+    const supervisors: SupervisorChoice[] = [];
+    for (const item of body.supervisors) {
+      if (item === null || typeof item !== "object") continue;
+      const record = item as Record<string, unknown>;
+      if (typeof record["userId"] === "string" && typeof record["name"] === "string") {
+        supervisors.push({ userId: record["userId"], name: record["name"] });
+      }
+    }
+    return { supervisors };
+  }
+  if (body.error === "session") return { error: "session" };
+  if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
 }
 
 function optionalString(value: unknown): string | null | undefined {
