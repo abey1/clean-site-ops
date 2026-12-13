@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
+import { CancelShift } from "./CancelShift";
 import { UpdateShift } from "./UpdateShift";
 
 const DAYS = [
@@ -27,6 +28,7 @@ type CreatedShift = {
   expectedDurationMinutes: number;
   effectiveFrom: string;
   effectiveTo: string | null;
+  status: "ACTIVE" | "PAUSED" | "CANCELLED";
 };
 
 type CreateError = "details" | "site" | "session" | "closed" | "unavailable";
@@ -111,16 +113,34 @@ export function CreateShift({
             {shift.shiftName} · {shift.days.map((day) => DAY_LABELS[day]).join(", ")} · {shift.plannedStartTime} ·{" "}
             {shift.expectedDurationMinutes} minutes · from {shift.effectiveFrom}
             {shift.effectiveTo === null ? "" : ` to ${shift.effectiveTo}`}
+            {shift.status === "CANCELLED" ? " · Cancelled" : ""}
           </p>
-          <UpdateShift
-            sessionId={sessionId}
-            membershipId={membershipId}
-            siteName={siteName}
-            shift={shift}
-            onUpdated={(saved) => {
-              setCreated((current) => current.map((item) => (item.id === saved.id ? { ...item, ...saved } : item)));
-            }}
-          />
+          {shift.status === "CANCELLED" ? null : (
+            <>
+              <UpdateShift
+                sessionId={sessionId}
+                membershipId={membershipId}
+                siteName={siteName}
+                shift={shift}
+                onUpdated={(saved) => {
+                  setCreated((current) =>
+                    current.map((item) => (item.id === saved.id ? { ...item, ...saved, status: item.status } : item)),
+                  );
+                }}
+              />
+              <CancelShift
+                sessionId={sessionId}
+                membershipId={membershipId}
+                scheduleId={shift.id}
+                shiftName={shift.shiftName}
+                onCancelled={() => {
+                  setCreated((current) =>
+                    current.map((item) => (item.id === shift.id ? { ...item, status: "CANCELLED" } : item)),
+                  );
+                }}
+              />
+            </>
+          )}
         </div>
       ))}
       {open ? (
@@ -290,5 +310,6 @@ function readShift(value: unknown): CreatedShift | null {
     expectedDurationMinutes: record["expectedDurationMinutes"],
     effectiveFrom: record["effectiveFrom"],
     effectiveTo,
+    status: record["status"] === "PAUSED" || record["status"] === "CANCELLED" ? record["status"] : "ACTIVE",
   };
 }

@@ -31,6 +31,7 @@ import { deactivateSite } from "./deactivate-site.js";
 import { assignSiteSupervisor, listSiteSupervisors } from "./assign-site-supervisor.js";
 import { createShiftSchedule } from "./create-shift-schedule.js";
 import { updateShiftSchedule } from "./update-shift-schedule.js";
+import { cancelShiftSchedule } from "./cancel-shift-schedule.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
@@ -802,6 +803,33 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("shift update failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/shifts/cancel", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await cancelShiftSchedule({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        scheduleId: record["scheduleId"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "cancelled"
+            ? 409
+            : result.error === "schedule"
+              ? 404
+              : result.error === "session"
+                ? 401
+                : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("shift cancellation failed");
       reply.code(503);
       return { error: "unavailable" };
     }
