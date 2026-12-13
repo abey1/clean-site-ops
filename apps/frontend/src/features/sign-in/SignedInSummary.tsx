@@ -26,6 +26,7 @@ import { Separator } from "@/components/ui/separator";
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
+import { InviteReceptionist } from "../staff/InviteReceptionist";
 import { InviteSupervisor } from "../staff/InviteSupervisor";
 import {
   ConfirmPlan,
@@ -130,6 +131,13 @@ export function SignedInSummary({
             ) : null}
             {role === "Owner" || role === "Receptionist" ? (
               <InviteSupervisor
+                sessionId={sessionId}
+                membershipId={membershipId}
+                disabled={loggingOut}
+              />
+            ) : null}
+            {role === "Owner" ? (
+              <InviteReceptionist
                 sessionId={sessionId}
                 membershipId={membershipId}
                 disabled={loggingOut}
