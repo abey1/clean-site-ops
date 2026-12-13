@@ -49,6 +49,7 @@ import { InspectionPhotographs } from "../inspections/InspectionPhotographs";
 import { AssignCorrectiveCleaner } from "../inspections/AssignCorrectiveCleaner";
 import { ReviewInspectionResponse } from "../inspections/ReviewInspectionResponse";
 import { InspectionHistory } from "../inspections/InspectionHistory";
+import { StartConversation } from "../messages/StartConversation";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
@@ -151,6 +152,7 @@ export function SignedInSummary({
               <span>You can use this business.</span>
             </p>
             <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner" || role === "Receptionist"} revision={supplyKey} />
+            <StartConversation sessionId={sessionId} membershipId={membershipId} />
             {role === "Owner" ? (
               <>
                 <SubscriptionSummary sessionId={sessionId} membershipId={membershipId} />

@@ -71,6 +71,7 @@ import { assignCorrectiveCleaner, listCorrectiveWork } from "./assign-corrective
 import { authoriseResponsePhotograph, listAssignedInspectionItems, markResponsePhotographReady, submitInspectionResponse } from "./submit-inspection-response.js";
 import { listPendingInspectionResponses, reviewInspectionResponse } from "./review-inspection-response.js";
 import { listInspectionHistory } from "./inspection-history.js";
+import { listConversationColleagues, openDirectConversation } from "./direct-conversation.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1782,6 +1783,38 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("inspection history failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/conversations/colleagues", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listConversationColleagues({ sessionId: record["sessionId"], membershipId: record["membershipId"] });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("conversation colleagues failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/conversations/direct", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await openDirectConversation({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        colleagueUserId: record["colleagueUserId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "self" ? 400 : result.error === "colleague" ? 404 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("direct conversation failed");
       reply.code(503);
       return { error: "unavailable" };
     }
