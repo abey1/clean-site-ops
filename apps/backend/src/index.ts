@@ -5,6 +5,7 @@ import {
 } from "@cleaning-platform/database";
 import { readApiSettings } from "./api-settings.js";
 import { buildApp } from "./app.js";
+import { attachMessageSocket } from "./message-delivery.js";
 import { readServerConfig } from "./config.js";
 import { assertProcessLogin } from "./process-login.js";
 
@@ -25,6 +26,7 @@ try {
     await probeDatabase("app_api");
     await probeDatabase("app_public_report");
   });
+  attachMessageSocket(app.server);
   app.log.info(
     {
       appEnv: config.appEnv,

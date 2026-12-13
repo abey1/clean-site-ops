@@ -1,6 +1,7 @@
 import { verifiedBusinessId, withBusinessContext, type Prisma } from "@cleaning-platform/database";
 import { appendAuditEvent } from "./audit-event.js";
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
+import { publishCommittedMessage } from "./message-delivery.js";
 import { enqueueOutboxEvent } from "./outbox-event.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
@@ -108,10 +109,21 @@ export async function sendMessage(input: {
       deduplicationKey: `message-sent:${message.id}`,
       payload: { conversationId },
     });
-    return { messageId: message.id, conversationId };
+    const recipients = await tx.conversationParticipant.findMany({
+      where: { conversationId },
+      select: { userId: true },
+    });
+    return {
+      messageId: message.id,
+      conversationId,
+      messageText,
+      senderUserId: opened.userId,
+      recipientUserIds: recipients.map((recipient) => recipient.userId),
+    };
   });
   if (sent === null) return blocked ?? { error: "conversation" };
-  return { outcome: "sent", ...sent };
+  publishCommittedMessage(sent);
+  return { outcome: "sent", messageId: sent.messageId, conversationId: sent.conversationId };
 }
 
 function requiredText(value: unknown): string | null {

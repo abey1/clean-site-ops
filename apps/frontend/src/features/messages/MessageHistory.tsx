@@ -31,10 +31,40 @@ export function MessageHistory({
     load();
     window.addEventListener("conversation-opened", load);
     window.addEventListener("message-sent", load);
+    window.addEventListener("message-delivered", load);
     return () => {
       cancelled = true;
       window.removeEventListener("conversation-opened", load);
       window.removeEventListener("message-sent", load);
+      window.removeEventListener("message-delivered", load);
+    };
+  }, [sessionId, membershipId]);
+
+  useEffect(() => {
+    let closed = false;
+    let socket: WebSocket | null = null;
+    let timer = 0;
+    const connect = () => {
+      let acknowledged = false;
+      socket = new WebSocket(`${shell.apiBaseUrl.replace(/^http/, "ws")}/conversations/live`);
+      socket.addEventListener("open", () => {
+        socket?.send(JSON.stringify({ sessionId, membershipId }));
+      });
+      socket.addEventListener("message", () => {
+        acknowledged = true;
+        if (!closed) window.dispatchEvent(new Event("message-delivered"));
+      });
+      socket.addEventListener("close", () => {
+        if (closed) return;
+        if (acknowledged) window.dispatchEvent(new Event("message-delivered"));
+        timer = window.setTimeout(connect, 1000);
+      });
+    };
+    connect();
+    return () => {
+      closed = true;
+      window.clearTimeout(timer);
+      socket?.close();
     };
   }, [sessionId, membershipId]);
 
