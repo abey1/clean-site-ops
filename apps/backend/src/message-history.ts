@@ -10,6 +10,7 @@ export type VisibleMessage = {
   senderName: string;
   mine: boolean;
   canEdit: boolean;
+  deleted: boolean;
 };
 
 export type VisibleConversation = {
@@ -67,6 +68,7 @@ export async function listMessageHistory(input: {
             senderName: message.sender.name,
             mine: message.senderUserId === opened.userId,
             canEdit: message.senderUserId === opened.userId && message.seenAt === null && message.deletedAt === null,
+            deleted: message.deletedAt !== null,
           })),
       };
     });

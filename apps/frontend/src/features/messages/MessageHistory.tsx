@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
 
-type VisibleMessage = { messageId: string; messageText: string; senderName: string; mine: boolean; canEdit: boolean };
+type VisibleMessage = { messageId: string; messageText: string; senderName: string; mine: boolean; canEdit: boolean; deleted: boolean };
 type VisibleConversation = { conversationId: string; colleagueName: string; hasUnseenMessage: boolean; messages: VisibleMessage[] };
 
 export function MessageHistory({
@@ -85,9 +85,12 @@ export function MessageHistory({
           <ul className="mt-2 flex flex-col gap-1">
             {conversation.messages.map((message) => (
               <li key={message.messageId} className="text-sm text-foreground">
-                <p>{message.senderName}: {message.messageText}</p>
+                <p>{message.senderName}: {message.deleted ? "This message was deleted." : message.messageText}</p>
                 {message.canEdit ? (
-                  <EditMessage sessionId={sessionId} membershipId={membershipId} messageId={message.messageId} messageText={message.messageText} />
+                  <>
+                    <EditMessage sessionId={sessionId} membershipId={membershipId} messageId={message.messageId} messageText={message.messageText} />
+                    <DeleteMessage sessionId={sessionId} membershipId={membershipId} messageId={message.messageId} />
+                  </>
                 ) : null}
               </li>
             ))}
@@ -152,6 +155,57 @@ function EditMessage({
       </Button>
     </form>
   );
+}
+
+function DeleteMessage({ sessionId, membershipId, messageId }: { sessionId: string; membershipId: string; messageId: string }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<"closed" | "failed" | null>(null);
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      {error !== null ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{error === "closed" ? "That message can no longer be deleted." : "The message could not be deleted."}</AlertDescription>
+        </Alert>
+      ) : null}
+      <Button
+        type="button"
+        disabled={saving}
+        onClick={() => {
+          if (saving) return;
+          setSaving(true);
+          setError(null);
+          void removeMessage({ sessionId, membershipId, messageId }).then((result) => {
+            setSaving(false);
+            if (result !== "deleted") {
+              setError(result);
+              return;
+            }
+            window.dispatchEvent(new Event("message-sent"));
+          });
+        }}
+      >
+        {saving ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+        <span>{saving ? "Deleting…" : "Delete message"}</span>
+      </Button>
+    </div>
+  );
+}
+
+async function removeMessage(input: {
+  sessionId: string;
+  membershipId: string;
+  messageId: string;
+}): Promise<"deleted" | "closed" | "failed"> {
+  const response = await fetch(`${shell.apiBaseUrl}/conversations/messages/delete`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const payload = (await response.json()) as { outcome?: unknown; error?: unknown };
+  if (payload.outcome === "deleted") return "deleted";
+  if (payload.error === "closed") return "closed";
+  return "failed";
 }
 
 async function saveEdit(input: {

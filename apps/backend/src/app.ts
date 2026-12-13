@@ -75,6 +75,7 @@ import { listConversationColleagues, openDirectConversation } from "./direct-con
 import { openGroupConversation } from "./group-conversation.js";
 import { listOpenConversations, sendMessage } from "./send-message.js";
 import { editMessage } from "./edit-message.js";
+import { deleteMessage } from "./delete-message.js";
 import { listMessageHistory } from "./message-history.js";
 import { markConversationRead } from "./mark-messages-read.js";
 import {
@@ -1892,6 +1893,25 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("edit message failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/conversations/messages/delete", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await deleteMessage({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        messageId: record["messageId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "message" ? 404 : result.error === "closed" ? 409 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("delete message failed");
       reply.code(503);
       return { error: "unavailable" };
     }
