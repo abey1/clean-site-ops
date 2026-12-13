@@ -36,7 +36,7 @@ import { assignCleanerToShift, listShiftCleaners } from "./assign-cleaner-to-shi
 import { listAssignedShifts } from "./list-assigned-shifts.js";
 import { checkInAttendance } from "./check-in-attendance.js";
 import { openPublicSite } from "./open-public-site.js";
-import { submitPublicReport } from "./submit-public-report.js";
+import { attemptPublicReportUpload, submitPublicReport } from "./submit-public-report.js";
 import { checkOutAttendance } from "./check-out-attendance.js";
 import { listAttendanceHistory } from "./list-attendance-history.js";
 import { reviewAttendance } from "./review-attendance.js";
@@ -945,9 +945,10 @@ export function buildApp(
         reporterName: record["reporterName"],
         reporterEmail: record["reporterEmail"],
         reporterPhone: record["reporterPhone"],
+        clientAddress: request.ip,
       });
       if ("error" in result) {
-        reply.code(result.error === "label" ? 404 : 400);
+        reply.code(result.error === "label" ? 404 : result.error === "limit" ? 429 : 400);
       }
       return result;
     } catch {
@@ -955,6 +956,15 @@ export function buildApp(
       reply.code(503);
       return { error: "unavailable" };
     }
+  });
+
+  app.post("/public/uploads", async (request, reply) => {
+    const record = requestRecord(request.body);
+    const result = attemptPublicReportUpload({ token: record["token"], clientAddress: request.ip });
+    if ("error" in result) {
+      reply.code(result.error === "label" ? 404 : 429);
+    }
+    return result;
   });
 
   app.post("/attendance/check-in", async (request, reply) => {

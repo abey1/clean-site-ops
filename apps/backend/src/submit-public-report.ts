@@ -1,5 +1,6 @@
 import { getPrismaClient } from "@cleaning-platform/database";
 import { hashAccountToken } from "./account-token.js";
+import { allowPublicReportAttempt } from "./public-report-rate-limit.js";
 
 const reportTypes = ["CLEANING_ATTENTION", "CLEANING_RELATED_HAZARD"] as const;
 
@@ -7,7 +8,7 @@ type ReportType = (typeof reportTypes)[number];
 
 export type SubmitPublicReportResult =
   | { outcome: "received"; reportId: string }
-  | { error: "label" | "report" };
+  | { error: "label" | "report" | "limit" };
 
 /**
  * Store one public cleaning report as RECEIVED at the server time.
@@ -22,6 +23,8 @@ export async function submitPublicReport(input: {
   reporterName?: unknown;
   reporterEmail?: unknown;
   reporterPhone?: unknown;
+  clientAddress?: unknown;
+  now?: Date;
 }): Promise<SubmitPublicReportResult> {
   if (typeof input.token !== "string" || input.token.trim() === "") {
     return { error: "label" };
@@ -40,6 +43,8 @@ export async function submitPublicReport(input: {
   }
   if (reporterEmail !== null && !reporterEmail.includes("@")) return { error: "report" };
   const tokenHash = hashAccountToken(input.token.trim());
+  const allowed = allowPublicReportAttempt("submission", tokenHash, clientAddress(input.clientAddress), input.now ?? new Date());
+  if (!allowed) return { error: "limit" };
   const db = getPrismaClient("app_public_report");
   try {
     const rows = await db.$queryRaw<Array<{ id: string }>>`
@@ -63,6 +68,32 @@ export async function submitPublicReport(input: {
     }
     throw error;
   }
+}
+
+/**
+ * Record one photograph upload attempt without writing a report or a file.
+ * The public database function stays the only way a report is stored.
+ */
+export function attemptPublicReportUpload(input: {
+  token: unknown;
+  clientAddress?: unknown;
+  now?: Date;
+}): { outcome: "allowed" } | { error: "label" | "limit" } {
+  if (typeof input.token !== "string" || input.token.trim() === "") return { error: "label" };
+  const allowed = allowPublicReportAttempt(
+    "upload",
+    hashAccountToken(input.token.trim()),
+    clientAddress(input.clientAddress),
+    input.now ?? new Date(),
+  );
+  if (!allowed) return { error: "limit" };
+  return { outcome: "allowed" };
+}
+
+function clientAddress(value: unknown): string {
+  if (typeof value !== "string") return "unknown";
+  const trimmed = value.trim();
+  return trimmed === "" ? "unknown" : trimmed;
 }
 
 function text(value: unknown, max: number): string | null {

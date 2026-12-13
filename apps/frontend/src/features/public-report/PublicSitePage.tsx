@@ -22,7 +22,7 @@ export function PublicSitePage({ token }: { token: string }) {
   const [reporterEmail, setReporterEmail] = useState("");
   const [reporterPhone, setReporterPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [notice, setNotice] = useState<"received" | "report" | "unavailable" | null>(null);
+  const [notice, setNotice] = useState<"received" | "report" | "limit" | "unavailable" | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -109,11 +109,15 @@ export function PublicSitePage({ token }: { token: string }) {
               <AlertDescription>Your report has been received. You do not need to leave your name.</AlertDescription>
             </Alert>
           ) : null}
-          {notice === "report" || notice === "unavailable" ? (
+          {notice === "report" || notice === "limit" || notice === "unavailable" ? (
             <Alert variant="destructive" role="alert">
               <AlertCircle aria-hidden="true" />
               <AlertDescription>
-                {notice === "report" ? "The report needs a description before it can be sent." : "The report could not be sent. Try again."}
+                {notice === "report"
+                  ? "The report needs a description before it can be sent."
+                  : notice === "limit"
+                    ? "Too many reports were sent from this page. Wait and try again."
+                    : "The report could not be sent. Try again."}
               </AlertDescription>
             </Alert>
           ) : null}
@@ -135,7 +139,7 @@ async function requestReport(body: {
   reporterName: string;
   reporterEmail: string;
   reporterPhone: string;
-}): Promise<"received" | "report" | "unavailable"> {
+}): Promise<"received" | "report" | "limit" | "unavailable"> {
   let response: Response;
   try {
     response = await fetch(`${shell.apiBaseUrl}/public/reports`, {
@@ -153,6 +157,7 @@ async function requestReport(body: {
     return "unavailable";
   }
   if (payload.outcome === "received") return "received";
+  if (payload.error === "limit") return "limit";
   if (payload.error === "report" || payload.error === "label") return "report";
   return "unavailable";
 }
