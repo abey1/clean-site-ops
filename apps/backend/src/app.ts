@@ -19,6 +19,7 @@ import { requestSubscriptionDowngrade } from "./request-subscription-downgrade.j
 import { requestSubscriptionUpgrade } from "./request-subscription-upgrade.js";
 import { startBillingPortal } from "./start-billing-portal.js";
 import { startSubscriptionCheckout } from "./start-subscription-checkout.js";
+import { inviteCleaner } from "./invite-cleaner.js";
 import { logOut } from "./log-out.js";
 import { requestPasswordReset } from "./password-reset.js";
 import { listPublishedPlans, publishPlanQuote } from "./plans.js";
@@ -400,6 +401,37 @@ export function buildApp(
       return { outcome: result.outcome };
     } catch {
       app.log.warn("stripe webhook failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/invitation/cleaner", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await inviteCleaner({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        email: record["email"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "email"
+            ? 400
+            : result.error === "invitation"
+              ? 409
+              : result.error === "session"
+                ? 401
+                : 403,
+        );
+      } else if ("mail" in result) {
+        app.log.warn("cleaner invitation message failed");
+      }
+      return result;
+    } catch {
+      app.log.warn("cleaner invitation failed");
       reply.code(503);
       return { error: "unavailable" };
     }
