@@ -27,8 +27,9 @@ export type CheckoutStart =
   | { error: "session" | "forbidden" | "subscription" };
 
 /**
- * Open hosted Checkout for the owner's confirmed incomplete subscription.
- * The return pages do not activate it. A later webhook does.
+ * Open hosted Checkout for the owner's confirmed incomplete subscription,
+ * or again when that subscription is canceled and already has the same Stripe customer.
+ * The return pages do not activate it. A later paid invoice does.
  */
 export async function startSubscriptionCheckout(
   input: {
@@ -55,12 +56,14 @@ export async function startSubscriptionCheckout(
   });
   const subscription = loaded.subscription;
   const business = loaded.business;
-  if (
-    subscription === null ||
-    business === null ||
-    subscription.status !== "incomplete" ||
-    !isStoredPlan(subscription.plan)
-  ) {
+  if (subscription === null || business === null || !isStoredPlan(subscription.plan)) {
+    return { error: "subscription" };
+  }
+  if (subscription.status === "canceled") {
+    if (subscription.stripeCustomerId === null || !subscription.stripeCustomerId.startsWith("cus_")) {
+      return { error: "subscription" };
+    }
+  } else if (subscription.status !== "incomplete") {
     return { error: "subscription" };
   }
   const owner = await getPrismaClient("app_api").user.findUnique({

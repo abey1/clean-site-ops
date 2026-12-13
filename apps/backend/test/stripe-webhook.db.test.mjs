@@ -657,9 +657,9 @@ describe("stripe subscription webhook", { concurrency: 1, timeout: 60000 }, () =
     assert.equal(afterCancel.statusCode, 200);
     assert.deepEqual(afterCancel.json(), { outcome: "updated" });
     stored = await subscriptionFor("renew", "sub010");
-    assert.equal(stored.status, "canceled");
+    assert.equal(stored.status, "active");
     assert.equal(stored.plan, "BUSINESS");
-    assert.equal(stored.currentPeriodEnd, "2100000000");
+    assert.equal(stored.currentPeriodEnd, "2200000000");
     access = await app.inject({
       method: "POST",
       url: "/sign-in",
@@ -667,7 +667,7 @@ describe("stripe subscription webhook", { concurrency: 1, timeout: 60000 }, () =
       payload: { email, password },
     });
     assert.equal(access.statusCode, 200);
-    assert.equal(access.json().access, "owner-limited");
+    assert.equal(access.json().access, "operations");
 
     const older = await postEvent(app, invoiceEvent(
       "evt_sub010_older",
@@ -679,8 +679,8 @@ describe("stripe subscription webhook", { concurrency: 1, timeout: 60000 }, () =
     assert.equal(older.statusCode, 200);
     assert.deepEqual(older.json(), { outcome: "ignored" });
     stored = await subscriptionFor("renew", "sub010");
-    assert.equal(stored.status, "canceled");
-    assert.equal(stored.currentPeriodEnd, "2100000000");
+    assert.equal(stored.status, "active");
+    assert.equal(stored.currentPeriodEnd, "2200000000");
     assert.equal(stored.stripeSubscriptionId, "sub_sub010_owner");
     assert.equal(subscriptionCount("renew", "sub010"), 1);
     assert.equal(userCount("sub010"), 2);

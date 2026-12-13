@@ -30,7 +30,8 @@ export type StripeWebhookResult = {
  * period end, or stored Stripe id. A paid invoice that names the subscription
  * and includes a period end sets status active and currentPeriodEnd. A later
  * paid invoice refreshes that period and returns incomplete, active, past_due,
- * or unpaid to active. Canceled stays canceled. A different plan is stored
+ * or unpaid to active. A newer paid invoice also returns canceled to active.
+ * An older paid invoice leaves a canceled subscription canceled. A different plan is stored
  * when a subscription update or paid invoice names that price and the event
  * is not older. The same price leaves the stored plan. Hosted Checkout
  * leaves that business id on the subscription, and that invoice can still open
@@ -124,8 +125,8 @@ export async function applyVerifiedStripeEvent(
     const activation = paidInvoiceActivation(event, sync);
     if (
       activation !== null &&
-      renewsFromPaidInvoice(current.status) &&
-      (!older || current.status === "incomplete")
+      ((current.status === "canceled" && !older) ||
+        (renewsFromPaidInvoice(current.status) && (!older || current.status === "incomplete")))
     ) {
       data.status = activation.status;
       data.currentPeriodEnd = activation.currentPeriodEnd;
