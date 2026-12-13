@@ -14,21 +14,26 @@ export type SupplyCatalogue =
         category: string | null;
         unitOfMeasure: string;
         description: string | null;
+        isActive: boolean;
       }>;
     }
   | { error: "session" | "forbidden" | "subscription" | "business" };
 
 /**
- * Active catalogue items for the signed-in business. This is not a stock count.
+ * Catalogue items for the signed-in business. Staff see active items.
+ * An owner or receptionist can also see inactive items so they can be activated again.
  */
 export async function listSupplyItems(input: {
   sessionId: unknown;
   membershipId: unknown;
+  includeInactive?: unknown;
   now?: Date;
 }): Promise<SupplyCatalogue> {
   const now = input.now ?? new Date();
   const opened = await openInviteMembership(input.sessionId, input.membershipId, now, staffRoles);
   if ("error" in opened) return opened;
+  const includeInactive = input.includeInactive === true
+    && (opened.role === "BUSINESS_OWNER" || opened.role === "RECEPTIONIST");
   let blocked: SupplyCatalogue | null = null;
   const items = await withBusinessContext(verifiedBusinessId(opened.businessId), async (tx) => {
     const gate = await operationalGate(tx, opened.businessId);
@@ -37,7 +42,7 @@ export async function listSupplyItems(input: {
       return null;
     }
     return tx.supplyItem.findMany({
-      where: { businessId: opened.businessId, isActive: true },
+      where: { businessId: opened.businessId, ...(includeInactive ? {} : { isActive: true }) },
       orderBy: [{ itemName: "asc" }, { id: "asc" }],
       select: {
         id: true,
@@ -46,6 +51,7 @@ export async function listSupplyItems(input: {
         category: true,
         unitOfMeasure: true,
         description: true,
+        isActive: true,
       },
     });
   });

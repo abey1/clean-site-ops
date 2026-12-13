@@ -138,7 +138,7 @@ export function SignedInSummary({
               <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
               <span>You can use this business.</span>
             </p>
-            <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} revision={supplyKey} />
+            <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner" || role === "Receptionist"} revision={supplyKey} />
             {role === "Owner" ? (
               <>
                 <SubscriptionSummary sessionId={sessionId} membershipId={membershipId} />
