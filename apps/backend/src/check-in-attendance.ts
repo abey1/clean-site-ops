@@ -44,7 +44,9 @@ export async function checkInAttendance(input: {
   }
   const tokenHash = hashAccountToken(input.token.trim());
   let blocked: CheckInAttendanceResult | null = null;
-  const checkedIn = await withBusinessContext(verifiedBusinessId(opened.businessId), async (tx) => {
+  let checkedIn: CheckedInAttendance | null = null;
+  try {
+    checkedIn = await withBusinessContext(verifiedBusinessId(opened.businessId), async (tx) => {
     await tx.$queryRaw<Array<{ id: string }>>`
       SELECT id FROM "Business" WHERE id = ${opened.businessId}::uuid FOR UPDATE
     `;
@@ -152,11 +154,28 @@ export async function checkInAttendance(input: {
       expectedDurationMinutes,
       expectedFinishAt: expectedFinishAt.toISOString(),
     };
-  });
+    });
+  } catch (error) {
+    if (!isUniqueConflict(error)) throw error;
+    return { error: "open" };
+  }
   if (checkedIn === null) {
     return blocked ?? { error: "label" };
   }
   return { outcome: "checked-in", attendance: checkedIn };
+}
+
+type CheckedInAttendance = {
+  id: string;
+  siteName: string;
+  shiftName: string;
+  checkedInAt: string;
+  expectedDurationMinutes: number;
+  expectedFinishAt: string;
+};
+
+function isUniqueConflict(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
 }
 
 function assignmentCovers(
