@@ -16,7 +16,7 @@ export type CreatedShift = {
   id: string;
   siteId: string;
   shiftName: string;
-  dayOfWeek: DayOfWeek;
+  days: DayOfWeek[];
   plannedStartTime: string;
   expectedDurationMinutes: number;
   effectiveFrom: string;
@@ -30,7 +30,7 @@ export type CreateShiftScheduleResult =
 
 type ShiftInput = {
   shiftName: string;
-  dayOfWeek: DayOfWeek;
+  days: DayOfWeek[];
   plannedStartTime: string;
   expectedDurationMinutes: number;
   effectiveFrom: string;
@@ -38,7 +38,9 @@ type ShiftInput = {
 };
 
 /**
- * Create one shift for one weekday on a site.
+ * Create one shift on a site.
+ * The selected weekdays and the effective dates are the recurrence.
+ * One schedule row is stored. Separate shift occurrences are not created.
  * An owner can schedule any site in the signed-in business.
  * A supervisor can schedule a site assigned to that supervisor.
  * The shift starts active. A later story can pause or cancel it.
@@ -48,7 +50,8 @@ export async function createShiftSchedule(input: {
   membershipId: unknown;
   siteId: unknown;
   shiftName: unknown;
-  dayOfWeek: unknown;
+  days?: unknown;
+  dayOfWeek?: unknown;
   plannedStartTime: unknown;
   expectedDurationMinutes: unknown;
   effectiveFrom: unknown;
@@ -106,11 +109,13 @@ export async function createShiftSchedule(input: {
       return null;
     }
     const [startHour, startMinute] = shift.plannedStartTime.split(":").map((part) => Number(part));
+    const onlyDay = shift.days.length === 1 ? shift.days[0] : null;
     const saved = await tx.shiftSchedule.create({
       data: {
         siteId: site.id,
         shiftName: shift.shiftName,
-        dayOfWeek: shift.dayOfWeek,
+        dayOfWeek: onlyDay ?? null,
+        recurrenceRule: shift.days.join(","),
         plannedStartTime: new Date(Date.UTC(1970, 0, 1, startHour, startMinute, 0)),
         expectedDurationMinutes: shift.expectedDurationMinutes,
         effectiveFrom: new Date(`${shift.effectiveFrom}T00:00:00.000Z`),
@@ -129,7 +134,7 @@ export async function createShiftSchedule(input: {
       afterData: {
         siteId: site.id,
         shiftName: shift.shiftName,
-        dayOfWeek: shift.dayOfWeek,
+        days: shift.days.join(","),
         plannedStartTime: shift.plannedStartTime,
         expectedDurationMinutes: shift.expectedDurationMinutes,
         effectiveFrom: shift.effectiveFrom,
@@ -141,7 +146,7 @@ export async function createShiftSchedule(input: {
       id: saved.id,
       siteId: site.id,
       shiftName: shift.shiftName,
-      dayOfWeek: shift.dayOfWeek,
+      days: shift.days,
       plannedStartTime: shift.plannedStartTime,
       expectedDurationMinutes: shift.expectedDurationMinutes,
       effectiveFrom: shift.effectiveFrom,
@@ -157,7 +162,8 @@ export async function createShiftSchedule(input: {
 
 function readShift(input: {
   shiftName: unknown;
-  dayOfWeek: unknown;
+  days?: unknown;
+  dayOfWeek?: unknown;
   plannedStartTime: unknown;
   expectedDurationMinutes: unknown;
   effectiveFrom: unknown;
@@ -166,7 +172,8 @@ function readShift(input: {
   if (typeof input.shiftName !== "string") return null;
   const shiftName = input.shiftName.trim();
   if (shiftName.length < 1 || shiftName.length > 100) return null;
-  if (typeof input.dayOfWeek !== "string" || !days.includes(input.dayOfWeek as DayOfWeek)) return null;
+  const selected = readDays(input.days, input.dayOfWeek);
+  if (selected === null) return null;
   if (typeof input.plannedStartTime !== "string" || !timePattern.test(input.plannedStartTime)) return null;
   if (
     typeof input.expectedDurationMinutes !== "number" ||
@@ -185,12 +192,29 @@ function readShift(input: {
   }
   return {
     shiftName,
-    dayOfWeek: input.dayOfWeek as DayOfWeek,
+    days: selected,
     plannedStartTime: input.plannedStartTime,
     expectedDurationMinutes: input.expectedDurationMinutes,
     effectiveFrom: input.effectiveFrom,
     effectiveTo,
   };
+}
+
+function readDays(daysInput: unknown, dayOfWeek: unknown): DayOfWeek[] | null {
+  const raw = Array.isArray(daysInput)
+    ? daysInput
+    : typeof dayOfWeek === "string"
+      ? [dayOfWeek]
+      : null;
+  if (raw === null || raw.length === 0 || raw.length > days.length) return null;
+  const chosen = new Set<DayOfWeek>();
+  for (const day of raw) {
+    if (typeof day !== "string" || !days.includes(day as DayOfWeek) || chosen.has(day as DayOfWeek)) {
+      return null;
+    }
+    chosen.add(day as DayOfWeek);
+  }
+  return days.filter((day) => chosen.has(day));
 }
 
 function isCalendarDate(value: string): boolean {

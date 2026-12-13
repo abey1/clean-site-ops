@@ -108,7 +108,7 @@ describe("shift schedule", { concurrency: 1, timeout: 120000 }, () => {
     });
     assert.equal(created.outcome, "created");
     assert.equal(created.shift.shiftName, "Morning");
-    assert.equal(created.shift.dayOfWeek, "MONDAY");
+    assert.deepEqual(created.shift.days, ["MONDAY"]);
     assert.equal(created.shift.plannedStartTime, "09:00");
     assert.equal(created.shift.expectedDurationMinutes, 480);
     assert.equal(created.shift.effectiveFrom, "2026-12-14");
@@ -116,7 +116,7 @@ describe("shift schedule", { concurrency: 1, timeout: 120000 }, () => {
     assert.equal(created.shift.status, "ACTIVE");
     assert.equal(created.shift.siteId, north.id);
     assert.equal(JSON.stringify(created).includes(away.businessId), false);
-    assert.equal(scheduleText(created.shift.id), "Morning|MONDAY|09:00|480|2026-12-14|2027-01-31|ACTIVE|");
+    assert.equal(scheduleText(created.shift.id), "Morning|MONDAY|09:00|480|2026-12-14|2027-01-31|ACTIVE|MONDAY");
     assert.equal(auditCount(created.shift.id), 1);
     assert.equal(scheduleCount(north.id), 1);
 
@@ -133,7 +133,23 @@ describe("shift schedule", { concurrency: 1, timeout: 120000 }, () => {
     });
     assert.equal(assigned.outcome, "created");
     assert.equal(assigned.shift.effectiveTo, null);
-    assert.equal(scheduleText(assigned.shift.id), "Evening|FRIDAY|17:30|90|2026-12-14||ACTIVE|");
+    assert.equal(scheduleText(assigned.shift.id), "Evening|FRIDAY|17:30|90|2026-12-14||ACTIVE|FRIDAY");
+    const repeating = await createShiftSchedule({
+      sessionId: owner.sessionId,
+      membershipId: owner.membershipId,
+      siteId: north.id,
+      ...shift,
+      shiftName: "Repeat",
+      days: ["FRIDAY", "MONDAY", "WEDNESDAY"],
+    });
+    assert.equal(repeating.outcome, "created");
+    assert.deepEqual(repeating.shift.days, ["MONDAY", "WEDNESDAY", "FRIDAY"]);
+    assert.equal(
+      scheduleText(repeating.shift.id),
+      "Repeat||09:00|480|2026-12-14|2027-01-31|ACTIVE|MONDAY,WEDNESDAY,FRIDAY",
+    );
+    assert.equal(scheduleCount(north.id), 3);
+    assert.equal(attendanceCount(north.id), 0);
     assert.deepEqual(
       await createShiftSchedule({
         sessionId: sid.sessionId,
@@ -191,7 +207,7 @@ describe("shift schedule", { concurrency: 1, timeout: 120000 }, () => {
       }),
       { error: "details" },
     );
-    assert.equal(scheduleCount(north.id), 2);
+    assert.equal(scheduleCount(north.id), 3);
 
     await withBusinessContext(verifiedBusinessId(owner.businessId), (tx) =>
       tx.business.update({ where: { id: owner.businessId }, data: { status: "INACTIVE" } }),
@@ -247,7 +263,8 @@ describe("shift schedule", { concurrency: 1, timeout: 120000 }, () => {
     assert.equal(posted.json().shift.shiftName, "Night");
     assert.equal(posted.json().shift.status, "ACTIVE");
     assert.equal(posted.body.includes(away.businessId), false);
-    assert.equal(scheduleCount(north.id), 3);
+    assert.equal(posted.json().shift.days.length, 1);
+    assert.equal(scheduleCount(north.id), 4);
     await app.close();
   });
 });
@@ -353,12 +370,16 @@ function uniqueEmail(label) {
 
 function scheduleText(scheduleId) {
   return adminValue(
-    `SELECT "shiftName" || '|' || "dayOfWeek"::text || '|' || to_char("plannedStartTime", 'HH24:MI') || '|' || "expectedDurationMinutes"::text || '|' || "effectiveFrom"::text || '|' || coalesce("effectiveTo"::text, '') || '|' || status::text || '|' || coalesce("recurrenceRule", '') FROM "ShiftSchedule" WHERE id = '${scheduleId}'`,
+    `SELECT "shiftName" || '|' || coalesce("dayOfWeek"::text, '') || '|' || to_char("plannedStartTime", 'HH24:MI') || '|' || "expectedDurationMinutes"::text || '|' || "effectiveFrom"::text || '|' || coalesce("effectiveTo"::text, '') || '|' || status::text || '|' || coalesce("recurrenceRule", '') FROM "ShiftSchedule" WHERE id = '${scheduleId}'`,
   );
 }
 
 function scheduleCount(siteId) {
   return Number(adminValue(`SELECT count(*) FROM "ShiftSchedule" WHERE "siteId" = '${siteId}'`));
+}
+
+function attendanceCount(siteId) {
+  return Number(adminValue(`SELECT count(*) FROM "Attendance" WHERE "siteId" = '${siteId}'`));
 }
 
 function auditCount(scheduleId) {

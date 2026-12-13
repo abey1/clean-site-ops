@@ -744,6 +744,7 @@ export function buildApp(
         membershipId: record["membershipId"],
         siteId: record["siteId"],
         shiftName: record["shiftName"],
+        days: record["days"],
         dayOfWeek: record["dayOfWeek"],
         plannedStartTime: record["plannedStartTime"],
         expectedDurationMinutes: record["expectedDurationMinutes"],

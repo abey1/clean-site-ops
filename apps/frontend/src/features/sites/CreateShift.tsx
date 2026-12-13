@@ -21,7 +21,7 @@ type DayOfWeek = (typeof DAYS)[number][0];
 type CreatedShift = {
   id: string;
   shiftName: string;
-  dayOfWeek: DayOfWeek;
+  days: DayOfWeek[];
   plannedStartTime: string;
   expectedDurationMinutes: number;
   effectiveFrom: string;
@@ -31,15 +31,12 @@ type CreatedShift = {
 type CreateError = "details" | "site" | "session" | "closed" | "unavailable";
 
 const CREATE_ERRORS: Record<CreateError, string> = {
-  details: "Check the shift name, day, start time, duration, and dates. A shift can last up to 24 hours.",
+  details: "Check the shift name, days, start time, duration, and dates. Choose at least one day. A shift can last up to 24 hours.",
   site: "That site cannot have a shift.",
   session: "This session cannot create a shift. Sign in again.",
   closed: "This business cannot create a shift right now.",
   unavailable: "The shift could not be created. Try again.",
 };
-
-const fieldClassName =
-  "flex h-11 w-full min-w-0 rounded-md border border-input bg-input-background px-3.5 text-base text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70";
 
 const DAY_LABELS: Record<DayOfWeek, string> = {
   MONDAY: "Monday",
@@ -64,7 +61,7 @@ export function CreateShift({
 }) {
   const [open, setOpen] = useState(false);
   const [shiftName, setShiftName] = useState("");
-  const [dayOfWeek, setDayOfWeek] = useState<DayOfWeek>("MONDAY");
+  const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>(["MONDAY"]);
   const [plannedStartTime, setPlannedStartTime] = useState("09:00");
   const [duration, setDuration] = useState("480");
   const [effectiveFrom, setEffectiveFrom] = useState("");
@@ -78,7 +75,7 @@ export function CreateShift({
     event.preventDefault();
     if (submitting) return;
     const expectedDurationMinutes = Number(duration);
-    if (!Number.isInteger(expectedDurationMinutes)) {
+    if (!Number.isInteger(expectedDurationMinutes) || selectedDays.length === 0) {
       setError("details");
       return;
     }
@@ -89,7 +86,7 @@ export function CreateShift({
       membershipId,
       siteId,
       shiftName,
-      dayOfWeek,
+      days: selectedDays,
       plannedStartTime,
       expectedDurationMinutes,
       effectiveFrom,
@@ -109,7 +106,7 @@ export function CreateShift({
     <div className="mt-2 flex flex-col gap-2">
       {created.map((shift) => (
         <p key={shift.id} role="status" className="text-sm text-muted-foreground">
-          {shift.shiftName} · {DAY_LABELS[shift.dayOfWeek]} · {shift.plannedStartTime} ·{" "}
+          {shift.shiftName} · {shift.days.map((day) => DAY_LABELS[day]).join(", ")} · {shift.plannedStartTime} ·{" "}
           {shift.expectedDurationMinutes} minutes · from {shift.effectiveFrom}
           {shift.effectiveTo === null ? "" : ` to ${shift.effectiveTo}`}
         </p>
@@ -131,19 +128,24 @@ export function CreateShift({
             required
             maxLength={100}
           />
-          <select
-            aria-label={`Day for ${siteName}`}
-            className={fieldClassName}
-            value={dayOfWeek}
-            disabled={submitting}
-            onChange={(event) => setDayOfWeek(event.target.value as DayOfWeek)}
-          >
+          <fieldset className="flex flex-col gap-1" disabled={submitting}>
+            <legend className="text-sm text-foreground">{`Days for ${siteName}`}</legend>
             {DAYS.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
+              <label key={value} className="flex items-center gap-2 text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  checked={selectedDays.includes(value)}
+                  onChange={() => {
+                    setSelectedDays((current) =>
+                      current.includes(value) ? current.filter((day) => day !== value) : [...current, value],
+                    );
+                    setError(null);
+                  }}
+                />
+                <span>{label}</span>
+              </label>
             ))}
-          </select>
+          </fieldset>
           <Input
             aria-label={`Start time for ${siteName}`}
             type="time"
@@ -207,7 +209,7 @@ async function requestCreate(input: {
   membershipId: string;
   siteId: string;
   shiftName: string;
-  dayOfWeek: DayOfWeek;
+  days: DayOfWeek[];
   plannedStartTime: string;
   expectedDurationMinutes: number;
   effectiveFrom: string;
@@ -242,17 +244,27 @@ async function requestCreate(input: {
   return { error: "unavailable" };
 }
 
+function readDays(value: unknown): DayOfWeek[] | null {
+  if (!Array.isArray(value) || value.length === 0) return null;
+  const selected: DayOfWeek[] = [];
+  for (const day of value) {
+    if (!DAYS.some(([known]) => known === day)) return null;
+    selected.push(day as DayOfWeek);
+  }
+  return selected;
+}
+
 function readShift(value: unknown): CreatedShift | null {
   if (value === null || typeof value !== "object") return null;
   const record = value as Record<string, unknown>;
-  const day = record["dayOfWeek"];
+  const days = readDays(record["days"]);
   if (
     typeof record["id"] !== "string" ||
     typeof record["shiftName"] !== "string" ||
     typeof record["plannedStartTime"] !== "string" ||
     typeof record["expectedDurationMinutes"] !== "number" ||
     typeof record["effectiveFrom"] !== "string" ||
-    !DAYS.some(([value]) => value === day)
+    days === null
   ) {
     return null;
   }
@@ -261,7 +273,7 @@ function readShift(value: unknown): CreatedShift | null {
   return {
     id: record["id"],
     shiftName: record["shiftName"],
-    dayOfWeek: day as DayOfWeek,
+    days,
     plannedStartTime: record["plannedStartTime"],
     expectedDurationMinutes: record["expectedDurationMinutes"],
     effectiveFrom: record["effectiveFrom"],
