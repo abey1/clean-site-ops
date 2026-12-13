@@ -67,6 +67,7 @@ import { issueInspectionTemplate } from "./issue-inspection-template.js";
 import { startInspection } from "./start-inspection.js";
 import { listOpenInspections, recordInspection } from "./record-inspection.js";
 import { authoriseInspectionPhotograph, listSavedInspections, markInspectionPhotographReady } from "./inspection-photograph.js";
+import { assignCorrectiveCleaner, listCorrectiveWork } from "./assign-corrective-cleaner.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1624,6 +1625,42 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("inspection photograph queue failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/corrective", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listCorrectiveWork({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("corrective work list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/corrective/assign", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await assignCorrectiveCleaner({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        resultId: record["resultId"],
+        cleanerUserId: record["cleanerUserId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "item" || result.error === "cleaner" ? 404 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("corrective cleaner assignment failed");
       reply.code(503);
       return { error: "unavailable" };
     }
