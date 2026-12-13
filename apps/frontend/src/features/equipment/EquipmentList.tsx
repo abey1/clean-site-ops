@@ -40,6 +40,7 @@ export function EquipmentList({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [reprintingId, setReprintingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,6 +61,12 @@ export function EquipmentList({
         <Alert variant="success" role="status">
           <CheckCircle2 aria-hidden="true" />
           <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      ) : null}
+      {problem !== null ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{problem}</AlertDescription>
         </Alert>
       ) : null}
       {rows !== null && rows.length > 0 ? (
@@ -101,6 +108,26 @@ export function EquipmentList({
                   <Button type="button" variant="outline" onClick={() => { setNotice(null); setEditingId(null); setReprintingId(row.id); }}>
                     Reprint {row.equipmentName}
                   </Button>
+                  {row.conditionStatus === "RETIRED" ? null : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setNotice(null);
+                        setProblem(null);
+                        void retireItem({ sessionId, membershipId, equipmentId: row.id }).then((result) => {
+                          if (result !== "retired") {
+                            setProblem("The equipment could not be retired.");
+                            return;
+                          }
+                          setRows((current) => current?.map((item) => item.id === row.id ? { ...item, conditionStatus: "RETIRED" } : item) ?? null);
+                          setNotice("The equipment is retired. Its fault history remains.");
+                        });
+                      }}
+                    >
+                      Retire {row.equipmentName}
+                    </Button>
+                  )}
                 </div>
               )}
             </li>
@@ -240,6 +267,20 @@ function ReprintEquipment({
       </div>
     </form>
   );
+}
+
+async function retireItem(input: {
+  sessionId: string;
+  membershipId: string;
+  equipmentId: string;
+}): Promise<"retired" | "failed"> {
+  const response = await fetch(`${shell.apiBaseUrl}/equipment/retire`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const payload = (await response.json()) as { outcome?: unknown };
+  return payload.outcome === "retired" ? "retired" : "failed";
 }
 
 async function loadEquipment(sessionId: string, membershipId: string): Promise<EquipmentRow[]> {

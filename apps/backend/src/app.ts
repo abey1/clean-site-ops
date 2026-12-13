@@ -54,6 +54,7 @@ import { listEquipment } from "./list-equipment.js";
 import { registerEquipment } from "./register-equipment.js";
 import { completeEquipmentFault, listEquipmentFaults } from "./complete-equipment-fault.js";
 import { reprintEquipment } from "./reprint-equipment.js";
+import { retireEquipment } from "./retire-equipment.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1262,6 +1263,25 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("equipment reprint failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/equipment/retire", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await retireEquipment({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        equipmentId: record["equipmentId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "missing" ? 404 : result.error === "retired" ? 409 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("equipment retirement failed");
       reply.code(503);
       return { error: "unavailable" };
     }
