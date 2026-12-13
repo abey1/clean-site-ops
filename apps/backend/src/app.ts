@@ -60,6 +60,7 @@ import { listSupplyItems } from "./list-supply-items.js";
 import { updateSupplyItem } from "./update-supply-item.js";
 import { registerSupplyItem } from "./register-supply-item.js";
 import { listRequestSites, requestSupplies } from "./request-supplies.js";
+import { decideSupplyRequest, listSupplyRequests } from "./review-supply-request.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1408,6 +1409,44 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("supply request failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/supplies/requests", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listSupplyRequests({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("supply request list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/supplies/requests/decide", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await decideSupplyRequest({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        requestId: record["requestId"],
+        action: record["action"],
+        notes: record["notes"],
+        lines: record["lines"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "missing" ? 404 : result.error === "closed" || result.error === "notes" ? 409 : result.error === "item" ? 400 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("supply request decision failed");
       reply.code(503);
       return { error: "unavailable" };
     }
