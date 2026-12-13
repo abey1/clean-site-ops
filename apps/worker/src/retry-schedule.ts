@@ -1,6 +1,20 @@
 /** Stored when a recoverable job fails. Provider text is not copied here. */
 export const RETRY_ERROR = "The job could not be completed.";
 
+/** Stored when the job must not be tried again. Provider text is not copied here. */
+export const PERMANENT_ERROR = "The job cannot be completed.";
+
+/** Recoverable failures after this count stop on the same outbox row. */
+export const MAX_OUTBOX_ATTEMPTS = 6;
+
+/** A handler or publisher throws this when the job must not be tried again. */
+export class PermanentJobFailure extends Error {
+  constructor() {
+    super(PERMANENT_ERROR);
+    this.name = "PermanentJobFailure";
+  }
+}
+
 const BASE_DELAYS_MS = [30_000, 60_000, 120_000, 240_000, 480_000, 900_000] as const;
 
 /**

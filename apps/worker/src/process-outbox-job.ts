@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Prisma } from "@cleaning-platform/database";
 import { assertProcessLogin } from "./process-login.js";
 import { recordOutboxRetry, type RetryClock } from "./record-job-retry.js";
+import { PermanentJobFailure } from "./retry-schedule.js";
 import { openTrustedBusiness } from "./trusted-business.js";
 
 const uuidPattern =
@@ -37,7 +38,9 @@ export async function processOutboxJob<T>(
   } catch (error) {
     const cause = handlerCause(error);
     if (cause !== null) {
-      await recordOutboxRetry(job, "PUBLISHED", clock);
+      await recordOutboxRetry(job, "PUBLISHED", clock, {
+        permanent: cause instanceof PermanentJobFailure,
+      });
       throw cause;
     }
     throw error;

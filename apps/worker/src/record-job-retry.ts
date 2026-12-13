@@ -1,5 +1,10 @@
 import { assertProcessLogin } from "./process-login.js";
-import { RETRY_ERROR, scheduledAttempt } from "./retry-schedule.js";
+import {
+  MAX_OUTBOX_ATTEMPTS,
+  PERMANENT_ERROR,
+  RETRY_ERROR,
+  scheduledAttempt,
+} from "./retry-schedule.js";
 import { openTrustedBusiness } from "./trusted-business.js";
 
 export type RetryClock = {
@@ -8,13 +13,14 @@ export type RetryClock = {
 };
 
 /**
- * Store one recoverable outbox failure. The row stays in its current status
- * and is not run again until nextAttemptAt.
+ * Store one outbox failure on the same row. A permanent failure, or the sixth
+ * recoverable failure, sets status FAILED and does not schedule another try.
  */
 export async function recordOutboxRetry(
   job: { eventId: string; businessId: string },
   status: "PENDING" | "PUBLISHED",
   clock: RetryClock = {},
+  failure: { permanent: boolean } = { permanent: false },
 ): Promise<void> {
   const now = clock.now ?? new Date();
   const random = clock.random ?? Math.random;
@@ -32,6 +38,7 @@ export async function recordOutboxRetry(
       return;
     }
     const attemptCount = current.attemptCount + 1;
+    const stop = failure.permanent || attemptCount >= MAX_OUTBOX_ATTEMPTS;
     await tx.outboxEvent.updateMany({
       where: {
         id: job.eventId,
@@ -39,11 +46,17 @@ export async function recordOutboxRetry(
         status,
         attemptCount: current.attemptCount,
       },
-      data: {
-        attemptCount,
-        lastError: RETRY_ERROR,
-        nextAttemptAt: scheduledAttempt(attemptCount, now, random),
-      },
+      data: stop
+        ? {
+            status: "FAILED",
+            attemptCount,
+            lastError: failure.permanent ? PERMANENT_ERROR : RETRY_ERROR,
+          }
+        : {
+            attemptCount,
+            lastError: RETRY_ERROR,
+            nextAttemptAt: scheduledAttempt(attemptCount, now, random),
+          },
     });
   });
 }

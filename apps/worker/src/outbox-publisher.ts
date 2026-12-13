@@ -1,5 +1,6 @@
 import type { Prisma } from "@cleaning-platform/database";
 import { recordOutboxRetry, type RetryClock } from "./record-job-retry.js";
+import { PermanentJobFailure } from "./retry-schedule.js";
 import { openTrustedBusiness } from "./trusted-business.js";
 
 const uuidPattern =
@@ -105,8 +106,10 @@ export async function publishCommittedOutbox(
   }
   try {
     deliverOutboxMessage(read.message);
-  } catch {
-    await recordOutboxRetry(job, "PENDING", clock);
+  } catch (error) {
+    await recordOutboxRetry(job, "PENDING", clock, {
+      permanent: error instanceof PermanentJobFailure,
+    });
     return { outcome: "unpublished" };
   }
   const marked = await openTrustedBusiness(job.businessId, async (tx) => {
