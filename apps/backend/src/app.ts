@@ -6,6 +6,7 @@ import {
   verifyStripeEvent,
   type SubscriptionPlanQuote,
 } from "@cleaning-platform/billing";
+import { acceptInvitation, readInvitation } from "./accept-invitation.js";
 import { readAccessTokenSigningKey } from "./access-token.js";
 import { authorizeOperationalAccess } from "./authorize-operation.js";
 import { authorizeStaffAction, parseAction, readBearerToken } from "./authorize-staff-action.js";
@@ -401,6 +402,50 @@ export function buildApp(
       return { outcome: result.outcome };
     } catch {
       app.log.warn("stripe webhook failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/invitation/preview", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await readInvitation({ token: record["token"] });
+      if ("error" in result) {
+        reply.code(400);
+      }
+      return result;
+    } catch {
+      app.log.warn("invitation preview failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/invitation/accept", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await acceptInvitation({
+        token: record["token"],
+        name: record["name"],
+        password: record["password"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "unverified" || result.error === "role"
+            ? 409
+            : result.error === "account"
+              ? 403
+              : 400,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("invitation acceptance failed");
       reply.code(503);
       return { error: "unavailable" };
     }

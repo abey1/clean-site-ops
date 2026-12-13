@@ -1,3 +1,4 @@
+import { AcceptInvitation } from "./features/invitation/AcceptInvitation";
 import { BillingPortalReturn } from "./features/billing/BillingPortalReturn";
 import { CheckoutReturnExperience } from "./features/billing/CheckoutReturnExperience";
 import { PlansExperience } from "./features/plans/PlansExperience";
@@ -21,6 +22,8 @@ export function App() {
       <VerifyEmailExperience />
     ) : path === "/plans" ? (
       <PlansExperience />
+    ) : path === "/invitation" ? (
+      <AcceptInvitation />
     ) : path === "/register" ? (
       <RegisterExperience />
     ) : (

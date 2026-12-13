@@ -27,6 +27,9 @@ SELECT public.apply_direct_business_rls('public."SupplyRequest"');
 SELECT public.apply_direct_business_rls('public."Attachment"');
 SELECT public.apply_direct_business_rls('public."AuditEvent"');
 SELECT public.apply_direct_business_rls('public."Invitation"');
+-- Acceptance reads one invitation by its token hash before a business is
+-- selected. The policy is created in 20261213114000_invitation_token_read.
+-- Re-applying business isolation above does not remove that extra SELECT policy.
 SELECT public.apply_direct_business_rls('public."Conversation"');
 SELECT public.apply_direct_business_rls('public."NotificationPreference"');
 SELECT public.apply_direct_business_rls('public."Subscription"');

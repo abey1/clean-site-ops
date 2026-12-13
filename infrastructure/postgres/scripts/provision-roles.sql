@@ -320,7 +320,7 @@ BEGIN
         'GRANT EXECUTE ON FUNCTION %s TO app_api, app_worker, app_reporting',
         fn.signature
       );
-    ELSIF fn.proname = 'current_sign_in_user_id' THEN
+    ELSIF fn.proname IN ('current_sign_in_user_id', 'current_invitation_token_hash') THEN
       EXECUTE format(
         'REVOKE ALL ON FUNCTION %s FROM app_worker, app_reporting, app_public_report',
         fn.signature
