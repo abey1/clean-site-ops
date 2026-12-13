@@ -42,6 +42,7 @@ import {
   markReportPhotographReady,
 } from "./private-attachment.js";
 import { openPublicSite } from "./open-public-site.js";
+import { authorisePublicPhotograph } from "./public-photograph.js";
 import { attemptPublicReportUpload, submitPublicReport } from "./submit-public-report.js";
 import { checkOutAttendance } from "./check-out-attendance.js";
 import { listAttendanceHistory } from "./list-attendance-history.js";
@@ -970,6 +971,20 @@ export function buildApp(
 
   app.post("/public/uploads", async (request, reply) => {
     const record = requestRecord(request.body);
+    if (typeof record["uploadToken"] === "string" && record["uploadToken"] !== "") {
+      try {
+        const result = await authorisePublicPhotograph({
+          uploadToken: record["uploadToken"],
+          clientAddress: request.ip,
+        });
+        if ("error" in result) reply.code(result.error === "limit" ? 429 : 401);
+        return result;
+      } catch {
+        app.log.warn("public photograph upload failed");
+        reply.code(503);
+        return { error: "unavailable" };
+      }
+    }
     const result = attemptPublicReportUpload({ token: record["token"], clientAddress: request.ip });
     if ("error" in result) {
       reply.code(result.error === "label" ? 404 : 429);

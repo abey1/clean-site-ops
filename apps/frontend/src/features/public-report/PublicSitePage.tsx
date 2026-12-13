@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { preparePhotograph } from "../photographs/prepare-photograph";
 import { shell } from "../../shell";
 
 type PageState =
@@ -21,8 +22,10 @@ export function PublicSitePage({ token }: { token: string }) {
   const [reporterName, setReporterName] = useState("");
   const [reporterEmail, setReporterEmail] = useState("");
   const [reporterPhone, setReporterPhone] = useState("");
+  const [photographs, setPhotographs] = useState<File[]>([]);
+  const [added, setAdded] = useState(0);
   const [submitting, setSubmitting] = useState(false);
-  const [notice, setNotice] = useState<"received" | "report" | "limit" | "unavailable" | null>(null);
+  const [notice, setNotice] = useState<"received" | "report" | "limit" | "unavailable" | "count" | "photograph" | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,7 +69,7 @@ export function PublicSitePage({ token }: { token: string }) {
             if (submitting || description.trim() === "") return;
             setSubmitting(true);
             setNotice(null);
-            void requestReport({
+            void sendReport({
               token,
               reportType,
               description: description.trim(),
@@ -74,14 +77,17 @@ export function PublicSitePage({ token }: { token: string }) {
               reporterName,
               reporterEmail,
               reporterPhone,
+              photographs,
             }).then((result) => {
               setSubmitting(false);
-              if (result === "received") {
+              if (result === "received" || result === "photograph") {
+                setAdded(photographs.length);
                 setDescription("");
                 setLocationDetail("");
                 setReporterName("");
                 setReporterEmail("");
                 setReporterPhone("");
+                setPhotographs([]);
               }
               setNotice(result);
             });
@@ -103,13 +109,22 @@ export function PublicSitePage({ token }: { token: string }) {
           <Input id="report-email" name="reporterEmail" type="email" autoComplete="email" value={reporterEmail} disabled={submitting} onChange={(event) => setReporterEmail(event.target.value)} />
           <Label htmlFor="report-phone">Phone</Label>
           <Input id="report-phone" name="reporterPhone" type="tel" autoComplete="tel" value={reporterPhone} disabled={submitting} onChange={(event) => setReporterPhone(event.target.value)} />
+          <Label htmlFor="report-photographs">Photographs</Label>
+          <Input id="report-photographs" name="photographs" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={submitting} onChange={(event) => {
+            const selected = [...(event.target.files ?? [])];
+            setPhotographs(selected.slice(0, 3));
+            setNotice(selected.length > 3 ? "count" : null);
+          }} />
           {notice === "received" ? (
             <Alert variant="success" role="status">
               <CheckCircle2 aria-hidden="true" />
-              <AlertDescription>Your report has been received. You do not need to leave your name.</AlertDescription>
+              <AlertDescription>
+                Your report has been received. You do not need to leave your name.
+                {added === 0 ? "" : ` ${added} WebP photograph${added === 1 ? " was" : "s were"} added.`}
+              </AlertDescription>
             </Alert>
           ) : null}
-          {notice === "report" || notice === "limit" || notice === "unavailable" ? (
+          {notice === "report" || notice === "limit" || notice === "unavailable" || notice === "count" || notice === "photograph" ? (
             <Alert variant="destructive" role="alert">
               <AlertCircle aria-hidden="true" />
               <AlertDescription>
@@ -117,7 +132,11 @@ export function PublicSitePage({ token }: { token: string }) {
                   ? "The report needs a description before it can be sent."
                   : notice === "limit"
                     ? "Too many reports were sent from this page. Wait and try again."
-                    : "The report could not be sent. Try again."}
+                    : notice === "count"
+                      ? "Only three photographs can be added."
+                      : notice === "photograph"
+                        ? "The report was received. A photograph could not be uploaded."
+                        : "The report could not be sent. Try again."}
               </AlertDescription>
             </Alert>
           ) : null}
@@ -131,7 +150,7 @@ export function PublicSitePage({ token }: { token: string }) {
   );
 }
 
-async function requestReport(body: {
+async function sendReport(body: {
   token: string;
   reportType: string;
   description: string;
@@ -139,27 +158,76 @@ async function requestReport(body: {
   reporterName: string;
   reporterEmail: string;
   reporterPhone: string;
-}): Promise<"received" | "report" | "limit" | "unavailable"> {
+  photographs: File[];
+}): Promise<"received" | "report" | "limit" | "unavailable" | "count" | "photograph"> {
   let response: Response;
   try {
     response = await fetch(`${shell.apiBaseUrl}/public/reports`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({
+        token: body.token,
+        reportType: body.reportType,
+        description: body.description,
+        locationDetail: body.locationDetail,
+        reporterName: body.reporterName,
+        reporterEmail: body.reporterEmail,
+        reporterPhone: body.reporterPhone,
+      }),
     });
   } catch {
     return "unavailable";
   }
-  let payload: { outcome?: unknown; error?: unknown };
+  let payload: { outcome?: unknown; error?: unknown; uploadToken?: unknown };
   try {
     payload = (await response.json()) as typeof payload;
   } catch {
     return "unavailable";
   }
-  if (payload.outcome === "received") return "received";
-  if (payload.error === "limit") return "limit";
-  if (payload.error === "report" || payload.error === "label") return "report";
-  return "unavailable";
+  if (payload.outcome !== "received") {
+    if (payload.error === "limit") return "limit";
+    if (payload.error === "report" || payload.error === "label") return "report";
+    return "unavailable";
+  }
+  let uploadToken = typeof payload.uploadToken === "string" ? payload.uploadToken : "";
+  for (const file of body.photographs) {
+    if (uploadToken === "") return "photograph";
+    const prepared = await preparePhotograph(file, shell.apiBaseUrl);
+    if ("error" in prepared) return "photograph";
+    const uploaded = await authorisePhotograph(uploadToken);
+    if (uploaded === null) return "photograph";
+    const stored = await fetch(uploaded.uploadUrl, {
+      method: "PUT",
+      headers: { "x-ms-blob-type": "BlockBlob", "Content-Type": "image/webp" },
+      body: prepared.photograph.blob,
+    });
+    if (!stored.ok) return "photograph";
+    uploadToken = uploaded.uploadToken;
+  }
+  return "received";
+}
+
+async function authorisePhotograph(uploadToken: string): Promise<{ uploadUrl: string; uploadToken: string } | null> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/public/uploads`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uploadToken }),
+    });
+  } catch {
+    return null;
+  }
+  let payload: { outcome?: unknown; uploadUrl?: unknown; uploadToken?: unknown };
+  try {
+    payload = (await response.json()) as typeof payload;
+  } catch {
+    return null;
+  }
+  if (payload.outcome !== "authorised" || typeof payload.uploadUrl !== "string" || typeof payload.uploadToken !== "string") {
+    return null;
+  }
+  return { uploadUrl: payload.uploadUrl, uploadToken: payload.uploadToken };
 }
 
 async function requestSite(token: string): Promise<PageState> {

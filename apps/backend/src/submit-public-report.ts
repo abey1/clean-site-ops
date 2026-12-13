@@ -1,5 +1,6 @@
 import { getPrismaClient } from "@cleaning-platform/database";
 import { hashAccountToken } from "./account-token.js";
+import { signUploadTokenForReport } from "./public-photograph.js";
 import { allowPublicReportAttempt } from "./public-report-rate-limit.js";
 
 const reportTypes = ["CLEANING_ATTENTION", "CLEANING_RELATED_HAZARD"] as const;
@@ -7,7 +8,7 @@ const reportTypes = ["CLEANING_ATTENTION", "CLEANING_RELATED_HAZARD"] as const;
 type ReportType = (typeof reportTypes)[number];
 
 export type SubmitPublicReportResult =
-  | { outcome: "received"; reportId: string }
+  | { outcome: "received"; reportId: string; uploadToken?: string }
   | { error: "label" | "report" | "limit" };
 
 /**
@@ -60,7 +61,10 @@ export async function submitPublicReport(input: {
     `;
     const reportId = rows[0]?.id;
     if (typeof reportId !== "string" || reportId === "") return { error: "label" };
-    return { outcome: "received", reportId };
+    const uploadToken = await signUploadTokenForReport(reportId, tokenHash, input.now ?? new Date());
+    return uploadToken === null
+      ? { outcome: "received", reportId }
+      : { outcome: "received", reportId, uploadToken };
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     if (message.includes("not an active site label") || message.includes("token and description are required")) {

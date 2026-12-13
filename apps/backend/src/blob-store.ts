@@ -31,6 +31,17 @@ export function openBlobStore(env: NodeJS.ProcessEnv = process.env): BlobStore {
   return {
     async ensureContainer() {
       await container.createIfNotExists();
+      if (storage.blobEndpoint.startsWith("http://")) {
+        await service.setProperties({
+          cors: [{
+            allowedOrigins: "*",
+            allowedMethods: "PUT,GET,HEAD,OPTIONS",
+            allowedHeaders: "*",
+            exposedHeaders: "*",
+            maxAgeInSeconds: 3600,
+          }],
+        });
+      }
     },
     uploadUrl(blobName, expiresOn) {
       return signedUrl(storage, credential, blobName, expiresOn, "cw");

@@ -335,7 +335,12 @@ BEGIN
         'REVOKE ALL ON FUNCTION %s FROM app_api, app_worker, app_reporting, app_public_report',
         fn.signature
       );
-    ELSIF fn.proname IN ('submit_public_report', 'open_public_site') THEN
+    ELSIF fn.proname IN (
+      'submit_public_report',
+      'open_public_site',
+      'authorise_public_report_upload',
+      'public_report_business'
+    ) THEN
       EXECUTE format(
         'REVOKE ALL ON FUNCTION %s FROM app_api, app_worker, app_reporting',
         fn.signature
