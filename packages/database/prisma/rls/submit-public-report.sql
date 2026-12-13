@@ -74,6 +74,7 @@ BEGIN
   PERFORM pg_catalog.set_config('app.business_id', business_id::text, true);
 
   INSERT INTO public."PublicReport" (
+    id,
     "businessId",
     "siteId",
     "qrLabelId",
@@ -82,8 +83,10 @@ BEGIN
     "locationDetail",
     "reporterName",
     "reporterEmail",
-    "reporterPhone"
+    "reporterPhone",
+    "updatedAt"
   ) VALUES (
+    pg_catalog.gen_random_uuid(),
     business_id,
     site_id,
     label_id,
@@ -92,7 +95,8 @@ BEGIN
     p_location_detail,
     p_reporter_name,
     p_reporter_email,
-    p_reporter_phone
+    p_reporter_phone,
+    pg_catalog.now()
   )
   RETURNING id INTO report_id;
 
@@ -105,4 +109,4 @@ REVOKE ALL ON FUNCTION public.submit_public_report(text, text, text, text, text,
 GRANT EXECUTE ON FUNCTION public.submit_public_report(text, text, text, text, text, text, text) TO app_public_report;
 
 COMMENT ON FUNCTION public.submit_public_report(text, text, text, text, text, text, text) IS
-  'Anonymous public report. The business comes from the active QR label, not from the caller.';
+  'Anonymous public report. One ACTIVE logical site QRLabel resolves the business. The caller cannot pass a business id.';
