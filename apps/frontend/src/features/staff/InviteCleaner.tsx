@@ -34,10 +34,12 @@ export function InviteCleaner({
   sessionId,
   membershipId,
   disabled = false,
+  refreshKey = 0,
 }: {
   sessionId: string;
   membershipId: string;
   disabled?: boolean;
+  refreshKey?: number;
 }) {
   const id = useId();
   const emailId = `${id}-email`;
@@ -75,7 +77,7 @@ export function InviteCleaner({
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId]);
+  }, [sessionId, membershipId, refreshKey]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

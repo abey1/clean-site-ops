@@ -23,6 +23,7 @@ type Employee = {
   role: StaffRole;
   deactivated: boolean;
   canDeactivate: boolean;
+  canRestore: boolean;
   profile: EmployeeProfile | null;
 };
 
@@ -34,28 +35,38 @@ const LIST_ERRORS: Record<ListError, string> = {
   unavailable: "Employees could not be loaded. Try again.",
 };
 
-type ActionError = "role" | "session" | "closed" | "unavailable";
+type ActionError = "role" | "invitation" | "session" | "closed" | "unavailable";
 
-const ACTION_ERRORS: Record<ActionError, string> = {
+const DEACTIVATE_ERRORS: Record<Exclude<ActionError, "invitation">, string> = {
   role: "This role cannot be deactivated.",
   session: "This session cannot change a role. Sign in again.",
   closed: "This business cannot change a role right now.",
   unavailable: "The role could not be deactivated. Try again.",
 };
 
+const RESTORE_ERRORS: Record<ActionError, string> = {
+  role: "This role cannot be restored.",
+  invitation: "A restoration invitation is already waiting for that person.",
+  session: "This session cannot restore a role. Sign in again.",
+  closed: "This business cannot restore a role right now.",
+  unavailable: "The role could not be restored. Try again.",
+};
+
 export function EmployeeList({
   sessionId,
   membershipId,
   role,
+  onRestored,
 }: {
   sessionId: string;
   membershipId: string;
   role: StaffRole;
+  onRestored?: () => void;
 }) {
   const [employees, setEmployees] = useState<Employee[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
-  const [actionId, setActionId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<ActionError | null>(null);
+  const [action, setAction] = useState<{ id: string; kind: "deactivate" | "restore" } | null>(null);
+  const [actionError, setActionError] = useState<{ kind: "deactivate" | "restore"; error: ActionError } | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -76,14 +87,14 @@ export function EmployeeList({
   }, [sessionId, membershipId]);
 
   async function deactivate(roleId: string) {
-    if (actionId !== null) return;
-    setActionId(roleId);
+    if (action !== null) return;
+    setAction({ id: roleId, kind: "deactivate" });
     setActionError(null);
     setNote(null);
     const result = await requestDeactivate(sessionId, membershipId, roleId);
-    setActionId(null);
+    setAction(null);
     if ("error" in result) {
-      setActionError(result.error);
+      setActionError({ kind: "deactivate", error: result.error });
       return;
     }
     setEmployees((current) =>
@@ -91,16 +102,41 @@ export function EmployeeList({
         ? current
         : current.map((employee) =>
             employee.membershipId === roleId
-              ? { ...employee, deactivated: true, canDeactivate: false }
+              ? { ...employee, deactivated: true, canDeactivate: false, canRestore: employee.role !== "Owner" }
               : employee,
           ),
     );
     setNote("The role was deactivated.");
   }
 
+  async function restore(roleId: string) {
+    if (action !== null) return;
+    setAction({ id: roleId, kind: "restore" });
+    setActionError(null);
+    setNote(null);
+    const result = await requestRestore(sessionId, membershipId, roleId);
+    setAction(null);
+    if ("error" in result) {
+      setActionError({ kind: "restore", error: result.error });
+      return;
+    }
+    setNote(
+      result.mail === "unsent"
+        ? "The invitation was saved. The message could not be sent."
+        : "The restoration invitation was sent.",
+    );
+    onRestored?.();
+  }
+
   const heading = role === "Supervisor" ? "Cleaners" : "Employees";
   const errorMessage = error === null ? null : LIST_ERRORS[error];
-  const actionMessage = actionError === null ? null : ACTION_ERRORS[actionError];
+  const actionMessage = actionError === null
+    ? null
+    : actionError.kind === "restore"
+      ? RESTORE_ERRORS[actionError.error]
+      : actionError.error === "invitation"
+        ? RESTORE_ERRORS.invitation
+        : DEACTIVATE_ERRORS[actionError.error];
 
   return (
     <section className="flex flex-col gap-2" aria-busy={employees === null && error === null}>
@@ -163,11 +199,28 @@ export function EmployeeList({
                   variant="outline"
                   size="sm"
                   className="mt-2 w-full @sm:w-auto @sm:self-start"
-                  disabled={actionId !== null}
+                  disabled={action !== null}
                   aria-label={`Deactivate ${employee.role} role for ${employee.name}`}
                   onClick={() => void deactivate(employee.membershipId)}
                 >
-                  {actionId === employee.membershipId ? "Deactivating…" : "Deactivate role"}
+                  {action?.id === employee.membershipId && action.kind === "deactivate"
+                    ? "Deactivating…"
+                    : "Deactivate role"}
+                </Button>
+              ) : null}
+              {employee.canRestore ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-2 w-full @sm:w-auto @sm:self-start"
+                  disabled={action !== null}
+                  aria-label={`Restore ${employee.role} role for ${employee.name}`}
+                  onClick={() => void restore(employee.membershipId)}
+                >
+                  {action?.id === employee.membershipId && action.kind === "restore"
+                    ? "Restoring…"
+                    : "Restore role"}
                 </Button>
               ) : null}
             </li>
@@ -239,6 +292,39 @@ async function requestEmployees(
   return { error: "unavailable" };
 }
 
+async function requestRestore(
+  sessionId: string,
+  membershipId: string,
+  roleId: string,
+): Promise<{ outcome: "invited"; mail?: "unsent" } | { error: ActionError }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/employees/restore`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId, roleId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; mail?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; mail?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "invited") {
+    return body.mail === "unsent" ? { outcome: "invited", mail: "unsent" } : { outcome: "invited" };
+  }
+  if (body.error === "role" || body.error === "invitation" || body.error === "session") {
+    return { error: body.error };
+  }
+  if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
+}
+
 async function requestDeactivate(
   sessionId: string,
   membershipId: string,
@@ -279,6 +365,7 @@ function readEmployee(value: unknown): Employee | null {
     role?: unknown;
     deactivated?: unknown;
     canDeactivate?: unknown;
+    canRestore?: unknown;
     profile?: unknown;
   };
   if (
@@ -298,6 +385,7 @@ function readEmployee(value: unknown): Employee | null {
     role: row.role,
     deactivated: row.deactivated,
     canDeactivate: row.canDeactivate === true,
+    canRestore: row.canRestore === true,
     profile: readProfile(row.profile),
   };
 }

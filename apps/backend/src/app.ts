@@ -22,6 +22,7 @@ import { startBillingPortal } from "./start-billing-portal.js";
 import { startSubscriptionCheckout } from "./start-subscription-checkout.js";
 import { inviteCleaner } from "./invite-cleaner.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
+import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { listEmployees } from "./list-employees.js";
 import {
   listPendingCleanerInvitations,
@@ -579,6 +580,35 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("employee role deactivation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/employees/restore", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await restoreEmployeeRole({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        roleId: record["roleId"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "session"
+            ? 401
+            : result.error === "role"
+              ? 404
+              : result.error === "invitation"
+                ? 409
+                : 403,
+        );
+      } else if ("mail" in result) {
+        app.log.warn("role restoration message failed");
+      }
+      return result;
+    } catch {
+      app.log.warn("employee role restoration failed");
       reply.code(503);
       return { error: "unavailable" };
     }

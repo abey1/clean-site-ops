@@ -75,6 +75,7 @@ export function SignedInSummary({
   onChangePassword,
   onLogOut,
 }: SignedInSummaryProps) {
+  const [restorationKey, setRestorationKey] = useState(0);
   return (
     <Card className="@sm:px-8 @sm:py-8">
       <CardHeader className="gap-4">
@@ -119,13 +120,19 @@ export function SignedInSummary({
               </>
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
-              <EmployeeList sessionId={sessionId} membershipId={membershipId} role={role} />
+              <EmployeeList
+                sessionId={sessionId}
+                membershipId={membershipId}
+                role={role}
+                onRestored={() => setRestorationKey((value) => value + 1)}
+              />
             ) : null}
             {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? (
               <InviteCleaner
                 sessionId={sessionId}
                 membershipId={membershipId}
                 disabled={loggingOut}
+                refreshKey={restorationKey}
               />
             ) : null}
           </div>
