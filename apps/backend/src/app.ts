@@ -65,6 +65,7 @@ import { listApprovedSupplyRequests } from "./list-approved-supply-requests.js";
 import { createInspectionTemplate } from "./create-inspection-template.js";
 import { issueInspectionTemplate } from "./issue-inspection-template.js";
 import { startInspection } from "./start-inspection.js";
+import { listOpenInspections, recordInspection } from "./record-inspection.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1530,6 +1531,42 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("inspection start failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/open", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listOpenInspections({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("open inspections failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/results", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await recordInspection({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        inspectionId: record["inspectionId"],
+        results: record["results"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "missing" ? 404 : result.error === "result" ? 400 : result.error === "closed" ? 409 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("inspection result failed");
       reply.code(503);
       return { error: "unavailable" };
     }
