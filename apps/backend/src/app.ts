@@ -29,6 +29,7 @@ import { listSites } from "./list-sites.js";
 import { updateSite } from "./update-site.js";
 import { deactivateSite } from "./deactivate-site.js";
 import { assignSiteSupervisor, listSiteSupervisors } from "./assign-site-supervisor.js";
+import { createShiftSchedule } from "./create-shift-schedule.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
@@ -730,6 +731,39 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("site supervisor assignment failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/shifts", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await createShiftSchedule({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        siteId: record["siteId"],
+        shiftName: record["shiftName"],
+        dayOfWeek: record["dayOfWeek"],
+        plannedStartTime: record["plannedStartTime"],
+        expectedDurationMinutes: record["expectedDurationMinutes"],
+        effectiveFrom: record["effectiveFrom"],
+        effectiveTo: record["effectiveTo"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "details"
+            ? 400
+            : result.error === "site"
+              ? 404
+              : result.error === "session"
+                ? 401
+                : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("shift creation failed");
       reply.code(503);
       return { error: "unavailable" };
     }

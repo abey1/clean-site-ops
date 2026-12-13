@@ -4,6 +4,7 @@ import { AlertCircle, MapPin } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { shell } from "../../shell";
 import { AssignSupervisor, type SupervisorChoice } from "./AssignSupervisor";
+import { CreateShift } from "./CreateShift";
 import { DeactivateSite } from "./DeactivateSite";
 import { UpdateSite, type SiteDetails } from "./UpdateSite";
 
@@ -156,6 +157,14 @@ export function SiteList({
               ) : null}
               {site.accessInstructions !== null && site.accessInstructions !== "" ? (
                 <span className="text-sm text-muted-foreground">{site.accessInstructions}</span>
+              ) : null}
+              {site.status !== "INACTIVE" && (role === "Owner" || role === "Supervisor") ? (
+                <CreateShift
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  siteId={site.id}
+                  siteName={site.siteName}
+                />
               ) : null}
               {role === "Owner" && supervisors !== null && supervisors.length > 0 ? (
                 <AssignSupervisor

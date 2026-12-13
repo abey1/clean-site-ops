@@ -1,0 +1,270 @@
+import { useState, type FormEvent } from "react";
+import { AlertCircle, CalendarClock, CheckCircle2, Loader2 } from "lucide-react";
+
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { shell } from "../../shell";
+
+const DAYS = [
+  ["MONDAY", "Monday"],
+  ["TUESDAY", "Tuesday"],
+  ["WEDNESDAY", "Wednesday"],
+  ["THURSDAY", "Thursday"],
+  ["FRIDAY", "Friday"],
+  ["SATURDAY", "Saturday"],
+  ["SUNDAY", "Sunday"],
+] as const;
+
+type DayOfWeek = (typeof DAYS)[number][0];
+
+type CreatedShift = {
+  id: string;
+  shiftName: string;
+  dayOfWeek: DayOfWeek;
+  plannedStartTime: string;
+  expectedDurationMinutes: number;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+};
+
+type CreateError = "details" | "site" | "session" | "closed" | "unavailable";
+
+const CREATE_ERRORS: Record<CreateError, string> = {
+  details: "Check the shift name, day, start time, duration, and dates. A shift can last up to 24 hours.",
+  site: "That site cannot have a shift.",
+  session: "This session cannot create a shift. Sign in again.",
+  closed: "This business cannot create a shift right now.",
+  unavailable: "The shift could not be created. Try again.",
+};
+
+const fieldClassName =
+  "flex h-11 w-full min-w-0 rounded-md border border-input bg-input-background px-3.5 text-base text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70";
+
+const DAY_LABELS: Record<DayOfWeek, string> = {
+  MONDAY: "Monday",
+  TUESDAY: "Tuesday",
+  WEDNESDAY: "Wednesday",
+  THURSDAY: "Thursday",
+  FRIDAY: "Friday",
+  SATURDAY: "Saturday",
+  SUNDAY: "Sunday",
+};
+
+export function CreateShift({
+  sessionId,
+  membershipId,
+  siteId,
+  siteName,
+}: {
+  sessionId: string;
+  membershipId: string;
+  siteId: string;
+  siteName: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [shiftName, setShiftName] = useState("");
+  const [dayOfWeek, setDayOfWeek] = useState<DayOfWeek>("MONDAY");
+  const [plannedStartTime, setPlannedStartTime] = useState("09:00");
+  const [duration, setDuration] = useState("480");
+  const [effectiveFrom, setEffectiveFrom] = useState("");
+  const [effectiveTo, setEffectiveTo] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<CreateError | null>(null);
+  const [created, setCreated] = useState<CreatedShift[]>([]);
+  const errorMessage = error === null ? null : CREATE_ERRORS[error];
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (submitting) return;
+    const expectedDurationMinutes = Number(duration);
+    if (!Number.isInteger(expectedDurationMinutes)) {
+      setError("details");
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    const result = await requestCreate({
+      sessionId,
+      membershipId,
+      siteId,
+      shiftName,
+      dayOfWeek,
+      plannedStartTime,
+      expectedDurationMinutes,
+      effectiveFrom,
+      effectiveTo: effectiveTo === "" ? null : effectiveTo,
+    });
+    setSubmitting(false);
+    if ("error" in result) {
+      setError(result.error);
+      return;
+    }
+    setCreated((current) => [...current, result.shift]);
+    setShiftName("");
+    setEffectiveTo("");
+  }
+
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      {created.map((shift) => (
+        <p key={shift.id} role="status" className="text-sm text-muted-foreground">
+          {shift.shiftName} · {DAY_LABELS[shift.dayOfWeek]} · {shift.plannedStartTime} ·{" "}
+          {shift.expectedDurationMinutes} minutes · from {shift.effectiveFrom}
+          {shift.effectiveTo === null ? "" : ` to ${shift.effectiveTo}`}
+        </p>
+      ))}
+      {open ? (
+        <form className="flex flex-col gap-2" onSubmit={(event) => void submit(event)}>
+          {errorMessage !== null ? (
+            <Alert variant="destructive" role="alert">
+              <AlertCircle aria-hidden="true" />
+              <AlertDescription>{errorMessage}</AlertDescription>
+            </Alert>
+          ) : null}
+          <Input
+            aria-label={`Shift name for ${siteName}`}
+            placeholder="Shift name"
+            value={shiftName}
+            disabled={submitting}
+            onChange={(event) => setShiftName(event.target.value)}
+            required
+            maxLength={100}
+          />
+          <select
+            aria-label={`Day for ${siteName}`}
+            className={fieldClassName}
+            value={dayOfWeek}
+            disabled={submitting}
+            onChange={(event) => setDayOfWeek(event.target.value as DayOfWeek)}
+          >
+            {DAYS.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <Input
+            aria-label={`Start time for ${siteName}`}
+            type="time"
+            value={plannedStartTime}
+            disabled={submitting}
+            onChange={(event) => setPlannedStartTime(event.target.value)}
+            required
+          />
+          <Input
+            aria-label={`Duration in minutes for ${siteName}`}
+            type="number"
+            min={1}
+            max={1440}
+            step={1}
+            value={duration}
+            disabled={submitting}
+            onChange={(event) => setDuration(event.target.value)}
+            required
+          />
+          <Input
+            aria-label={`Effective from for ${siteName}`}
+            type="date"
+            value={effectiveFrom}
+            disabled={submitting}
+            onChange={(event) => setEffectiveFrom(event.target.value)}
+            required
+          />
+          <Input
+            aria-label={`Effective to for ${siteName}`}
+            type="date"
+            value={effectiveTo}
+            disabled={submitting}
+            onChange={(event) => setEffectiveTo(event.target.value)}
+          />
+          <Button type="submit" variant="outline" className="w-full @sm:w-auto @sm:self-start" disabled={submitting}>
+            {submitting ? (
+              <Loader2 aria-hidden="true" className="motion-safe:animate-spin" />
+            ) : (
+              <CheckCircle2 aria-hidden="true" />
+            )}
+            <span>{submitting ? "Creating shift…" : "Create shift"}</span>
+          </Button>
+        </form>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full @sm:w-auto @sm:self-start"
+          onClick={() => setOpen(true)}
+        >
+          <CalendarClock aria-hidden="true" />
+          <span>{`Add a shift for ${siteName}`}</span>
+        </Button>
+      )}
+    </div>
+  );
+}
+
+async function requestCreate(input: {
+  sessionId: string;
+  membershipId: string;
+  siteId: string;
+  shiftName: string;
+  dayOfWeek: DayOfWeek;
+  plannedStartTime: string;
+  expectedDurationMinutes: number;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+}): Promise<{ shift: CreatedShift } | { error: CreateError }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/sites/shifts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let payload: { outcome?: unknown; shift?: unknown; error?: unknown };
+  try {
+    payload = (await response.json()) as { outcome?: unknown; shift?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (payload.outcome === "created") {
+    const shift = readShift(payload.shift);
+    if (shift !== null) return { shift };
+  }
+  if (payload.error === "details" || payload.error === "site" || payload.error === "session") {
+    return { error: payload.error };
+  }
+  if (payload.error === "business" || payload.error === "subscription" || payload.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
+}
+
+function readShift(value: unknown): CreatedShift | null {
+  if (value === null || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const day = record["dayOfWeek"];
+  if (
+    typeof record["id"] !== "string" ||
+    typeof record["shiftName"] !== "string" ||
+    typeof record["plannedStartTime"] !== "string" ||
+    typeof record["expectedDurationMinutes"] !== "number" ||
+    typeof record["effectiveFrom"] !== "string" ||
+    !DAYS.some(([value]) => value === day)
+  ) {
+    return null;
+  }
+  const effectiveTo = record["effectiveTo"];
+  if (effectiveTo !== null && typeof effectiveTo !== "string") return null;
+  return {
+    id: record["id"],
+    shiftName: record["shiftName"],
+    dayOfWeek: day as DayOfWeek,
+    plannedStartTime: record["plannedStartTime"],
+    expectedDurationMinutes: record["expectedDurationMinutes"],
+    effectiveFrom: record["effectiveFrom"],
+    effectiveTo,
+  };
+}
