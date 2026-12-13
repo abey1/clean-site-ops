@@ -80,6 +80,7 @@ import { hideConversation } from "./hide-conversation.js";
 import { searchMessages } from "./search-messages.js";
 import { listNotifications } from "./list-notifications.js";
 import { markNotificationRead } from "./mark-notification-read.js";
+import { markVisibleNotificationsRead } from "./mark-visible-notifications-read.js";
 import { listMessageHistory } from "./message-history.js";
 import { markConversationRead } from "./mark-messages-read.js";
 import {
@@ -1988,6 +1989,24 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("mark notification read failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/notifications/read-visible", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await markVisibleNotificationsRead({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "centre" ? 403 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("mark visible notifications read failed");
       reply.code(503);
       return { error: "unavailable" };
     }

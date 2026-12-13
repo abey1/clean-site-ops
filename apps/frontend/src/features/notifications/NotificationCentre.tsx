@@ -41,6 +41,16 @@ export function NotificationCentre({ sessionId, membershipId }: { sessionId: str
           <AlertDescription>{notice}</AlertDescription>
         </Alert>
       ) : null}
+      {notifications.some((notification) => !notification.read) ? (
+        <MarkVisibleRead
+          sessionId={sessionId}
+          membershipId={membershipId}
+          onRead={() => {
+            setNotice("The notifications are read.");
+            setNotifications((current) => current.map((row) => ({ ...row, read: true })));
+          }}
+        />
+      ) : null}
       {notifications.length === 0 ? <p className="text-sm text-muted-foreground">No notifications.</p> : null}
       <ul className="flex flex-col gap-2">
         {notifications.map((notification) => (
@@ -108,6 +118,59 @@ function MarkRead({
       </Button>
     </div>
   );
+}
+
+function MarkVisibleRead({
+  sessionId,
+  membershipId,
+  onRead,
+}: {
+  sessionId: string;
+  membershipId: string;
+  onRead: () => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
+  return (
+    <div className="flex flex-col gap-2">
+      {error ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>The notifications could not be marked read.</AlertDescription>
+        </Alert>
+      ) : null}
+      <Button
+        type="button"
+        disabled={saving}
+        onClick={() => {
+          if (saving) return;
+          setSaving(true);
+          setError(false);
+          void markVisibleRead({ sessionId, membershipId }).then((read) => {
+            setSaving(false);
+            if (!read) {
+              setError(true);
+              return;
+            }
+            onRead();
+          });
+        }}
+      >
+        {saving ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+        <span>{saving ? "Saving…" : "Mark all read"}</span>
+      </Button>
+    </div>
+  );
+}
+
+async function markVisibleRead(input: { sessionId: string; membershipId: string }): Promise<boolean> {
+  const response = await fetch(`${shell.apiBaseUrl}/notifications/read-visible`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const payload = (await response.json()) as { outcome?: unknown };
+  return payload.outcome === "read";
 }
 
 async function markRead(input: { sessionId: string; membershipId: string; notificationId: string }): Promise<boolean> {
