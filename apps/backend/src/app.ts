@@ -24,6 +24,7 @@ import { inviteCleaner } from "./invite-cleaner.js";
 import { inviteReceptionist } from "./invite-receptionist.js";
 import { inviteSupervisor } from "./invite-supervisor.js";
 import { changeEmployeeRole } from "./change-employee-role.js";
+import { createSite } from "./create-site.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
@@ -553,6 +554,44 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("supervisor invitation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await createSite({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        siteCode: record["siteCode"],
+        siteName: record["siteName"],
+        addressLine1: record["addressLine1"],
+        addressLine2: record["addressLine2"],
+        suburb: record["suburb"],
+        state: record["state"],
+        postcode: record["postcode"],
+        country: record["country"],
+        timezone: record["timezone"],
+        status: record["status"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "site"
+            ? 400
+            : result.error === "code"
+              ? 409
+              : result.error === "session"
+                ? 401
+                : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("site creation failed");
       reply.code(503);
       return { error: "unavailable" };
     }

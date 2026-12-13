@@ -25,6 +25,7 @@ import { Separator } from "@/components/ui/separator";
 
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { MembershipSwitch } from "./MembershipSwitch";
+import { CreateSite } from "../sites/CreateSite";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
 import { InviteReceptionist } from "../staff/InviteReceptionist";
@@ -129,6 +130,13 @@ export function SignedInSummary({
                 <UpdateBillingButton sessionId={sessionId} membershipId={membershipId} />
                 <ViewInvoicesButton sessionId={sessionId} membershipId={membershipId} />
               </>
+            ) : null}
+            {role === "Owner" || role === "Supervisor" ? (
+              <CreateSite
+                sessionId={sessionId}
+                membershipId={membershipId}
+                disabled={loggingOut}
+              />
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
               <EmployeeList
