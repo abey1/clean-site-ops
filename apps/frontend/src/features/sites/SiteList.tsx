@@ -6,6 +6,7 @@ import { shell } from "../../shell";
 import { AssignSupervisor, type SupervisorChoice } from "./AssignSupervisor";
 import { type CleanerChoice } from "./AssignCleaner";
 import { CreateShift } from "./CreateShift";
+import { RegisterSiteQr } from "./RegisterSiteQr";
 import { DeactivateSite } from "./DeactivateSite";
 import { UpdateSite, type SiteDetails } from "./UpdateSite";
 
@@ -49,6 +50,8 @@ export function SiteList({
   const [supervisorListError, setSupervisorListError] = useState(false);
   const [cleaners, setCleaners] = useState<CleanerChoice[] | null>(null);
   const [cleanerListError, setCleanerListError] = useState(false);
+  const [activeQrSiteIds, setActiveQrSiteIds] = useState<string[] | null>(null);
+  const [qrListError, setQrListError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,6 +66,16 @@ export function SiteList({
       setSites(result.sites);
     });
     if (role === "Owner" || role === "Supervisor") {
+      void requestQrLabels(sessionId, membershipId).then((result) => {
+        if (cancelled) return;
+        if ("error" in result) {
+          setQrListError(true);
+          setActiveQrSiteIds(null);
+          return;
+        }
+        setQrListError(false);
+        setActiveQrSiteIds(result.siteIds);
+      });
       void requestCleaners(sessionId, membershipId).then((result) => {
         if (cancelled) return;
         if ("error" in result) {
@@ -76,6 +89,8 @@ export function SiteList({
     } else {
       setCleaners(null);
       setCleanerListError(false);
+      setActiveQrSiteIds(null);
+      setQrListError(false);
     }
     if (role !== "Owner") {
       setSupervisors(null);
@@ -126,6 +141,12 @@ export function SiteList({
       ) : null}
       {role === "Owner" && supervisors !== null && supervisors.length === 0 ? (
         <p className="text-sm text-muted-foreground">No active supervisors are in this business.</p>
+      ) : null}
+      {qrListError ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>Site codes could not be loaded. Try again.</AlertDescription>
+        </Alert>
       ) : null}
       {cleanerListError ? (
         <Alert variant="destructive" role="alert">
@@ -184,6 +205,20 @@ export function SiteList({
               ) : null}
               {site.accessInstructions !== null && site.accessInstructions !== "" ? (
                 <span className="text-sm text-muted-foreground">{site.accessInstructions}</span>
+              ) : null}
+              {site.status !== "INACTIVE" && (role === "Owner" || role === "Supervisor") ? (
+                <RegisterSiteQr
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  siteId={site.id}
+                  siteName={site.siteName}
+                  registered={(activeQrSiteIds ?? []).includes(site.id)}
+                  onRegistered={() => {
+                    setActiveQrSiteIds((current) =>
+                      current !== null && current.includes(site.id) ? current : [...(current ?? []), site.id],
+                    );
+                  }}
+                />
               ) : null}
               {site.status !== "INACTIVE" && (role === "Owner" || role === "Supervisor") ? (
                 <CreateShift
@@ -340,6 +375,42 @@ function readSite(value: unknown): Site | null {
     status,
     supervisorName,
   };
+}
+
+async function requestQrLabels(
+  sessionId: string,
+  membershipId: string,
+): Promise<{ siteIds: string[] } | { error: ListError }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/sites/qr/list`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; labels?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; labels?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "listed" && Array.isArray(body.labels)) {
+    const siteIds: string[] = [];
+    for (const item of body.labels) {
+      if (item === null || typeof item !== "object") continue;
+      const record = item as Record<string, unknown>;
+      if (typeof record["siteId"] === "string") siteIds.push(record["siteId"]);
+    }
+    return { siteIds };
+  }
+  if (body.error === "session") return { error: "session" };
+  if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
 }
 
 async function requestCleaners(
