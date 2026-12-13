@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
+import { UpdateShift } from "./UpdateShift";
 
 const DAYS = [
   ["MONDAY", "Monday"],
@@ -105,11 +106,22 @@ export function CreateShift({
   return (
     <div className="mt-2 flex flex-col gap-2">
       {created.map((shift) => (
-        <p key={shift.id} role="status" className="text-sm text-muted-foreground">
-          {shift.shiftName} · {shift.days.map((day) => DAY_LABELS[day]).join(", ")} · {shift.plannedStartTime} ·{" "}
-          {shift.expectedDurationMinutes} minutes · from {shift.effectiveFrom}
-          {shift.effectiveTo === null ? "" : ` to ${shift.effectiveTo}`}
-        </p>
+        <div key={shift.id} className="flex flex-col gap-2">
+          <p role="status" className="text-sm text-muted-foreground">
+            {shift.shiftName} · {shift.days.map((day) => DAY_LABELS[day]).join(", ")} · {shift.plannedStartTime} ·{" "}
+            {shift.expectedDurationMinutes} minutes · from {shift.effectiveFrom}
+            {shift.effectiveTo === null ? "" : ` to ${shift.effectiveTo}`}
+          </p>
+          <UpdateShift
+            sessionId={sessionId}
+            membershipId={membershipId}
+            siteName={siteName}
+            shift={shift}
+            onUpdated={(saved) => {
+              setCreated((current) => current.map((item) => (item.id === saved.id ? { ...item, ...saved } : item)));
+            }}
+          />
+        </div>
       ))}
       {open ? (
         <form className="flex flex-col gap-2" onSubmit={(event) => void submit(event)}>

@@ -30,6 +30,7 @@ import { updateSite } from "./update-site.js";
 import { deactivateSite } from "./deactivate-site.js";
 import { assignSiteSupervisor, listSiteSupervisors } from "./assign-site-supervisor.js";
 import { createShiftSchedule } from "./create-shift-schedule.js";
+import { updateShiftSchedule } from "./update-shift-schedule.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
@@ -765,6 +766,42 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("shift creation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/shifts/update", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await updateShiftSchedule({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        scheduleId: record["scheduleId"],
+        shiftName: record["shiftName"],
+        days: record["days"],
+        dayOfWeek: record["dayOfWeek"],
+        plannedStartTime: record["plannedStartTime"],
+        expectedDurationMinutes: record["expectedDurationMinutes"],
+        effectiveFrom: record["effectiveFrom"],
+        effectiveTo: record["effectiveTo"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "details"
+            ? 400
+            : result.error === "cancelled" || result.error === "future"
+              ? 409
+              : result.error === "schedule"
+                ? 404
+                : result.error === "session"
+                  ? 401
+                  : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("shift update failed");
       reply.code(503);
       return { error: "unavailable" };
     }
