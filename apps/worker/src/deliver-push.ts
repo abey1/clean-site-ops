@@ -1,6 +1,7 @@
 import { evaluateSubscriptionEntitlement } from "@cleaning-platform/backend/entitlement";
 import { assertProcessLogin } from "./process-login.js";
 import { recordDeliveryRetry } from "./record-job-retry.js";
+import { retryDelayMs } from "./retry-schedule.js";
 import { openTrustedBusiness } from "./trusted-business.js";
 
 const uuidPattern =
@@ -28,6 +29,8 @@ export function resetPushSender(): void {
 
 type PendingPush = {
   id: string;
+  attemptCount: number;
+  updatedAt: Date;
   notification: {
     title: string;
     message: string;
@@ -35,6 +38,11 @@ type PendingPush = {
     notificationTypeId: string;
   };
 };
+
+function retryDue(attemptCount: number, updatedAt: Date, now: Date): boolean {
+  if (attemptCount <= 0) return true;
+  return updatedAt.getTime() + retryDelayMs(attemptCount, () => 0) <= now.getTime();
+}
 
 /** Send pending push alerts on Professional when that person enabled push. Email is never sent. */
 export async function deliverPushNotifications(input: { businessId: string; now?: Date }): Promise<{ delivered: number }> {
@@ -54,12 +62,15 @@ export async function deliverPushNotifications(input: { businessId: string; now?
       where: { channel: "PUSH", deliveryStatus: "PENDING", notification: { businessId: input.businessId } },
       select: {
         id: true,
+        attemptCount: true,
+        updatedAt: true,
         notification: { select: { title: true, message: true, recipientUserId: true, notificationTypeId: true } },
       },
     });
   });
   let delivered = 0;
   for (const row of pending) {
+    if (!retryDue(row.attemptCount, row.updatedAt, now)) continue;
     delivered += await deliverOne(input.businessId, row, now);
   }
   return { delivered };

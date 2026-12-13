@@ -63,8 +63,8 @@ export async function recordOutboxRetry(
 
 /**
  * Store one recoverable notification delivery failure.
- * The delivery stays pending. Nothing is sent. The next wait is the same
- * schedule as an outbox job, counted from this update.
+ * The delivery stays pending until the sixth failure, which is kept for review.
+ * Nothing is sent. The next wait is the same schedule as an outbox job.
  */
 export async function recordDeliveryRetry(input: {
   businessId: string;
@@ -83,12 +83,13 @@ export async function recordDeliveryRetry(input: {
     if (current === null) {
       return "missing";
     }
+    const attemptCount = current.attemptCount + 1;
+    const exhausted = attemptCount >= MAX_OUTBOX_ATTEMPTS;
     const saved = await tx.notificationDelivery.updateMany({
       where: { id: current.id, deliveryStatus: "PENDING", attemptCount: current.attemptCount },
-      data: {
-        attemptCount: current.attemptCount + 1,
-        lastError: RETRY_ERROR,
-      },
+      data: exhausted
+        ? { attemptCount, lastError: RETRY_ERROR, deliveryStatus: "FAILED" }
+        : { attemptCount, lastError: RETRY_ERROR },
     });
     return saved.count === 1 ? "recorded" : "missing";
   });
