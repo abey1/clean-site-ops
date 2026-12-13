@@ -46,7 +46,7 @@ import {
   refreshCookieIsSecure,
 } from "./refresh-cookie.js";
 import { refreshSession } from "./refresh-session.js";
-import { signIn } from "./sign-in.js";
+import { signIn, listSessionMemberships, switchMembership } from "./sign-in.js";
 import { applyVerifiedStripeEvent } from "./stripe-webhook.js";
 import { readVerifiedBusinessId } from "./verified-business.js";
 
@@ -105,6 +105,39 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("sign-in failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/session/memberships", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listSessionMemberships({ sessionId: record["sessionId"] });
+      if ("error" in result) {
+        reply.code(401);
+      }
+      return result;
+    } catch {
+      app.log.warn("session membership list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/session/switch", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await switchMembership({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 400);
+      }
+      return result;
+    } catch {
+      app.log.warn("session switch failed");
       reply.code(503);
       return { error: "unavailable" };
     }

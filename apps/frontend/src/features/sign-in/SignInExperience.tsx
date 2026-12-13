@@ -339,6 +339,20 @@ export function SignInExperience() {
           onLogOut: () => {
             void leave(signedIn.sessionId);
           },
+          onSwitched: (next) => {
+            setView((current) =>
+              current.name === "signed-in" && current.sessionId === signedIn.sessionId
+                ? {
+                    ...current,
+                    membershipId: next.membershipId,
+                    businessName: next.businessName,
+                    role: next.role,
+                    access: next.access,
+                    businessInactive: next.businessInactive,
+                  }
+                : current,
+            );
+          },
         }}
       />
     );

@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
+import { MembershipSwitch } from "./MembershipSwitch";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
 import { InviteReceptionist } from "../staff/InviteReceptionist";
@@ -76,6 +77,7 @@ export function SignedInSummary({
   membershipId,
   onChangePassword,
   onLogOut,
+  onSwitched,
 }: SignedInSummaryProps) {
   const [restorationKey, setRestorationKey] = useState(0);
   return (
@@ -104,6 +106,13 @@ export function SignedInSummary({
             </dd>
           </div>
         </dl>
+
+        <MembershipSwitch
+          sessionId={sessionId}
+          membershipId={membershipId}
+          disabled={loggingOut}
+          onSwitched={onSwitched}
+        />
 
         {access === "operations" ? (
           <div className="flex flex-col gap-3">

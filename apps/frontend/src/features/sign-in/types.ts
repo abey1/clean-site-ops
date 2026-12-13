@@ -56,6 +56,13 @@ export type SignedInSummaryProps = {
   onToggleBilling: () => void;
   onChangePassword: (currentPassword: string, newPassword: string) => void;
   onLogOut: () => void;
+  onSwitched: (next: {
+    membershipId: string;
+    businessName: string;
+    role: MembershipChoice["role"];
+    access: "operations" | "owner-limited";
+    businessInactive: boolean;
+  }) => void;
 };
 
 export type SignInView =

@@ -233,3 +233,99 @@ async function openSession(userId: string): Promise<string> {
     return created.id;
   });
 }
+
+/**
+ * The same session lists the user's active memberships.
+ * A deactivated role is omitted. Business and subscription eligibility are rechecked.
+ */
+export async function listSessionMemberships(input: {
+  sessionId: unknown;
+  now?: Date;
+}): Promise<{ outcome: "listed"; memberships: MembershipChoice[] } | { error: "session" }> {
+  const now = input.now ?? new Date();
+  const opened = await openPresentedSession(input.sessionId, now);
+  if ("error" in opened) {
+    return opened;
+  }
+  const memberships = await loadMemberships(opened.userId);
+  return { outcome: "listed", memberships: memberships.map(toChoice) };
+}
+
+/**
+ * Move the signed-in session to another active membership.
+ * The session row stays. The selected business and role are rechecked.
+ */
+export async function switchMembership(input: {
+  sessionId: unknown;
+  membershipId: unknown;
+  now?: Date;
+}): Promise<SignedInMembership | { error: "session" | "selection" }> {
+  const now = input.now ?? new Date();
+  const opened = await openPresentedSession(input.sessionId, now);
+  if ("error" in opened) {
+    return opened;
+  }
+  if (typeof input.membershipId !== "string" || !uuidPattern.test(input.membershipId)) {
+    return { error: "selection" };
+  }
+  const memberships = await loadMemberships(opened.userId);
+  const requested = memberships.find(
+    (membership) => membership.id === input.membershipId && membership.selectable,
+  );
+  if (requested === undefined) {
+    return { error: "selection" };
+  }
+  const prisma = getPrismaClient("app_api");
+  const marked = await prisma.authSession.updateMany({
+    where: { id: opened.sessionId, userId: opened.userId, revokedAt: null },
+    data: { lastUsedAt: now },
+  });
+  if (marked.count !== 1) {
+    return { error: "session" };
+  }
+  return {
+    outcome: "signed-in",
+    sessionId: opened.sessionId,
+    membershipId: requested.id,
+    businessName: requested.businessName,
+    role: requested.role,
+    access: requested.access,
+    businessInactive: requested.businessInactive,
+  };
+}
+
+async function openPresentedSession(
+  sessionId: unknown,
+  now: Date,
+): Promise<{ sessionId: string; userId: string } | { error: "session" }> {
+  if (typeof sessionId !== "string" || !uuidPattern.test(sessionId)) {
+    return { error: "session" };
+  }
+  const prisma = getPrismaClient("app_api");
+  return prisma.$transaction(async (tx) => {
+    const presented = await tx.authSession.findUnique({ where: { id: sessionId } });
+    if (presented === null || presented.revokedAt !== null || presented.expiresAt.getTime() <= now.getTime()) {
+      return { error: "session" as const };
+    }
+    await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM "User" WHERE id = ${presented.userId}::uuid FOR UPDATE
+    `;
+    const current = await tx.authSession.findUnique({ where: { userId: presented.userId } });
+    if (
+      current === null ||
+      current.id !== sessionId ||
+      current.revokedAt !== null ||
+      current.expiresAt.getTime() <= now.getTime()
+    ) {
+      return { error: "session" as const };
+    }
+    const user = await tx.user.findUnique({
+      where: { id: presented.userId },
+      select: { accountStatus: true },
+    });
+    if (user === null || user.accountStatus !== "ACTIVE") {
+      return { error: "session" as const };
+    }
+    return { sessionId: current.id, userId: presented.userId };
+  });
+}
