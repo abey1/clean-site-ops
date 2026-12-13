@@ -25,6 +25,7 @@ import { Separator } from "@/components/ui/separator";
 
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { MembershipSwitch } from "./MembershipSwitch";
+import { AssignedShifts } from "../sites/AssignedShifts";
 import { CreateSite } from "../sites/CreateSite";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
@@ -132,6 +133,9 @@ export function SignedInSummary({
                 <UpdateBillingButton sessionId={sessionId} membershipId={membershipId} />
                 <ViewInvoicesButton sessionId={sessionId} membershipId={membershipId} />
               </>
+            ) : null}
+            {role === "Cleaner" ? (
+              <AssignedShifts sessionId={sessionId} membershipId={membershipId} />
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
               <CreateSite
