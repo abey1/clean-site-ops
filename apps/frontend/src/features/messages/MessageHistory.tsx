@@ -18,6 +18,7 @@ export function MessageHistory({
 }) {
   const [conversations, setConversations] = useState<VisibleConversation[]>([]);
   const [opened, setOpened] = useState<string[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,12 +76,24 @@ export function MessageHistory({
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold text-foreground">Messages</h2>
+      {notice !== null ? (
+        <Alert variant="success" role="status">
+          <CheckCircle2 aria-hidden="true" />
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      ) : null}
       {conversations.length === 0 ? <p className="text-sm text-muted-foreground">No conversation is open.</p> : null}
       {conversations.map((conversation) => (
         <article key={conversation.conversationId} className="rounded-md border border-border p-3">
           <p className="text-sm font-medium text-foreground">{conversation.colleagueName}</p>
           {conversation.hasUnseenMessage && !opened.includes(conversation.conversationId) ? <p className="text-sm text-muted-foreground">Unseen</p> : null}
           {opened.includes(conversation.conversationId) ? <p className="text-sm text-muted-foreground">This conversation is open.</p> : null}
+          <HideConversation
+            sessionId={sessionId}
+            membershipId={membershipId}
+            conversationId={conversation.conversationId}
+            onHidden={() => setNotice("The conversation is hidden.")}
+          />
           {conversation.messages.length === 0 ? <p className="text-sm text-muted-foreground">No messages yet.</p> : null}
           <ul className="mt-2 flex flex-col gap-1">
             {conversation.messages.map((message) => (
@@ -99,6 +112,62 @@ export function MessageHistory({
       ))}
     </section>
   );
+}
+
+function HideConversation({
+  sessionId,
+  membershipId,
+  conversationId,
+  onHidden,
+}: {
+  sessionId: string;
+  membershipId: string;
+  conversationId: string;
+  onHidden: () => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      {error ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>The conversation could not be hidden.</AlertDescription>
+        </Alert>
+      ) : null}
+      <Button
+        type="button"
+        disabled={saving}
+        onClick={() => {
+          if (saving) return;
+          setSaving(true);
+          setError(false);
+          void hideHistory({ sessionId, membershipId, conversationId }).then((hidden) => {
+            setSaving(false);
+            if (!hidden) {
+              setError(true);
+              return;
+            }
+            onHidden();
+            window.dispatchEvent(new Event("message-sent"));
+          });
+        }}
+      >
+        {saving ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+        <span>{saving ? "Hiding…" : "Hide conversation"}</span>
+      </Button>
+    </div>
+  );
+}
+
+async function hideHistory(input: { sessionId: string; membershipId: string; conversationId: string }): Promise<boolean> {
+  const response = await fetch(`${shell.apiBaseUrl}/conversations/hide`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const payload = (await response.json()) as { outcome?: unknown };
+  return payload.outcome === "hidden";
 }
 
 function EditMessage({

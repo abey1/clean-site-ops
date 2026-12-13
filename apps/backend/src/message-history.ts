@@ -53,24 +53,26 @@ export async function listMessageHistory(input: {
       },
       orderBy: [{ lastMessageAt: "desc" }, { createdAt: "desc" }],
     });
-    return rows.map((row) => {
+    return rows.flatMap((row) => {
       const mine = row.participants.find((participant) => participant.userId === opened.userId);
       const hiddenAt = mine?.historyHiddenAt ?? null;
-      return {
+      const messages = row.messages
+        .filter((message) => hiddenAt === null || message.createdAt > hiddenAt)
+        .map((message) => ({
+          messageId: message.id,
+          messageText: message.messageText ?? "",
+          senderName: message.sender.name,
+          mine: message.senderUserId === opened.userId,
+          canEdit: message.senderUserId === opened.userId && message.seenAt === null && message.deletedAt === null,
+          deleted: message.deletedAt !== null,
+        }));
+      if (hiddenAt !== null && messages.length === 0) return [];
+      return [{
         conversationId: row.id,
         colleagueName: otherNames(row.participants, opened.userId),
         hasUnseenMessage: row.hasUnseenMessage,
-        messages: row.messages
-          .filter((message) => hiddenAt === null || message.createdAt > hiddenAt)
-          .map((message) => ({
-            messageId: message.id,
-            messageText: message.messageText ?? "",
-            senderName: message.sender.name,
-            mine: message.senderUserId === opened.userId,
-            canEdit: message.senderUserId === opened.userId && message.seenAt === null && message.deletedAt === null,
-            deleted: message.deletedAt !== null,
-          })),
-      };
+        messages,
+      }];
     });
   });
   if (conversations === null) return blocked ?? { error: "business" };
