@@ -1,0 +1,230 @@
+import { useEffect, useState } from "react";
+import { AlertCircle, Users } from "lucide-react";
+
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { shell } from "../../shell";
+
+type StaffRole = "Owner" | "Supervisor" | "Receptionist" | "Cleaner";
+
+type EmployeeProfile = {
+  employeeNumber: string | null;
+  employmentStatus?: string;
+  supervisorStatus?: string;
+  jobTitle?: string | null;
+  receptionLocation?: string | null;
+};
+
+type Employee = {
+  membershipId: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: StaffRole;
+  deactivated: boolean;
+  profile: EmployeeProfile | null;
+};
+
+type ListError = "session" | "closed" | "unavailable";
+
+const LIST_ERRORS: Record<ListError, string> = {
+  session: "This session cannot show employees. Sign in again.",
+  closed: "This business cannot show employees right now.",
+  unavailable: "Employees could not be loaded. Try again.",
+};
+
+export function EmployeeList({
+  sessionId,
+  membershipId,
+  role,
+}: {
+  sessionId: string;
+  membershipId: string;
+  role: StaffRole;
+}) {
+  const [employees, setEmployees] = useState<Employee[] | null>(null);
+  const [error, setError] = useState<ListError | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void requestEmployees(sessionId, membershipId).then((result) => {
+      if (cancelled) return;
+      if ("error" in result) {
+        setError(result.error);
+        setEmployees(null);
+        return;
+      }
+      setError(null);
+      setEmployees(result.employees);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId, membershipId]);
+
+  const heading = role === "Supervisor" ? "Cleaners" : "Employees";
+  const errorMessage = error === null ? null : LIST_ERRORS[error];
+
+  return (
+    <section className="flex flex-col gap-2" aria-busy={employees === null && error === null}>
+      <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <Users aria-hidden="true" className="size-4 shrink-0" />
+        <span>{heading}</span>
+      </p>
+      {employees === null && error === null ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Loading employees…
+        </p>
+      ) : null}
+      {errorMessage !== null ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{errorMessage}</AlertDescription>
+        </Alert>
+      ) : null}
+      {employees !== null && employees.length === 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {role === "Supervisor"
+            ? "No cleaners are assigned to your sites."
+            : "No employees are in this business."}
+        </p>
+      ) : null}
+      {employees !== null && employees.length > 0 ? (
+        <ul className="flex flex-col gap-2">
+          {employees.map((employee) => (
+            <li
+              key={employee.membershipId}
+              className="flex flex-col gap-0.5 rounded-xl border border-border bg-surface-subtle px-4 py-3"
+            >
+              <span className="text-sm font-medium text-foreground">
+                {employee.name}
+                <span className="font-normal text-muted-foreground"> · {employee.role}</span>
+                {employee.deactivated ? (
+                  <span className="font-normal text-muted-foreground"> · Deactivated</span>
+                ) : null}
+              </span>
+              <span className="text-sm break-words text-muted-foreground">{employee.email}</span>
+              {employee.phone !== null && employee.phone !== "" ? (
+                <span className="text-sm text-muted-foreground">{employee.phone}</span>
+              ) : null}
+              <ProfileLine profile={employee.profile} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
+function ProfileLine({ profile }: { profile: EmployeeProfile | null }) {
+  if (profile === null) return null;
+  const parts: string[] = [];
+  if (profile.employeeNumber !== null && profile.employeeNumber !== "") {
+    parts.push(`No. ${profile.employeeNumber}`);
+  }
+  if (profile.employmentStatus !== undefined && profile.employmentStatus !== "") {
+    parts.push(profile.employmentStatus);
+  }
+  if (profile.supervisorStatus !== undefined && profile.supervisorStatus !== "") {
+    parts.push(profile.supervisorStatus);
+  }
+  if (profile.jobTitle !== undefined && profile.jobTitle !== null && profile.jobTitle !== "") {
+    parts.push(profile.jobTitle);
+  }
+  if (
+    profile.receptionLocation !== undefined &&
+    profile.receptionLocation !== null &&
+    profile.receptionLocation !== ""
+  ) {
+    parts.push(profile.receptionLocation);
+  }
+  if (parts.length === 0) return null;
+  return <span className="text-sm text-muted-foreground">{parts.join(" · ")}</span>;
+}
+
+async function requestEmployees(
+  sessionId: string,
+  membershipId: string,
+): Promise<{ employees: Employee[] } | { error: ListError }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/employees`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; employees?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; employees?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "listed" && Array.isArray(body.employees)) {
+    const employees: Employee[] = [];
+    for (const item of body.employees) {
+      const employee = readEmployee(item);
+      if (employee !== null) employees.push(employee);
+    }
+    return { employees };
+  }
+  if (body.error === "session") return { error: "session" };
+  if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
+}
+
+function readEmployee(value: unknown): Employee | null {
+  if (value === null || typeof value !== "object") return null;
+  const row = value as {
+    membershipId?: unknown;
+    name?: unknown;
+    email?: unknown;
+    phone?: unknown;
+    role?: unknown;
+    deactivated?: unknown;
+    profile?: unknown;
+  };
+  if (
+    typeof row.membershipId !== "string" ||
+    typeof row.name !== "string" ||
+    typeof row.email !== "string" ||
+    typeof row.deactivated !== "boolean" ||
+    !isStaffRole(row.role)
+  ) {
+    return null;
+  }
+  return {
+    membershipId: row.membershipId,
+    name: row.name,
+    email: row.email,
+    phone: typeof row.phone === "string" ? row.phone : null,
+    role: row.role,
+    deactivated: row.deactivated,
+    profile: readProfile(row.profile),
+  };
+}
+
+function readProfile(value: unknown): EmployeeProfile | null {
+  if (value === null || typeof value !== "object") return null;
+  const row = value as {
+    employeeNumber?: unknown;
+    employmentStatus?: unknown;
+    supervisorStatus?: unknown;
+    jobTitle?: unknown;
+    receptionLocation?: unknown;
+  };
+  return {
+    employeeNumber: typeof row.employeeNumber === "string" ? row.employeeNumber : null,
+    ...(typeof row.employmentStatus === "string" ? { employmentStatus: row.employmentStatus } : {}),
+    ...(typeof row.supervisorStatus === "string" ? { supervisorStatus: row.supervisorStatus } : {}),
+    ...(typeof row.jobTitle === "string" ? { jobTitle: row.jobTitle } : {}),
+    ...(typeof row.receptionLocation === "string" ? { receptionLocation: row.receptionLocation } : {}),
+  };
+}
+
+function isStaffRole(value: unknown): value is StaffRole {
+  return value === "Owner" || value === "Supervisor" || value === "Receptionist" || value === "Cleaner";
+}

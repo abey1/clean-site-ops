@@ -13,7 +13,10 @@ export async function openInviteMembership(
   sessionId: unknown,
   membershipId: unknown,
   now: Date,
-): Promise<{ businessId: string; userId: string } | { error: "session" | "forbidden" }> {
+  allowedRoles: readonly string[] = inviteRoles,
+): Promise<
+  { businessId: string; userId: string; role: string } | { error: "session" | "forbidden" }
+> {
   if (
     typeof sessionId !== "string" ||
     !uuidPattern.test(sessionId) ||
@@ -55,9 +58,9 @@ export async function openInviteMembership(
     if (role === null || role.userId !== presented.userId || role.deactivatedAt !== null) {
       return { error: "session" as const };
     }
-    if (!(inviteRoles as readonly string[]).includes(role.role)) {
+    if (!allowedRoles.includes(role.role)) {
       return { error: "forbidden" as const };
     }
-    return { businessId: role.businessId, userId: presented.userId };
+    return { businessId: role.businessId, userId: presented.userId, role: role.role };
   });
 }

@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
+import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
 import {
   ConfirmPlan,
@@ -116,6 +117,9 @@ export function SignedInSummary({
                 <UpdateBillingButton sessionId={sessionId} membershipId={membershipId} />
                 <ViewInvoicesButton sessionId={sessionId} membershipId={membershipId} />
               </>
+            ) : null}
+            {role === "Owner" || role === "Supervisor" ? (
+              <EmployeeList sessionId={sessionId} membershipId={membershipId} role={role} />
             ) : null}
             {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? (
               <InviteCleaner

@@ -21,6 +21,7 @@ import { requestSubscriptionUpgrade } from "./request-subscription-upgrade.js";
 import { startBillingPortal } from "./start-billing-portal.js";
 import { startSubscriptionCheckout } from "./start-subscription-checkout.js";
 import { inviteCleaner } from "./invite-cleaner.js";
+import { listEmployees } from "./list-employees.js";
 import {
   listPendingCleanerInvitations,
   resendCleanerInvitation,
@@ -540,6 +541,24 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("cleaner invitation revoke failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/employees", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listEmployees({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("employee list failed");
       reply.code(503);
       return { error: "unavailable" };
     }
