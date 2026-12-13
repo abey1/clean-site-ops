@@ -3,21 +3,13 @@ import { AlertCircle, MapPin } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { shell } from "../../shell";
+import { UpdateSite, type SiteDetails } from "./UpdateSite";
 
 type StaffRole = "Owner" | "Supervisor" | "Receptionist" | "Cleaner";
 type SiteStatus = "DRAFT" | "ACTIVE" | "INACTIVE";
 
-type Site = {
+type Site = SiteDetails & {
   id: string;
-  siteCode: string;
-  siteName: string;
-  addressLine1: string;
-  addressLine2: string | null;
-  suburb: string;
-  state: string;
-  postcode: string;
-  country: string;
-  timezone: string;
   status: SiteStatus;
 };
 
@@ -114,6 +106,33 @@ export function SiteList({
                 {site.suburb} {site.state} {site.postcode}, {site.country}
               </span>
               <span className="text-sm text-muted-foreground">{site.timezone}</span>
+              {site.clientName !== null && site.clientName !== "" ? (
+                <span className="text-sm text-muted-foreground">Client · {site.clientName}</span>
+              ) : null}
+              {site.siteContactName !== null && site.siteContactName !== "" ? (
+                <span className="text-sm text-muted-foreground">Contact · {site.siteContactName}</span>
+              ) : null}
+              {site.siteContactEmail !== null && site.siteContactEmail !== "" ? (
+                <span className="text-sm text-muted-foreground">{site.siteContactEmail}</span>
+              ) : null}
+              {site.phone !== null && site.phone !== "" ? (
+                <span className="text-sm text-muted-foreground">{site.phone}</span>
+              ) : null}
+              {site.accessInstructions !== null && site.accessInstructions !== "" ? (
+                <span className="text-sm text-muted-foreground">{site.accessInstructions}</span>
+              ) : null}
+              <UpdateSite
+                sessionId={sessionId}
+                membershipId={membershipId}
+                site={site}
+                onSaved={(details) => {
+                  setSites((current) =>
+                    current === null
+                      ? current
+                      : current.map((item) => (item.id === site.id ? { ...item, ...details } : item)),
+                  );
+                }}
+              />
             </li>
           ))}
         </ul>
@@ -175,19 +194,44 @@ function readSite(value: unknown): Site | null {
   ) {
     return null;
   }
-  const addressLine2 = record["addressLine2"];
-  if (addressLine2 !== null && typeof addressLine2 !== "string") return null;
+  const addressLine2 = optionalString(record["addressLine2"]);
+  const clientName = optionalString(record["clientName"]);
+  const siteContactName = optionalString(record["siteContactName"]);
+  const siteContactEmail = optionalString(record["siteContactEmail"]);
+  const phone = optionalString(record["phone"]);
+  const accessInstructions = optionalString(record["accessInstructions"]);
+  if (
+    addressLine2 === undefined ||
+    clientName === undefined ||
+    siteContactName === undefined ||
+    siteContactEmail === undefined ||
+    phone === undefined ||
+    accessInstructions === undefined
+  ) {
+    return null;
+  }
   return {
     id: record["id"],
     siteCode: record["siteCode"],
     siteName: record["siteName"],
+    clientName,
     addressLine1: record["addressLine1"],
     addressLine2,
     suburb: record["suburb"],
     state: record["state"],
     postcode: record["postcode"],
     country: record["country"],
+    siteContactName,
+    siteContactEmail,
+    phone,
     timezone: record["timezone"],
+    accessInstructions,
     status,
   };
+}
+
+function optionalString(value: unknown): string | null | undefined {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string") return undefined;
+  return value;
 }

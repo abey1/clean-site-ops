@@ -26,6 +26,7 @@ import { inviteSupervisor } from "./invite-supervisor.js";
 import { changeEmployeeRole } from "./change-employee-role.js";
 import { createSite } from "./create-site.js";
 import { listSites } from "./list-sites.js";
+import { updateSite } from "./update-site.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
@@ -611,6 +612,49 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("site list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/update", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await updateSite({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        siteId: record["siteId"],
+        siteCode: record["siteCode"],
+        siteName: record["siteName"],
+        clientName: record["clientName"],
+        addressLine1: record["addressLine1"],
+        addressLine2: record["addressLine2"],
+        suburb: record["suburb"],
+        state: record["state"],
+        postcode: record["postcode"],
+        country: record["country"],
+        siteContactName: record["siteContactName"],
+        siteContactEmail: record["siteContactEmail"],
+        phone: record["phone"],
+        timezone: record["timezone"],
+        accessInstructions: record["accessInstructions"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "details"
+            ? 400
+            : result.error === "code"
+              ? 409
+              : result.error === "site"
+                ? 404
+                : result.error === "session"
+                  ? 401
+                  : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("site update failed");
       reply.code(503);
       return { error: "unavailable" };
     }

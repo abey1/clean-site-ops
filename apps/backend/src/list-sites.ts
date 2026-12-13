@@ -16,13 +16,18 @@ export type SiteRecord = {
   id: string;
   siteCode: string;
   siteName: string;
+  clientName: string | null;
   addressLine1: string;
   addressLine2: string | null;
   suburb: string;
   state: string;
   postcode: string;
   country: string;
+  siteContactName: string | null;
+  siteContactEmail: string | null;
+  phone: string | null;
   timezone: string;
+  accessInstructions: string | null;
   status: SiteStatus;
 };
 
@@ -63,11 +68,16 @@ export async function listSites(input: {
         siteName: true,
         addressLine1: true,
         addressLine2: true,
+        clientName: true,
         suburb: true,
         state: true,
         postcode: true,
         country: true,
+        siteContactName: true,
+        siteContactEmail: true,
+        phone: true,
         timezone: true,
+        accessInstructions: true,
         status: true,
       },
     });
