@@ -36,6 +36,11 @@ import { assignCleanerToShift, listShiftCleaners } from "./assign-cleaner-to-shi
 import { listAssignedShifts } from "./list-assigned-shifts.js";
 import { checkInAttendance } from "./check-in-attendance.js";
 import { acceptDecodedImage } from "./photograph-preparation.js";
+import {
+  authoriseReportPhotograph,
+  authoriseReportPhotographDownload,
+  markReportPhotographReady,
+} from "./private-attachment.js";
 import { openPublicSite } from "./open-public-site.js";
 import { attemptPublicReportUpload, submitPublicReport } from "./submit-public-report.js";
 import { checkOutAttendance } from "./check-out-attendance.js";
@@ -1000,6 +1005,59 @@ export function buildApp(
     }
   });
 
+  app.post("/attachments/upload", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await authoriseReportPhotograph({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        reportId: record["reportId"],
+      });
+      if ("error" in result) reply.code(attachmentStatus(result.error));
+      return result;
+    } catch {
+      app.log.warn("photograph upload authorisation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/attachments/ready", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await markReportPhotographReady({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        reportId: record["reportId"],
+        attachmentId: record["attachmentId"],
+      });
+      if ("error" in result) reply.code(attachmentStatus(result.error));
+      return result;
+    } catch {
+      app.log.warn("photograph upload queue failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/attachments/download", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await authoriseReportPhotographDownload({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        reportId: record["reportId"],
+        attachmentId: record["attachmentId"],
+      });
+      if ("error" in result) reply.code(attachmentStatus(result.error));
+      return result;
+    } catch {
+      app.log.warn("photograph download authorisation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
   app.post("/reports", async (request, reply) => {
     const record = requestRecord(request.body);
     try {
@@ -1733,6 +1791,15 @@ export function buildApp(
   });
 
   return app;
+}
+
+function attachmentStatus(error: string): number {
+  if (error === "session") return 401;
+  if (error === "report" || error === "attachment") return 404;
+  if (error === "limit" || error === "available" || error === "pending") return 409;
+  if (error === "subscription") return 402;
+  if (error === "storage") return 503;
+  return 403;
 }
 
 function requestRecord(body: unknown): Record<string, unknown> {

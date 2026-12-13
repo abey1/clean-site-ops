@@ -30,6 +30,18 @@ services:
       retries: 12
       start_period: 20s
 
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.35.0
+    container_name: cleaning-platform-azurite
+    restart: unless-stopped
+    command: azurite-blob --blobHost 0.0.0.0 --blobPort 10000 --location /data --skipApiVersionCheck
+    ports:
+      - "127.0.0.1:10000:10000"
+    volumes:
+      - azurite_data:/data
+    networks:
+      - cleaning_platform_net
+
   api:
     build:
       context: .
@@ -65,6 +77,10 @@ services:
       ACCESS_TOKEN_SIGNING_KEY: ${ACCESS_TOKEN_SIGNING_KEY:-}
       AZURITE_ACCOUNT_NAME: ${AZURITE_ACCOUNT_NAME:-}
       AZURITE_ACCOUNT_KEY: ${AZURITE_ACCOUNT_KEY:-}
+      STORAGE_ACCOUNT_NAME: ${STORAGE_ACCOUNT_NAME:-devstoreaccount1}
+      STORAGE_CONTAINER: ${STORAGE_CONTAINER:-photographs}
+      STORAGE_BLOB_ENDPOINT: http://azurite:10000/devstoreaccount1
+      STORAGE_PUBLIC_BLOB_ENDPOINT: http://127.0.0.1:10000/devstoreaccount1
       DB_HOST: postgres
       DB_PORT: "5432"
       DB_NAME: ${POSTGRES_DB:-cleaning_platform}
@@ -81,6 +97,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      azurite:
+        condition: service_started
     healthcheck:
       test:
         [
@@ -114,6 +132,10 @@ services:
       ORPHAN_BLOB_GRACE_SECONDS: ${ORPHAN_BLOB_GRACE_SECONDS:?Set ORPHAN_BLOB_GRACE_SECONDS in .env}
       AZURITE_ACCOUNT_NAME: ${AZURITE_ACCOUNT_NAME:-}
       AZURITE_ACCOUNT_KEY: ${AZURITE_ACCOUNT_KEY:-}
+      STORAGE_ACCOUNT_NAME: ${STORAGE_ACCOUNT_NAME:-devstoreaccount1}
+      STORAGE_CONTAINER: ${STORAGE_CONTAINER:-photographs}
+      STORAGE_BLOB_ENDPOINT: http://azurite:10000/devstoreaccount1
+      STORAGE_PUBLIC_BLOB_ENDPOINT: http://127.0.0.1:10000/devstoreaccount1
       DB_HOST: postgres
       DB_PORT: "5432"
       DB_NAME: ${POSTGRES_DB:-cleaning_platform}
@@ -127,6 +149,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      azurite:
+        condition: service_started
     healthcheck:
       test:
         [
@@ -185,3 +209,5 @@ networks:
 volumes:
   postgres_data:
     name: cleaning_platform_postgres_data
+  azurite_data:
+    name: cleaning_platform_azurite_data

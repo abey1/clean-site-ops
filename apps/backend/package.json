@@ -15,6 +15,14 @@
     "./outbox": {
       "types": "./dist/outbox-event.d.ts",
       "import": "./dist/outbox-event.js"
+    },
+    "./blobs": {
+      "types": "./dist/blob-store.d.ts",
+      "import": "./dist/blob-store.js"
+    },
+    "./photographs": {
+      "types": "./dist/finalise-attachment.d.ts",
+      "import": "./dist/finalise-attachment.js"
     }
   },
   "scripts": {
@@ -23,9 +31,11 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
+    "@azure/storage-blob": "^12.34.0",
     "@cleaning-platform/billing": "workspace:*",
     "@cleaning-platform/database": "workspace:*",
-    "fastify": "5.12.8"
+    "fastify": "5.12.8",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

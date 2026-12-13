@@ -11,6 +11,7 @@ export type StorageSettings = {
   accountName: string;
   container: string;
   blobEndpoint: string;
+  publicBlobEndpoint: string;
 };
 
 export type WorkerSettings = SharedLimits & {
@@ -87,7 +88,8 @@ export function readStorageSettings(env: NodeJS.ProcessEnv): StorageSettings | n
       "Set STORAGE_ACCOUNT_NAME, STORAGE_CONTAINER, and STORAGE_BLOB_ENDPOINT together.",
     );
   }
-  return { accountName, container, blobEndpoint };
+  const publicBlobEndpoint = env["STORAGE_PUBLIC_BLOB_ENDPOINT"]?.trim() || blobEndpoint;
+  return { accountName, container, blobEndpoint, publicBlobEndpoint };
 }
 
 export function readWholeNumber(

@@ -347,7 +347,11 @@ BEGIN
         fn.signature
       );
       EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO app_worker', fn.signature);
-    ELSIF fn.proname IN ('enforce_photograph_maximum', 'attendance_immutable') THEN
+    ELSIF fn.proname IN (
+      'enforce_photograph_maximum',
+      'attendance_immutable',
+      'guard_attachment_availability'
+    ) THEN
       EXECUTE format(
         'REVOKE ALL ON FUNCTION %s FROM PUBLIC, app_reporting, app_public_report',
         fn.signature
