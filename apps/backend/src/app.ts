@@ -36,6 +36,7 @@ import { assignCleanerToShift, listShiftCleaners } from "./assign-cleaner-to-shi
 import { listAssignedShifts } from "./list-assigned-shifts.js";
 import { checkInAttendance } from "./check-in-attendance.js";
 import { openPublicSite } from "./open-public-site.js";
+import { submitPublicReport } from "./submit-public-report.js";
 import { checkOutAttendance } from "./check-out-attendance.js";
 import { listAttendanceHistory } from "./list-attendance-history.js";
 import { reviewAttendance } from "./review-attendance.js";
@@ -928,6 +929,29 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("public site open failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/public/reports", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await submitPublicReport({
+        token: record["token"],
+        reportType: record["reportType"],
+        description: record["description"],
+        locationDetail: record["locationDetail"],
+        reporterName: record["reporterName"],
+        reporterEmail: record["reporterEmail"],
+        reporterPhone: record["reporterPhone"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "label" ? 404 : 400);
+      }
+      return result;
+    } catch {
+      app.log.warn("public report submit failed");
       reply.code(503);
       return { error: "unavailable" };
     }
