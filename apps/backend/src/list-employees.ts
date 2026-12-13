@@ -49,6 +49,7 @@ export type EmployeeRecord = {
   phone: string | null;
   role: RoleLabel;
   deactivated: boolean;
+  canDeactivate: boolean;
   profile: EmployeeProfile | null;
 };
 
@@ -91,7 +92,7 @@ export async function listEmployees(input: {
           select: { id: true, userId: true, role: true, deactivatedAt: true },
         })
       : await assignedCleanerMemberships(tx, opened.businessId, opened.userId);
-    return presentEmployees(tx, opened.businessId, memberships);
+    return presentEmployees(tx, opened.businessId, memberships, opened.userId, opened.role);
   });
   if (employees === null) {
     return blocked ?? { error: "business" };
@@ -142,6 +143,8 @@ async function presentEmployees(
   tx: Prisma.TransactionClient,
   businessId: string,
   memberships: MembershipRow[],
+  viewerUserId: string,
+  viewerRole: string,
 ): Promise<EmployeeRecord[]> {
   if (memberships.length === 0) {
     return [];
@@ -182,6 +185,10 @@ async function presentEmployees(
       phone: person.phone,
       role: roleLabels[membership.role],
       deactivated: membership.deactivatedAt !== null,
+      canDeactivate:
+        viewerRole === "BUSINESS_OWNER" &&
+        membership.userId !== viewerUserId &&
+        membership.deactivatedAt === null,
       profile: profileFor(membership, cleanerProfiles, supervisorProfiles, receptionistProfiles),
     });
   }

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, Users } from "lucide-react";
+import { AlertCircle, CheckCircle2, Users } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { shell } from "../../shell";
 
 type StaffRole = "Owner" | "Supervisor" | "Receptionist" | "Cleaner";
@@ -21,6 +22,7 @@ type Employee = {
   phone: string | null;
   role: StaffRole;
   deactivated: boolean;
+  canDeactivate: boolean;
   profile: EmployeeProfile | null;
 };
 
@@ -30,6 +32,15 @@ const LIST_ERRORS: Record<ListError, string> = {
   session: "This session cannot show employees. Sign in again.",
   closed: "This business cannot show employees right now.",
   unavailable: "Employees could not be loaded. Try again.",
+};
+
+type ActionError = "role" | "session" | "closed" | "unavailable";
+
+const ACTION_ERRORS: Record<ActionError, string> = {
+  role: "This role cannot be deactivated.",
+  session: "This session cannot change a role. Sign in again.",
+  closed: "This business cannot change a role right now.",
+  unavailable: "The role could not be deactivated. Try again.",
 };
 
 export function EmployeeList({
@@ -43,6 +54,9 @@ export function EmployeeList({
 }) {
   const [employees, setEmployees] = useState<Employee[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
+  const [actionId, setActionId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<ActionError | null>(null);
+  const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,8 +75,32 @@ export function EmployeeList({
     };
   }, [sessionId, membershipId]);
 
+  async function deactivate(roleId: string) {
+    if (actionId !== null) return;
+    setActionId(roleId);
+    setActionError(null);
+    setNote(null);
+    const result = await requestDeactivate(sessionId, membershipId, roleId);
+    setActionId(null);
+    if ("error" in result) {
+      setActionError(result.error);
+      return;
+    }
+    setEmployees((current) =>
+      current === null
+        ? current
+        : current.map((employee) =>
+            employee.membershipId === roleId
+              ? { ...employee, deactivated: true, canDeactivate: false }
+              : employee,
+          ),
+    );
+    setNote("The role was deactivated.");
+  }
+
   const heading = role === "Supervisor" ? "Cleaners" : "Employees";
   const errorMessage = error === null ? null : LIST_ERRORS[error];
+  const actionMessage = actionError === null ? null : ACTION_ERRORS[actionError];
 
   return (
     <section className="flex flex-col gap-2" aria-busy={employees === null && error === null}>
@@ -75,10 +113,22 @@ export function EmployeeList({
           Loading employees…
         </p>
       ) : null}
+      {note !== null ? (
+        <Alert variant="success" role="status">
+          <CheckCircle2 aria-hidden="true" />
+          <AlertDescription>{note}</AlertDescription>
+        </Alert>
+      ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
           <AlertDescription>{errorMessage}</AlertDescription>
+        </Alert>
+      ) : null}
+      {actionMessage !== null ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{actionMessage}</AlertDescription>
         </Alert>
       ) : null}
       {employees !== null && employees.length === 0 ? (
@@ -107,6 +157,19 @@ export function EmployeeList({
                 <span className="text-sm text-muted-foreground">{employee.phone}</span>
               ) : null}
               <ProfileLine profile={employee.profile} />
+              {employee.canDeactivate ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-2 w-full @sm:w-auto @sm:self-start"
+                  disabled={actionId !== null}
+                  aria-label={`Deactivate ${employee.role} role for ${employee.name}`}
+                  onClick={() => void deactivate(employee.membershipId)}
+                >
+                  {actionId === employee.membershipId ? "Deactivating…" : "Deactivate role"}
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -176,6 +239,36 @@ async function requestEmployees(
   return { error: "unavailable" };
 }
 
+async function requestDeactivate(
+  sessionId: string,
+  membershipId: string,
+  roleId: string,
+): Promise<{ outcome: "deactivated" } | { error: ActionError }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/employees/deactivate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId, roleId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "deactivated") return { outcome: "deactivated" };
+  if (body.error === "role") return { error: "role" };
+  if (body.error === "session") return { error: "session" };
+  if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
+}
+
 function readEmployee(value: unknown): Employee | null {
   if (value === null || typeof value !== "object") return null;
   const row = value as {
@@ -185,6 +278,7 @@ function readEmployee(value: unknown): Employee | null {
     phone?: unknown;
     role?: unknown;
     deactivated?: unknown;
+    canDeactivate?: unknown;
     profile?: unknown;
   };
   if (
@@ -203,6 +297,7 @@ function readEmployee(value: unknown): Employee | null {
     phone: typeof row.phone === "string" ? row.phone : null,
     role: row.role,
     deactivated: row.deactivated,
+    canDeactivate: row.canDeactivate === true,
     profile: readProfile(row.profile),
   };
 }

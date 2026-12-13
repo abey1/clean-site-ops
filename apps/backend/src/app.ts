@@ -21,6 +21,7 @@ import { requestSubscriptionUpgrade } from "./request-subscription-upgrade.js";
 import { startBillingPortal } from "./start-billing-portal.js";
 import { startSubscriptionCheckout } from "./start-subscription-checkout.js";
 import { inviteCleaner } from "./invite-cleaner.js";
+import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { listEmployees } from "./list-employees.js";
 import {
   listPendingCleanerInvitations,
@@ -559,6 +560,25 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("employee list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/employees/deactivate", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await deactivateEmployeeRole({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        roleId: record["roleId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "role" ? 404 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("employee role deactivation failed");
       reply.code(503);
       return { error: "unavailable" };
     }
