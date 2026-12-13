@@ -50,6 +50,7 @@ import { clientVisibleLimits, readApiSettings } from "./api-settings.js";
 import { assignPublicReport } from "./assign-public-report.js";
 import { decidePublicReport } from "./decide-public-report.js";
 import { listAssignedReports, startAssignedReport } from "./progress-public-report.js";
+import { registerEquipment } from "./register-equipment.js";
 import { listPublicReports } from "./list-public-reports.js";
 import { reviewAttendance } from "./review-attendance.js";
 import { endShiftAssignment } from "./end-shift-assignment.js";
@@ -1164,6 +1165,31 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("assigned report progress failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/equipment", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await registerEquipment({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        siteId: record["siteId"],
+        equipmentName: record["equipmentName"],
+        assetTag: record["assetTag"],
+        serialNumber: record["serialNumber"],
+        brand: record["brand"],
+        model: record["model"],
+        notes: record["notes"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "site" ? 404 : result.error === "equipment" ? 400 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("equipment registration failed");
       reply.code(503);
       return { error: "unavailable" };
     }
