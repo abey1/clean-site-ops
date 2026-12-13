@@ -10,6 +10,10 @@ export type EquipmentRecord = {
   siteName: string;
   equipmentName: string;
   assetTag: string | null;
+  serialNumber: string | null;
+  brand: string | null;
+  model: string | null;
+  notes: string | null;
   conditionStatus: "GOOD" | "NEEDS_ATTENTION" | "OUT_OF_SERVICE" | "RETIRED";
   labelId: string;
 };
@@ -48,6 +52,10 @@ export async function listEquipment(input: {
         siteId: true,
         equipmentName: true,
         assetTag: true,
+        serialNumber: true,
+        brand: true,
+        model: true,
+        notes: true,
         conditionStatus: true,
         site: { select: { siteName: true } },
         qrLabel: { select: { id: true } },
@@ -65,6 +73,10 @@ export async function listEquipment(input: {
         siteName: row.site.siteName,
         equipmentName: row.equipmentName,
         assetTag: row.assetTag,
+        serialNumber: row.serialNumber,
+        brand: row.brand,
+        model: row.model,
+        notes: row.notes,
         conditionStatus: row.conditionStatus,
         labelId: row.qrLabel.id,
       }];
