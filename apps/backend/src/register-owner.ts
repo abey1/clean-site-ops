@@ -6,6 +6,7 @@ import {
   withBusinessContext,
 } from "@cleaning-platform/database";
 import { issueAccountToken } from "./account-token.js";
+import { createDefaultNotificationPreferences } from "./notification-catalogue.js";
 import { hashPassword } from "./password.js";
 import { readWholeNumber } from "./settings.js";
 import {
@@ -79,6 +80,7 @@ export async function registerOwner(input: RegisterOwnerInput): Promise<Register
       await tx.userRole.create({
         data: { userId, businessId, role: "BUSINESS_OWNER" },
       });
+      await createDefaultNotificationPreferences(tx, userId, businessId);
       await tx.businessOwnerProfile.create({
         data: { userId, businessId, isPrimaryOwner: true },
       });

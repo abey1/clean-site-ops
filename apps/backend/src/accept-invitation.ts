@@ -5,6 +5,7 @@ import {
   type Prisma,
 } from "@cleaning-platform/database";
 import { hashAccountToken } from "./account-token.js";
+import { createDefaultNotificationPreferences } from "./notification-catalogue.js";
 import { appendAuditEvent } from "./audit-event.js";
 import { hashPassword, verifyPassword } from "./password.js";
 
@@ -293,6 +294,7 @@ async function insertMembership(
   await tx.userRole.create({
     data: { userId, businessId, role },
   });
+  await createDefaultNotificationPreferences(tx, userId, businessId);
   await ensureProfile(tx, userId, businessId, role);
 }
 

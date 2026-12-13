@@ -12,6 +12,10 @@
       "types": "./dist/entitlement.d.ts",
       "import": "./dist/entitlement.js"
     },
+    "./notifications": {
+      "types": "./dist/notification-catalogue.d.ts",
+      "import": "./dist/notification-catalogue.js"
+    },
     "./outbox": {
       "types": "./dist/outbox-event.d.ts",
       "import": "./dist/outbox-event.js"
