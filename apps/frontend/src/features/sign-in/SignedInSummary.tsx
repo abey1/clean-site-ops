@@ -48,6 +48,7 @@ import { RecordInspection } from "../inspections/RecordInspection";
 import { InspectionPhotographs } from "../inspections/InspectionPhotographs";
 import { AssignCorrectiveCleaner } from "../inspections/AssignCorrectiveCleaner";
 import { ReviewInspectionResponse } from "../inspections/ReviewInspectionResponse";
+import { InspectionHistory } from "../inspections/InspectionHistory";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
@@ -199,6 +200,9 @@ export function SignedInSummary({
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
               <ReviewInspectionResponse sessionId={sessionId} membershipId={membershipId} />
+            ) : null}
+            {role === "Owner" || role === "Supervisor" ? (
+              <InspectionHistory sessionId={sessionId} membershipId={membershipId} />
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
               <CreateSite

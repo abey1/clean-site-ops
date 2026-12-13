@@ -70,6 +70,7 @@ import { authoriseInspectionPhotograph, listSavedInspections, markInspectionPhot
 import { assignCorrectiveCleaner, listCorrectiveWork } from "./assign-corrective-cleaner.js";
 import { authoriseResponsePhotograph, listAssignedInspectionItems, markResponsePhotographReady, submitInspectionResponse } from "./submit-inspection-response.js";
 import { listPendingInspectionResponses, reviewInspectionResponse } from "./review-inspection-response.js";
+import { listInspectionHistory } from "./inspection-history.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1768,6 +1769,19 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("inspection response review failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/history", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listInspectionHistory({ sessionId: record["sessionId"], membershipId: record["membershipId"] });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("inspection history failed");
       reply.code(503);
       return { error: "unavailable" };
     }
