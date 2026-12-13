@@ -52,6 +52,7 @@ import { decidePublicReport } from "./decide-public-report.js";
 import { listAssignedReports, startAssignedReport } from "./progress-public-report.js";
 import { listEquipment } from "./list-equipment.js";
 import { registerEquipment } from "./register-equipment.js";
+import { reprintEquipment } from "./reprint-equipment.js";
 import { updateEquipment } from "./update-equipment.js";
 import { listPublicReports } from "./list-public-reports.js";
 import { reviewAttendance } from "./review-attendance.js";
@@ -1234,6 +1235,26 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("equipment update failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/equipment/reprint", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await reprintEquipment({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        equipmentId: record["equipmentId"],
+        reason: record["reason"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "missing" ? 404 : result.error === "reason" ? 400 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("equipment reprint failed");
       reply.code(503);
       return { error: "unavailable" };
     }

@@ -38,6 +38,7 @@ export function EquipmentList({
 }) {
   const [rows, setRows] = useState<EquipmentRow[] | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [reprintingId, setReprintingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -81,10 +82,26 @@ export function EquipmentList({
                     setNotice("Equipment updated. The permanent code is unchanged.");
                   }}
                 />
+              ) : reprintingId === row.id ? (
+                <ReprintEquipment
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  equipmentId={row.id}
+                  onCancel={() => setReprintingId(null)}
+                  onReprinted={() => {
+                    setReprintingId(null);
+                    setNotice("The permanent code was not replaced. Reprint recorded.");
+                  }}
+                />
               ) : (
-                <Button type="button" variant="outline" onClick={() => { setNotice(null); setEditingId(row.id); }}>
-                  Edit {row.equipmentName}
-                </Button>
+                <div className="mt-2 flex gap-2">
+                  <Button type="button" variant="outline" onClick={() => { setNotice(null); setReprintingId(null); setEditingId(row.id); }}>
+                    Edit {row.equipmentName}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => { setNotice(null); setEditingId(null); setReprintingId(row.id); }}>
+                    Reprint {row.equipmentName}
+                  </Button>
+                </div>
               )}
             </li>
           ))}
@@ -169,6 +186,62 @@ function EditEquipment({
   );
 }
 
+function ReprintEquipment({
+  sessionId,
+  membershipId,
+  equipmentId,
+  onCancel,
+  onReprinted,
+}: {
+  sessionId: string;
+  membershipId: string;
+  equipmentId: string;
+  onCancel: () => void;
+  onReprinted: () => void;
+}) {
+  const [reason, setReason] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<"reason" | "missing" | "failed" | null>(null);
+
+  return (
+    <form
+      className="mt-3 flex flex-col gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (saving || reason.trim() === "") return;
+        setSaving(true);
+        setError(null);
+        void reprintLabel({ sessionId, membershipId, equipmentId, reason }).then((result) => {
+          setSaving(false);
+          if (result !== "reprinted") {
+            setError(result);
+            return;
+          }
+          onReprinted();
+        });
+      }}
+    >
+      <Label htmlFor={`reprint-reason-${equipmentId}`}>Reprint reason</Label>
+      <Input id={`reprint-reason-${equipmentId}`} value={reason} disabled={saving} onChange={(event) => setReason(event.target.value)} />
+      {error !== null ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>
+            {error === "reason" ? "A reprint needs a reason." : error === "missing" ? "That equipment is not available." : "The label could not be reprinted."}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      <div className="flex gap-2">
+        <Button type="submit" disabled={saving || reason.trim() === ""}>
+          {saving ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+          <span>{saving ? "Saving…" : "Record reprint"}</span>
+        </Button>
+        <Button type="button" variant="outline" disabled={saving} onClick={onCancel}>Cancel</Button>
+      </div>
+    </form>
+  );
+}
+
 async function loadEquipment(sessionId: string, membershipId: string): Promise<EquipmentRow[]> {
   const response = await fetch(`${shell.apiBaseUrl}/equipment/list`, {
     method: "POST",
@@ -197,5 +270,22 @@ async function saveEquipment(input: {
   const payload = (await response.json()) as { outcome?: unknown; error?: unknown };
   if (payload.outcome === "updated") return "updated";
   if (payload.error === "equipment" || payload.error === "missing") return payload.error;
+  return "failed";
+}
+
+async function reprintLabel(input: {
+  sessionId: string;
+  membershipId: string;
+  equipmentId: string;
+  reason: string;
+}): Promise<"reprinted" | "reason" | "missing" | "failed"> {
+  const response = await fetch(`${shell.apiBaseUrl}/equipment/reprint`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const payload = (await response.json()) as { outcome?: unknown; token?: unknown; error?: unknown };
+  if (payload.outcome === "reprinted" && payload.token === undefined) return "reprinted";
+  if (payload.error === "reason" || payload.error === "missing") return payload.error;
   return "failed";
 }
