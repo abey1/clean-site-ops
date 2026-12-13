@@ -35,6 +35,7 @@ import { cancelShiftSchedule } from "./cancel-shift-schedule.js";
 import { assignCleanerToShift, listShiftCleaners } from "./assign-cleaner-to-shift.js";
 import { listAssignedShifts } from "./list-assigned-shifts.js";
 import { checkInAttendance } from "./check-in-attendance.js";
+import { checkOutAttendance } from "./check-out-attendance.js";
 import { endShiftAssignment } from "./end-shift-assignment.js";
 import { listSiteQrLabels, registerSiteQr } from "./register-site-qr.js";
 import {
@@ -936,6 +937,24 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("attendance check-in failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/attendance/check-out", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await checkOutAttendance({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "none" ? 404 : result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("attendance check-out failed");
       reply.code(503);
       return { error: "unavailable" };
     }
