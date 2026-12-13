@@ -59,6 +59,7 @@ import { transferEquipment } from "./transfer-equipment.js";
 import { listSupplyItems } from "./list-supply-items.js";
 import { updateSupplyItem } from "./update-supply-item.js";
 import { registerSupplyItem } from "./register-supply-item.js";
+import { listRequestSites, requestSupplies } from "./request-supplies.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1371,6 +1372,42 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("catalogue update failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/supplies/request-sites", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listRequestSites({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("supply request sites failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/supplies/request", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await requestSupplies({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        siteId: record["siteId"],
+        lines: record["lines"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "site" ? 404 : result.error === "item" ? 400 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("supply request failed");
       reply.code(503);
       return { error: "unavailable" };
     }

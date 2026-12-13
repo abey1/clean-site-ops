@@ -35,6 +35,7 @@ import { EquipmentFaults } from "../equipment/EquipmentFaults";
 import { EquipmentList } from "../equipment/EquipmentList";
 import { RegisterEquipment } from "../equipment/RegisterEquipment";
 import { RegisterSupply } from "../supplies/RegisterSupply";
+import { RequestSupplies } from "../supplies/RequestSupplies";
 import { SupplyCatalogue } from "../supplies/SupplyCatalogue";
 import { CreateSite } from "../sites/CreateSite";
 import { SiteList } from "../sites/SiteList";
@@ -152,6 +153,7 @@ export function SignedInSummary({
                 <AttendanceHistory sessionId={sessionId} membershipId={membershipId} />
                 <CleanerReports sessionId={sessionId} membershipId={membershipId} />
                 <ReportFault sessionId={sessionId} membershipId={membershipId} />
+                <RequestSupplies sessionId={sessionId} membershipId={membershipId} />
               </>
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
