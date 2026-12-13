@@ -64,6 +64,7 @@ import { decideSupplyRequest, listSupplyRequests } from "./review-supply-request
 import { listApprovedSupplyRequests } from "./list-approved-supply-requests.js";
 import { createInspectionTemplate } from "./create-inspection-template.js";
 import { issueInspectionTemplate } from "./issue-inspection-template.js";
+import { startInspection } from "./start-inspection.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1510,6 +1511,25 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("inspection template version failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/start", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await startInspection({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        token: record["token"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "label" || result.error === "site" || result.error === "template" ? 404 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("inspection start failed");
       reply.code(503);
       return { error: "unavailable" };
     }
