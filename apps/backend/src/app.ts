@@ -34,6 +34,7 @@ import { updateShiftSchedule } from "./update-shift-schedule.js";
 import { cancelShiftSchedule } from "./cancel-shift-schedule.js";
 import { assignCleanerToShift, listShiftCleaners } from "./assign-cleaner-to-shift.js";
 import { listAssignedShifts } from "./list-assigned-shifts.js";
+import { checkInAttendance } from "./check-in-attendance.js";
 import { endShiftAssignment } from "./end-shift-assignment.js";
 import { listSiteQrLabels, registerSiteQr } from "./register-site-qr.js";
 import {
@@ -908,6 +909,33 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("assigned shift list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/attendance/check-in", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await checkInAttendance({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        token: record["token"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "open"
+            ? 409
+            : result.error === "label" || result.error === "assignment"
+              ? 404
+              : result.error === "session"
+                ? 401
+                : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("attendance check-in failed");
       reply.code(503);
       return { error: "unavailable" };
     }

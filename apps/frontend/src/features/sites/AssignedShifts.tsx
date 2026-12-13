@@ -3,6 +3,7 @@ import { AlertCircle, CalendarClock } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { shell } from "../../shell";
+import { CheckIn } from "./CheckIn";
 
 type DayOfWeek = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
 
@@ -87,6 +88,7 @@ export function AssignedShifts({
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       ) : null}
+      <CheckIn sessionId={sessionId} membershipId={membershipId} />
       {assignments !== null && assignments.length === 0 ? (
         <p role="status" className="text-sm text-muted-foreground">
           No shifts are assigned to you.
