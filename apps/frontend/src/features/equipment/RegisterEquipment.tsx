@@ -9,7 +9,15 @@ import { shell } from "../../shell";
 
 type SiteChoice = { id: string; siteName: string; status: string };
 
-export function RegisterEquipment({ sessionId, membershipId }: { sessionId: string; membershipId: string }) {
+export function RegisterEquipment({
+  sessionId,
+  membershipId,
+  onRegistered,
+}: {
+  sessionId: string;
+  membershipId: string;
+  onRegistered?: () => void;
+}) {
   const [sites, setSites] = useState<SiteChoice[]>([]);
   const [siteId, setSiteId] = useState("");
   const [equipmentName, setEquipmentName] = useState("");
@@ -49,6 +57,7 @@ export function RegisterEquipment({ sessionId, membershipId }: { sessionId: stri
           setToken(result);
           setEquipmentName("");
           setAssetTag("");
+          onRegistered?.();
         });
       }}
     >

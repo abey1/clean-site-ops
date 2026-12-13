@@ -30,6 +30,7 @@ import { AttendanceHistory } from "../sites/AttendanceHistory";
 import { CleanerReports } from "../public-report/CleanerReports";
 import { PublicReportList } from "../public-report/PublicReportList";
 import { AttendanceReview } from "../sites/AttendanceReview";
+import { EquipmentList } from "../equipment/EquipmentList";
 import { RegisterEquipment } from "../equipment/RegisterEquipment";
 import { CreateSite } from "../sites/CreateSite";
 import { SiteList } from "../sites/SiteList";
@@ -147,7 +148,14 @@ export function SignedInSummary({
               </>
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
-              <RegisterEquipment sessionId={sessionId} membershipId={membershipId} />
+              <>
+                <RegisterEquipment
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  onRegistered={() => setSitesKey((value) => value + 1)}
+                />
+                <EquipmentList sessionId={sessionId} membershipId={membershipId} revision={sitesKey} />
+              </>
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
               <CreateSite

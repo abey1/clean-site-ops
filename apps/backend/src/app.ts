@@ -50,6 +50,7 @@ import { clientVisibleLimits, readApiSettings } from "./api-settings.js";
 import { assignPublicReport } from "./assign-public-report.js";
 import { decidePublicReport } from "./decide-public-report.js";
 import { listAssignedReports, startAssignedReport } from "./progress-public-report.js";
+import { listEquipment } from "./list-equipment.js";
 import { registerEquipment } from "./register-equipment.js";
 import { listPublicReports } from "./list-public-reports.js";
 import { reviewAttendance } from "./review-attendance.js";
@@ -1190,6 +1191,24 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("equipment registration failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/equipment/list", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listEquipment({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("equipment list failed");
       reply.code(503);
       return { error: "unavailable" };
     }
