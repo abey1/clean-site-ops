@@ -29,6 +29,7 @@ type Employee = {
   canDeactivate: boolean;
   canRestore: boolean;
   canEditEmergencyContact: boolean;
+  canChangeRole: boolean;
   profile: EmployeeProfile | null;
 };
 
@@ -41,7 +42,7 @@ const LIST_ERRORS: Record<ListError, string> = {
 };
 
 type ActionError = "role" | "invitation" | "contact" | "session" | "closed" | "unavailable";
-type ActionKind = "deactivate" | "restore" | "contact";
+type ActionKind = "deactivate" | "restore" | "contact" | "change";
 
 const CONTACT_ERRORS: Record<Exclude<ActionError, "invitation">, string> = {
   role: "This profile cannot be changed.",
@@ -58,6 +59,15 @@ const DEACTIVATE_ERRORS: Record<Exclude<ActionError, "invitation" | "contact">, 
   unavailable: "The role could not be deactivated. Try again.",
 };
 
+const CHANGE_ERRORS: Record<ActionError, string> = {
+  role: "This person already has that role.",
+  invitation: "A role invitation is already waiting for that person.",
+  contact: "This person already has that role.",
+  session: "This session cannot change a role. Sign in again.",
+  closed: "This business cannot change a role right now.",
+  unavailable: "The role invitation could not be sent. Try again.",
+};
+
 const RESTORE_ERRORS: Record<ActionError, string> = {
   role: "This role cannot be restored.",
   invitation: "A restoration invitation is already waiting for that person.",
@@ -72,17 +82,20 @@ export function EmployeeList({
   membershipId,
   role,
   onRestored,
+  onRoleInvited,
 }: {
   sessionId: string;
   membershipId: string;
   role: StaffRole;
   onRestored?: () => void;
+  onRoleInvited?: () => void;
 }) {
   const [employees, setEmployees] = useState<Employee[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
   const [action, setAction] = useState<{ id: string; kind: ActionKind } | null>(null);
   const [actionError, setActionError] = useState<{ kind: ActionKind; error: ActionError } | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [pendingRoles, setPendingRoles] = useState<Record<string, StaffRole[]>>({});
 
   useEffect(() => {
     let cancelled = false;
@@ -143,6 +156,54 @@ export function EmployeeList({
     onRestored?.();
   }
 
+  function sendRoleInvitation(
+    roleId: string,
+    email: string,
+    invitedRole: StaffRole,
+    deactivateCurrent: boolean,
+  ) {
+    if (action !== null) return;
+    setAction({ id: roleId, kind: "change" });
+    setActionError(null);
+    setNote(null);
+    void requestRoleInvitation(sessionId, membershipId, roleId, invitedRole, deactivateCurrent).then((result) => {
+      setAction(null);
+      if ("error" in result) {
+        setActionError({ kind: "change", error: result.error });
+        return;
+      }
+      setPendingRoles((current) => ({
+        ...current,
+        [email]: [...(current[email] ?? []), invitedRole],
+      }));
+      if (deactivateCurrent) {
+        setEmployees((current) =>
+          current === null
+            ? current
+            : current.map((employee) =>
+                employee.membershipId === roleId
+                  ? {
+                      ...employee,
+                      deactivated: true,
+                      canDeactivate: false,
+                      canRestore: employee.role !== "Owner",
+                      canChangeRole: false,
+                    }
+                  : employee,
+              ),
+        );
+      }
+      setNote(
+        result.mail === "unsent"
+          ? "The invitation was saved. The message could not be sent."
+          : deactivateCurrent
+            ? "This role was deactivated and the new role invitation was sent."
+            : "The additional role invitation was sent.",
+      );
+      onRoleInvited?.();
+    });
+  }
+
   function saveEmergencyContact(roleId: string, name: string, phone: string) {
     if (action !== null) return;
     setAction({ id: roleId, kind: "contact" });
@@ -180,7 +241,9 @@ export function EmployeeList({
     ? null
     : actionError.kind === "restore"
       ? RESTORE_ERRORS[actionError.error]
-      : actionError.kind === "contact"
+      : actionError.kind === "change"
+        ? CHANGE_ERRORS[actionError.error]
+        : actionError.kind === "contact"
         ? actionError.error === "invitation"
           ? CONTACT_ERRORS.unavailable
           : CONTACT_ERRORS[actionError.error]
@@ -267,6 +330,18 @@ export function EmployeeList({
                     : ""}
                 </span>
               ) : null}
+              {employee.canChangeRole ? (
+                <ChangeRoleForm
+                  name={employee.name}
+                  currentRole={employee.role}
+                  roles={offeredRoles(employees, employee.email, pendingRoles[employee.email] ?? [])}
+                  disabled={action !== null}
+                  saving={action?.id === employee.membershipId && action.kind === "change"}
+                  onSend={(invitedRole, deactivateCurrent) =>
+                    sendRoleInvitation(employee.membershipId, employee.email, invitedRole, deactivateCurrent)
+                  }
+                />
+              ) : null}
               {employee.canDeactivate ? (
                 <Button
                   type="button"
@@ -303,6 +378,91 @@ export function EmployeeList({
       ) : null}
     </section>
   );
+}
+
+function ChangeRoleForm({
+  name,
+  currentRole,
+  roles,
+  disabled,
+  saving,
+  onSend,
+}: {
+  name: string;
+  currentRole: StaffRole;
+  roles: StaffRole[];
+  disabled: boolean;
+  saving: boolean;
+  onSend: (role: StaffRole, deactivateCurrent: boolean) => void;
+}) {
+  const id = useId();
+  const [invitedRole, setInvitedRole] = useState<StaffRole | "">(roles[0] ?? "");
+  const [deactivateCurrent, setDeactivateCurrent] = useState(false);
+  if (roles.length === 0) return null;
+  const fallback = roles[0];
+  if (fallback === undefined) return null;
+  const selected = roles.includes(invitedRole as StaffRole) ? (invitedRole as StaffRole) : fallback;
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (disabled || selected === undefined) return;
+    onSend(selected, deactivateCurrent);
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-2 flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={`${id}-role`}>Invite another role</Label>
+        <select
+          id={`${id}-role`}
+          className="flex h-11 w-full rounded-md border border-input bg-input-background px-3.5 text-base text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-70"
+          value={selected}
+          disabled={disabled}
+          onChange={(event) => setInvitedRole(event.target.value as StaffRole)}
+        >
+          {roles.map((role) => (
+            <option key={role} value={role}>
+              {role}
+            </option>
+          ))}
+        </select>
+      </div>
+      <label className="flex items-center gap-2 text-sm text-foreground">
+        <input
+          type="checkbox"
+          checked={deactivateCurrent}
+          disabled={disabled}
+          onChange={(event) => setDeactivateCurrent(event.target.checked)}
+        />
+        <span>Deactivate the {currentRole} role</span>
+      </label>
+      <Button
+        type="submit"
+        variant="outline"
+        size="sm"
+        className="w-full @sm:w-auto @sm:self-start"
+        disabled={disabled}
+        aria-label={`Send ${selected} role invitation for ${name}`}
+      >
+        {saving ? "Sending…" : "Send role invitation"}
+      </Button>
+    </form>
+  );
+}
+
+function offeredRoles(employees: Employee[], email: string, pending: StaffRole[]): StaffRole[] {
+  const held = new Set<StaffRole>(pending);
+  for (const employee of employees) {
+    if (employee.email === email) held.add(employee.role);
+  }
+  return (["Supervisor", "Receptionist", "Cleaner"] as const).filter((role) => !held.has(role));
+}
+
+function roleCode(role: StaffRole): "SUPERVISOR" | "RECEPTIONIST" | "CLEANER" | null {
+  if (role === "Supervisor") return "SUPERVISOR";
+  if (role === "Receptionist") return "RECEPTIONIST";
+  if (role === "Cleaner") return "CLEANER";
+  return null;
 }
 
 function EmergencyContactForm({
@@ -462,6 +622,49 @@ async function requestRestore(
   return { error: "unavailable" };
 }
 
+async function requestRoleInvitation(
+  sessionId: string,
+  membershipId: string,
+  roleId: string,
+  invitedRole: StaffRole,
+  deactivateCurrent: boolean,
+): Promise<{ outcome: "invited"; mail?: "unsent" } | { error: ActionError }> {
+  const code = roleCode(invitedRole);
+  if (code === null) return { error: "role" };
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/employees/change-role`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sessionId,
+        membershipId,
+        roleId,
+        invitedRole: code,
+        deactivateCurrent,
+      }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; mail?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; mail?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "invited") {
+    return body.mail === "unsent" ? { outcome: "invited", mail: "unsent" } : { outcome: "invited" };
+  }
+  if (body.error === "role" || body.error === "invitation" || body.error === "session") {
+    return { error: body.error };
+  }
+  if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
+}
+
 async function requestEmergencyContact(
   sessionId: string,
   membershipId: string,
@@ -543,6 +746,7 @@ function readEmployee(value: unknown): Employee | null {
     canDeactivate?: unknown;
     canRestore?: unknown;
     canEditEmergencyContact?: unknown;
+    canChangeRole?: unknown;
     profile?: unknown;
   };
   if (
@@ -564,6 +768,7 @@ function readEmployee(value: unknown): Employee | null {
     canDeactivate: row.canDeactivate === true,
     canRestore: row.canRestore === true,
     canEditEmergencyContact: row.canEditEmergencyContact === true,
+    canChangeRole: row.canChangeRole === true,
     profile: readProfile(row.profile),
   };
 }

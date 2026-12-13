@@ -127,6 +127,7 @@ export function SignedInSummary({
                 membershipId={membershipId}
                 role={role}
                 onRestored={() => setRestorationKey((value) => value + 1)}
+                onRoleInvited={() => setRestorationKey((value) => value + 1)}
               />
             ) : null}
             {role === "Owner" || role === "Receptionist" ? (

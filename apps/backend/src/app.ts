@@ -23,6 +23,7 @@ import { startSubscriptionCheckout } from "./start-subscription-checkout.js";
 import { inviteCleaner } from "./invite-cleaner.js";
 import { inviteReceptionist } from "./invite-receptionist.js";
 import { inviteSupervisor } from "./invite-supervisor.js";
+import { changeEmployeeRole } from "./change-employee-role.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
@@ -655,6 +656,37 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("cleaner emergency contact update failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/employees/change-role", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await changeEmployeeRole({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        roleId: record["roleId"],
+        invitedRole: record["invitedRole"],
+        deactivateCurrent: record["deactivateCurrent"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "session"
+            ? 401
+            : result.error === "role"
+              ? 404
+              : result.error === "invitation"
+                ? 409
+                : 403,
+        );
+      } else if ("mail" in result) {
+        app.log.warn("role change invitation message failed");
+      }
+      return result;
+    } catch {
+      app.log.warn("employee role change failed");
       reply.code(503);
       return { error: "unavailable" };
     }

@@ -52,6 +52,7 @@ export type EmployeeRecord = {
   canDeactivate: boolean;
   canRestore: boolean;
   canEditEmergencyContact: boolean;
+  canChangeRole: boolean;
   profile: EmployeeProfile | null;
 };
 
@@ -198,6 +199,11 @@ async function presentEmployees(
         membership.role !== "BUSINESS_OWNER",
       canEditEmergencyContact:
         viewerRole === "BUSINESS_OWNER" && membership.role === "CLEANER",
+      canChangeRole:
+        viewerRole === "BUSINESS_OWNER" &&
+        membership.userId !== viewerUserId &&
+        membership.deactivatedAt === null &&
+        membership.role !== "BUSINESS_OWNER",
       profile: profileFor(membership, cleanerProfiles, supervisorProfiles, receptionistProfiles),
     });
   }
