@@ -77,6 +77,7 @@ import { listOpenConversations, sendMessage } from "./send-message.js";
 import { editMessage } from "./edit-message.js";
 import { deleteMessage } from "./delete-message.js";
 import { hideConversation } from "./hide-conversation.js";
+import { searchMessages } from "./search-messages.js";
 import { listMessageHistory } from "./message-history.js";
 import { markConversationRead } from "./mark-messages-read.js";
 import {
@@ -1932,6 +1933,25 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("hide conversation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/conversations/search", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await searchMessages({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        query: record["query"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "text" ? 400 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("search messages failed");
       reply.code(503);
       return { error: "unavailable" };
     }

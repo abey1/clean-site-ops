@@ -76,6 +76,7 @@ export function MessageHistory({
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold text-foreground">Messages</h2>
+      <SearchMessages sessionId={sessionId} membershipId={membershipId} />
       {notice !== null ? (
         <Alert variant="success" role="status">
           <CheckCircle2 aria-hidden="true" />
@@ -111,6 +112,72 @@ export function MessageHistory({
         </article>
       ))}
     </section>
+  );
+}
+
+function SearchMessages({ sessionId, membershipId }: { sessionId: string; membershipId: string }) {
+  const [query, setQuery] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [matches, setMatches] = useState<Array<{ messageId: string; messageText: string; colleagueName: string }> | null>(null);
+  const [error, setError] = useState<"text" | "failed" | null>(null);
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (saving || query.trim() === "") return;
+        setSaving(true);
+        setError(null);
+        void runSearch({ sessionId, membershipId, query }).then((result) => {
+          setSaving(false);
+          if (result === "text" || result === "failed") {
+            setMatches(null);
+            setError(result);
+            return;
+          }
+          setMatches(result);
+        });
+      }}
+    >
+      <Input aria-label="Search messages" value={query} disabled={saving} onChange={(event) => setQuery(event.target.value)} />
+      {error !== null ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{error === "text" ? "Write a search." : "The messages could not be searched."}</AlertDescription>
+        </Alert>
+      ) : null}
+      {matches !== null && matches.length === 0 ? <p className="text-sm text-muted-foreground">No message matches.</p> : null}
+      {matches !== null && matches.length > 0 ? (
+        <ul className="flex flex-col gap-1">
+          {matches.map((match) => (
+            <li key={match.messageId} className="text-sm text-foreground">{match.colleagueName}: {match.messageText}</li>
+          ))}
+        </ul>
+      ) : null}
+      <Button type="submit" disabled={saving || query.trim() === ""}>
+        {saving ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+        <span>{saving ? "Searching…" : "Search messages"}</span>
+      </Button>
+    </form>
+  );
+}
+
+async function runSearch(input: {
+  sessionId: string;
+  membershipId: string;
+  query: string;
+}): Promise<Array<{ messageId: string; messageText: string; colleagueName: string }> | "text" | "failed"> {
+  const response = await fetch(`${shell.apiBaseUrl}/conversations/search`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const payload = (await response.json()) as { outcome?: unknown; matches?: Array<{ messageId?: unknown; messageText?: unknown; colleagueName?: unknown }>; error?: unknown };
+  if (payload.outcome !== "listed" || !Array.isArray(payload.matches)) return payload.error === "text" ? "text" : "failed";
+  return payload.matches.flatMap((match) =>
+    typeof match.messageId === "string" && typeof match.messageText === "string" && typeof match.colleagueName === "string"
+      ? [{ messageId: match.messageId, messageText: match.messageText, colleagueName: match.colleagueName }]
+      : [],
   );
 }
 
