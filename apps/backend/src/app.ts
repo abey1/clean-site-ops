@@ -21,6 +21,11 @@ import { requestSubscriptionUpgrade } from "./request-subscription-upgrade.js";
 import { startBillingPortal } from "./start-billing-portal.js";
 import { startSubscriptionCheckout } from "./start-subscription-checkout.js";
 import { inviteCleaner } from "./invite-cleaner.js";
+import {
+  listPendingCleanerInvitations,
+  resendCleanerInvitation,
+  revokeCleanerInvitation,
+} from "./manage-invitation.js";
 import { logOut } from "./log-out.js";
 import { requestPasswordReset } from "./password-reset.js";
 import { listPublishedPlans, publishPlanQuote } from "./plans.js";
@@ -482,6 +487,64 @@ export function buildApp(
     }
   });
 
+  app.post("/invitation/cleaner/pending", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listPendingCleanerInvitations({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("cleaner invitation list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/invitation/cleaner/resend", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await resendCleanerInvitation({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        invitationId: record["invitationId"],
+      });
+      if ("error" in result) {
+        reply.code(invitationStatus(result.error));
+      } else if ("mail" in result) {
+        app.log.warn("cleaner invitation resend message failed");
+      }
+      return result;
+    } catch {
+      app.log.warn("cleaner invitation resend failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/invitation/cleaner/revoke", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await revokeCleanerInvitation({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        invitationId: record["invitationId"],
+      });
+      if ("error" in result) {
+        reply.code(invitationStatus(result.error));
+      }
+      return result;
+    } catch {
+      app.log.warn("cleaner invitation revoke failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
   app.post("/business/deactivate", async (request, reply) => {
     const body = request.body;
     const record =
@@ -689,6 +752,16 @@ export function buildApp(
   });
 
   return app;
+}
+
+function requestRecord(body: unknown): Record<string, unknown> {
+  return body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+}
+
+function invitationStatus(error: string): number {
+  if (error === "session") return 401;
+  if (error === "invitation") return 404;
+  return 403;
 }
 
 function keepJsonBody(app: FastifyInstance): void {
