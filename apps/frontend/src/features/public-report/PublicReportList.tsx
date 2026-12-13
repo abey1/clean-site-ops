@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { AlertCircle, Megaphone } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { shell } from "../../shell";
 
 type ReportRow = {
@@ -15,6 +17,8 @@ type ReportRow = {
   reporterPhone: string | null;
   submittedAt: string;
   status: "RECEIVED" | "IN_PROGRESS" | "RESOLVED" | "DISMISSED_INVALID";
+  assignedCleanerName: string | null;
+  cleaners: Array<{ id: string; name: string }>;
 };
 
 type ListError = "session" | "closed" | "unavailable";
@@ -40,12 +44,15 @@ const REPORT_STATUS: Record<ReportRow["status"], string> = {
 export function PublicReportList({
   sessionId,
   membershipId,
+  role,
 }: {
   sessionId: string;
   membershipId: string;
+  role: "Owner" | "Supervisor";
 }) {
   const [rows, setRows] = useState<ReportRow[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +69,7 @@ export function PublicReportList({
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId]);
+  }, [sessionId, membershipId, refreshKey]);
 
   const errorMessage = error === null ? null : LIST_ERRORS[error];
 
@@ -87,8 +94,16 @@ export function PublicReportList({
       {rows !== null && rows.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {rows.map((row) => (
-            <li key={row.id}>
+            <li key={row.id} className="flex flex-col gap-2">
               <p role="status" className="text-sm text-muted-foreground">{describe(row)}</p>
+              {role === "Supervisor" && row.status !== "RESOLVED" && row.status !== "DISMISSED_INVALID" ? (
+                <AssignCleaner
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  report={row}
+                  onAssigned={() => setRefreshKey((value) => value + 1)}
+                />
+              ) : null}
             </li>
           ))}
         </ul>
@@ -97,10 +112,75 @@ export function PublicReportList({
   );
 }
 
+function AssignCleaner({
+  sessionId,
+  membershipId,
+  report,
+  onAssigned,
+}: {
+  sessionId: string;
+  membershipId: string;
+  report: ReportRow;
+  onAssigned: () => void;
+}) {
+  const [cleanerUserId, setCleanerUserId] = useState(report.cleaners[0]?.id ?? "");
+  const [pending, setPending] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  if (report.cleaners.length === 0) {
+    return <p className="text-sm text-muted-foreground">No cleaner is assigned to this site.</p>;
+  }
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (pending || cleanerUserId === "") return;
+        setPending(true);
+        setNotice(null);
+        void assignCleaner(sessionId, membershipId, report.id, cleanerUserId).then((result) => {
+          setPending(false);
+          if (result === "assigned") {
+            onAssigned();
+            return;
+          }
+          setNotice(result === "cleaner"
+            ? "Choose a cleaner assigned to this site."
+            : result === "closed"
+              ? "This report is already finished."
+              : "The cleaner could not be assigned. Try again.");
+        });
+      }}
+    >
+      <Label htmlFor={`assign-${report.id}`}>Assign cleaner</Label>
+      <select
+        id={`assign-${report.id}`}
+        className="h-11 rounded-md border border-input bg-input-background px-3.5 text-base"
+        value={cleanerUserId}
+        disabled={pending}
+        onChange={(event) => setCleanerUserId(event.target.value)}
+      >
+        {report.cleaners.map((cleaner) => (
+          <option key={cleaner.id} value={cleaner.id}>{cleaner.name}</option>
+        ))}
+      </select>
+      {notice !== null ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      ) : null}
+      <Button type="submit" disabled={pending || cleanerUserId === ""}>
+        <span>{pending ? "Assigning…" : "Assign cleaner"}</span>
+      </Button>
+    </form>
+  );
+}
+
 function describe(row: ReportRow): string {
   const location = row.locationDetail === null || row.locationDetail === "" ? "location not given" : row.locationDetail;
   const contact = [row.reporterName, row.reporterEmail, row.reporterPhone].filter((part) => part !== null && part !== "").join(", ");
-  return `${row.siteName} · ${REPORT_TYPES[row.reportType]} · ${row.description} · ${location} · ${contact === "" ? "anonymous" : contact} · ${formatWhen(row.submittedAt)} · ${REPORT_STATUS[row.status]}`;
+  const assigned = row.assignedCleanerName === null ? "cleaner not assigned" : `assigned to ${row.assignedCleanerName}`;
+  return `${row.siteName} · ${REPORT_TYPES[row.reportType]} · ${row.description} · ${location} · ${contact === "" ? "anonymous" : contact} · ${formatWhen(row.submittedAt)} · ${REPORT_STATUS[row.status]} · ${assigned}`;
 }
 
 function formatWhen(value: string): string {
@@ -152,5 +232,42 @@ function isReportRow(value: unknown): value is ReportRow {
     && (row.reporterEmail === null || typeof row.reporterEmail === "string")
     && (row.reporterPhone === null || typeof row.reporterPhone === "string")
     && typeof row.submittedAt === "string"
-    && (row.status === "RECEIVED" || row.status === "IN_PROGRESS" || row.status === "RESOLVED" || row.status === "DISMISSED_INVALID");
+    && (row.status === "RECEIVED" || row.status === "IN_PROGRESS" || row.status === "RESOLVED" || row.status === "DISMISSED_INVALID")
+    && (row.assignedCleanerName === null || typeof row.assignedCleanerName === "string")
+    && Array.isArray(row.cleaners)
+    && row.cleaners.every((cleaner) => isCleaner(cleaner));
+}
+
+function isCleaner(value: unknown): value is { id: string; name: string } {
+  if (typeof value !== "object" || value === null) return false;
+  const cleaner = value as Record<string, unknown>;
+  return typeof cleaner.id === "string" && typeof cleaner.name === "string";
+}
+
+async function assignCleaner(
+  sessionId: string,
+  membershipId: string,
+  reportId: string,
+  cleanerUserId: string,
+): Promise<"assigned" | "cleaner" | "closed" | "unavailable"> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/reports/assign`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId, reportId, cleanerUserId }),
+    });
+  } catch {
+    return "unavailable";
+  }
+  let payload: { outcome?: unknown; error?: unknown };
+  try {
+    payload = (await response.json()) as typeof payload;
+  } catch {
+    return "unavailable";
+  }
+  if (payload.outcome === "assigned") return "assigned";
+  if (payload.error === "cleaner") return "cleaner";
+  if (payload.error === "closed") return "closed";
+  return "unavailable";
 }

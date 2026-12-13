@@ -163,7 +163,7 @@ export function SignedInSummary({
               <AttendanceReview sessionId={sessionId} membershipId={membershipId} />
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
-              <PublicReportList sessionId={sessionId} membershipId={membershipId} />
+              <PublicReportList sessionId={sessionId} membershipId={membershipId} role={role} />
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
               <EmployeeList

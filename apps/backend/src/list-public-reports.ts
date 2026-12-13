@@ -1,4 +1,5 @@
 import { verifiedBusinessId, withBusinessContext, type Prisma } from "@cleaning-platform/database";
+import { cleanersAssignedToSites, type SiteCleaner } from "./assign-public-report.js";
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
@@ -15,6 +16,8 @@ export type PublicReportRow = {
   reporterPhone: string | null;
   submittedAt: string;
   status: "RECEIVED" | "IN_PROGRESS" | "RESOLVED" | "DISMISSED_INVALID";
+  assignedCleanerName: string | null;
+  cleaners: SiteCleaner[];
 };
 
 export type ListPublicReportsResult =
@@ -44,13 +47,14 @@ export async function listPublicReports(input: {
       return null;
     }
     await routeReportSupervisors(tx, opened);
-    return tx.publicReport.findMany({
+    const found = await tx.publicReport.findMany({
       where: opened.role === "BUSINESS_OWNER"
         ? { businessId: opened.businessId }
         : { businessId: opened.businessId, site: { supervisorId: opened.userId } },
       orderBy: [{ submittedAt: "desc" }, { id: "asc" }],
       select: {
         id: true,
+        siteId: true,
         reportType: true,
         description: true,
         locationDetail: true,
@@ -59,16 +63,22 @@ export async function listPublicReports(input: {
         reporterPhone: true,
         submittedAt: true,
         status: true,
-        site: { select: { siteName: true } },
+        assignedCleaner: { select: { name: true } },
+        site: { select: { siteName: true, timezone: true } },
       },
     });
+    const siteTimezones = new Map(found.map((row) => [row.siteId, row.site.timezone]));
+    const cleaners = opened.role === "SUPERVISOR"
+      ? await cleanersAssignedToSites(tx, opened.businessId, siteTimezones, now)
+      : new Map<string, SiteCleaner[]>();
+    return { found, cleaners };
   });
   if (rows === null) {
     return blocked ?? { error: "business" };
   }
   return {
     outcome: "listed",
-    reports: rows.map((row) => ({
+    reports: rows.found.map((row) => ({
       id: row.id,
       siteName: row.site.siteName,
       reportType: row.reportType,
@@ -79,6 +89,8 @@ export async function listPublicReports(input: {
       reporterPhone: row.reporterPhone,
       submittedAt: row.submittedAt.toISOString(),
       status: row.status,
+      assignedCleanerName: row.assignedCleaner?.name ?? null,
+      cleaners: rows.cleaners.get(row.siteId) ?? [],
     })),
   };
 }

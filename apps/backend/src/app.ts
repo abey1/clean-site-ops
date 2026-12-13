@@ -39,6 +39,7 @@ import { openPublicSite } from "./open-public-site.js";
 import { attemptPublicReportUpload, submitPublicReport } from "./submit-public-report.js";
 import { checkOutAttendance } from "./check-out-attendance.js";
 import { listAttendanceHistory } from "./list-attendance-history.js";
+import { assignPublicReport } from "./assign-public-report.js";
 import { listPublicReports } from "./list-public-reports.js";
 import { reviewAttendance } from "./review-attendance.js";
 import { endShiftAssignment } from "./end-shift-assignment.js";
@@ -981,6 +982,26 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("public report list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/reports/assign", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await assignPublicReport({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        reportId: record["reportId"],
+        cleanerUserId: record["cleanerUserId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "report" ? 404 : result.error === "cleaner" ? 400 : result.error === "closed" ? 409 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("public report assign failed");
       reply.code(503);
       return { error: "unavailable" };
     }
