@@ -43,6 +43,7 @@ export async function listPublicReports(input: {
       blocked = { error: gate };
       return null;
     }
+    await routeReportSupervisors(tx, opened);
     return tx.publicReport.findMany({
       where: opened.role === "BUSINESS_OWNER"
         ? { businessId: opened.businessId }
@@ -80,6 +81,40 @@ export async function listPublicReports(input: {
       status: row.status,
     })),
   };
+}
+
+/**
+ * The report supervisor is the site supervisor at the time staff load the queue.
+ * A caller cannot choose a different supervisor.
+ */
+async function routeReportSupervisors(
+  tx: Prisma.TransactionClient,
+  opened: { businessId: string; userId: string; role: string },
+): Promise<void> {
+  if (opened.role === "BUSINESS_OWNER") {
+    await tx.$executeRaw`
+      UPDATE "PublicReport" AS report
+      SET "supervisorId" = site."supervisorId",
+          "updatedAt" = now()
+      FROM "Site" AS site
+      WHERE report."siteId" = site.id
+        AND report."businessId" = site."businessId"
+        AND report."businessId" = ${opened.businessId}::uuid
+        AND report."supervisorId" IS DISTINCT FROM site."supervisorId"
+    `;
+    return;
+  }
+  await tx.$executeRaw`
+    UPDATE "PublicReport" AS report
+    SET "supervisorId" = site."supervisorId",
+        "updatedAt" = now()
+    FROM "Site" AS site
+    WHERE report."siteId" = site.id
+      AND report."businessId" = site."businessId"
+      AND report."businessId" = ${opened.businessId}::uuid
+      AND site."supervisorId" = ${opened.userId}::uuid
+      AND report."supervisorId" IS DISTINCT FROM site."supervisorId"
+  `;
 }
 
 async function operationalGate(
