@@ -179,6 +179,11 @@ export function ConfirmPlan({
             membershipId={membershipId}
             disabled={saving || startingCheckout}
           />
+          <ViewInvoicesButton
+            sessionId={sessionId}
+            membershipId={membershipId}
+            disabled={saving || startingCheckout}
+          />
         </div>
       ) : null}
     </div>
@@ -485,6 +490,56 @@ export function UpdateBillingButton({
       >
         {opening ? "Opening billing…" : "Update billing"}
       </Button>
+      {message !== null ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {message}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function ViewInvoicesButton({
+  sessionId,
+  membershipId,
+  disabled = false,
+}: {
+  sessionId: string;
+  membershipId: string;
+  disabled?: boolean;
+}) {
+  const [opening, setOpening] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function openInvoices() {
+    if (opening) return;
+    setOpening(true);
+    setMessage(null);
+    const result = await requestPortal(sessionId, membershipId);
+    if ("error" in result) {
+      setOpening(false);
+      setMessage(
+        result.error === "subscription"
+          ? "Invoices are available after checkout."
+          : "Invoices could not be opened. Try again.",
+      );
+      return;
+    }
+    window.location.assign(result.url);
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full"
+        disabled={disabled || opening}
+        onClick={() => void openInvoices()}
+      >
+        {opening ? "Opening invoices…" : "View invoices"}
+      </Button>
+      <p className="text-sm text-muted-foreground">Invoice history stays in Stripe.</p>
       {message !== null ? (
         <p role="status" className="text-sm text-muted-foreground">
           {message}

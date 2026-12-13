@@ -17,7 +17,7 @@ export function BillingPortalReturn() {
               You left the billing portal
             </CardTitle>
             <CardDescription className="text-base leading-relaxed">
-              Sign in to continue. Card details stay in Stripe.
+              Sign in to continue. Invoices and card details stay in Stripe.
             </CardDescription>
           </CardHeader>
           <CardContent>
