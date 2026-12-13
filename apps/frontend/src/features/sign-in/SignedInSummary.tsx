@@ -27,6 +27,7 @@ import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { MembershipSwitch } from "./MembershipSwitch";
 import { AssignedShifts } from "../sites/AssignedShifts";
 import { NotificationCentre } from "../notifications/NotificationCentre";
+import { NotificationPreferences } from "../notifications/NotificationPreferences";
 import { AttendanceHistory } from "../sites/AttendanceHistory";
 import { ReportFault } from "../equipment/ReportFault";
 import { CleanerReports } from "../public-report/CleanerReports";
@@ -156,6 +157,7 @@ export function SignedInSummary({
               <span>You can use this business.</span>
             </p>
             <NotificationCentre sessionId={sessionId} membershipId={membershipId} />
+            <NotificationPreferences sessionId={sessionId} membershipId={membershipId} />
             <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner" || role === "Receptionist"} revision={supplyKey} />
             <StartConversation sessionId={sessionId} membershipId={membershipId} />
             <StartGroupConversation sessionId={sessionId} membershipId={membershipId} />

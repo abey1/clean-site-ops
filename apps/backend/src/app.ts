@@ -81,6 +81,7 @@ import { searchMessages } from "./search-messages.js";
 import { listNotifications } from "./list-notifications.js";
 import { markNotificationRead } from "./mark-notification-read.js";
 import { markVisibleNotificationsRead } from "./mark-visible-notifications-read.js";
+import { listNotificationPreferences, updateNotificationPreference } from "./notification-preferences.js";
 import { listMessageHistory } from "./message-history.js";
 import { markConversationRead } from "./mark-messages-read.js";
 import {
@@ -2007,6 +2008,43 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("mark visible notifications read failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/notification-preferences", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listNotificationPreferences({ sessionId: record["sessionId"], membershipId: record["membershipId"] });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("list notification preferences failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/notification-preferences/update", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await updateNotificationPreference({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        code: record["code"],
+        inAppEnabled: record["inAppEnabled"],
+        pushEnabled: record["pushEnabled"],
+        emailEnabled: record["emailEnabled"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "preference" || result.error === "email" ? 400 : result.error === "type" ? 404 : result.error === "required" ? 409 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("update notification preference failed");
       reply.code(503);
       return { error: "unavailable" };
     }
