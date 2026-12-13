@@ -36,6 +36,7 @@ import { EquipmentList } from "../equipment/EquipmentList";
 import { RegisterEquipment } from "../equipment/RegisterEquipment";
 import { RegisterSupply } from "../supplies/RegisterSupply";
 import { RequestSupplies } from "../supplies/RequestSupplies";
+import { SubmitInspectionResponse } from "../inspections/SubmitInspectionResponse";
 import { SupplyRequests } from "../supplies/SupplyRequests";
 import { ApprovedSupplyRequests } from "../supplies/ApprovedSupplyRequests";
 import { SupplyCatalogue } from "../supplies/SupplyCatalogue";
@@ -162,6 +163,7 @@ export function SignedInSummary({
                 <CleanerReports sessionId={sessionId} membershipId={membershipId} />
                 <ReportFault sessionId={sessionId} membershipId={membershipId} />
                 <RequestSupplies sessionId={sessionId} membershipId={membershipId} />
+                <SubmitInspectionResponse sessionId={sessionId} membershipId={membershipId} />
               </>
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (

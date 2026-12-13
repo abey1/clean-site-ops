@@ -68,6 +68,7 @@ import { startInspection } from "./start-inspection.js";
 import { listOpenInspections, recordInspection } from "./record-inspection.js";
 import { authoriseInspectionPhotograph, listSavedInspections, markInspectionPhotographReady } from "./inspection-photograph.js";
 import { assignCorrectiveCleaner, listCorrectiveWork } from "./assign-corrective-cleaner.js";
+import { authoriseResponsePhotograph, listAssignedInspectionItems, markResponsePhotographReady, submitInspectionResponse } from "./submit-inspection-response.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1661,6 +1662,77 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("corrective cleaner assignment failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/assigned", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listAssignedInspectionItems({ sessionId: record["sessionId"], membershipId: record["membershipId"] });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("assigned inspection items failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/responses", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await submitInspectionResponse({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        resultId: record["resultId"],
+        responseText: record["responseText"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "item" ? 404 : result.error === "response" ? 400 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("inspection response failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/responses/photograph", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await authoriseResponsePhotograph({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        responseId: record["responseId"],
+        attachmentId: record["attachmentId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "response" ? 404 : result.error === "limit" ? 429 : result.error === "subscription" ? 402 : result.error === "storage" ? 503 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("inspection response photograph failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/responses/photograph/ready", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await markResponsePhotographReady({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        responseId: record["responseId"],
+        attachmentId: record["attachmentId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "response" ? 404 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("inspection response photograph queue failed");
       reply.code(503);
       return { error: "unavailable" };
     }
