@@ -69,6 +69,7 @@ import { listOpenInspections, recordInspection } from "./record-inspection.js";
 import { authoriseInspectionPhotograph, listSavedInspections, markInspectionPhotographReady } from "./inspection-photograph.js";
 import { assignCorrectiveCleaner, listCorrectiveWork } from "./assign-corrective-cleaner.js";
 import { authoriseResponsePhotograph, listAssignedInspectionItems, markResponsePhotographReady, submitInspectionResponse } from "./submit-inspection-response.js";
+import { listPendingInspectionResponses, reviewInspectionResponse } from "./review-inspection-response.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1733,6 +1734,40 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("inspection response photograph queue failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/responses/pending", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listPendingInspectionResponses({ sessionId: record["sessionId"], membershipId: record["membershipId"] });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("pending inspection responses failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/inspections/responses/review", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await reviewInspectionResponse({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        responseId: record["responseId"],
+        decision: record["decision"],
+        reviewNotes: record["reviewNotes"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "response" ? 404 : result.error === "decision" ? 400 : result.error === "closed" ? 409 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("inspection response review failed");
       reply.code(503);
       return { error: "unavailable" };
     }
