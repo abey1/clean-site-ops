@@ -23,6 +23,7 @@ type FieldName = keyof typeof fields;
 
 export type BusinessProfileDetails = {
   tradingName: string | null;
+  businessEmail: string;
   businessPhone: string | null;
   addressLine1: string | null;
   addressLine2: string | null;
@@ -203,6 +204,7 @@ async function loadProfile(tx: Prisma.TransactionClient, businessId: string): Pr
     select: {
       status: true,
       tradingName: true,
+      businessEmail: true,
       businessPhone: true,
       addressLine1: true,
       addressLine2: true,
@@ -221,6 +223,7 @@ async function loadProfile(tx: Prisma.TransactionClient, businessId: string): Pr
       : "pending";
   return {
     tradingName: business.tradingName,
+    businessEmail: business.businessEmail,
     businessPhone: business.businessPhone,
     addressLine1: business.addressLine1,
     addressLine2: business.addressLine2,

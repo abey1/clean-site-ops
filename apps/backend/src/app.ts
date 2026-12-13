@@ -16,6 +16,7 @@ import { confirmPasswordReset } from "./confirm-password-reset.js";
 import { confirmSubscriptionPlan, readOwnerSubscription } from "./confirm-subscription-plan.js";
 import { deactivateBusiness } from "./deactivate-business.js";
 import { authoriseBusinessLogo, markBusinessLogoReady, readBusinessProfile, saveBusinessProfile } from "./complete-business-profile.js";
+import { updateBusinessDetails } from "./update-business-details.js";
 import { requestSubscriptionCancellation } from "./request-subscription-cancellation.js";
 import { requestSubscriptionDowngrade } from "./request-subscription-downgrade.js";
 import { requestSubscriptionUpgrade } from "./request-subscription-upgrade.js";
@@ -2716,6 +2717,30 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("save business profile failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/business/details", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await updateBusinessDetails({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        businessEmail: record["businessEmail"],
+        businessPhone: record["businessPhone"],
+        addressLine1: record["addressLine1"],
+        addressLine2: record["addressLine2"],
+        suburb: record["suburb"],
+        state: record["state"],
+        postcode: record["postcode"],
+        country: record["country"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "details" ? 400 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("update business details failed");
       reply.code(503);
       return { error: "unavailable" };
     }

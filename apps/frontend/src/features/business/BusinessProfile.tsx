@@ -10,6 +10,7 @@ import { shell } from "../../shell";
 
 type ProfileFields = {
   tradingName: string;
+  businessEmail: string;
   businessPhone: string;
   addressLine1: string;
   addressLine2: string;
@@ -21,6 +22,7 @@ type ProfileFields = {
 
 const emptyProfile: ProfileFields = {
   tradingName: "",
+  businessEmail: "",
   businessPhone: "",
   addressLine1: "",
   addressLine2: "",
@@ -90,6 +92,7 @@ export function BusinessProfile({ sessionId, membershipId }: { sessionId: string
       ) : null}
       <form className="flex flex-col gap-3" onSubmit={save}>
         <Field label="Trading name" value={fields.tradingName} onChange={(value) => change("tradingName", value)} />
+        <Field label="Business email" value={fields.businessEmail} onChange={(value) => change("businessEmail", value)} />
         <Field label="Business phone" value={fields.businessPhone} onChange={(value) => change("businessPhone", value)} />
         <Field label="Address" value={fields.addressLine1} onChange={(value) => change("addressLine1", value)} />
         <Field label="Address line 2" value={fields.addressLine2} onChange={(value) => change("addressLine2", value)} />
@@ -100,6 +103,26 @@ export function BusinessProfile({ sessionId, membershipId }: { sessionId: string
         <Button type="submit" disabled={saving}>
           {saving ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
           <span>{saving ? "Saving…" : "Save profile"}</span>
+        </Button>
+        <Button
+          type="button"
+          disabled={saving}
+          onClick={() => {
+            if (saving) return;
+            setSaving(true);
+            setError(false);
+            setNotice(null);
+            void updateDetails({ sessionId, membershipId, ...fields }).then((updated) => {
+              setSaving(false);
+              if (!updated) {
+                setError(true);
+                return;
+              }
+              setNotice("The business details are updated.");
+            });
+          }}
+        >
+          <span>Update business</span>
         </Button>
       </form>
       <LogoUpload
@@ -174,6 +197,27 @@ function LogoUpload({
   );
 }
 
+async function updateDetails(input: ProfileFields & { sessionId: string; membershipId: string }): Promise<boolean> {
+  const response = await fetch(`${shell.apiBaseUrl}/business/details`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      sessionId: input.sessionId,
+      membershipId: input.membershipId,
+      businessEmail: input.businessEmail,
+      businessPhone: input.businessPhone,
+      addressLine1: input.addressLine1,
+      addressLine2: input.addressLine2,
+      suburb: input.suburb,
+      state: input.state,
+      postcode: input.postcode,
+      country: input.country,
+    }),
+  });
+  const payload = (await response.json()) as { outcome?: unknown };
+  return payload.outcome === "updated";
+}
+
 async function loadProfile(sessionId: string, membershipId: string): Promise<{ fields: ProfileFields; logo: "none" | "pending" | "ready" } | null> {
   const response = await fetch(`${shell.apiBaseUrl}/business/profile`, {
     method: "POST",
@@ -198,6 +242,7 @@ async function saveProfile(input: ProfileFields & { sessionId: string; membershi
 
 type BusinessProfileDetails = {
   tradingName: string | null;
+  businessEmail: string;
   businessPhone: string | null;
   addressLine1: string | null;
   addressLine2: string | null;
@@ -211,6 +256,7 @@ type BusinessProfileDetails = {
 function fieldsFrom(profile: BusinessProfileDetails): ProfileFields {
   return {
     tradingName: profile.tradingName ?? "",
+    businessEmail: profile.businessEmail ?? "",
     businessPhone: profile.businessPhone ?? "",
     addressLine1: profile.addressLine1 ?? "",
     addressLine2: profile.addressLine2 ?? "",
