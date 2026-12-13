@@ -58,6 +58,7 @@ export function SendMessage({
             return;
           }
           setNotice("The message is sent.");
+          window.dispatchEvent(new Event("message-sent"));
           setMessageText("");
           setConversations(await loadConversations(sessionId, membershipId));
         });

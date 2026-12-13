@@ -73,6 +73,7 @@ import { listPendingInspectionResponses, reviewInspectionResponse } from "./revi
 import { listInspectionHistory } from "./inspection-history.js";
 import { listConversationColleagues, openDirectConversation } from "./direct-conversation.js";
 import { listOpenConversations, sendMessage } from "./send-message.js";
+import { listMessageHistory } from "./message-history.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1849,6 +1850,19 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("send message failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/conversations/history", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listMessageHistory({ sessionId: record["sessionId"], membershipId: record["membershipId"] });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("message history failed");
       reply.code(503);
       return { error: "unavailable" };
     }

@@ -51,6 +51,7 @@ import { ReviewInspectionResponse } from "../inspections/ReviewInspectionRespons
 import { InspectionHistory } from "../inspections/InspectionHistory";
 import { StartConversation } from "../messages/StartConversation";
 import { SendMessage } from "../messages/SendMessage";
+import { MessageHistory } from "../messages/MessageHistory";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
@@ -155,6 +156,7 @@ export function SignedInSummary({
             <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner" || role === "Receptionist"} revision={supplyKey} />
             <StartConversation sessionId={sessionId} membershipId={membershipId} />
             <SendMessage sessionId={sessionId} membershipId={membershipId} />
+            <MessageHistory sessionId={sessionId} membershipId={membershipId} />
             {role === "Owner" ? (
               <>
                 <SubscriptionSummary sessionId={sessionId} membershipId={membershipId} />
