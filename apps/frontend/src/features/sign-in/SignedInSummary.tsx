@@ -34,6 +34,7 @@ import { AttendanceReview } from "../sites/AttendanceReview";
 import { EquipmentFaults } from "../equipment/EquipmentFaults";
 import { EquipmentList } from "../equipment/EquipmentList";
 import { RegisterEquipment } from "../equipment/RegisterEquipment";
+import { RegisterSupply } from "../supplies/RegisterSupply";
 import { CreateSite } from "../sites/CreateSite";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
@@ -191,6 +192,9 @@ export function SignedInSummary({
                 onRestored={() => setRestorationKey((value) => value + 1)}
                 onRoleInvited={() => setRestorationKey((value) => value + 1)}
               />
+            ) : null}
+            {role === "Owner" || role === "Receptionist" ? (
+              <RegisterSupply sessionId={sessionId} membershipId={membershipId} />
             ) : null}
             {role === "Owner" || role === "Receptionist" ? (
               <InviteSupervisor
