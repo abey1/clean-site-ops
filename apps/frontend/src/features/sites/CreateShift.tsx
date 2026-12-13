@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
+import { AssignCleaner, type CleanerChoice } from "./AssignCleaner";
 import { CancelShift } from "./CancelShift";
 import { UpdateShift } from "./UpdateShift";
 
@@ -56,11 +57,13 @@ export function CreateShift({
   membershipId,
   siteId,
   siteName,
+  cleaners,
 }: {
   sessionId: string;
   membershipId: string;
   siteId: string;
   siteName: string;
+  cleaners: CleanerChoice[];
 }) {
   const [open, setOpen] = useState(false);
   const [shiftName, setShiftName] = useState("");
@@ -72,6 +75,7 @@ export function CreateShift({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<CreateError | null>(null);
   const [created, setCreated] = useState<CreatedShift[]>([]);
+  const [assignments, setAssignments] = useState<Record<string, Array<{ cleanerName: string; startDate: string }>>>({});
   const errorMessage = error === null ? null : CREATE_ERRORS[error];
 
   async function submit(event: FormEvent) {
@@ -115,6 +119,11 @@ export function CreateShift({
             {shift.effectiveTo === null ? "" : ` to ${shift.effectiveTo}`}
             {shift.status === "CANCELLED" ? " · Cancelled" : ""}
           </p>
+          {(assignments[shift.id] ?? []).map((assignment) => (
+            <p key={`${shift.id}-${assignment.cleanerName}-${assignment.startDate}`} role="status" className="text-sm text-muted-foreground">
+              {assignment.cleanerName} is assigned from {assignment.startDate}.
+            </p>
+          ))}
           {shift.status === "CANCELLED" ? null : (
             <>
               <UpdateShift
@@ -139,6 +148,21 @@ export function CreateShift({
                   );
                 }}
               />
+              {cleaners.length > 0 ? (
+                <AssignCleaner
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  scheduleId={shift.id}
+                  shiftName={shift.shiftName}
+                  cleaners={cleaners}
+                  onAssigned={(assignment) => {
+                    setAssignments((current) => ({
+                      ...current,
+                      [shift.id]: [...(current[shift.id] ?? []), assignment],
+                    }));
+                  }}
+                />
+              ) : null}
             </>
           )}
         </div>

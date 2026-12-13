@@ -4,6 +4,7 @@ import { AlertCircle, MapPin } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { shell } from "../../shell";
 import { AssignSupervisor, type SupervisorChoice } from "./AssignSupervisor";
+import { type CleanerChoice } from "./AssignCleaner";
 import { CreateShift } from "./CreateShift";
 import { DeactivateSite } from "./DeactivateSite";
 import { UpdateSite, type SiteDetails } from "./UpdateSite";
@@ -46,6 +47,8 @@ export function SiteList({
   const [error, setError] = useState<ListError | null>(null);
   const [supervisors, setSupervisors] = useState<SupervisorChoice[] | null>(null);
   const [supervisorListError, setSupervisorListError] = useState(false);
+  const [cleaners, setCleaners] = useState<CleanerChoice[] | null>(null);
+  const [cleanerListError, setCleanerListError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,6 +62,21 @@ export function SiteList({
       setError(null);
       setSites(result.sites);
     });
+    if (role === "Owner" || role === "Supervisor") {
+      void requestCleaners(sessionId, membershipId).then((result) => {
+        if (cancelled) return;
+        if ("error" in result) {
+          setCleanerListError(true);
+          setCleaners(null);
+          return;
+        }
+        setCleanerListError(false);
+        setCleaners(result.cleaners);
+      });
+    } else {
+      setCleaners(null);
+      setCleanerListError(false);
+    }
     if (role !== "Owner") {
       setSupervisors(null);
       setSupervisorListError(false);
@@ -108,6 +126,15 @@ export function SiteList({
       ) : null}
       {role === "Owner" && supervisors !== null && supervisors.length === 0 ? (
         <p className="text-sm text-muted-foreground">No active supervisors are in this business.</p>
+      ) : null}
+      {cleanerListError ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>Cleaners could not be loaded. Try again.</AlertDescription>
+        </Alert>
+      ) : null}
+      {(role === "Owner" || role === "Supervisor") && cleaners !== null && cleaners.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No active cleaners are in this business.</p>
       ) : null}
       {sites !== null && sites.length === 0 ? (
         <p role="status" className="text-sm text-muted-foreground">
@@ -164,6 +191,7 @@ export function SiteList({
                   membershipId={membershipId}
                   siteId={site.id}
                   siteName={site.siteName}
+                  cleaners={cleaners ?? []}
                 />
               ) : null}
               {role === "Owner" && supervisors !== null && supervisors.length > 0 ? (
@@ -312,6 +340,44 @@ function readSite(value: unknown): Site | null {
     status,
     supervisorName,
   };
+}
+
+async function requestCleaners(
+  sessionId: string,
+  membershipId: string,
+): Promise<{ cleaners: CleanerChoice[] } | { error: ListError }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/sites/cleaners`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; cleaners?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; cleaners?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "listed" && Array.isArray(body.cleaners)) {
+    const cleaners: CleanerChoice[] = [];
+    for (const item of body.cleaners) {
+      if (item === null || typeof item !== "object") continue;
+      const record = item as Record<string, unknown>;
+      if (typeof record["userId"] === "string" && typeof record["name"] === "string") {
+        cleaners.push({ userId: record["userId"], name: record["name"] });
+      }
+    }
+    return { cleaners };
+  }
+  if (body.error === "session") return { error: "session" };
+  if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
 }
 
 async function requestSupervisors(

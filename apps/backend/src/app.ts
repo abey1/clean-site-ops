@@ -32,6 +32,7 @@ import { assignSiteSupervisor, listSiteSupervisors } from "./assign-site-supervi
 import { createShiftSchedule } from "./create-shift-schedule.js";
 import { updateShiftSchedule } from "./update-shift-schedule.js";
 import { cancelShiftSchedule } from "./cancel-shift-schedule.js";
+import { assignCleanerToShift, listShiftCleaners } from "./assign-cleaner-to-shift.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
@@ -830,6 +831,56 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("shift cancellation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/cleaners", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listShiftCleaners({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("shift cleaner list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/shifts/assign", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await assignCleanerToShift({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        scheduleId: record["scheduleId"],
+        cleanerUserId: record["cleanerUserId"],
+        startDate: record["startDate"],
+        endDate: record["endDate"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "assigned" || result.error === "cancelled"
+            ? 409
+            : result.error === "details" || result.error === "cleaner"
+              ? 400
+              : result.error === "schedule"
+                ? 404
+                : result.error === "session"
+                  ? 401
+                  : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("shift assignment failed");
       reply.code(503);
       return { error: "unavailable" };
     }
