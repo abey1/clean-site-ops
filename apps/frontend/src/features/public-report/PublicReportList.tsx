@@ -4,6 +4,7 @@ import { AlertCircle, Megaphone } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { ContextualAlert } from "../notifications/NotificationCentre";
 import { shell } from "../../shell";
 
 type ReportRow = {
@@ -79,6 +80,7 @@ export function PublicReportList({
         <Megaphone aria-hidden="true" className="size-4 shrink-0" />
         <span>Cleaning reports</span>
       </p>
+      <ContextualAlert sessionId={sessionId} membershipId={membershipId} code="PUBLIC_REPORT_RECEIVED" />
       {rows === null && error === null ? (
         <p role="status" className="text-sm text-muted-foreground">Loading cleaning reports…</p>
       ) : null}

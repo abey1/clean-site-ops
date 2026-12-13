@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AlertCircle, ClipboardList } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ContextualAlert } from "../notifications/NotificationCentre";
 import { shell } from "../../shell";
 
 type ReviewRow = {
@@ -59,6 +60,7 @@ export function AttendanceReview({
         <ClipboardList aria-hidden="true" className="size-4 shrink-0" />
         <span>Attendance</span>
       </p>
+      <ContextualAlert sessionId={sessionId} membershipId={membershipId} code="ATTENDANCE_CHECKOUT_REMINDER" />
       {rows === null && error === null ? (
         <p role="status" className="text-sm text-muted-foreground">Loading attendance…</p>
       ) : null}

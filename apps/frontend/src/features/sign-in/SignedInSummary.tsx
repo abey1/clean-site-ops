@@ -26,6 +26,7 @@ import { Separator } from "@/components/ui/separator";
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { MembershipSwitch } from "./MembershipSwitch";
 import { AssignedShifts } from "../sites/AssignedShifts";
+import { NotificationCentre } from "../notifications/NotificationCentre";
 import { AttendanceHistory } from "../sites/AttendanceHistory";
 import { ReportFault } from "../equipment/ReportFault";
 import { CleanerReports } from "../public-report/CleanerReports";
@@ -154,6 +155,7 @@ export function SignedInSummary({
               <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
               <span>You can use this business.</span>
             </p>
+            <NotificationCentre sessionId={sessionId} membershipId={membershipId} />
             <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner" || role === "Receptionist"} revision={supplyKey} />
             <StartConversation sessionId={sessionId} membershipId={membershipId} />
             <StartGroupConversation sessionId={sessionId} membershipId={membershipId} />
