@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
 
-type VisibleMessage = { messageId: string; messageText: string; senderName: string; mine: boolean };
+type VisibleMessage = { messageId: string; messageText: string; senderName: string; mine: boolean; canEdit: boolean };
 type VisibleConversation = { conversationId: string; colleagueName: string; hasUnseenMessage: boolean; messages: VisibleMessage[] };
 
 export function MessageHistory({
@@ -80,13 +84,91 @@ export function MessageHistory({
           {conversation.messages.length === 0 ? <p className="text-sm text-muted-foreground">No messages yet.</p> : null}
           <ul className="mt-2 flex flex-col gap-1">
             {conversation.messages.map((message) => (
-              <li key={message.messageId} className="text-sm text-foreground">{message.senderName}: {message.messageText}</li>
+              <li key={message.messageId} className="text-sm text-foreground">
+                <p>{message.senderName}: {message.messageText}</p>
+                {message.canEdit ? (
+                  <EditMessage sessionId={sessionId} membershipId={membershipId} messageId={message.messageId} messageText={message.messageText} />
+                ) : null}
+              </li>
             ))}
           </ul>
         </article>
       ))}
     </section>
   );
+}
+
+function EditMessage({
+  sessionId,
+  membershipId,
+  messageId,
+  messageText,
+}: {
+  sessionId: string;
+  membershipId: string;
+  messageId: string;
+  messageText: string;
+}) {
+  const [draft, setDraft] = useState(messageText);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<"text" | "closed" | "failed" | null>(null);
+  return (
+    <form
+      className="mt-2 flex flex-col gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (saving || draft.trim() === "") return;
+        setSaving(true);
+        setNotice(null);
+        setError(null);
+        void saveEdit({ sessionId, membershipId, messageId, messageText: draft }).then((result) => {
+          setSaving(false);
+          if (result !== "edited") {
+            setError(result);
+            return;
+          }
+          setNotice("The message is updated.");
+          window.dispatchEvent(new Event("message-sent"));
+        });
+      }}
+    >
+      <Input aria-label="Edit message" value={draft} disabled={saving} onChange={(event) => setDraft(event.target.value)} />
+      {notice !== null ? (
+        <Alert variant="success" role="status">
+          <CheckCircle2 aria-hidden="true" />
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      ) : null}
+      {error !== null ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{error === "closed" ? "That message can no longer be edited." : error === "text" ? "Write the message." : "The message could not be updated."}</AlertDescription>
+        </Alert>
+      ) : null}
+      <Button type="submit" disabled={saving || draft.trim() === ""}>
+        {saving ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+        <span>{saving ? "Saving…" : "Save edit"}</span>
+      </Button>
+    </form>
+  );
+}
+
+async function saveEdit(input: {
+  sessionId: string;
+  membershipId: string;
+  messageId: string;
+  messageText: string;
+}): Promise<"edited" | "text" | "closed" | "failed"> {
+  const response = await fetch(`${shell.apiBaseUrl}/conversations/messages/edit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const payload = (await response.json()) as { outcome?: unknown; error?: unknown };
+  if (payload.outcome === "edited") return "edited";
+  if (payload.error === "text" || payload.error === "closed") return payload.error;
+  return "failed";
 }
 
 async function markRead(sessionId: string, membershipId: string, conversationId: string): Promise<boolean> {

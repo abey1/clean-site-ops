@@ -9,6 +9,7 @@ export type VisibleMessage = {
   messageText: string;
   senderName: string;
   mine: boolean;
+  canEdit: boolean;
 };
 
 export type VisibleConversation = {
@@ -45,7 +46,7 @@ export async function listMessageHistory(input: {
         lastMessageAt: true,
         participants: { select: { userId: true, historyHiddenAt: true, user: { select: { name: true } } } },
         messages: {
-          select: { id: true, messageText: true, createdAt: true, senderUserId: true, sender: { select: { name: true } } },
+          select: { id: true, messageText: true, createdAt: true, seenAt: true, deletedAt: true, senderUserId: true, sender: { select: { name: true } } },
           orderBy: { createdAt: "asc" },
         },
       },
@@ -65,6 +66,7 @@ export async function listMessageHistory(input: {
             messageText: message.messageText ?? "",
             senderName: message.sender.name,
             mine: message.senderUserId === opened.userId,
+            canEdit: message.senderUserId === opened.userId && message.seenAt === null && message.deletedAt === null,
           })),
       };
     });
