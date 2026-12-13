@@ -40,6 +40,7 @@ import { SupplyRequests } from "../supplies/SupplyRequests";
 import { ApprovedSupplyRequests } from "../supplies/ApprovedSupplyRequests";
 import { SupplyCatalogue } from "../supplies/SupplyCatalogue";
 import { CreateSite } from "../sites/CreateSite";
+import { CreateInspectionTemplate } from "../inspections/CreateInspectionTemplate";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
@@ -169,6 +170,9 @@ export function SignedInSummary({
                 <EquipmentFaults sessionId={sessionId} membershipId={membershipId} />
                 <SupplyRequests sessionId={sessionId} membershipId={membershipId} />
               </>
+            ) : null}
+            {role === "Owner" || role === "Supervisor" ? (
+              <CreateInspectionTemplate sessionId={sessionId} membershipId={membershipId} />
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
               <CreateSite
