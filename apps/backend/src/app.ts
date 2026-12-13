@@ -39,6 +39,7 @@ import { openPublicSite } from "./open-public-site.js";
 import { attemptPublicReportUpload, submitPublicReport } from "./submit-public-report.js";
 import { checkOutAttendance } from "./check-out-attendance.js";
 import { listAttendanceHistory } from "./list-attendance-history.js";
+import { listPublicReports } from "./list-public-reports.js";
 import { reviewAttendance } from "./review-attendance.js";
 import { endShiftAssignment } from "./end-shift-assignment.js";
 import { listSiteQrLabels, registerSiteQr } from "./register-site-qr.js";
@@ -965,6 +966,24 @@ export function buildApp(
       reply.code(result.error === "label" ? 404 : 429);
     }
     return result;
+  });
+
+  app.post("/reports", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listPublicReports({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("public report list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
   });
 
   app.post("/attendance/check-in", async (request, reply) => {

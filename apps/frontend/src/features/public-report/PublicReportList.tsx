@@ -1,0 +1,156 @@
+import { useEffect, useState } from "react";
+import { AlertCircle, Megaphone } from "lucide-react";
+
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { shell } from "../../shell";
+
+type ReportRow = {
+  id: string;
+  siteName: string;
+  reportType: "CLEANING_ATTENTION" | "CLEANING_RELATED_HAZARD";
+  description: string;
+  locationDetail: string | null;
+  reporterName: string | null;
+  reporterEmail: string | null;
+  reporterPhone: string | null;
+  submittedAt: string;
+  status: "RECEIVED" | "IN_PROGRESS" | "RESOLVED" | "DISMISSED_INVALID";
+};
+
+type ListError = "session" | "closed" | "unavailable";
+
+const LIST_ERRORS: Record<ListError, string> = {
+  session: "This session cannot show cleaning reports. Sign in again.",
+  closed: "This business cannot show cleaning reports right now.",
+  unavailable: "Cleaning reports could not be loaded. Try again.",
+};
+
+const REPORT_TYPES: Record<ReportRow["reportType"], string> = {
+  CLEANING_ATTENTION: "Cleaning needs attention",
+  CLEANING_RELATED_HAZARD: "Cleaning-related hazard",
+};
+
+const REPORT_STATUS: Record<ReportRow["status"], string> = {
+  RECEIVED: "Received",
+  IN_PROGRESS: "In progress",
+  RESOLVED: "Resolved",
+  DISMISSED_INVALID: "Dismissed",
+};
+
+export function PublicReportList({
+  sessionId,
+  membershipId,
+}: {
+  sessionId: string;
+  membershipId: string;
+}) {
+  const [rows, setRows] = useState<ReportRow[] | null>(null);
+  const [error, setError] = useState<ListError | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void requestReports(sessionId, membershipId).then((result) => {
+      if (cancelled) return;
+      if ("error" in result) {
+        setError(result.error);
+        setRows(null);
+        return;
+      }
+      setError(null);
+      setRows(result.reports);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId, membershipId]);
+
+  const errorMessage = error === null ? null : LIST_ERRORS[error];
+
+  return (
+    <section className="flex flex-col gap-2" aria-busy={rows === null && error === null}>
+      <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <Megaphone aria-hidden="true" className="size-4 shrink-0" />
+        <span>Cleaning reports</span>
+      </p>
+      {rows === null && error === null ? (
+        <p role="status" className="text-sm text-muted-foreground">Loading cleaning reports…</p>
+      ) : null}
+      {errorMessage !== null ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{errorMessage}</AlertDescription>
+        </Alert>
+      ) : null}
+      {rows !== null && rows.length === 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">No cleaning reports have been received.</p>
+      ) : null}
+      {rows !== null && rows.length > 0 ? (
+        <ul className="flex flex-col gap-2">
+          {rows.map((row) => (
+            <li key={row.id}>
+              <p role="status" className="text-sm text-muted-foreground">{describe(row)}</p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
+function describe(row: ReportRow): string {
+  const location = row.locationDetail === null || row.locationDetail === "" ? "location not given" : row.locationDetail;
+  const contact = [row.reporterName, row.reporterEmail, row.reporterPhone].filter((part) => part !== null && part !== "").join(", ");
+  return `${row.siteName} · ${REPORT_TYPES[row.reportType]} · ${row.description} · ${location} · ${contact === "" ? "anonymous" : contact} · ${formatWhen(row.submittedAt)} · ${REPORT_STATUS[row.status]}`;
+}
+
+function formatWhen(value: string): string {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" });
+}
+
+async function requestReports(
+  sessionId: string,
+  membershipId: string,
+): Promise<{ reports: ReportRow[] } | { error: ListError }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/reports`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let payload: { outcome?: unknown; reports?: unknown; error?: unknown };
+  try {
+    payload = (await response.json()) as typeof payload;
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (payload.outcome === "listed" && Array.isArray(payload.reports)) {
+    const reports = payload.reports.filter(isReportRow);
+    if (reports.length === payload.reports.length) return { reports };
+  }
+  if (payload.error === "session") return { error: "session" };
+  if (payload.error === "business" || payload.error === "subscription" || payload.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
+}
+
+function isReportRow(value: unknown): value is ReportRow {
+  if (typeof value !== "object" || value === null) return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.id === "string"
+    && typeof row.siteName === "string"
+    && (row.reportType === "CLEANING_ATTENTION" || row.reportType === "CLEANING_RELATED_HAZARD")
+    && typeof row.description === "string"
+    && (row.locationDetail === null || typeof row.locationDetail === "string")
+    && (row.reporterName === null || typeof row.reporterName === "string")
+    && (row.reporterEmail === null || typeof row.reporterEmail === "string")
+    && (row.reporterPhone === null || typeof row.reporterPhone === "string")
+    && typeof row.submittedAt === "string"
+    && (row.status === "RECEIVED" || row.status === "IN_PROGRESS" || row.status === "RESOLVED" || row.status === "DISMISSED_INVALID");
+}

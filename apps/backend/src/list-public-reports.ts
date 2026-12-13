@@ -1,0 +1,104 @@
+import { verifiedBusinessId, withBusinessContext, type Prisma } from "@cleaning-platform/database";
+import { evaluateSubscriptionEntitlement } from "./entitlement.js";
+import { openInviteMembership } from "./open-invite-membership.js";
+
+const listRoles = ["BUSINESS_OWNER", "SUPERVISOR"] as const;
+
+export type PublicReportRow = {
+  id: string;
+  siteName: string;
+  reportType: "CLEANING_ATTENTION" | "CLEANING_RELATED_HAZARD";
+  description: string;
+  locationDetail: string | null;
+  reporterName: string | null;
+  reporterEmail: string | null;
+  reporterPhone: string | null;
+  submittedAt: string;
+  status: "RECEIVED" | "IN_PROGRESS" | "RESOLVED" | "DISMISSED_INVALID";
+};
+
+export type ListPublicReportsResult =
+  | { outcome: "listed"; reports: PublicReportRow[] }
+  | { error: "session" | "forbidden" | "business" | "subscription" };
+
+/**
+ * The owner sees public reports for the business.
+ * The site supervisor sees reports for that site.
+ * A receptionist does not have a report queue.
+ */
+export async function listPublicReports(input: {
+  sessionId: unknown;
+  membershipId: unknown;
+  now?: Date;
+}): Promise<ListPublicReportsResult> {
+  const now = input.now ?? new Date();
+  const opened = await openInviteMembership(input.sessionId, input.membershipId, now, listRoles);
+  if ("error" in opened) {
+    return opened;
+  }
+  let blocked: ListPublicReportsResult | null = null;
+  const rows = await withBusinessContext(verifiedBusinessId(opened.businessId), async (tx) => {
+    const gate = await operationalGate(tx, opened.businessId);
+    if (gate !== null) {
+      blocked = { error: gate };
+      return null;
+    }
+    return tx.publicReport.findMany({
+      where: opened.role === "BUSINESS_OWNER"
+        ? { businessId: opened.businessId }
+        : { businessId: opened.businessId, site: { supervisorId: opened.userId } },
+      orderBy: [{ submittedAt: "desc" }, { id: "asc" }],
+      select: {
+        id: true,
+        reportType: true,
+        description: true,
+        locationDetail: true,
+        reporterName: true,
+        reporterEmail: true,
+        reporterPhone: true,
+        submittedAt: true,
+        status: true,
+        site: { select: { siteName: true } },
+      },
+    });
+  });
+  if (rows === null) {
+    return blocked ?? { error: "business" };
+  }
+  return {
+    outcome: "listed",
+    reports: rows.map((row) => ({
+      id: row.id,
+      siteName: row.site.siteName,
+      reportType: row.reportType,
+      description: row.description,
+      locationDetail: row.locationDetail,
+      reporterName: row.reporterName,
+      reporterEmail: row.reporterEmail,
+      reporterPhone: row.reporterPhone,
+      submittedAt: row.submittedAt.toISOString(),
+      status: row.status,
+    })),
+  };
+}
+
+async function operationalGate(
+  tx: Prisma.TransactionClient,
+  businessId: string,
+): Promise<"business" | "subscription" | null> {
+  const business = await tx.business.findUnique({
+    where: { id: businessId },
+    select: { status: true },
+  });
+  if (business === null || business.status !== "ACTIVE") {
+    return "business";
+  }
+  const subscription = await tx.subscription.findUnique({
+    where: { businessId },
+    select: { status: true, plan: true },
+  });
+  const entitlement = subscription === null
+    ? { operationalAccess: false }
+    : evaluateSubscriptionEntitlement(subscription);
+  return entitlement.operationalAccess ? null : "subscription";
+}
