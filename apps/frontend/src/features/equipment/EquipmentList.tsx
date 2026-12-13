@@ -9,6 +9,7 @@ import { shell } from "../../shell";
 
 type EquipmentRow = {
   id: string;
+  siteId: string;
   siteName: string;
   equipmentName: string;
   assetTag: string | null;
@@ -37,6 +38,7 @@ export function EquipmentList({
   revision: number;
 }) {
   const [rows, setRows] = useState<EquipmentRow[] | null>(null);
+  const [sites, setSites] = useState<Array<{ id: string; siteName: string; status: string }>>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [reprintingId, setReprintingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -46,6 +48,9 @@ export function EquipmentList({
     let cancelled = false;
     void loadEquipment(sessionId, membershipId).then((equipment) => {
       if (!cancelled) setRows(equipment);
+    });
+    void loadSites(sessionId, membershipId).then((choices) => {
+      if (!cancelled) setSites(choices.filter((site) => site.status === "ACTIVE"));
     });
     return () => {
       cancelled = true;
@@ -101,13 +106,25 @@ export function EquipmentList({
                   }}
                 />
               ) : (
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   <Button type="button" variant="outline" onClick={() => { setNotice(null); setReprintingId(null); setEditingId(row.id); }}>
                     Edit {row.equipmentName}
                   </Button>
                   <Button type="button" variant="outline" onClick={() => { setNotice(null); setEditingId(null); setReprintingId(row.id); }}>
                     Reprint {row.equipmentName}
                   </Button>
+                  <MoveEquipment
+                    sessionId={sessionId}
+                    membershipId={membershipId}
+                    row={row}
+                    sites={sites.filter((site) => site.id !== row.siteId)}
+                    onMoved={(site) => {
+                      setProblem(null);
+                      setRows((current) => current?.map((item) => item.id === row.id ? { ...item, siteId: site.id, siteName: site.siteName } : item) ?? null);
+                      setNotice("The equipment moved. The permanent code is unchanged.");
+                    }}
+                    onFailed={() => setProblem("The equipment could not be moved.")}
+                  />
                   {row.conditionStatus === "RETIRED" ? null : (
                     <Button
                       type="button"
@@ -267,6 +284,79 @@ function ReprintEquipment({
       </div>
     </form>
   );
+}
+
+function MoveEquipment({
+  sessionId,
+  membershipId,
+  row,
+  sites,
+  onMoved,
+  onFailed,
+}: {
+  sessionId: string;
+  membershipId: string;
+  row: EquipmentRow;
+  sites: Array<{ id: string; siteName: string }>;
+  onMoved: (site: { id: string; siteName: string }) => void;
+  onFailed: () => void;
+}) {
+  const [siteId, setSiteId] = useState(sites[0]?.id ?? "");
+  const [saving, setSaving] = useState(false);
+  const selected = sites.find((site) => site.id === siteId) ?? sites[0];
+  if (selected === undefined) return null;
+  return (
+    <>
+      <Label className="sr-only" htmlFor={`move-${row.id}`}>Move {row.equipmentName} to</Label>
+      <select id={`move-${row.id}`} className="h-11 rounded-md border border-input bg-input-background px-3.5 text-base" value={selected.id} disabled={saving} onChange={(event) => setSiteId(event.target.value)}>
+        {sites.map((site) => <option key={site.id} value={site.id}>{site.siteName}</option>)}
+      </select>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={saving}
+        onClick={() => {
+          setSaving(true);
+          void transferItem({ sessionId, membershipId, equipmentId: row.id, siteId: selected.id }).then((result) => {
+            setSaving(false);
+            if (result !== "transferred") {
+              onFailed();
+              return;
+            }
+            onMoved(selected);
+          });
+        }}
+      >
+        {saving ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+        <span>{saving ? "Saving…" : `Move ${row.equipmentName}`}</span>
+      </Button>
+    </>
+  );
+}
+
+async function transferItem(input: {
+  sessionId: string;
+  membershipId: string;
+  equipmentId: string;
+  siteId: string;
+}): Promise<"transferred" | "failed"> {
+  const response = await fetch(`${shell.apiBaseUrl}/equipment/transfer`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const payload = (await response.json()) as { outcome?: unknown };
+  return payload.outcome === "transferred" ? "transferred" : "failed";
+}
+
+async function loadSites(sessionId: string, membershipId: string): Promise<Array<{ id: string; siteName: string; status: string }>> {
+  const response = await fetch(`${shell.apiBaseUrl}/sites/list`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sessionId, membershipId }),
+  });
+  const payload = (await response.json()) as { sites?: Array<{ id: string; siteName: string; status: string }> };
+  return Array.isArray(payload.sites) ? payload.sites : [];
 }
 
 async function retireItem(input: {
