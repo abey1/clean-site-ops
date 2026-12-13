@@ -25,10 +25,12 @@ export function CreateSite({
   sessionId,
   membershipId,
   disabled = false,
+  onCreated,
 }: {
   sessionId: string;
   membershipId: string;
   disabled?: boolean;
+  onCreated?: () => void;
 }) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -84,6 +86,7 @@ export function CreateSite({
     setTimezone("Australia/Adelaide");
     setStatus("ACTIVE");
     setNote("The site was created.");
+    onCreated?.();
   }
 
   const errorMessage = error === null ? null : SITE_ERRORS[error];

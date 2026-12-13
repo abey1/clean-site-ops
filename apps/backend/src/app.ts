@@ -25,6 +25,7 @@ import { inviteReceptionist } from "./invite-receptionist.js";
 import { inviteSupervisor } from "./invite-supervisor.js";
 import { changeEmployeeRole } from "./change-employee-role.js";
 import { createSite } from "./create-site.js";
+import { listSites } from "./list-sites.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
@@ -592,6 +593,24 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("site creation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/list", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listSites({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("site list failed");
       reply.code(503);
       return { error: "unavailable" };
     }

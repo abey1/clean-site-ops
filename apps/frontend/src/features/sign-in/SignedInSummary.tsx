@@ -26,6 +26,7 @@ import { Separator } from "@/components/ui/separator";
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { MembershipSwitch } from "./MembershipSwitch";
 import { CreateSite } from "../sites/CreateSite";
+import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
 import { InviteReceptionist } from "../staff/InviteReceptionist";
@@ -81,6 +82,7 @@ export function SignedInSummary({
   onSwitched,
 }: SignedInSummaryProps) {
   const [restorationKey, setRestorationKey] = useState(0);
+  const [sitesKey, setSitesKey] = useState(0);
   return (
     <Card className="@sm:px-8 @sm:py-8">
       <CardHeader className="gap-4">
@@ -136,6 +138,15 @@ export function SignedInSummary({
                 sessionId={sessionId}
                 membershipId={membershipId}
                 disabled={loggingOut}
+                onCreated={() => setSitesKey((value) => value + 1)}
+              />
+            ) : null}
+            {role === "Owner" || role === "Supervisor" ? (
+              <SiteList
+                sessionId={sessionId}
+                membershipId={membershipId}
+                role={role}
+                refreshKey={sitesKey}
               />
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
