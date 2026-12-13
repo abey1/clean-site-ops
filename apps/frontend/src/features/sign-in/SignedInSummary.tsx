@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
+import { BusinessDashboard } from "../dashboard/BusinessDashboard";
 import { BusinessProfile } from "../business/BusinessProfile";
 import { MembershipSwitch } from "./MembershipSwitch";
 import { AssignedShifts } from "../sites/AssignedShifts";
@@ -157,6 +158,9 @@ export function SignedInSummary({
               <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
               <span>You can use this business.</span>
             </p>
+            {role === "Owner" ? (
+              <BusinessDashboard sessionId={sessionId} membershipId={membershipId} />
+            ) : null}
             <NotificationCentre sessionId={sessionId} membershipId={membershipId} />
             <NotificationPreferences sessionId={sessionId} membershipId={membershipId} />
             <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner" || role === "Receptionist"} revision={supplyKey} />
