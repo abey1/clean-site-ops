@@ -52,6 +52,7 @@ import { decidePublicReport } from "./decide-public-report.js";
 import { listAssignedReports, startAssignedReport } from "./progress-public-report.js";
 import { listEquipment } from "./list-equipment.js";
 import { registerEquipment } from "./register-equipment.js";
+import { completeEquipmentFault, listEquipmentFaults } from "./complete-equipment-fault.js";
 import { reprintEquipment } from "./reprint-equipment.js";
 import {
   authoriseFaultPhotograph,
@@ -1339,6 +1340,42 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("fault photograph queue failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/faults/list", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listEquipmentFaults({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : 403);
+      return result;
+    } catch {
+      app.log.warn("equipment fault list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/faults/complete", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await completeEquipmentFault({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        faultId: record["faultId"],
+        notes: record["notes"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "missing" ? 404 : result.error === "notes" || result.error === "closed" ? 409 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("equipment fault completion failed");
       reply.code(503);
       return { error: "unavailable" };
     }
