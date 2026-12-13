@@ -35,10 +35,12 @@ import { cancelShiftSchedule } from "./cancel-shift-schedule.js";
 import { assignCleanerToShift, listShiftCleaners } from "./assign-cleaner-to-shift.js";
 import { listAssignedShifts } from "./list-assigned-shifts.js";
 import { checkInAttendance } from "./check-in-attendance.js";
+import { acceptDecodedImage } from "./photograph-preparation.js";
 import { openPublicSite } from "./open-public-site.js";
 import { attemptPublicReportUpload, submitPublicReport } from "./submit-public-report.js";
 import { checkOutAttendance } from "./check-out-attendance.js";
 import { listAttendanceHistory } from "./list-attendance-history.js";
+import { clientVisibleLimits, readApiSettings } from "./api-settings.js";
 import { assignPublicReport } from "./assign-public-report.js";
 import { decidePublicReport } from "./decide-public-report.js";
 import { listPublicReports } from "./list-public-reports.js";
@@ -968,6 +970,34 @@ export function buildApp(
       reply.code(result.error === "label" ? 404 : 429);
     }
     return result;
+  });
+
+  app.get("/media/preparation", async (_request, reply) => {
+    try {
+      return clientVisibleLimits(readApiSettings());
+    } catch {
+      app.log.warn("photograph preparation limits failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/media/decoded-size", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const settings = readApiSettings();
+      const result = acceptDecodedImage(
+        record["width"],
+        record["height"],
+        settings.imageMaxDecodedPixels,
+      );
+      if ("error" in result) reply.code(422);
+      return result;
+    } catch {
+      app.log.warn("decoded photograph check failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
   });
 
   app.post("/reports", async (request, reply) => {

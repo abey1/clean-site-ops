@@ -4,6 +4,7 @@ import { CheckoutReturnExperience } from "./features/billing/CheckoutReturnExper
 import { PlansExperience } from "./features/plans/PlansExperience";
 import { RegisterExperience } from "./features/register/RegisterExperience";
 import { ResetPasswordExperience } from "./features/reset-password/ResetPasswordExperience";
+import { PreparePhotograph } from "./features/photographs/PreparePhotograph";
 import { PublicSitePage } from "./features/public-report/PublicSitePage";
 import { SignInExperience } from "./features/sign-in/SignInExperience";
 import { VerifyEmailExperience } from "./features/verify-email/VerifyEmailExperience";
@@ -24,6 +25,8 @@ export function App() {
       <ResetPasswordExperience />
     ) : path === "/verify-email" ? (
       <VerifyEmailExperience />
+    ) : path === "/prepare-photo" ? (
+      <PreparePhotograph />
     ) : path === "/plans" ? (
       <PlansExperience />
     ) : path === "/invitation" ? (
