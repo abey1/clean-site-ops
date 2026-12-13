@@ -14,6 +14,7 @@ export type VisibleMessage = {
 export type VisibleConversation = {
   conversationId: string;
   colleagueName: string;
+  hasUnseenMessage: boolean;
   messages: VisibleMessage[];
 };
 
@@ -40,6 +41,7 @@ export async function listMessageHistory(input: {
       where: { businessId: opened.businessId, participants: { some: { userId: opened.userId } } },
       select: {
         id: true,
+        hasUnseenMessage: true,
         lastMessageAt: true,
         participants: { select: { userId: true, historyHiddenAt: true, user: { select: { name: true } } } },
         messages: {
@@ -55,6 +57,7 @@ export async function listMessageHistory(input: {
       return {
         conversationId: row.id,
         colleagueName: otherNames(row.participants, opened.userId),
+        hasUnseenMessage: row.hasUnseenMessage,
         messages: row.messages
           .filter((message) => hiddenAt === null || message.createdAt > hiddenAt)
           .map((message) => ({

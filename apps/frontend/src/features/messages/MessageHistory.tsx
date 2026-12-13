@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { shell } from "../../shell";
 
 type VisibleMessage = { messageId: string; messageText: string; senderName: string; mine: boolean };
-type VisibleConversation = { conversationId: string; colleagueName: string; messages: VisibleMessage[] };
+type VisibleConversation = { conversationId: string; colleagueName: string; hasUnseenMessage: boolean; messages: VisibleMessage[] };
 
 export function MessageHistory({
   sessionId,
@@ -75,6 +75,7 @@ export function MessageHistory({
       {conversations.map((conversation) => (
         <article key={conversation.conversationId} className="rounded-md border border-border p-3">
           <p className="text-sm font-medium text-foreground">{conversation.colleagueName}</p>
+          {conversation.hasUnseenMessage && !opened.includes(conversation.conversationId) ? <p className="text-sm text-muted-foreground">Unseen</p> : null}
           {opened.includes(conversation.conversationId) ? <p className="text-sm text-muted-foreground">This conversation is open.</p> : null}
           {conversation.messages.length === 0 ? <p className="text-sm text-muted-foreground">No messages yet.</p> : null}
           <ul className="mt-2 flex flex-col gap-1">

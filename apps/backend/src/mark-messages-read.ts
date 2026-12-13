@@ -48,12 +48,7 @@ export async function markConversationRead(input: {
       await tx.message.update({ where: { id: message.id }, data: { seenAt: now } });
       await tx.messageRead.create({ data: { messageId: message.id, userId: opened.userId, seenAt: now } });
     }
-    const stillUnseen = await tx.message.count({
-      where: { conversationId, senderUserId: { not: opened.userId }, seenAt: null },
-    });
-    if (stillUnseen === 0) {
-      await tx.conversation.update({ where: { id: conversationId }, data: { hasUnseenMessage: false } });
-    }
+    await tx.conversation.update({ where: { id: conversationId }, data: { hasUnseenMessage: false } });
     return unseen.length;
   });
   if (result === null) return blocked ?? { error: "conversation" };
