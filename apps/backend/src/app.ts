@@ -35,6 +35,7 @@ import { cancelShiftSchedule } from "./cancel-shift-schedule.js";
 import { assignCleanerToShift, listShiftCleaners } from "./assign-cleaner-to-shift.js";
 import { listAssignedShifts } from "./list-assigned-shifts.js";
 import { checkInAttendance } from "./check-in-attendance.js";
+import { openPublicSite } from "./open-public-site.js";
 import { checkOutAttendance } from "./check-out-attendance.js";
 import { listAttendanceHistory } from "./list-attendance-history.js";
 import { reviewAttendance } from "./review-attendance.js";
@@ -912,6 +913,21 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("assigned shift list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/public/site", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await openPublicSite({ token: record["token"] });
+      if ("error" in result) {
+        reply.code(404);
+      }
+      return result;
+    } catch {
+      app.log.warn("public site open failed");
       reply.code(503);
       return { error: "unavailable" };
     }

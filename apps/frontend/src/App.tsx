@@ -4,12 +4,16 @@ import { CheckoutReturnExperience } from "./features/billing/CheckoutReturnExper
 import { PlansExperience } from "./features/plans/PlansExperience";
 import { RegisterExperience } from "./features/register/RegisterExperience";
 import { ResetPasswordExperience } from "./features/reset-password/ResetPasswordExperience";
+import { PublicSitePage } from "./features/public-report/PublicSitePage";
 import { SignInExperience } from "./features/sign-in/SignInExperience";
 import { VerifyEmailExperience } from "./features/verify-email/VerifyEmailExperience";
 
 export function App() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  const screen =
+  const reportToken = path.startsWith("/report/") ? decodeURIComponent(path.slice("/report/".length)) : null;
+  const screen = reportToken !== null && reportToken !== "" ? (
+      <PublicSitePage token={reportToken} />
+    ) :
     path === "/billing/return" ? (
       <BillingPortalReturn />
     ) : path === "/checkout/success" ? (
