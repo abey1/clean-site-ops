@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
 import { AssignCleaner, type CleanerChoice } from "./AssignCleaner";
 import { CancelShift } from "./CancelShift";
+import { EndAssignment } from "./EndAssignment";
 import { UpdateShift } from "./UpdateShift";
 
 const DAYS = [
@@ -75,7 +76,9 @@ export function CreateShift({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<CreateError | null>(null);
   const [created, setCreated] = useState<CreatedShift[]>([]);
-  const [assignments, setAssignments] = useState<Record<string, Array<{ cleanerName: string; startDate: string }>>>({});
+  const [assignments, setAssignments] = useState<
+    Record<string, Array<{ id: string; cleanerName: string; startDate: string; ended: boolean }>>
+  >({});
   const errorMessage = error === null ? null : CREATE_ERRORS[error];
 
   async function submit(event: FormEvent) {
@@ -120,9 +123,28 @@ export function CreateShift({
             {shift.status === "CANCELLED" ? " · Cancelled" : ""}
           </p>
           {(assignments[shift.id] ?? []).map((assignment) => (
-            <p key={`${shift.id}-${assignment.cleanerName}-${assignment.startDate}`} role="status" className="text-sm text-muted-foreground">
-              {assignment.cleanerName} is assigned from {assignment.startDate}.
-            </p>
+            <div key={assignment.id} className="flex flex-col gap-2">
+              <p role="status" className="text-sm text-muted-foreground">
+                {assignment.cleanerName} is assigned from {assignment.startDate}.
+                {assignment.ended ? " · Ended" : ""}
+              </p>
+              {assignment.ended ? null : (
+                <EndAssignment
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  assignmentId={assignment.id}
+                  cleanerName={assignment.cleanerName}
+                  onEnded={() => {
+                    setAssignments((current) => ({
+                      ...current,
+                      [shift.id]: (current[shift.id] ?? []).map((item) =>
+                        item.id === assignment.id ? { ...item, ended: true } : item,
+                      ),
+                    }));
+                  }}
+                />
+              )}
+            </div>
           ))}
           {shift.status === "CANCELLED" ? null : (
             <>
@@ -158,7 +180,7 @@ export function CreateShift({
                   onAssigned={(assignment) => {
                     setAssignments((current) => ({
                       ...current,
-                      [shift.id]: [...(current[shift.id] ?? []), assignment],
+                      [shift.id]: [...(current[shift.id] ?? []), { ...assignment, ended: false }],
                     }));
                   }}
                 />

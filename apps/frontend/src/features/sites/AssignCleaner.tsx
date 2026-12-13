@@ -40,7 +40,7 @@ export function AssignCleaner({
   scheduleId: string;
   shiftName: string;
   cleaners: CleanerChoice[];
-  onAssigned: (assignment: { cleanerName: string; startDate: string }) => void;
+  onAssigned: (assignment: { id: string; cleanerName: string; startDate: string }) => void;
 }) {
   const [choice, setChoice] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -67,6 +67,7 @@ export function AssignCleaner({
     setStartDate("");
     setEndDate("");
     onAssigned({
+      id: result.assignment.id,
       cleanerName: result.assignment.cleanerName,
       startDate: result.assignment.startDate,
     });
@@ -140,7 +141,7 @@ async function requestAssign(
   startDate: string,
   endDate: string,
 ): Promise<
-  | { assignment: { cleanerName: string; startDate: string } }
+  | { assignment: { id: string; cleanerName: string; startDate: string } }
   | { error: AssignError }
 > {
   let response: Response;
@@ -168,8 +169,18 @@ async function requestAssign(
   }
   if (payload.outcome === "assigned" && payload.assignment !== null && typeof payload.assignment === "object") {
     const assignment = payload.assignment as Record<string, unknown>;
-    if (typeof assignment["cleanerName"] === "string" && typeof assignment["startDate"] === "string") {
-      return { assignment: { cleanerName: assignment["cleanerName"], startDate: assignment["startDate"] } };
+    if (
+      typeof assignment["id"] === "string" &&
+      typeof assignment["cleanerName"] === "string" &&
+      typeof assignment["startDate"] === "string"
+    ) {
+      return {
+        assignment: {
+          id: assignment["id"],
+          cleanerName: assignment["cleanerName"],
+          startDate: assignment["startDate"],
+        },
+      };
     }
   }
   if (

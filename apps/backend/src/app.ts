@@ -34,6 +34,7 @@ import { updateShiftSchedule } from "./update-shift-schedule.js";
 import { cancelShiftSchedule } from "./cancel-shift-schedule.js";
 import { assignCleanerToShift, listShiftCleaners } from "./assign-cleaner-to-shift.js";
 import { listAssignedShifts } from "./list-assigned-shifts.js";
+import { endShiftAssignment } from "./end-shift-assignment.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
@@ -900,6 +901,33 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("assigned shift list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/shifts/assignments/end", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await endShiftAssignment({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        assignmentId: record["assignmentId"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "ended"
+            ? 409
+            : result.error === "assignment"
+              ? 404
+              : result.error === "session"
+                ? 401
+                : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("assignment end failed");
       reply.code(503);
       return { error: "unavailable" };
     }
