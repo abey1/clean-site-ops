@@ -49,6 +49,7 @@ export function StartConversation({
             return;
           }
           setNotice("The conversation is open.");
+          window.dispatchEvent(new Event("conversation-opened"));
         });
       }}
     >

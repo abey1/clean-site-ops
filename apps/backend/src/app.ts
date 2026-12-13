@@ -72,6 +72,7 @@ import { authoriseResponsePhotograph, listAssignedInspectionItems, markResponseP
 import { listPendingInspectionResponses, reviewInspectionResponse } from "./review-inspection-response.js";
 import { listInspectionHistory } from "./inspection-history.js";
 import { listConversationColleagues, openDirectConversation } from "./direct-conversation.js";
+import { listOpenConversations, sendMessage } from "./send-message.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1815,6 +1816,39 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("direct conversation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/conversations/open", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listOpenConversations({ sessionId: record["sessionId"], membershipId: record["membershipId"] });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("open conversations failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/conversations/messages", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await sendMessage({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        conversationId: record["conversationId"],
+        messageText: record["messageText"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "text" ? 400 : result.error === "conversation" ? 404 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("send message failed");
       reply.code(503);
       return { error: "unavailable" };
     }
