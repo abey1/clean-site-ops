@@ -37,6 +37,7 @@ import { listAssignedShifts } from "./list-assigned-shifts.js";
 import { checkInAttendance } from "./check-in-attendance.js";
 import { checkOutAttendance } from "./check-out-attendance.js";
 import { listAttendanceHistory } from "./list-attendance-history.js";
+import { reviewAttendance } from "./review-attendance.js";
 import { endShiftAssignment } from "./end-shift-assignment.js";
 import { listSiteQrLabels, registerSiteQr } from "./register-site-qr.js";
 import {
@@ -974,6 +975,24 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("attendance history failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/attendance/review", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await reviewAttendance({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("attendance review failed");
       reply.code(503);
       return { error: "unavailable" };
     }

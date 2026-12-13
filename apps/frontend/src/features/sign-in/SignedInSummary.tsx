@@ -27,6 +27,7 @@ import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { MembershipSwitch } from "./MembershipSwitch";
 import { AssignedShifts } from "../sites/AssignedShifts";
 import { AttendanceHistory } from "../sites/AttendanceHistory";
+import { AttendanceReview } from "../sites/AttendanceReview";
 import { CreateSite } from "../sites/CreateSite";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
@@ -156,6 +157,9 @@ export function SignedInSummary({
                 role={role}
                 refreshKey={sitesKey}
               />
+            ) : null}
+            {role === "Owner" || role === "Supervisor" ? (
+              <AttendanceReview sessionId={sessionId} membershipId={membershipId} />
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
               <EmployeeList
