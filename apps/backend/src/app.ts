@@ -56,6 +56,7 @@ import { completeEquipmentFault, listEquipmentFaults } from "./complete-equipmen
 import { reprintEquipment } from "./reprint-equipment.js";
 import { retireEquipment } from "./retire-equipment.js";
 import { transferEquipment } from "./transfer-equipment.js";
+import { listSupplyItems } from "./list-supply-items.js";
 import { registerSupplyItem } from "./register-supply-item.js";
 import {
   authoriseFaultPhotograph,
@@ -1327,6 +1328,22 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("catalogue registration failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/supplies/list", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listSupplyItems({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("catalogue list failed");
       reply.code(503);
       return { error: "unavailable" };
     }

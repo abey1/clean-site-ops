@@ -35,6 +35,7 @@ import { EquipmentFaults } from "../equipment/EquipmentFaults";
 import { EquipmentList } from "../equipment/EquipmentList";
 import { RegisterEquipment } from "../equipment/RegisterEquipment";
 import { RegisterSupply } from "../supplies/RegisterSupply";
+import { SupplyCatalogue } from "../supplies/SupplyCatalogue";
 import { CreateSite } from "../sites/CreateSite";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
@@ -93,6 +94,7 @@ export function SignedInSummary({
 }: SignedInSummaryProps) {
   const [restorationKey, setRestorationKey] = useState(0);
   const [sitesKey, setSitesKey] = useState(0);
+  const [supplyKey, setSupplyKey] = useState(0);
   return (
     <Card className="@sm:px-8 @sm:py-8">
       <CardHeader className="gap-4">
@@ -136,6 +138,7 @@ export function SignedInSummary({
               <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
               <span>You can use this business.</span>
             </p>
+            <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} revision={supplyKey} />
             {role === "Owner" ? (
               <>
                 <SubscriptionSummary sessionId={sessionId} membershipId={membershipId} />
@@ -194,7 +197,7 @@ export function SignedInSummary({
               />
             ) : null}
             {role === "Owner" || role === "Receptionist" ? (
-              <RegisterSupply sessionId={sessionId} membershipId={membershipId} />
+              <RegisterSupply sessionId={sessionId} membershipId={membershipId} onRegistered={() => setSupplyKey((value) => value + 1)} />
             ) : null}
             {role === "Owner" || role === "Receptionist" ? (
               <InviteSupervisor
