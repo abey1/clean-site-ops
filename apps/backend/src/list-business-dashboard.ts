@@ -3,6 +3,7 @@ import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
 const ownerRoles = ["BUSINESS_OWNER"] as const;
+const supervisorRoles = ["SUPERVISOR"] as const;
 
 const openSupply = ["SUBMITTED", "UNDER_REVIEW", "CHANGES_REQUESTED"] as const;
 const openReports = ["RECEIVED", "IN_PROGRESS"] as const;
@@ -53,9 +54,30 @@ export async function listBusinessDashboard(input: {
   return { outcome: "listed", sites };
 }
 
-async function readSites(tx: Prisma.TransactionClient, businessId: string): Promise<DashboardSite[]> {
+/** The supervisor reads the same operational records for sites they are responsible for. */
+export async function listAssignedDashboard(input: {
+  sessionId: unknown;
+  membershipId: unknown;
+  now?: Date;
+}): Promise<BusinessDashboard> {
+  const opened = await openInviteMembership(input.sessionId, input.membershipId, input.now ?? new Date(), supervisorRoles);
+  if ("error" in opened) return opened;
+  let blocked: BusinessDashboard | null = null;
+  const sites = await withBusinessContext(verifiedBusinessId(opened.businessId), async (tx) => {
+    const gate = await operationalGate(tx, opened.businessId);
+    if (gate !== null) {
+      blocked = { error: gate };
+      return null;
+    }
+    return readSites(tx, opened.businessId, opened.userId);
+  });
+  if (sites === null) return blocked ?? { error: "business" };
+  return { outcome: "listed", sites };
+}
+
+async function readSites(tx: Prisma.TransactionClient, businessId: string, supervisorUserId?: string): Promise<DashboardSite[]> {
   const sites = await tx.site.findMany({
-    where: { businessId },
+    where: { businessId, ...(supervisorUserId === undefined ? {} : { supervisorId: supervisorUserId }) },
     select: { id: true, siteName: true },
     orderBy: { siteName: "asc" },
   });

@@ -40,16 +40,18 @@ const QR_LABELS: Record<Exclude<DashboardSite["qrLabel"], "none">, string> = {
 export function BusinessDashboard({
   sessionId,
   membershipId,
+  audience = "owner",
 }: {
   sessionId: string;
   membershipId: string;
+  audience?: "owner" | "supervisor";
 }) {
   const [sites, setSites] = useState<DashboardSite[] | null>(null);
   const [error, setError] = useState<DashboardError | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    void requestDashboard(sessionId, membershipId).then((result) => {
+    void requestDashboard(sessionId, membershipId, audience).then((result) => {
       if (cancelled) return;
       if ("error" in result) {
         setError(result.error);
@@ -62,7 +64,7 @@ export function BusinessDashboard({
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId]);
+  }, [sessionId, membershipId, audience]);
 
   const errorMessage = error === null ? null : DASHBOARD_ERRORS[error];
 
@@ -70,7 +72,7 @@ export function BusinessDashboard({
     <section className="flex flex-col gap-2" aria-busy={sites === null && error === null}>
       <p className="flex items-center gap-2 text-sm font-medium text-foreground">
         <LayoutDashboard aria-hidden="true" className="size-4 shrink-0" />
-        <span>Business dashboard</span>
+        <span>{audience === "supervisor" ? "Assigned sites" : "Business dashboard"}</span>
       </p>
       {sites === null && error === null ? (
         <p role="status" className="text-sm text-muted-foreground">Loading the dashboard…</p>
@@ -82,7 +84,9 @@ export function BusinessDashboard({
         </Alert>
       ) : null}
       {sites !== null && sites.length === 0 ? (
-        <p role="status" className="text-sm text-muted-foreground">No operational records are on the dashboard.</p>
+        <p role="status" className="text-sm text-muted-foreground">
+          {audience === "supervisor" ? "No operational records are on your sites." : "No operational records are on the dashboard."}
+        </p>
       ) : null}
       {sites !== null && sites.length > 0 ? (
         <ul className="flex flex-col gap-2">
@@ -133,10 +137,11 @@ function qrLine(site: DashboardSite): string | null {
 async function requestDashboard(
   sessionId: string,
   membershipId: string,
+  audience: "owner" | "supervisor",
 ): Promise<{ sites: DashboardSite[] } | { error: DashboardError }> {
   let response: Response;
   try {
-    response = await fetch(`${shell.apiBaseUrl}/dashboard`, {
+    response = await fetch(`${shell.apiBaseUrl}${audience === "supervisor" ? "/dashboard/sites" : "/dashboard"}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId, membershipId }),

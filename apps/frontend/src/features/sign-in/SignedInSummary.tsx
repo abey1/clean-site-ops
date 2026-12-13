@@ -158,8 +158,12 @@ export function SignedInSummary({
               <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
               <span>You can use this business.</span>
             </p>
-            {role === "Owner" ? (
-              <BusinessDashboard sessionId={sessionId} membershipId={membershipId} />
+            {role === "Owner" || role === "Supervisor" ? (
+              <BusinessDashboard
+                sessionId={sessionId}
+                membershipId={membershipId}
+                audience={role === "Supervisor" ? "supervisor" : "owner"}
+              />
             ) : null}
             <NotificationCentre sessionId={sessionId} membershipId={membershipId} />
             <NotificationPreferences sessionId={sessionId} membershipId={membershipId} />
