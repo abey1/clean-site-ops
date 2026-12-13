@@ -104,6 +104,14 @@ export function PublicReportList({
                   onAssigned={() => setRefreshKey((value) => value + 1)}
                 />
               ) : null}
+              {row.status !== "RESOLVED" && row.status !== "DISMISSED_INVALID" ? (
+                <DecideReport
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  reportId={row.id}
+                  onDecided={() => setRefreshKey((value) => value + 1)}
+                />
+              ) : null}
             </li>
           ))}
         </ul>
@@ -176,6 +184,65 @@ function AssignCleaner({
   );
 }
 
+function DecideReport({
+  sessionId,
+  membershipId,
+  reportId,
+  onDecided,
+}: {
+  sessionId: string;
+  membershipId: string;
+  reportId: string;
+  onDecided: () => void;
+}) {
+  const [reason, setReason] = useState("");
+  const [pending, setPending] = useState<"resolve" | "dismiss" | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  async function submit(decision: "resolve" | "dismiss") {
+    if (pending !== null) return;
+    if (decision === "dismiss" && reason.trim() === "") return;
+    setPending(decision);
+    setNotice(null);
+    const result = await decideReport(sessionId, membershipId, reportId, decision, reason);
+    setPending(null);
+    if (result === "resolved" || result === "dismissed") {
+      onDecided();
+      return;
+    }
+    setNotice(result === "reason"
+      ? "Dismissal needs a reason."
+      : result === "closed"
+        ? "This report is already finished."
+        : "The report could not be updated. Try again.");
+  }
+  return (
+    <form className="flex flex-col gap-2" onSubmit={(event) => event.preventDefault()}>
+      <Label htmlFor={`dismiss-${reportId}`}>Dismissal reason</Label>
+      <textarea
+        id={`dismiss-${reportId}`}
+        value={reason}
+        disabled={pending !== null}
+        onChange={(event) => setReason(event.target.value)}
+        className="min-h-20 rounded-md border border-input bg-input-background px-3.5 py-2 text-base"
+      />
+      {notice !== null ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" disabled={pending !== null} onClick={() => void submit("resolve")}>
+          <span>{pending === "resolve" ? "Resolving…" : "Resolve report"}</span>
+        </Button>
+        <Button type="button" disabled={pending !== null || reason.trim() === ""} onClick={() => void submit("dismiss")}>
+          <span>{pending === "dismiss" ? "Dismissing…" : "Dismiss report"}</span>
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function describe(row: ReportRow): string {
   const location = row.locationDetail === null || row.locationDetail === "" ? "location not given" : row.locationDetail;
   const contact = [row.reporterName, row.reporterEmail, row.reporterPhone].filter((part) => part !== null && part !== "").join(", ");
@@ -242,6 +309,35 @@ function isCleaner(value: unknown): value is { id: string; name: string } {
   if (typeof value !== "object" || value === null) return false;
   const cleaner = value as Record<string, unknown>;
   return typeof cleaner.id === "string" && typeof cleaner.name === "string";
+}
+
+async function decideReport(
+  sessionId: string,
+  membershipId: string,
+  reportId: string,
+  decision: "resolve" | "dismiss",
+  dismissalReason: string,
+): Promise<"resolved" | "dismissed" | "reason" | "closed" | "unavailable"> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/reports/decide`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId, reportId, decision, dismissalReason }),
+    });
+  } catch {
+    return "unavailable";
+  }
+  let payload: { outcome?: unknown; error?: unknown };
+  try {
+    payload = (await response.json()) as typeof payload;
+  } catch {
+    return "unavailable";
+  }
+  if (payload.outcome === "resolved" || payload.outcome === "dismissed") return payload.outcome;
+  if (payload.error === "reason") return "reason";
+  if (payload.error === "closed") return "closed";
+  return "unavailable";
 }
 
 async function assignCleaner(
