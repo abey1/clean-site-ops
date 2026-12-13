@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Bell } from "lucide-react";
+import { AlertCircle, Bell, CheckCircle2, Loader2 } from "lucide-react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { shell } from "../../shell";
 
 type ListedNotification = {
@@ -14,6 +16,7 @@ type ListedNotification = {
 export function NotificationCentre({ sessionId, membershipId }: { sessionId: string; membershipId: string }) {
   const [centre, setCentre] = useState(false);
   const [notifications, setNotifications] = useState<ListedNotification[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
     void loadNotifications(sessionId, membershipId).then((result) => {
@@ -32,17 +35,89 @@ export function NotificationCentre({ sessionId, membershipId }: { sessionId: str
         <Bell aria-hidden="true" className="size-4 shrink-0" />
         <span>Notifications</span>
       </h2>
+      {notice !== null ? (
+        <Alert variant="success" role="status">
+          <CheckCircle2 aria-hidden="true" />
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      ) : null}
       {notifications.length === 0 ? <p className="text-sm text-muted-foreground">No notifications.</p> : null}
       <ul className="flex flex-col gap-2">
         {notifications.map((notification) => (
           <li key={notification.notificationId} className="text-sm text-foreground">
             <p className="font-medium">{notification.title}</p>
             <p>{notification.message}</p>
+            {notification.read ? null : (
+              <MarkRead
+                sessionId={sessionId}
+                membershipId={membershipId}
+                notificationId={notification.notificationId}
+                onRead={() => {
+                  setNotice("The notification is read.");
+                  setNotifications((current) => current.map((row) => row.notificationId === notification.notificationId ? { ...row, read: true } : row));
+                }}
+              />
+            )}
           </li>
         ))}
       </ul>
     </section>
   );
+}
+
+function MarkRead({
+  sessionId,
+  membershipId,
+  notificationId,
+  onRead,
+}: {
+  sessionId: string;
+  membershipId: string;
+  notificationId: string;
+  onRead: () => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      {error ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>The notification could not be marked read.</AlertDescription>
+        </Alert>
+      ) : null}
+      <Button
+        type="button"
+        disabled={saving}
+        onClick={() => {
+          if (saving) return;
+          setSaving(true);
+          setError(false);
+          void markRead({ sessionId, membershipId, notificationId }).then((read) => {
+            setSaving(false);
+            if (!read) {
+              setError(true);
+              return;
+            }
+            onRead();
+          });
+        }}
+      >
+        {saving ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+        <span>{saving ? "Saving…" : "Mark read"}</span>
+      </Button>
+    </div>
+  );
+}
+
+async function markRead(input: { sessionId: string; membershipId: string; notificationId: string }): Promise<boolean> {
+  const response = await fetch(`${shell.apiBaseUrl}/notifications/read`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const payload = (await response.json()) as { outcome?: unknown };
+  return payload.outcome === "read";
 }
 
 export function ContextualAlert({
