@@ -3,6 +3,7 @@ import { AlertCircle, MapPin } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { shell } from "../../shell";
+import { DeactivateSite } from "./DeactivateSite";
 import { UpdateSite, type SiteDetails } from "./UpdateSite";
 
 type StaffRole = "Owner" | "Supervisor" | "Receptionist" | "Cleaner";
@@ -133,6 +134,23 @@ export function SiteList({
                   );
                 }}
               />
+              {site.status === "INACTIVE" ? null : (
+                <DeactivateSite
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  siteId={site.id}
+                  siteName={site.siteName}
+                  onDeactivated={() => {
+                    setSites((current) =>
+                      current === null
+                        ? current
+                        : current.map((item) =>
+                            item.id === site.id ? { ...item, status: "INACTIVE" } : item,
+                          ),
+                    );
+                  }}
+                />
+              )}
             </li>
           ))}
         </ul>

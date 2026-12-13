@@ -27,6 +27,7 @@ import { changeEmployeeRole } from "./change-employee-role.js";
 import { createSite } from "./create-site.js";
 import { listSites } from "./list-sites.js";
 import { updateSite } from "./update-site.js";
+import { deactivateSite } from "./deactivate-site.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
@@ -655,6 +656,33 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("site update failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/deactivate", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await deactivateSite({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        siteId: record["siteId"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "inactive"
+            ? 409
+            : result.error === "site"
+              ? 404
+              : result.error === "session"
+                ? 401
+                : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("site deactivation failed");
       reply.code(503);
       return { error: "unavailable" };
     }
