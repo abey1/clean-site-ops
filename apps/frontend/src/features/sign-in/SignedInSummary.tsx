@@ -41,6 +41,7 @@ import { ApprovedSupplyRequests } from "../supplies/ApprovedSupplyRequests";
 import { SupplyCatalogue } from "../supplies/SupplyCatalogue";
 import { CreateSite } from "../sites/CreateSite";
 import { CreateInspectionTemplate } from "../inspections/CreateInspectionTemplate";
+import { IssueInspectionTemplate } from "../inspections/IssueInspectionTemplate";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
@@ -173,6 +174,9 @@ export function SignedInSummary({
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
               <CreateInspectionTemplate sessionId={sessionId} membershipId={membershipId} />
+            ) : null}
+            {role === "Owner" || role === "Supervisor" ? (
+              <IssueInspectionTemplate sessionId={sessionId} membershipId={membershipId} />
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
               <CreateSite
