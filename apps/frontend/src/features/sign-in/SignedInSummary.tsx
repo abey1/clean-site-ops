@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
+import { BusinessProfile } from "../business/BusinessProfile";
 import { MembershipSwitch } from "./MembershipSwitch";
 import { AssignedShifts } from "../sites/AssignedShifts";
 import { NotificationCentre } from "../notifications/NotificationCentre";
@@ -320,6 +321,9 @@ export function SignedInSummary({
             ) : null}
           </div>
         )}
+        {role === "Owner" && !businessInactive ? (
+          <BusinessProfile sessionId={sessionId} membershipId={membershipId} />
+        ) : null}
         {role === "Owner" && !businessInactive ? (
           <DeactivateBusiness
             sessionId={sessionId}

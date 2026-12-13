@@ -15,6 +15,7 @@ import { confirmEmailVerification } from "./confirm-email-verification.js";
 import { confirmPasswordReset } from "./confirm-password-reset.js";
 import { confirmSubscriptionPlan, readOwnerSubscription } from "./confirm-subscription-plan.js";
 import { deactivateBusiness } from "./deactivate-business.js";
+import { authoriseBusinessLogo, markBusinessLogoReady, readBusinessProfile, saveBusinessProfile } from "./complete-business-profile.js";
 import { requestSubscriptionCancellation } from "./request-subscription-cancellation.js";
 import { requestSubscriptionDowngrade } from "./request-subscription-downgrade.js";
 import { requestSubscriptionUpgrade } from "./request-subscription-upgrade.js";
@@ -2678,6 +2679,77 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("business deactivation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/business/profile", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await readBusinessProfile({ sessionId: record["sessionId"], membershipId: record["membershipId"] });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : 403);
+      return result;
+    } catch {
+      app.log.warn("read business profile failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/business/profile/save", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await saveBusinessProfile({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        tradingName: record["tradingName"],
+        businessPhone: record["businessPhone"],
+        addressLine1: record["addressLine1"],
+        addressLine2: record["addressLine2"],
+        suburb: record["suburb"],
+        state: record["state"],
+        postcode: record["postcode"],
+        country: record["country"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "profile" ? 400 : 403);
+      return result;
+    } catch {
+      app.log.warn("save business profile failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/business/profile/logo", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await authoriseBusinessLogo({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        attachmentId: record["attachmentId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "logo" ? 409 : result.error === "storage" ? 503 : 403);
+      return result;
+    } catch {
+      app.log.warn("authorise business logo failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/business/profile/logo/ready", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await markBusinessLogoReady({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        attachmentId: record["attachmentId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "logo" ? 409 : 403);
+      return result;
+    } catch {
+      app.log.warn("mark business logo ready failed");
       reply.code(503);
       return { error: "unavailable" };
     }
