@@ -45,7 +45,11 @@ export async function listOpenConversations(input: {
     });
     return rows.map((row) => ({
       conversationId: row.id,
-      colleagueName: row.participants.find((participant) => participant.userId !== opened.userId)?.user.name ?? "Conversation",
+      colleagueName: row.participants
+        .filter((participant) => participant.userId !== opened.userId)
+        .map((participant) => participant.user.name)
+        .sort((left, right) => left.localeCompare(right))
+        .join(" · ") || "Conversation",
     }));
   });
   if (conversations === null) return blocked ?? { error: "business" };

@@ -54,7 +54,7 @@ export async function listMessageHistory(input: {
       const hiddenAt = mine?.historyHiddenAt ?? null;
       return {
         conversationId: row.id,
-        colleagueName: row.participants.find((participant) => participant.userId !== opened.userId)?.user.name ?? "Conversation",
+        colleagueName: otherNames(row.participants, opened.userId),
         messages: row.messages
           .filter((message) => hiddenAt === null || message.createdAt > hiddenAt)
           .map((message) => ({
@@ -68,6 +68,14 @@ export async function listMessageHistory(input: {
   });
   if (conversations === null) return blocked ?? { error: "business" };
   return { outcome: "listed", conversations };
+}
+
+function otherNames(participants: Array<{ userId: string; user: { name: string } }>, userId: string): string {
+  return participants
+    .filter((participant) => participant.userId !== userId)
+    .map((participant) => participant.user.name)
+    .sort((left, right) => left.localeCompare(right))
+    .join(" · ") || "Conversation";
 }
 
 async function operationalGate(tx: Prisma.TransactionClient, businessId: string): Promise<"business" | "subscription" | null> {

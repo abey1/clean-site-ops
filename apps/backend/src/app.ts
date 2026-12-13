@@ -72,6 +72,7 @@ import { authoriseResponsePhotograph, listAssignedInspectionItems, markResponseP
 import { listPendingInspectionResponses, reviewInspectionResponse } from "./review-inspection-response.js";
 import { listInspectionHistory } from "./inspection-history.js";
 import { listConversationColleagues, openDirectConversation } from "./direct-conversation.js";
+import { openGroupConversation } from "./group-conversation.js";
 import { listOpenConversations, sendMessage } from "./send-message.js";
 import { listMessageHistory } from "./message-history.js";
 import { markConversationRead } from "./mark-messages-read.js";
@@ -1818,6 +1819,25 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("direct conversation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/conversations/group", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await openGroupConversation({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        colleagueUserIds: record["colleagueUserIds"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "self" || result.error === "group" ? 400 : result.error === "colleague" ? 404 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("group conversation failed");
       reply.code(503);
       return { error: "unavailable" };
     }

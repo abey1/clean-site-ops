@@ -50,6 +50,7 @@ import { AssignCorrectiveCleaner } from "../inspections/AssignCorrectiveCleaner"
 import { ReviewInspectionResponse } from "../inspections/ReviewInspectionResponse";
 import { InspectionHistory } from "../inspections/InspectionHistory";
 import { StartConversation } from "../messages/StartConversation";
+import { StartGroupConversation } from "../messages/StartGroupConversation";
 import { SendMessage } from "../messages/SendMessage";
 import { MessageHistory } from "../messages/MessageHistory";
 import { SiteList } from "../sites/SiteList";
@@ -155,6 +156,7 @@ export function SignedInSummary({
             </p>
             <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner" || role === "Receptionist"} revision={supplyKey} />
             <StartConversation sessionId={sessionId} membershipId={membershipId} />
+            <StartGroupConversation sessionId={sessionId} membershipId={membershipId} />
             <SendMessage sessionId={sessionId} membershipId={membershipId} />
             <MessageHistory sessionId={sessionId} membershipId={membershipId} />
             {role === "Owner" ? (
