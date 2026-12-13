@@ -44,6 +44,7 @@ import { CreateInspectionTemplate } from "../inspections/CreateInspectionTemplat
 import { IssueInspectionTemplate } from "../inspections/IssueInspectionTemplate";
 import { StartInspection } from "../inspections/StartInspection";
 import { RecordInspection } from "../inspections/RecordInspection";
+import { InspectionPhotographs } from "../inspections/InspectionPhotographs";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
@@ -185,6 +186,9 @@ export function SignedInSummary({
             ) : null}
             {role === "Supervisor" ? (
               <RecordInspection sessionId={sessionId} membershipId={membershipId} />
+            ) : null}
+            {role === "Supervisor" ? (
+              <InspectionPhotographs sessionId={sessionId} membershipId={membershipId} />
             ) : null}
             {role === "Owner" || role === "Supervisor" ? (
               <CreateSite
