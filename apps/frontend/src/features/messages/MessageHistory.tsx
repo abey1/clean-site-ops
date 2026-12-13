@@ -13,12 +13,19 @@ export function MessageHistory({
   membershipId: string;
 }) {
   const [conversations, setConversations] = useState<VisibleConversation[]>([]);
+  const [opened, setOpened] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     const load = () => {
-      void loadHistory(sessionId, membershipId).then((rows) => {
-        if (!cancelled) setConversations(rows);
+      void loadHistory(sessionId, membershipId).then(async (rows) => {
+        if (cancelled) return;
+        setConversations(rows);
+        const openedIds: string[] = [];
+        for (const row of rows) {
+          if (await markRead(sessionId, membershipId, row.conversationId)) openedIds.push(row.conversationId);
+        }
+        if (!cancelled) setOpened(openedIds);
       });
     };
     load();
@@ -38,6 +45,7 @@ export function MessageHistory({
       {conversations.map((conversation) => (
         <article key={conversation.conversationId} className="rounded-md border border-border p-3">
           <p className="text-sm font-medium text-foreground">{conversation.colleagueName}</p>
+          {opened.includes(conversation.conversationId) ? <p className="text-sm text-muted-foreground">This conversation is open.</p> : null}
           {conversation.messages.length === 0 ? <p className="text-sm text-muted-foreground">No messages yet.</p> : null}
           <ul className="mt-2 flex flex-col gap-1">
             {conversation.messages.map((message) => (
@@ -48,6 +56,16 @@ export function MessageHistory({
       ))}
     </section>
   );
+}
+
+async function markRead(sessionId: string, membershipId: string, conversationId: string): Promise<boolean> {
+  const response = await fetch(`${shell.apiBaseUrl}/conversations/read`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sessionId, membershipId, conversationId }),
+  });
+  const payload = (await response.json()) as { outcome?: unknown };
+  return payload.outcome === "opened";
 }
 
 async function loadHistory(sessionId: string, membershipId: string): Promise<VisibleConversation[]> {

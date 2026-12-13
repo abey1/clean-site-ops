@@ -74,6 +74,7 @@ import { listInspectionHistory } from "./inspection-history.js";
 import { listConversationColleagues, openDirectConversation } from "./direct-conversation.js";
 import { listOpenConversations, sendMessage } from "./send-message.js";
 import { listMessageHistory } from "./message-history.js";
+import { markConversationRead } from "./mark-messages-read.js";
 import {
   authoriseFaultPhotograph,
   listReportableEquipment,
@@ -1863,6 +1864,25 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("message history failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/conversations/read", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await markConversationRead({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        conversationId: record["conversationId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "conversation" ? 404 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("mark conversation read failed");
       reply.code(503);
       return { error: "unavailable" };
     }
