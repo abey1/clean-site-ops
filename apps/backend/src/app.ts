@@ -21,6 +21,7 @@ import { requestSubscriptionUpgrade } from "./request-subscription-upgrade.js";
 import { startBillingPortal } from "./start-billing-portal.js";
 import { startSubscriptionCheckout } from "./start-subscription-checkout.js";
 import { inviteCleaner } from "./invite-cleaner.js";
+import { inviteSupervisor } from "./invite-supervisor.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
 import { listEmployees } from "./list-employees.js";
@@ -454,6 +455,37 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("invitation acceptance failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/invitation/supervisor", async (request, reply) => {
+    const body = request.body;
+    const record =
+      body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    try {
+      const result = await inviteSupervisor({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        email: record["email"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "email"
+            ? 400
+            : result.error === "invitation"
+              ? 409
+              : result.error === "session"
+                ? 401
+                : 403,
+        );
+      } else if ("mail" in result) {
+        app.log.warn("supervisor invitation message failed");
+      }
+      return result;
+    } catch {
+      app.log.warn("supervisor invitation failed");
       reply.code(503);
       return { error: "unavailable" };
     }

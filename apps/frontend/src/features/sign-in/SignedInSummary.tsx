@@ -26,6 +26,7 @@ import { Separator } from "@/components/ui/separator";
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
+import { InviteSupervisor } from "../staff/InviteSupervisor";
 import {
   ConfirmPlan,
   SubscriptionSummary,
@@ -125,6 +126,13 @@ export function SignedInSummary({
                 membershipId={membershipId}
                 role={role}
                 onRestored={() => setRestorationKey((value) => value + 1)}
+              />
+            ) : null}
+            {role === "Owner" || role === "Receptionist" ? (
+              <InviteSupervisor
+                sessionId={sessionId}
+                membershipId={membershipId}
+                disabled={loggingOut}
               />
             ) : null}
             {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? (
