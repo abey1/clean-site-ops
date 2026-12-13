@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2, Users } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { shell } from "../../shell";
 
 type StaffRole = "Owner" | "Supervisor" | "Receptionist" | "Cleaner";
@@ -13,6 +15,8 @@ type EmployeeProfile = {
   supervisorStatus?: string;
   jobTitle?: string | null;
   receptionLocation?: string | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
 };
 
 type Employee = {
@@ -24,6 +28,7 @@ type Employee = {
   deactivated: boolean;
   canDeactivate: boolean;
   canRestore: boolean;
+  canEditEmergencyContact: boolean;
   profile: EmployeeProfile | null;
 };
 
@@ -35,9 +40,18 @@ const LIST_ERRORS: Record<ListError, string> = {
   unavailable: "Employees could not be loaded. Try again.",
 };
 
-type ActionError = "role" | "invitation" | "session" | "closed" | "unavailable";
+type ActionError = "role" | "invitation" | "contact" | "session" | "closed" | "unavailable";
+type ActionKind = "deactivate" | "restore" | "contact";
 
-const DEACTIVATE_ERRORS: Record<Exclude<ActionError, "invitation">, string> = {
+const CONTACT_ERRORS: Record<Exclude<ActionError, "invitation">, string> = {
+  role: "This profile cannot be changed.",
+  contact: "Enter an emergency contact name and phone that fit the fields.",
+  session: "This session cannot change a profile. Sign in again.",
+  closed: "This business cannot change a profile right now.",
+  unavailable: "The emergency contact could not be saved. Try again.",
+};
+
+const DEACTIVATE_ERRORS: Record<Exclude<ActionError, "invitation" | "contact">, string> = {
   role: "This role cannot be deactivated.",
   session: "This session cannot change a role. Sign in again.",
   closed: "This business cannot change a role right now.",
@@ -47,6 +61,7 @@ const DEACTIVATE_ERRORS: Record<Exclude<ActionError, "invitation">, string> = {
 const RESTORE_ERRORS: Record<ActionError, string> = {
   role: "This role cannot be restored.",
   invitation: "A restoration invitation is already waiting for that person.",
+  contact: "This role cannot be restored.",
   session: "This session cannot restore a role. Sign in again.",
   closed: "This business cannot restore a role right now.",
   unavailable: "The role could not be restored. Try again.",
@@ -65,8 +80,8 @@ export function EmployeeList({
 }) {
   const [employees, setEmployees] = useState<Employee[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
-  const [action, setAction] = useState<{ id: string; kind: "deactivate" | "restore" } | null>(null);
-  const [actionError, setActionError] = useState<{ kind: "deactivate" | "restore"; error: ActionError } | null>(null);
+  const [action, setAction] = useState<{ id: string; kind: ActionKind } | null>(null);
+  const [actionError, setActionError] = useState<{ kind: ActionKind; error: ActionError } | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -128,15 +143,50 @@ export function EmployeeList({
     onRestored?.();
   }
 
+  function saveEmergencyContact(roleId: string, name: string, phone: string) {
+    if (action !== null) return;
+    setAction({ id: roleId, kind: "contact" });
+    setActionError(null);
+    setNote(null);
+    void requestEmergencyContact(sessionId, membershipId, roleId, name, phone).then((result) => {
+      setAction(null);
+      if ("error" in result) {
+        setActionError({ kind: "contact", error: result.error });
+        return;
+      }
+      setEmployees((current) =>
+        current === null
+          ? current
+          : current.map((employee) =>
+              employee.membershipId === roleId && employee.profile !== null
+                ? {
+                    ...employee,
+                    profile: {
+                      ...employee.profile,
+                      emergencyContactName: name.trim() === "" ? null : name.trim(),
+                      emergencyContactPhone: phone.trim() === "" ? null : phone.trim(),
+                    },
+                  }
+                : employee,
+            ),
+      );
+      setNote("The emergency contact was saved.");
+    });
+  }
+
   const heading = role === "Supervisor" ? "Cleaners" : "Employees";
   const errorMessage = error === null ? null : LIST_ERRORS[error];
   const actionMessage = actionError === null
     ? null
     : actionError.kind === "restore"
       ? RESTORE_ERRORS[actionError.error]
-      : actionError.error === "invitation"
-        ? RESTORE_ERRORS.invitation
-        : DEACTIVATE_ERRORS[actionError.error];
+      : actionError.kind === "contact"
+        ? actionError.error === "invitation"
+          ? CONTACT_ERRORS.unavailable
+          : CONTACT_ERRORS[actionError.error]
+        : actionError.error === "invitation" || actionError.error === "contact"
+          ? DEACTIVATE_ERRORS.unavailable
+          : DEACTIVATE_ERRORS[actionError.error];
 
   return (
     <section className="flex flex-col gap-2" aria-busy={employees === null && error === null}>
@@ -193,6 +243,30 @@ export function EmployeeList({
                 <span className="text-sm text-muted-foreground">{employee.phone}</span>
               ) : null}
               <ProfileLine profile={employee.profile} />
+              {employee.canEditEmergencyContact && employee.profile !== null ? (
+                <EmergencyContactForm
+                  name={employee.name}
+                  contactName={employee.profile.emergencyContactName}
+                  contactPhone={employee.profile.emergencyContactPhone}
+                  disabled={action !== null}
+                  saving={action?.id === employee.membershipId && action.kind === "contact"}
+                  onSave={(contactName, contactPhone) =>
+                    saveEmergencyContact(employee.membershipId, contactName, contactPhone)
+                  }
+                />
+              ) : employee.profile !== null &&
+                (employee.profile.emergencyContactName !== null ||
+                  employee.profile.emergencyContactPhone !== null) ? (
+                <span className="text-sm text-muted-foreground">
+                  Emergency contact
+                  {employee.profile.emergencyContactName !== null && employee.profile.emergencyContactName !== ""
+                    ? ` · ${employee.profile.emergencyContactName}`
+                    : ""}
+                  {employee.profile.emergencyContactPhone !== null && employee.profile.emergencyContactPhone !== ""
+                    ? ` · ${employee.profile.emergencyContactPhone}`
+                    : ""}
+                </span>
+              ) : null}
               {employee.canDeactivate ? (
                 <Button
                   type="button"
@@ -228,6 +302,69 @@ export function EmployeeList({
         </ul>
       ) : null}
     </section>
+  );
+}
+
+function EmergencyContactForm({
+  name,
+  contactName,
+  contactPhone,
+  disabled,
+  saving,
+  onSave,
+}: {
+  name: string;
+  contactName: string | null;
+  contactPhone: string | null;
+  disabled: boolean;
+  saving: boolean;
+  onSave: (name: string, phone: string) => void;
+}) {
+  const id = useId();
+  const [draftName, setDraftName] = useState(contactName ?? "");
+  const [draftPhone, setDraftPhone] = useState(contactPhone ?? "");
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (disabled) return;
+    onSave(draftName, draftPhone);
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-2 flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={`${id}-name`}>Emergency contact</Label>
+        <Input
+          id={`${id}-name`}
+          name="emergencyContactName"
+          autoComplete="off"
+          value={draftName}
+          disabled={disabled}
+          onChange={(event) => setDraftName(event.target.value)}
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={`${id}-phone`}>Emergency phone</Label>
+        <Input
+          id={`${id}-phone`}
+          name="emergencyContactPhone"
+          autoComplete="off"
+          value={draftPhone}
+          disabled={disabled}
+          onChange={(event) => setDraftPhone(event.target.value)}
+        />
+      </div>
+      <Button
+        type="submit"
+        variant="outline"
+        size="sm"
+        className="w-full @sm:w-auto @sm:self-start"
+        disabled={disabled}
+        aria-label={`Save emergency contact for ${name}`}
+      >
+        {saving ? "Saving…" : "Save emergency contact"}
+      </Button>
+    </form>
   );
 }
 
@@ -325,6 +462,45 @@ async function requestRestore(
   return { error: "unavailable" };
 }
 
+async function requestEmergencyContact(
+  sessionId: string,
+  membershipId: string,
+  roleId: string,
+  emergencyContactName: string,
+  emergencyContactPhone: string,
+): Promise<{ outcome: "updated" } | { error: ActionError }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/employees/emergency-contact`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sessionId,
+        membershipId,
+        roleId,
+        emergencyContactName,
+        emergencyContactPhone,
+      }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "updated") return { outcome: "updated" };
+  if (body.error === "role" || body.error === "contact" || body.error === "session") {
+    return { error: body.error };
+  }
+  if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
+}
+
 async function requestDeactivate(
   sessionId: string,
   membershipId: string,
@@ -366,6 +542,7 @@ function readEmployee(value: unknown): Employee | null {
     deactivated?: unknown;
     canDeactivate?: unknown;
     canRestore?: unknown;
+    canEditEmergencyContact?: unknown;
     profile?: unknown;
   };
   if (
@@ -386,6 +563,7 @@ function readEmployee(value: unknown): Employee | null {
     deactivated: row.deactivated,
     canDeactivate: row.canDeactivate === true,
     canRestore: row.canRestore === true,
+    canEditEmergencyContact: row.canEditEmergencyContact === true,
     profile: readProfile(row.profile),
   };
 }
@@ -398,6 +576,8 @@ function readProfile(value: unknown): EmployeeProfile | null {
     supervisorStatus?: unknown;
     jobTitle?: unknown;
     receptionLocation?: unknown;
+    emergencyContactName?: unknown;
+    emergencyContactPhone?: unknown;
   };
   return {
     employeeNumber: typeof row.employeeNumber === "string" ? row.employeeNumber : null,
@@ -405,6 +585,8 @@ function readProfile(value: unknown): EmployeeProfile | null {
     ...(typeof row.supervisorStatus === "string" ? { supervisorStatus: row.supervisorStatus } : {}),
     ...(typeof row.jobTitle === "string" ? { jobTitle: row.jobTitle } : {}),
     ...(typeof row.receptionLocation === "string" ? { receptionLocation: row.receptionLocation } : {}),
+    emergencyContactName: typeof row.emergencyContactName === "string" ? row.emergencyContactName : null,
+    emergencyContactPhone: typeof row.emergencyContactPhone === "string" ? row.emergencyContactPhone : null,
   };
 }
 

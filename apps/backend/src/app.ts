@@ -25,6 +25,7 @@ import { inviteReceptionist } from "./invite-receptionist.js";
 import { inviteSupervisor } from "./invite-supervisor.js";
 import { deactivateEmployeeRole } from "./deactivate-employee-role.js";
 import { restoreEmployeeRole } from "./restore-employee-role.js";
+import { updateCleanerEmergencyContact } from "./update-cleaner-emergency-contact.js";
 import { listEmployees } from "./list-employees.js";
 import {
   listPendingCleanerInvitations,
@@ -625,6 +626,35 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("employee list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/employees/emergency-contact", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await updateCleanerEmergencyContact({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        roleId: record["roleId"],
+        emergencyContactName: record["emergencyContactName"],
+        emergencyContactPhone: record["emergencyContactPhone"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "session"
+            ? 401
+            : result.error === "role"
+              ? 404
+              : result.error === "contact"
+                ? 400
+                : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("cleaner emergency contact update failed");
       reply.code(503);
       return { error: "unavailable" };
     }
