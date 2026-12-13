@@ -131,23 +131,40 @@ describe("outbox publisher", { concurrency: 1, timeout: 30000 }, () => {
     setOutboxDelivery(() => {
       throw new Error("publisher down");
     });
-    const failed = await publishCommittedOutbox(job);
+    const failedAt = new Date(Date.now() + 60_000);
+    const failed = await publishCommittedOutbox(job, { now: failedAt, random: () => 0 });
     assert.equal(failed.outcome, "unpublished");
     const pending = await withBusinessContext(verifiedBusinessId(businessId), async (tx) => {
       return tx.outboxEvent.findUnique({
         where: { id: job.eventId },
-        select: { status: true, publishedAt: true },
+        select: { status: true, publishedAt: true, attemptCount: true, lastError: true, nextAttemptAt: true },
       });
     });
     assert.equal(pending?.status, "PENDING");
     assert.equal(pending?.publishedAt, null);
+    assert.equal(pending?.attemptCount, 1);
+    assert.equal(pending?.lastError, "The job could not be completed.");
+    assert.equal(pending?.nextAttemptAt.getTime(), failedAt.getTime() + 30_000);
+    const early = await publishCommittedOutbox(job, { now: failedAt });
+    assert.equal(early.outcome, "unpublished");
     const sent = [];
     setOutboxDelivery((message) => {
       sent.push(message.eventId);
     });
-    const published = await publishCommittedOutbox(job);
+    const published = await publishCommittedOutbox(job, {
+      now: new Date(failedAt.getTime() + 30_000),
+    });
     assert.equal(published.outcome, "published");
     assert.deepEqual(sent, [job.eventId]);
+    const stored = await withBusinessContext(verifiedBusinessId(businessId), async (tx) => {
+      return tx.outboxEvent.findUnique({
+        where: { id: job.eventId },
+        select: { status: true, attemptCount: true, lastError: true },
+      });
+    });
+    assert.equal(stored?.status, "PUBLISHED");
+    assert.equal(stored?.attemptCount, 1);
+    assert.equal(stored?.lastError, null);
   });
 
   it("does not forward a rolled-back row or another business row", async () => {

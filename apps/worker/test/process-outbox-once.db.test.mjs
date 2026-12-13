@@ -151,9 +151,19 @@ describe("one job effect", { concurrency: 1, timeout: 30000 }, () => {
       where: { eventId: job.eventId },
     });
     assert.equal(recorded, 0);
-    const retried = await processOutboxJob(job, "sys004-fail", async (tx) => {
-      return markTradingName(tx, businessId, "Recovered");
+    const waiting = await processOutboxJob(job, "sys004-fail", async (tx) => {
+      return markTradingName(tx, businessId, "Too soon");
     });
+    assert.equal(waiting.outcome, "skipped");
+    assert.equal(await tradingName(businessId), null);
+    const retried = await processOutboxJob(
+      job,
+      "sys004-fail",
+      async (tx) => {
+        return markTradingName(tx, businessId, "Recovered");
+      },
+      { now: new Date(Date.now() + 120_000) },
+    );
     assert.equal(retried.outcome, "processed");
     assert.equal(await tradingName(businessId), "Recovered");
   });

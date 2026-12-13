@@ -1,4 +1,5 @@
 import type { Prisma } from "@cleaning-platform/database";
+import { recordOutboxRetry, type RetryClock } from "./record-job-retry.js";
 import { openTrustedBusiness } from "./trusted-business.js";
 
 const uuidPattern =
@@ -41,15 +42,20 @@ export type PublishedOutbox =
 
 /**
  * Forward one committed outbox job.
- * The business id is the id stored on that job. A failed handoff leaves the row unpublished.
+ * The business id is the id stored on that job. A failed handoff leaves the row
+ * unpublished and waits until nextAttemptAt before another send.
  */
-export async function publishCommittedOutbox(job: {
-  eventId: string;
-  businessId: string;
-}): Promise<PublishedOutbox> {
+export async function publishCommittedOutbox(
+  job: {
+    eventId: string;
+    businessId: string;
+  },
+  clock: RetryClock = {},
+): Promise<PublishedOutbox> {
   if (!uuidPattern.test(job.eventId)) {
     return { outcome: "unpublished" };
   }
+  const now = clock.now ?? new Date();
   const read = await openTrustedBusiness(job.businessId, async (tx) => {
     const row = await tx.outboxEvent.findUnique({
       where: { id: job.eventId },
@@ -62,6 +68,7 @@ export async function publishCommittedOutbox(job: {
         deduplicationKey: true,
         payload: true,
         status: true,
+        nextAttemptAt: true,
       },
     });
     if (row === null || row.businessId === null) {
@@ -75,6 +82,9 @@ export async function publishCommittedOutbox(job: {
     }
     if (row.status !== "PENDING") {
       return { kind: "held" as const };
+    }
+    if (row.nextAttemptAt.getTime() > now.getTime()) {
+      return { kind: "waiting" as const };
     }
     const message: OutboxMessage = {
       eventId: row.id,
@@ -96,12 +106,13 @@ export async function publishCommittedOutbox(job: {
   try {
     deliverOutboxMessage(read.message);
   } catch {
+    await recordOutboxRetry(job, "PENDING", clock);
     return { outcome: "unpublished" };
   }
   const marked = await openTrustedBusiness(job.businessId, async (tx) => {
     return tx.outboxEvent.updateMany({
       where: { id: job.eventId, status: "PENDING", businessId: read.message.businessId },
-      data: { status: "PUBLISHED", publishedAt: new Date() },
+      data: { status: "PUBLISHED", publishedAt: new Date(), lastError: null },
     });
   });
   if (marked.count === 1) {
