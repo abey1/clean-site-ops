@@ -49,6 +49,7 @@ import { listAttendanceHistory } from "./list-attendance-history.js";
 import { clientVisibleLimits, readApiSettings } from "./api-settings.js";
 import { assignPublicReport } from "./assign-public-report.js";
 import { decidePublicReport } from "./decide-public-report.js";
+import { listAssignedReports, startAssignedReport } from "./progress-public-report.js";
 import { listPublicReports } from "./list-public-reports.js";
 import { reviewAttendance } from "./review-attendance.js";
 import { endShiftAssignment } from "./end-shift-assignment.js";
@@ -1127,6 +1128,42 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("public report decision failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/reports/assigned", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listAssignedReports({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("assigned report list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/reports/progress", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await startAssignedReport({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        reportId: record["reportId"],
+        notes: record["notes"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : result.error === "report" ? 404 : result.error === "notes" ? 400 : result.error === "closed" ? 409 : result.error === "subscription" ? 402 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("assigned report progress failed");
       reply.code(503);
       return { error: "unavailable" };
     }

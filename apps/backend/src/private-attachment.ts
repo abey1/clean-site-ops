@@ -9,7 +9,7 @@ import { readApiSettings } from "./api-settings.js";
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const staffRoles = ["BUSINESS_OWNER", "SUPERVISOR"] as const;
+const staffRoles = ["BUSINESS_OWNER", "SUPERVISOR", "CLEANER"] as const;
 
 export type PhotographAuthorisation =
   | { outcome: "authorised"; attachmentId: string; uploadUrl: string; expiresAt: string }
@@ -261,6 +261,7 @@ async function visibleReport(
       id: opened.reportId,
       businessId: opened.businessId,
       ...(opened.role === "SUPERVISOR" ? { site: { supervisorId: opened.userId } } : {}),
+      ...(opened.role === "CLEANER" ? { assignedCleanerId: opened.userId, status: "IN_PROGRESS" as const } : {}),
     },
     select: { id: true },
   });
