@@ -25,6 +25,7 @@ import { Separator } from "@/components/ui/separator";
 
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { BusinessDashboard } from "../dashboard/BusinessDashboard";
+import { CleanerWork } from "../dashboard/CleanerWork";
 import { BusinessProfile } from "../business/BusinessProfile";
 import { MembershipSwitch } from "./MembershipSwitch";
 import { AssignedShifts } from "../sites/AssignedShifts";
@@ -181,6 +182,7 @@ export function SignedInSummary({
             ) : null}
             {role === "Cleaner" ? (
               <>
+                <CleanerWork sessionId={sessionId} membershipId={membershipId} />
                 <AssignedShifts sessionId={sessionId} membershipId={membershipId} />
                 <AttendanceHistory sessionId={sessionId} membershipId={membershipId} />
                 <CleanerReports sessionId={sessionId} membershipId={membershipId} />
