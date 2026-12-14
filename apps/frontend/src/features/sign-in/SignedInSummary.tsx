@@ -26,6 +26,7 @@ import { Separator } from "@/components/ui/separator";
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { BusinessDashboard } from "../dashboard/BusinessDashboard";
 import { CleanerWork } from "../dashboard/CleanerWork";
+import { AuditHistory } from "../audit/AuditHistory";
 import { BusinessProfile } from "../business/BusinessProfile";
 import { MembershipSwitch } from "./MembershipSwitch";
 import { AssignedShifts } from "../sites/AssignedShifts";
@@ -166,6 +167,7 @@ export function SignedInSummary({
                 audience={role === "Supervisor" ? "supervisor" : "owner"}
               />
             ) : null}
+            {role === "Owner" ? <AuditHistory sessionId={sessionId} membershipId={membershipId} /> : null}
             <NotificationCentre sessionId={sessionId} membershipId={membershipId} />
             <NotificationPreferences sessionId={sessionId} membershipId={membershipId} />
             <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner" || role === "Receptionist"} revision={supplyKey} />
