@@ -151,6 +151,7 @@ export function buildApp(
     const origin = request.headers.origin;
     if (typeof origin === "string" && allowedOrigins.has(origin)) {
       reply.header("Access-Control-Allow-Origin", origin);
+      reply.header("Access-Control-Allow-Credentials", "true");
       reply.header("Vary", "Origin");
       reply.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
       reply.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -266,12 +267,15 @@ export function buildApp(
         reply.code(401);
         return result;
       }
-      if (sessionId !== null) {
-        reply.header("Set-Cookie", refreshCookie(sessionId, refreshCookieIsSecure()));
+      if (sessionId === null) {
+        reply.code(401);
+        return { error: "session" };
       }
+      reply.header("Set-Cookie", refreshCookie(sessionId, refreshCookieIsSecure()));
       return {
         accessToken: result.token,
         expiresAt: result.expiresAt.toISOString(),
+        sessionId,
       };
     } catch {
       app.log.warn("session refresh failed");

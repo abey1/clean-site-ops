@@ -66,12 +66,14 @@ export type SignedInSummaryProps = {
 };
 
 export type SignInView =
+  | "restoring"
   | "sign-in"
   | "no-membership"
   | "role-selection"
   | "signed-in";
 
 export type SignInFlowProps =
+  | { view: "restoring" }
   | { view: "sign-in"; signIn: SignInFormProps }
   | { view: "no-membership"; noMembership: NoMembershipNoticeProps }
   | { view: "role-selection"; roleSelection: RoleSelectionProps }

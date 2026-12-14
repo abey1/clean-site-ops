@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { shell } from "../../shell";
 import { SignInFlow } from "./SignInFlow";
+import { forgetMembership, rememberMembership, requestSwitch, restoreSession } from "./session-refresh";
 import type { MembershipChoice, SignInFormProps } from "./types";
 
 type View =
+  | { name: "restoring" }
   | { name: "sign-in"; error: SignInFormProps["error"] }
   | { name: "no-membership" }
-  | { name: "choose"; memberships: MembershipChoice[] }
+  | { name: "choose"; memberships: MembershipChoice[]; sessionId: string | null }
   | {
       name: "signed-in";
       sessionId: string;
@@ -50,7 +52,30 @@ export function SignInExperience() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [view, setView] = useState<View>({ name: "sign-in", error: null });
+  const [view, setView] = useState<View>({ name: "restoring" });
+
+  useEffect(() => {
+    let cancelled = false;
+    void restoreSession().then((restored) => {
+      if (cancelled) return;
+      if (restored.outcome === "signed-in") {
+        showSignedIn(restored.membership);
+        return;
+      }
+      if (restored.outcome === "choose") {
+        setView({ name: "choose", memberships: restored.memberships, sessionId: restored.sessionId });
+        return;
+      }
+      if (restored.outcome === "no-membership") {
+        setView({ name: "no-membership" });
+        return;
+      }
+      setView({ name: "sign-in", error: null });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function reset() {
     setPassword("");
@@ -125,6 +150,58 @@ export function SignInExperience() {
     });
   }
 
+  function showSignedIn(result: {
+    sessionId: string;
+    membershipId: string;
+    businessName: string;
+    role: MembershipChoice["role"];
+    access: "operations" | "owner-limited";
+    businessInactive: boolean;
+  }) {
+    rememberMembership(result.membershipId);
+    setPassword("");
+    setSubmitting(false);
+    setView({
+      name: "signed-in",
+      sessionId: result.sessionId,
+      membershipId: result.membershipId,
+      businessName: result.businessName,
+      role: result.role,
+      access: result.access,
+      businessInactive: result.businessInactive,
+      destinationNote: null,
+      sendingVerification: false,
+      verificationNote: null,
+      loggingOut: false,
+      logoutError: null,
+      changingPassword: false,
+      passwordChangeError: null,
+      passwordChanged: false,
+      profileName: "",
+      profilePhone: "",
+      profileStatus: "loading",
+      savingProfile: false,
+      profileError: null,
+      profileSaved: false,
+      billingOpen: false,
+    });
+    void loadProfile(result.sessionId);
+  }
+
+  async function resumeMembership(sessionId: string, membershipId: string) {
+    setSubmitting(true);
+    try {
+      const switched = await requestSwitch(sessionId, membershipId);
+      if ("error" in switched) {
+        setView({ name: "sign-in", error: null });
+        return;
+      }
+      showSignedIn({ sessionId, ...switched });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   async function resendVerification(sessionId: string) {
     setView((current) =>
       current.name === "signed-in" && current.sessionId === sessionId
@@ -196,6 +273,7 @@ export function SignInExperience() {
       );
       return;
     }
+    forgetMembership();
     reset();
   }
 
@@ -217,39 +295,21 @@ export function SignInExperience() {
         return;
       }
       if (result.outcome === "choose") {
-        setView({ name: "choose", memberships: result.memberships });
+        setView({ name: "choose", memberships: result.memberships, sessionId: null });
         return;
       }
-      setPassword("");
       if (typeof result.membershipId !== "string" || result.membershipId === "") {
         setView({ name: "sign-in", error: "credentials" });
         return;
       }
-      setView({
-        name: "signed-in",
+      showSignedIn({
         sessionId: result.sessionId,
         membershipId: result.membershipId,
         businessName: result.businessName,
         role: result.role,
         access: result.access,
         businessInactive: result.businessInactive === true,
-        destinationNote: null,
-        sendingVerification: false,
-        verificationNote: null,
-        loggingOut: false,
-        logoutError: null,
-        changingPassword: false,
-        passwordChangeError: null,
-        passwordChanged: false,
-        profileName: "",
-        profilePhone: "",
-        profileStatus: "loading",
-        savingProfile: false,
-        profileError: null,
-        profileSaved: false,
-        billingOpen: false,
       });
-      void loadProfile(result.sessionId);
     } finally {
       setSubmitting(false);
     }
@@ -265,6 +325,10 @@ export function SignInExperience() {
         roleSelection={{
           memberships: view.memberships,
           onContinue: (membershipId) => {
+            if (view.sessionId !== null) {
+              void resumeMembership(view.sessionId, membershipId);
+              return;
+            }
             void submit(membershipId);
           },
           onBackToSignIn: reset,
@@ -340,6 +404,7 @@ export function SignInExperience() {
             void leave(signedIn.sessionId);
           },
           onSwitched: (next) => {
+            rememberMembership(next.membershipId);
             setView((current) =>
               current.name === "signed-in" && current.sessionId === signedIn.sessionId
                 ? {
@@ -356,6 +421,9 @@ export function SignInExperience() {
         }}
       />
     );
+  }
+  if (view.name === "restoring") {
+    return <SignInFlow view="restoring" />;
   }
   return (
     <SignInFlow
@@ -384,6 +452,7 @@ async function requestSignIn(
   try {
     response = await fetch(`${shell.apiBaseUrl}/sign-in`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(
         membershipId === undefined ? { email, password } : { email, password, membershipId },
@@ -406,6 +475,7 @@ async function requestLogOut(
   try {
     response = await fetch(`${shell.apiBaseUrl}/log-out`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId }),
     });

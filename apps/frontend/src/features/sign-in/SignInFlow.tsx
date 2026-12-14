@@ -23,6 +23,8 @@ export function SignInFlow(props: SignInFlowProps) {
 
 function SignInScreen(props: SignInFlowProps) {
   switch (props.view) {
+    case "restoring":
+      return <p className="text-sm text-muted-foreground">Checking your session.</p>;
     case "sign-in":
       return <SignInForm {...props.signIn} />;
     case "no-membership":

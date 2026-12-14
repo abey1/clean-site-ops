@@ -149,7 +149,7 @@ export async function resendCleanerInvitation(input: {
     return blocked ?? { error: "invitation" };
   }
   try {
-    deliverInvitationMail({
+    await deliverInvitationMail({
       to: email,
       link: invitationLink(invitationPublicOrigin(), token),
     });

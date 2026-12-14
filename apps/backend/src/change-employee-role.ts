@@ -170,7 +170,7 @@ export async function changeEmployeeRole(input: {
     return blocked ?? { error: "role" };
   }
   try {
-    deliverInvitationMail({
+    await deliverInvitationMail({
       to: invitedEmail,
       link: invitationLink(invitationPublicOrigin(), token),
     });

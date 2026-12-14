@@ -72,10 +72,12 @@ describe("session refresh", { timeout: 30000 }, () => {
     const refreshed = await app.inject({
       method: "POST",
       url: "/session/refresh",
-      headers: { cookie: `refresh=${sessionId}` },
+      headers: { cookie: `refresh=${sessionId}`, origin: "http://127.0.0.1:5173" },
     });
     assert.equal(refreshed.statusCode, 200);
+    assert.equal(refreshed.headers["access-control-allow-credentials"], "true");
     const body = refreshed.json();
+    assert.equal(body.sessionId, sessionId);
     const access = verifyAccessToken(body.accessToken, "refresh-test-signing-key");
     assert.equal(access?.sessionId, sessionId);
     assert.equal(body.expiresAt, access.expiresAt.toISOString());

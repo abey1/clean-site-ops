@@ -127,7 +127,7 @@ export async function inviteReceptionist(input: {
     return blocked ?? { error: "business" };
   }
   try {
-    deliverInvitationMail({
+    await deliverInvitationMail({
       to: email,
       link: invitationLink(invitationPublicOrigin(), token),
     });
