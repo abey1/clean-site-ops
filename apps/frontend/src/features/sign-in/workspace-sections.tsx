@@ -1,0 +1,439 @@
+import type { ReactNode } from "react";
+import { AlertCircle, CreditCard, MailCheck } from "lucide-react";
+
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { DeactivateBusiness } from "../business/DeactivateBusiness";
+import { BusinessProfile } from "../business/BusinessProfile";
+import { RoleHome } from "../dashboard/RoleHome";
+import { AuditHistory } from "../audit/AuditHistory";
+import { EquipmentFaults } from "../equipment/EquipmentFaults";
+import { EquipmentList } from "../equipment/EquipmentList";
+import { RegisterEquipment } from "../equipment/RegisterEquipment";
+import { ReportFault } from "../equipment/ReportFault";
+import { InspectionHistory } from "../inspections/InspectionHistory";
+import { AssignCorrectiveCleaner } from "../inspections/AssignCorrectiveCleaner";
+import { CreateInspectionTemplate } from "../inspections/CreateInspectionTemplate";
+import { InspectionPhotographs } from "../inspections/InspectionPhotographs";
+import { IssueInspectionTemplate } from "../inspections/IssueInspectionTemplate";
+import { RecordInspection } from "../inspections/RecordInspection";
+import { ReviewInspectionResponse } from "../inspections/ReviewInspectionResponse";
+import { StartInspection } from "../inspections/StartInspection";
+import { SubmitInspectionResponse } from "../inspections/SubmitInspectionResponse";
+import { MessageHistory } from "../messages/MessageHistory";
+import { SendMessage } from "../messages/SendMessage";
+import { StartConversation } from "../messages/StartConversation";
+import { StartGroupConversation } from "../messages/StartGroupConversation";
+import { CleanerReports } from "../public-report/CleanerReports";
+import { PublicReportList } from "../public-report/PublicReportList";
+import { ConfirmPlan, SubscriptionSummary, UpdateBillingButton, ViewInvoicesButton } from "../billing/ConfirmPlan";
+import { AssignedShifts } from "../sites/AssignedShifts";
+import { AttendanceHistory } from "../sites/AttendanceHistory";
+import { AttendanceReview } from "../sites/AttendanceReview";
+import { CheckIn } from "../sites/CheckIn";
+import { CreateSite } from "../sites/CreateSite";
+import { SiteList } from "../sites/SiteList";
+import { EmployeeList } from "../staff/EmployeeList";
+import { InviteCleaner } from "../staff/InviteCleaner";
+import { InviteReceptionist } from "../staff/InviteReceptionist";
+import { InviteSupervisor } from "../staff/InviteSupervisor";
+import { ApprovedSupplyRequests } from "../supplies/ApprovedSupplyRequests";
+import { RegisterSupply } from "../supplies/RegisterSupply";
+import { RequestSupplies } from "../supplies/RequestSupplies";
+import { SupplyCatalogue } from "../supplies/SupplyCatalogue";
+import { SupplyRequests } from "../supplies/SupplyRequests";
+import type { WorkspaceSection } from "../shell/RoleWorkspace";
+import type { SignedInSummaryProps } from "./types";
+
+export function WorkspaceBody(input: SectionInput) {
+  const { section, role, sessionId, membershipId, loggingOut } = input;
+  if (input.access !== "operations" && section !== "account") {
+    return (
+      <LimitedAccess
+        businessInactive={input.businessInactive}
+        sendingVerification={input.sendingVerification}
+        verificationNote={input.verificationNote}
+        destinationNote={input.destinationNote}
+        loggingOut={loggingOut}
+        billingOpen={input.billingOpen}
+        onResendVerification={input.onResendVerification}
+        onToggleBilling={input.onToggleBilling}
+        sessionId={sessionId}
+        membershipId={membershipId}
+      />
+    );
+  }
+  if (section === "home") return <HomeSection {...input} />;
+  if (section === "sites") return <SitesSection {...input} />;
+  if (section === "employees") return <EmployeesSection {...input} />;
+  if (section === "attendance") return <AttendanceSection {...input} />;
+  if (section === "reports") return <ReportsSection {...input} />;
+  if (section === "supplies") return <SuppliesSection {...input} />;
+  if (section === "equipment") return <EquipmentSection {...input} />;
+  if (section === "inspections") return <InspectionsSection {...input} />;
+  if (section === "messages") return <MessagesSection {...input} />;
+  if (section === "audit") return <AuditHistory sessionId={sessionId} membershipId={membershipId} />;
+  if (section === "billing") {
+    return (
+      <section className="flex max-w-3xl flex-col gap-4">
+        <PageHeading title="Billing" detail="Plan, invoices, and payment method." />
+        <SubscriptionSummary sessionId={sessionId} membershipId={membershipId} />
+        <UpdateBillingButton sessionId={sessionId} membershipId={membershipId} />
+        <ViewInvoicesButton sessionId={sessionId} membershipId={membershipId} />
+        <ConfirmPlan sessionId={sessionId} membershipId={membershipId} />
+      </section>
+    );
+  }
+  if (section === "business") {
+    return (
+      <section className="flex max-w-3xl flex-col gap-4">
+        <PageHeading title="Business settings" detail="Profile and business status." />
+        <BusinessProfile sessionId={sessionId} membershipId={membershipId} />
+        <DeactivateBusiness
+          sessionId={sessionId}
+          membershipId={membershipId}
+          disabled={loggingOut}
+          onDeactivated={input.onDeactivated}
+        />
+      </section>
+    );
+  }
+  return null;
+}
+
+type SectionInput = {
+  section: WorkspaceSection;
+  role: SignedInSummaryProps["role"];
+  access: SignedInSummaryProps["access"];
+  businessInactive: boolean;
+  onDeactivated: () => void;
+  destinationNote: string | null;
+  sendingVerification: boolean;
+  verificationNote: string | null;
+  loggingOut: boolean;
+  onResendVerification: () => void;
+  billingOpen: boolean;
+  onToggleBilling: () => void;
+  sessionId: string;
+  membershipId: string;
+  onSwitched: SignedInSummaryProps["onSwitched"];
+  firstName: string;
+  setSection: (section: WorkspaceSection) => void;
+  restorationKey: number;
+  setRestorationKey: (update: (value: number) => number) => void;
+  sitesKey: number;
+  setSitesKey: (update: (value: number) => number) => void;
+  supplyKey: number;
+  setSupplyKey: (update: (value: number) => number) => void;
+  profileName: string;
+  profilePhone: string;
+  profileStatus: SignedInSummaryProps["profileStatus"];
+  savingProfile: boolean;
+  profileError: SignedInSummaryProps["profileError"];
+  profileSaved: boolean;
+  onProfileNameChange: (name: string) => void;
+  onProfilePhoneChange: (phone: string) => void;
+  onSaveProfile: () => void;
+  changingPassword: boolean;
+  passwordChangeError: SignedInSummaryProps["passwordChangeError"];
+  passwordChanged: boolean;
+  onChangePassword: SignedInSummaryProps["onChangePassword"];
+};
+
+function HomeSection(input: SectionInput) {
+  const { role, firstName, sessionId, membershipId, setSection } = input;
+  if (role === "Cleaner") {
+    return (
+      <section className="flex flex-col gap-5">
+        <PageHeading title={`Welcome, ${firstName}!`} detail="Your tasks for today." />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <ActionTile label="Check in" detail="Start your shift" className="bg-emerald-600" onClick={() => setSection("attendance")} />
+          <ActionTile label="Request supplies" detail="Get what you need" className="bg-blue-600" onClick={() => setSection("supplies")} />
+          <ActionTile label="Report fault" detail="Report an issue" className="bg-orange-500" onClick={() => setSection("equipment")} />
+        </div>
+        <AssignedShifts sessionId={sessionId} membershipId={membershipId} />
+        <CleanerReports sessionId={sessionId} membershipId={membershipId} />
+      </section>
+    );
+  }
+  if (role === "Receptionist") {
+    return (
+      <section className="flex flex-col gap-5">
+        <PageHeading title={`Welcome, ${firstName}!`} detail="Handle incoming reports and requests." />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <ActionTile label="Cleaning reports" detail="Needs review" className="bg-white text-slate-900 ring-1 ring-slate-200" onClick={() => setSection("reports")} />
+          <ActionTile label="Supply requests" detail="Pending" className="bg-white text-slate-900 ring-1 ring-slate-200" onClick={() => setSection("supplies")} />
+          <ActionTile label="Equipment faults" detail="Open" className="bg-white text-slate-900 ring-1 ring-slate-200" onClick={() => setSection("equipment")} />
+        </div>
+        <InviteSupervisor sessionId={sessionId} membershipId={membershipId} disabled={input.loggingOut} />
+        <InviteCleaner sessionId={sessionId} membershipId={membershipId} disabled={input.loggingOut} refreshKey={input.restorationKey} />
+      </section>
+    );
+  }
+  return (
+    <section className="flex flex-col gap-5">
+      <PageHeading
+        title={role === "Owner" ? `Welcome back, ${firstName}!` : `Welcome, ${firstName}!`}
+        detail={role === "Owner" ? "Here's what's happening with your business today." : "Manage your assigned sites and team."}
+      />
+      <RoleHome sessionId={sessionId} membershipId={membershipId} audience={role === "Supervisor" ? "supervisor" : "owner"} />
+    </section>
+  );
+}
+
+function SitesSection({ role, sessionId, membershipId, loggingOut, sitesKey, setSitesKey }: SectionInput) {
+  return (
+    <section className="flex flex-col gap-4">
+      <PageHeading title={role === "Cleaner" ? "My sites" : role === "Supervisor" ? "My sites" : "Sites"} detail="Sites, labels, and shifts." />
+      {role === "Cleaner" ? <AssignedShifts sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Supervisor" ? (
+        <CreateSite sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} onCreated={() => setSitesKey((value) => value + 1)} />
+      ) : null}
+      {role === "Owner" || role === "Supervisor" ? (
+        <SiteList sessionId={sessionId} membershipId={membershipId} role={role} refreshKey={sitesKey} />
+      ) : null}
+    </section>
+  );
+}
+
+function EmployeesSection({ role, sessionId, membershipId, loggingOut, setRestorationKey, restorationKey }: SectionInput) {
+  return (
+    <section className="flex flex-col gap-4">
+      <PageHeading title={role === "Supervisor" ? "Cleaners" : "Employees"} detail="People in this business." />
+      <EmployeeList
+        sessionId={sessionId}
+        membershipId={membershipId}
+        role={role === "Supervisor" ? "Supervisor" : "Owner"}
+        onRestored={() => setRestorationKey((value) => value + 1)}
+        onRoleInvited={() => setRestorationKey((value) => value + 1)}
+      />
+      {role === "Owner" ? <InviteSupervisor sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} /> : null}
+      {role === "Owner" ? <InviteReceptionist sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} /> : null}
+      <InviteCleaner sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} refreshKey={restorationKey} />
+    </section>
+  );
+}
+
+function AttendanceSection({ role, sessionId, membershipId }: SectionInput) {
+  return (
+    <section className="flex flex-col gap-4">
+      <PageHeading title={role === "Cleaner" ? "My attendance" : "Attendance"} detail="Check-in and recorded shifts." />
+      {role === "Cleaner" ? (
+        <>
+          <AssignedShifts sessionId={sessionId} membershipId={membershipId} />
+          <AttendanceHistory sessionId={sessionId} membershipId={membershipId} />
+        </>
+      ) : (
+        <AttendanceReview sessionId={sessionId} membershipId={membershipId} />
+      )}
+    </section>
+  );
+}
+
+function ReportsSection({ role, sessionId, membershipId }: SectionInput) {
+  return (
+    <section className="flex flex-col gap-4">
+      <PageHeading title="Cleaning reports" detail="Public reports for this business." />
+      {role === "Owner" || role === "Supervisor" ? (
+        <PublicReportList sessionId={sessionId} membershipId={membershipId} role={role} />
+      ) : role === "Cleaner" ? (
+        <CleanerReports sessionId={sessionId} membershipId={membershipId} />
+      ) : (
+        <p className="text-sm opacity-80">Cleaning reports are reviewed by the owner and supervisor.</p>
+      )}
+    </section>
+  );
+}
+
+function SuppliesSection(input: SectionInput) {
+  const { role, sessionId, membershipId, supplyKey, setSupplyKey } = input;
+  return (
+    <section className="flex flex-col gap-4">
+      <PageHeading title={role === "Cleaner" ? "Request supplies" : "Supplies"} detail="Catalogue and requests." />
+      {role === "Cleaner" ? <RequestSupplies sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Receptionist" ? <ApprovedSupplyRequests sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Supervisor" ? <SupplyRequests sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Receptionist" ? (
+        <RegisterSupply sessionId={sessionId} membershipId={membershipId} onRegistered={() => setSupplyKey((value) => value + 1)} />
+      ) : null}
+      {role !== "Supervisor" ? (
+        <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner" || role === "Receptionist"} revision={supplyKey} />
+      ) : null}
+    </section>
+  );
+}
+
+function EquipmentSection({ role, sessionId, membershipId, setSitesKey, sitesKey }: SectionInput) {
+  return (
+    <section className="flex flex-col gap-4">
+      <PageHeading title={role === "Cleaner" || role === "Receptionist" ? "Equipment faults" : "Equipment"} detail="Assets and reported faults." />
+      {role === "Cleaner" ? <ReportFault sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Supervisor" ? (
+        <RegisterEquipment sessionId={sessionId} membershipId={membershipId} onRegistered={() => setSitesKey((value) => value + 1)} />
+      ) : null}
+      {role === "Owner" || role === "Supervisor" ? <EquipmentList sessionId={sessionId} membershipId={membershipId} revision={sitesKey} /> : null}
+      {role === "Owner" || role === "Supervisor" ? <EquipmentFaults sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Receptionist" ? <p className="text-sm opacity-80">Equipment faults are completed by the owner and supervisor.</p> : null}
+    </section>
+  );
+}
+
+function InspectionsSection({ role, sessionId, membershipId }: SectionInput) {
+  return (
+    <section className="flex flex-col gap-4">
+      <PageHeading title="Inspections" detail="Templates, visits, and responses." />
+      {role === "Cleaner" ? <SubmitInspectionResponse sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Cleaner" ? <CleanerReports sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Supervisor" ? <CreateInspectionTemplate sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Supervisor" ? <IssueInspectionTemplate sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Supervisor" ? <StartInspection sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Supervisor" ? <RecordInspection sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Supervisor" ? <InspectionPhotographs sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Supervisor" ? <AssignCorrectiveCleaner sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Supervisor" ? <ReviewInspectionResponse sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Supervisor" ? <InspectionHistory sessionId={sessionId} membershipId={membershipId} /> : null}
+    </section>
+  );
+}
+
+function MessagesSection({ sessionId, membershipId }: SectionInput) {
+  return (
+    <section className="flex flex-col gap-4">
+      <PageHeading title="Messages" detail="Conversations with your team." />
+      <StartConversation sessionId={sessionId} membershipId={membershipId} />
+      <StartGroupConversation sessionId={sessionId} membershipId={membershipId} />
+      <SendMessage sessionId={sessionId} membershipId={membershipId} />
+      <MessageHistory sessionId={sessionId} membershipId={membershipId} />
+    </section>
+  );
+}
+
+function LimitedAccess({
+  businessInactive,
+  sendingVerification,
+  verificationNote,
+  destinationNote,
+  loggingOut,
+  billingOpen,
+  onResendVerification,
+  onToggleBilling,
+  sessionId,
+  membershipId,
+}: {
+  businessInactive: boolean;
+  sendingVerification: boolean;
+  verificationNote: string | null;
+  destinationNote: string | null;
+  loggingOut: boolean;
+  billingOpen: boolean;
+  onResendVerification: () => void;
+  onToggleBilling: () => void;
+  sessionId: string;
+  membershipId: string;
+}) {
+  return (
+    <section className="flex max-w-3xl flex-col gap-4">
+      <PageHeading title="Billing" detail="Operations stay closed until this business is active." />
+      <Alert variant="warning" role="status">
+        <AlertCircle aria-hidden="true" />
+        <AlertDescription>
+          {businessInactive
+            ? "This business is inactive. Operations stay closed. Email verification and billing remain available."
+            : "Operations are unavailable until the subscription is active."}
+        </AlertDescription>
+      </Alert>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Button variant="outline" disabled={sendingVerification || loggingOut} onClick={onResendVerification}>
+          <MailCheck aria-hidden="true" />
+          <span>{sendingVerification ? "Sending…" : "Email verification"}</span>
+        </Button>
+        <Button variant="outline" onClick={onToggleBilling}>
+          <CreditCard aria-hidden="true" />
+          <span>Billing</span>
+        </Button>
+      </div>
+      {billingOpen ? <ConfirmPlan sessionId={sessionId} membershipId={membershipId} /> : null}
+      {verificationNote ? <p role="status" className="text-sm text-slate-500">{verificationNote}</p> : null}
+      {destinationNote ? <p role="status" className="text-sm text-slate-500">{destinationNote}</p> : null}
+    </section>
+  );
+}
+
+export function CleanerMobileHome({
+  firstName,
+  sessionId,
+  membershipId,
+  onSection,
+}: {
+  firstName: string;
+  sessionId: string;
+  membershipId: string;
+  onSection: (section: WorkspaceSection) => void;
+}) {
+  const hour = new Date().getHours();
+  const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const today = new Intl.DateTimeFormat("en-AU", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  const tiles: { label: string; section: WorkspaceSection }[] = [
+    { label: "Request supplies", section: "supplies" },
+    { label: "Report a fault", section: "equipment" },
+    { label: "Inspections", section: "inspections" },
+    { label: "Messages", section: "messages" },
+  ];
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <h1 className="text-2xl font-semibold">{hello}, {firstName}!</h1>
+        <p className="text-sm text-slate-400">{today}</p>
+      </div>
+      <div className="rounded-2xl border border-slate-700 p-4">
+        <p className="text-xs uppercase tracking-wide text-slate-400">Your assigned site</p>
+        <AssignedShifts sessionId={sessionId} membershipId={membershipId} />
+      </div>
+      <div className="rounded-2xl bg-teal-700 p-4 text-white">
+        <p className="mb-2 text-center text-lg font-semibold">Scan QR & check in</p>
+        <p className="mb-3 text-center text-sm text-teal-100">Start your shift</p>
+        <CheckIn sessionId={sessionId} membershipId={membershipId} />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {tiles.map((tile) => (
+          <button
+            key={tile.section}
+            type="button"
+            className="rounded-2xl border border-slate-700 px-3 py-6 text-sm font-medium text-teal-200"
+            onClick={() => onSection(tile.section)}
+          >
+            {tile.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PageHeading({ title, detail }: { title: string; detail: string }) {
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <p className="text-sm text-slate-500">{detail}</p>
+    </div>
+  );
+}
+
+function ActionTile({
+  label,
+  detail,
+  className,
+  onClick,
+}: {
+  label: string;
+  detail: string;
+  className: string;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" onClick={onClick} className={`rounded-2xl px-4 py-5 text-left text-white shadow-sm ${className}`}>
+      <span className="block text-base font-semibold">{label}</span>
+      <span className="block text-sm opacity-80">{detail}</span>
+    </button>
+  );
+}

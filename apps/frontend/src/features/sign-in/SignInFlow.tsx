@@ -9,6 +9,13 @@ import { SignInForm } from "./SignInForm";
 import type { SignInFlowProps } from "./types";
 
 export function SignInFlow(props: SignInFlowProps) {
+  if (props.view === "signed-in") {
+    return (
+      <div className="min-h-dvh w-full">
+        <SignedInSummary {...props.signedIn} />
+      </div>
+    );
+  }
   const isWide = props.view === "role-selection";
 
   return (
@@ -47,7 +54,7 @@ function Wordmark() {
         <Hexagon className="size-[18px] text-white" strokeWidth={2.25} />
       </span>
       <span className="text-[17px] font-semibold tracking-tight text-foreground">
-        CleanSite <span className="text-primary">Ops</span>
+        CleanProf
       </span>
     </div>
   );

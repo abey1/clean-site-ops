@@ -24,11 +24,11 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
-import { BusinessDashboard } from "../dashboard/BusinessDashboard";
-import { CleanerWork } from "../dashboard/CleanerWork";
+import { RoleHome } from "../dashboard/RoleHome";
 import { AuditHistory } from "../audit/AuditHistory";
 import { BusinessProfile } from "../business/BusinessProfile";
 import { MembershipSwitch } from "./MembershipSwitch";
+import { CheckIn } from "../sites/CheckIn";
 import { AssignedShifts } from "../sites/AssignedShifts";
 import { NotificationCentre } from "../notifications/NotificationCentre";
 import { NotificationPreferences } from "../notifications/NotificationPreferences";
@@ -70,6 +70,8 @@ import {
   UpdateBillingButton,
   ViewInvoicesButton,
 } from "../billing/ConfirmPlan";
+import { RoleWorkspace, type WorkspaceSection } from "../shell/RoleWorkspace";
+import { CleanerMobileHome, WorkspaceBody } from "./workspace-sections";
 import type { SignedInSummaryProps } from "./types";
 
 const PASSWORD_CHANGE_ERRORS: Record<
@@ -117,280 +119,103 @@ export function SignedInSummary({
   const [restorationKey, setRestorationKey] = useState(0);
   const [sitesKey, setSitesKey] = useState(0);
   const [supplyKey, setSupplyKey] = useState(0);
+  const [section, setSection] = useState<WorkspaceSection>("home");
+  const [noticesOpen, setNoticesOpen] = useState(false);
+  useEffect(() => {
+    setSection("home");
+  }, [role, membershipId]);
+  const firstName = profileName.trim().split(/\s+/)[0] || role;
+  const notices = <NotificationCentre sessionId={sessionId} membershipId={membershipId} />;
+  const page = section === "account" ? (
+    <section className="flex max-w-3xl flex-col gap-4">
+      <h1 className="text-2xl font-semibold tracking-tight">Account settings</h1>
+      <p className="text-sm opacity-70">Your name, password, and alerts.</p>
+      <MembershipSwitch sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} onSwitched={onSwitched} />
+      <NotificationPreferences sessionId={sessionId} membershipId={membershipId} />
+      <ProfileForm
+        name={profileName}
+        phone={profilePhone}
+        status={profileStatus}
+        saving={savingProfile}
+        error={profileError}
+        saved={profileSaved}
+        disabled={loggingOut}
+        onNameChange={onProfileNameChange}
+        onPhoneChange={onProfilePhoneChange}
+        onSave={onSaveProfile}
+      />
+      <PasswordChangeForm
+        changing={changingPassword}
+        error={passwordChangeError}
+        changed={passwordChanged}
+        disabled={loggingOut}
+        onSubmit={onChangePassword}
+      />
+    </section>
+  ) : (
+    <WorkspaceBody
+      section={section}
+      role={role}
+      access={access}
+      businessInactive={businessInactive}
+      onDeactivated={onDeactivated}
+      destinationNote={destinationNote}
+      sendingVerification={sendingVerification}
+      verificationNote={verificationNote}
+      loggingOut={loggingOut}
+      onResendVerification={onResendVerification}
+      billingOpen={billingOpen}
+      onToggleBilling={onToggleBilling}
+      sessionId={sessionId}
+      membershipId={membershipId}
+      onSwitched={onSwitched}
+      firstName={firstName}
+      setSection={setSection}
+      restorationKey={restorationKey}
+      setRestorationKey={setRestorationKey}
+      sitesKey={sitesKey}
+      setSitesKey={setSitesKey}
+      supplyKey={supplyKey}
+      setSupplyKey={setSupplyKey}
+      profileName={profileName}
+      profilePhone={profilePhone}
+      profileStatus={profileStatus}
+      savingProfile={savingProfile}
+      profileError={profileError}
+      profileSaved={profileSaved}
+      onProfileNameChange={onProfileNameChange}
+      onProfilePhoneChange={onProfilePhoneChange}
+      onSaveProfile={onSaveProfile}
+      changingPassword={changingPassword}
+      passwordChangeError={passwordChangeError}
+      passwordChanged={passwordChanged}
+      onChangePassword={onChangePassword}
+    />
+  );
+
   return (
-    <Card className="@sm:px-8 @sm:py-8">
-      <CardHeader className="gap-4">
-        <span className="flex size-12 items-center justify-center rounded-full border border-success-soft-border bg-success-soft text-success">
-          <CheckCircle2 aria-hidden="true" className="size-6" />
-        </span>
-        <CardTitle as="h1" className="@sm:text-[28px]">
-          You are signed in
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent className="flex flex-col gap-4">
-        <dl className="flex flex-col divide-y divide-border rounded-xl border border-border bg-surface-subtle">
-          <div className="flex flex-col gap-0.5 px-4 py-3 @xs:flex-row @xs:items-baseline @xs:justify-between @xs:gap-4">
-            <dt className="shrink-0 text-sm text-muted-foreground">Business:</dt>
-            <dd className="min-w-0 text-[15px] font-semibold break-words text-foreground @xs:text-right">
-              {businessName}
-            </dd>
-          </div>
-          <div className="flex flex-col gap-0.5 px-4 py-3 @xs:flex-row @xs:items-baseline @xs:justify-between @xs:gap-4">
-            <dt className="shrink-0 text-sm text-muted-foreground">Role:</dt>
-            <dd className="text-[15px] font-semibold text-foreground @xs:text-right">
-              {role}
-            </dd>
-          </div>
-        </dl>
-
-        <MembershipSwitch
+    <RoleWorkspace
+      role={role}
+      personName={profileName}
+      section={section}
+      onSection={setSection}
+      onLogOut={onLogOut}
+      loggingOut={loggingOut}
+      logoutError={logoutError}
+      notices={notices}
+      noticesOpen={noticesOpen}
+      onToggleNotices={() => setNoticesOpen((open) => !open)}
+      cleanerHome={
+        <CleanerMobileHome
+          firstName={firstName}
           sessionId={sessionId}
           membershipId={membershipId}
-          disabled={loggingOut}
-          onSwitched={onSwitched}
+          onSection={setSection}
         />
-
-        {access === "operations" ? (
-          <div className="flex flex-col gap-3">
-            <p
-              role="status"
-              className="flex items-center gap-2 text-sm font-medium text-success"
-            >
-              <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-              <span>You can use this business.</span>
-            </p>
-            {role === "Owner" || role === "Supervisor" ? (
-              <BusinessDashboard
-                sessionId={sessionId}
-                membershipId={membershipId}
-                audience={role === "Supervisor" ? "supervisor" : "owner"}
-              />
-            ) : null}
-            {role === "Owner" ? <AuditHistory sessionId={sessionId} membershipId={membershipId} /> : null}
-            <NotificationCentre sessionId={sessionId} membershipId={membershipId} />
-            <NotificationPreferences sessionId={sessionId} membershipId={membershipId} />
-            <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner" || role === "Receptionist"} revision={supplyKey} />
-            <StartConversation sessionId={sessionId} membershipId={membershipId} />
-            <StartGroupConversation sessionId={sessionId} membershipId={membershipId} />
-            <SendMessage sessionId={sessionId} membershipId={membershipId} />
-            <MessageHistory sessionId={sessionId} membershipId={membershipId} />
-            {role === "Owner" ? (
-              <>
-                <SubscriptionSummary sessionId={sessionId} membershipId={membershipId} />
-                <UpdateBillingButton sessionId={sessionId} membershipId={membershipId} />
-                <ViewInvoicesButton sessionId={sessionId} membershipId={membershipId} />
-              </>
-            ) : null}
-            {role === "Cleaner" ? (
-              <>
-                <CleanerWork sessionId={sessionId} membershipId={membershipId} />
-                <AssignedShifts sessionId={sessionId} membershipId={membershipId} />
-                <AttendanceHistory sessionId={sessionId} membershipId={membershipId} />
-                <CleanerReports sessionId={sessionId} membershipId={membershipId} />
-                <ReportFault sessionId={sessionId} membershipId={membershipId} />
-                <RequestSupplies sessionId={sessionId} membershipId={membershipId} />
-                <SubmitInspectionResponse sessionId={sessionId} membershipId={membershipId} />
-              </>
-            ) : null}
-            {role === "Owner" || role === "Supervisor" ? (
-              <>
-                <RegisterEquipment
-                  sessionId={sessionId}
-                  membershipId={membershipId}
-                  onRegistered={() => setSitesKey((value) => value + 1)}
-                />
-                <EquipmentList sessionId={sessionId} membershipId={membershipId} revision={sitesKey} />
-                <EquipmentFaults sessionId={sessionId} membershipId={membershipId} />
-                <SupplyRequests sessionId={sessionId} membershipId={membershipId} />
-              </>
-            ) : null}
-            {role === "Owner" || role === "Supervisor" ? (
-              <CreateInspectionTemplate sessionId={sessionId} membershipId={membershipId} />
-            ) : null}
-            {role === "Owner" || role === "Supervisor" ? (
-              <IssueInspectionTemplate sessionId={sessionId} membershipId={membershipId} />
-            ) : null}
-            {role === "Supervisor" ? (
-              <StartInspection sessionId={sessionId} membershipId={membershipId} />
-            ) : null}
-            {role === "Supervisor" ? (
-              <RecordInspection sessionId={sessionId} membershipId={membershipId} />
-            ) : null}
-            {role === "Supervisor" ? (
-              <InspectionPhotographs sessionId={sessionId} membershipId={membershipId} />
-            ) : null}
-            {role === "Supervisor" ? (
-              <AssignCorrectiveCleaner sessionId={sessionId} membershipId={membershipId} />
-            ) : null}
-            {role === "Owner" || role === "Supervisor" ? (
-              <ReviewInspectionResponse sessionId={sessionId} membershipId={membershipId} />
-            ) : null}
-            {role === "Owner" || role === "Supervisor" ? (
-              <InspectionHistory sessionId={sessionId} membershipId={membershipId} />
-            ) : null}
-            {role === "Owner" || role === "Supervisor" ? (
-              <CreateSite
-                sessionId={sessionId}
-                membershipId={membershipId}
-                disabled={loggingOut}
-                onCreated={() => setSitesKey((value) => value + 1)}
-              />
-            ) : null}
-            {role === "Owner" || role === "Supervisor" ? (
-              <SiteList
-                sessionId={sessionId}
-                membershipId={membershipId}
-                role={role}
-                refreshKey={sitesKey}
-              />
-            ) : null}
-            {role === "Owner" || role === "Supervisor" ? (
-              <AttendanceReview sessionId={sessionId} membershipId={membershipId} />
-            ) : null}
-            {role === "Owner" || role === "Supervisor" ? (
-              <PublicReportList sessionId={sessionId} membershipId={membershipId} role={role} />
-            ) : null}
-            {role === "Owner" || role === "Supervisor" ? (
-              <EmployeeList
-                sessionId={sessionId}
-                membershipId={membershipId}
-                role={role}
-                onRestored={() => setRestorationKey((value) => value + 1)}
-                onRoleInvited={() => setRestorationKey((value) => value + 1)}
-              />
-            ) : null}
-            {role === "Receptionist" ? (
-              <ApprovedSupplyRequests sessionId={sessionId} membershipId={membershipId} />
-            ) : null}
-            {role === "Owner" || role === "Receptionist" ? (
-              <RegisterSupply sessionId={sessionId} membershipId={membershipId} onRegistered={() => setSupplyKey((value) => value + 1)} />
-            ) : null}
-            {role === "Owner" || role === "Receptionist" ? (
-              <InviteSupervisor
-                sessionId={sessionId}
-                membershipId={membershipId}
-                disabled={loggingOut}
-              />
-            ) : null}
-            {role === "Owner" ? (
-              <InviteReceptionist
-                sessionId={sessionId}
-                membershipId={membershipId}
-                disabled={loggingOut}
-              />
-            ) : null}
-            {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? (
-              <InviteCleaner
-                sessionId={sessionId}
-                membershipId={membershipId}
-                disabled={loggingOut}
-                refreshKey={restorationKey}
-              />
-            ) : null}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            <Alert variant="warning" role="status">
-              <AlertCircle aria-hidden="true" />
-              <AlertDescription>
-                {businessInactive
-                  ? "This business is inactive. Operations stay closed. Email verification and billing remain available."
-                  : "Operations are unavailable until the subscription is active."}
-              </AlertDescription>
-            </Alert>
-            <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2">
-              <Button
-                variant="outline"
-                className="w-full"
-                disabled={sendingVerification || loggingOut}
-                onClick={onResendVerification}
-              >
-                <MailCheck aria-hidden="true" />
-                <span>{sendingVerification ? "Sending…" : "Email verification"}</span>
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={onToggleBilling}
-              >
-                <CreditCard aria-hidden="true" />
-                <span>Billing</span>
-              </Button>
-            </div>
-            {billingOpen ? (
-              <ConfirmPlan sessionId={sessionId} membershipId={membershipId} />
-            ) : null}
-            {verificationNote ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                {verificationNote}
-              </p>
-            ) : null}
-            {destinationNote ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                {destinationNote}
-              </p>
-            ) : null}
-          </div>
-        )}
-        {role === "Owner" && !businessInactive ? (
-          <BusinessProfile sessionId={sessionId} membershipId={membershipId} />
-        ) : null}
-        {role === "Owner" && !businessInactive ? (
-          <DeactivateBusiness
-            sessionId={sessionId}
-            membershipId={membershipId}
-            disabled={loggingOut}
-            onDeactivated={onDeactivated}
-          />
-        ) : null}
-        <ProfileForm
-          name={profileName}
-          phone={profilePhone}
-          status={profileStatus}
-          saving={savingProfile}
-          error={profileError}
-          saved={profileSaved}
-          disabled={loggingOut}
-          onNameChange={onProfileNameChange}
-          onPhoneChange={onProfilePhoneChange}
-          onSave={onSaveProfile}
-        />
-        <PasswordChangeForm
-          changing={changingPassword}
-          error={passwordChangeError}
-          changed={passwordChanged}
-          disabled={loggingOut}
-          onSubmit={onChangePassword}
-        />
-      </CardContent>
-
-      <CardFooter className="gap-4">
-        <Separator />
-        {logoutError ? (
-          <Alert variant="destructive" role="alert">
-            <AlertCircle aria-hidden="true" />
-            <AlertDescription>{logoutError}</AlertDescription>
-          </Alert>
-        ) : null}
-        <Button
-          variant="outline"
-          className="w-full @sm:w-auto @sm:self-start"
-          disabled={loggingOut}
-          onClick={onLogOut}
-        >
-          {loggingOut ? (
-            <Loader2 aria-hidden="true" className="motion-safe:animate-spin" />
-          ) : (
-            <LogOut aria-hidden="true" />
-          )}
-          <span>{loggingOut ? "Logging out…" : "Log out"}</span>
-        </Button>
-        <p role="status" aria-live="polite" className="sr-only">
-          {loggingOut ? "Logging out…" : ""}
-        </p>
-      </CardFooter>
-    </Card>
+      }
+    >
+      {page}
+    </RoleWorkspace>
   );
 }
 
