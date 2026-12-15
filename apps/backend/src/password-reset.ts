@@ -52,9 +52,13 @@ export async function requestPasswordReset(input: {
     ),
     issuedAt: now,
   });
-  deliverPasswordResetMail({
-    to: email,
-    link: passwordResetLink(passwordResetPublicOrigin(), issued.token),
-  });
+  try {
+    await deliverPasswordResetMail({
+      to: email,
+      link: passwordResetLink(passwordResetPublicOrigin(), issued.token),
+    });
+  } catch {
+    // The response stays accepted so a failed send does not reveal that the email exists.
+  }
   return { outcome: "accepted" };
 }

@@ -95,7 +95,12 @@ export function SignInForm({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor={passwordId}>Password</Label>
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor={passwordId}>Password</Label>
+              <a href="/forgot-password" className="text-sm font-medium text-primary">
+                Forgot password
+              </a>
+            </div>
             <Input
               id={passwordId}
               type="password"

@@ -1,3 +1,5 @@
+import { sendAccountMail } from "./account-mail.js";
+
 export type InvitationMessage = {
   to: string;
   link: string;
@@ -35,34 +37,9 @@ export function invitationLink(origin: string, token: string): string {
 }
 
 async function sendInvitationMail(message: InvitationMessage): Promise<void> {
-  const settings = mailSettings(process.env);
-  if (settings === null) return;
-  const { EmailClient } = await import("@azure/communication-email");
-  const client = new EmailClient(settings.connectionString);
-  const poller = await client.beginSend({
-    senderAddress: settings.senderAddress,
-    content: {
-      subject: "You are invited",
-      plainText: `You are invited to join a cleaning business. Open this link to accept the invitation:\n\n${message.link}\n\nThe link expires in seven days.`,
-    },
-    recipients: { to: [{ address: message.to }] },
+  await sendAccountMail({
+    to: message.to,
+    subject: "You are invited",
+    plainText: `You are invited to join a cleaning business. Open this link to accept the invitation:\n\n${message.link}\n\nThe link expires in seven days.`,
   });
-  const result = await poller.pollUntilDone();
-  if (result.status !== "Succeeded") {
-    throw new Error("The invitation email was not accepted.");
-  }
-}
-
-function mailSettings(env: NodeJS.ProcessEnv): { connectionString: string; senderAddress: string } | null {
-  const senderAddress = env["EMAIL_SENDER_ADDRESS"]?.trim() ?? "";
-  const connectionString = env["COMMUNICATION_SERVICES_CONNECTION_STRING"]?.trim() ?? "";
-  const endpoint = env["COMMUNICATION_SERVICES_ENDPOINT"]?.trim() ?? "";
-  const accessKey = env["COMMUNICATION_SERVICES_ACCESS_KEY"]?.trim() ?? "";
-  if (connectionString === "" && endpoint === "" && accessKey === "") return null;
-  if (senderAddress === "" || (connectionString === "" && (endpoint === "" || accessKey === ""))) {
-    throw new Error("Invitation email is not configured.");
-  }
-  if (connectionString !== "") return { connectionString, senderAddress };
-  const normalized = endpoint.endsWith("/") ? endpoint : `${endpoint}/`;
-  return { connectionString: `endpoint=${normalized};accesskey=${accessKey}`, senderAddress };
 }

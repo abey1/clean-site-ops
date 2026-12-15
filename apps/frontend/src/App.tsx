@@ -3,6 +3,7 @@ import { BillingPortalReturn } from "./features/billing/BillingPortalReturn";
 import { CheckoutReturnExperience } from "./features/billing/CheckoutReturnExperience";
 import { PlansExperience } from "./features/plans/PlansExperience";
 import { RegisterExperience } from "./features/register/RegisterExperience";
+import { ForgotPasswordExperience } from "./features/reset-password/ForgotPasswordExperience";
 import { ResetPasswordExperience } from "./features/reset-password/ResetPasswordExperience";
 import { PreparePhotograph } from "./features/photographs/PreparePhotograph";
 import { PublicSitePage } from "./features/public-report/PublicSitePage";
@@ -21,6 +22,8 @@ export function App() {
       <CheckoutReturnExperience returned />
     ) : path === "/checkout/cancel" ? (
       <CheckoutReturnExperience returned={false} />
+    ) : path === "/forgot-password" ? (
+      <ForgotPasswordExperience />
     ) : path === "/reset-password" ? (
       <ResetPasswordExperience />
     ) : path === "/verify-email" ? (

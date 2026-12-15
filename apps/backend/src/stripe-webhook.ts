@@ -109,6 +109,17 @@ export async function applyVerifiedStripeEvent(
     if (older === undefined) {
       throw new Error("The webhook event order was not recorded.");
     }
+    if (
+      current.status === "active" &&
+      current.stripeSubscriptionId !== null &&
+      sync.stripeSubscriptionId !== null &&
+      sync.stripeSubscriptionId !== current.stripeSubscriptionId
+    ) {
+      if (!older) {
+        await advanceWebhookOrder(tx, watermarkId, occurredSeconds);
+      }
+      return { outcome: "ignored" as const, stripeStatus };
+    }
     const data: {
       stripeCustomerId?: string;
       stripeSubscriptionId?: string;
