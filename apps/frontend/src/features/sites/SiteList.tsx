@@ -1,14 +1,32 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, MapPin } from "lucide-react";
+import {
+  AlertCircle,
+  Building2,
+  CalendarClock,
+  Clock,
+  MapPin,
+  Plus,
+  QrCode,
+  Search,
+  UserPlus,
+  Users,
+} from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
+import { InviteCleaner } from "../staff/InviteCleaner";
+import { AssignCleaner, type CleanerChoice } from "./AssignCleaner";
 import { AssignSupervisor, type SupervisorChoice } from "./AssignSupervisor";
-import { type CleanerChoice } from "./AssignCleaner";
+import { CancelShift } from "./CancelShift";
 import { CreateShift } from "./CreateShift";
+import { CreateSite } from "./CreateSite";
+import { DeactivateSite } from "./DeactivateSite";
+import { EndAssignment } from "./EndAssignment";
 import { RegisterSiteQr } from "./RegisterSiteQr";
 import { ReplaceSiteQr } from "./ReplaceSiteQr";
-import { DeactivateSite } from "./DeactivateSite";
+import { UpdateShift } from "./UpdateShift";
 import { UpdateSite, type SiteDetails } from "./UpdateSite";
 
 type StaffRole = "Owner" | "Supervisor" | "Receptionist" | "Cleaner";
@@ -46,16 +64,63 @@ const STATUS_LABELS: Record<SiteStatus, string> = {
   INACTIVE: "Inactive",
 };
 
+type ShiftDay = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+type BoardTab = "overview" | "shifts" | "assignments" | "qr" | "cleaners";
+type StatusFilter = "ALL" | SiteStatus;
+
+type ShiftAssignment = {
+  id: string;
+  cleanerName: string;
+  startDate: string;
+  endDate: string | null;
+  assignmentStatus: "ACTIVE" | "PAUSED" | "ENDED";
+};
+
+type SiteShift = {
+  id: string;
+  siteId: string;
+  shiftName: string;
+  days: ShiftDay[];
+  plannedStartTime: string | null;
+  expectedDurationMinutes: number;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  status: "ACTIVE" | "PAUSED" | "CANCELLED";
+  assignments: ShiftAssignment[];
+};
+
+const DAY_SHORT: Record<ShiftDay, string> = {
+  MONDAY: "Mon",
+  TUESDAY: "Tue",
+  WEDNESDAY: "Wed",
+  THURSDAY: "Thu",
+  FRIDAY: "Fri",
+  SATURDAY: "Sat",
+  SUNDAY: "Sun",
+};
+
+const TABS: Array<{ id: BoardTab; label: string }> = [
+  { id: "overview", label: "Overview" },
+  { id: "shifts", label: "Shifts" },
+  { id: "assignments", label: "Assignments" },
+  { id: "qr", label: "QR code" },
+  { id: "cleaners", label: "Cleaners" },
+];
+
 export function SiteList({
   sessionId,
   membershipId,
   role,
   refreshKey = 0,
+  disabled = false,
+  onSiteCreated,
 }: {
   sessionId: string;
   membershipId: string;
   role: StaffRole;
   refreshKey?: number;
+  disabled?: boolean;
+  onSiteCreated?: () => void;
 }) {
   const [sites, setSites] = useState<Site[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
@@ -67,6 +132,16 @@ export function SiteList({
   const [qrListError, setQrListError] = useState(false);
   const [pendingReplacements, setPendingReplacements] = useState<PendingReplacement[] | null>(null);
   const [replacementListError, setReplacementListError] = useState(false);
+  const [shifts, setShifts] = useState<SiteShift[] | null>(null);
+  const [shiftListError, setShiftListError] = useState(false);
+  const [shiftKey, setShiftKey] = useState(0);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tab, setTab] = useState<BoardTab>("overview");
+  const [addingSite, setAddingSite] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const supervisorView = role === "Supervisor";
 
   useEffect(() => {
     let cancelled = false;
@@ -111,6 +186,16 @@ export function SiteList({
         setCleanerListError(false);
         setCleaners(result.cleaners);
       });
+      void requestShifts(sessionId, membershipId).then((result) => {
+        if (cancelled) return;
+        if ("error" in result) {
+          setShiftListError(true);
+          setShifts(null);
+          return;
+        }
+        setShiftListError(false);
+        setShifts(result.shifts);
+      });
     } else {
       setCleaners(null);
       setCleanerListError(false);
@@ -118,6 +203,8 @@ export function SiteList({
       setQrListError(false);
       setPendingReplacements(null);
       setReplacementListError(false);
+      setShifts(null);
+      setShiftListError(false);
     }
     if (role !== "Owner") {
       setSupervisors(null);
@@ -139,20 +226,80 @@ export function SiteList({
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId, refreshKey, role]);
+  }, [sessionId, membershipId, refreshKey, role, shiftKey]);
 
   const errorMessage = error === null ? null : LIST_ERRORS[error];
+  const needle = query.trim().toLowerCase();
+  const visibleSites = (sites ?? []).filter((site) => {
+    if (statusFilter !== "ALL" && site.status !== statusFilter) return false;
+    if (needle === "") return true;
+    return `${site.siteName} ${site.siteCode} ${site.suburb} ${site.addressLine1}`.toLowerCase().includes(needle);
+  });
+  const selected = sites?.find((site) => site.id === selectedId) ?? visibleSites[0] ?? null;
+  const selectedShifts = selected === null ? [] : (shifts ?? []).filter((shift) => shift.siteId === selected.id);
+  const openShifts = selectedShifts.filter((shift) => shift.status !== "CANCELLED");
+  const activeAssignments = selectedShifts.flatMap((shift) =>
+    shift.assignments.filter((assignment) => assignment.assignmentStatus !== "ENDED"),
+  );
+  const cleanerNames = [...new Set(activeAssignments.map((assignment) => assignment.cleanerName))];
+  const durations = [...new Set(openShifts.map((shift) => shift.expectedDurationMinutes))];
+  const durationLabel = durations.length === 0 ? "—" : durations.length === 1 ? `${durations[0]} min` : "Mixed";
+  const qrToken = selected === null ? null : activeQrLabels?.find((item) => item.siteId === selected.id)?.token ?? null;
+  const qrRegistered = selected !== null && (activeQrLabels ?? []).some((item) => item.siteId === selected.id);
+  const selectedAccent = supervisorView
+    ? "border-emerald-300 bg-emerald-50"
+    : "border-sky-300 bg-sky-50";
+  const tabAccent = supervisorView ? "bg-emerald-600 text-white" : "bg-[#1d4ed8] text-white";
+
+  function chooseSite(siteId: string) {
+    setSelectedId(siteId);
+    setTab("overview");
+    setMoreOpen(false);
+  }
+
+  function reloadShifts() {
+    setShiftKey((value) => value + 1);
+  }
 
   return (
-    <section className="flex flex-col gap-2" aria-busy={sites === null && error === null}>
-      <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-        <MapPin aria-hidden="true" className="size-4 shrink-0" />
-        <span>Sites</span>
-      </p>
+    <section className="flex flex-col gap-5" aria-busy={sites === null && error === null}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            {supervisorView ? "My sites" : "Sites"}
+          </h1>
+          <p className="text-sm text-slate-500">
+            {supervisorView
+              ? "Sites assigned to you, with the shifts and cleaners you manage."
+              : "Manage your cleaning sites, shifts and cleaner assignments."}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => setTab("cleaners")}>
+            <UserPlus aria-hidden="true" />
+            <span>Invite cleaner</span>
+          </Button>
+          <Button type="button" disabled={disabled} onClick={() => setAddingSite((open) => !open)}>
+            <Plus aria-hidden="true" />
+            <span>{addingSite ? "Close" : "Add site"}</span>
+          </Button>
+        </div>
+      </div>
+      {addingSite ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <CreateSite
+            sessionId={sessionId}
+            membershipId={membershipId}
+            disabled={disabled}
+            onCreated={() => {
+              setAddingSite(false);
+              onSiteCreated?.();
+            }}
+          />
+        </div>
+      ) : null}
       {sites === null && error === null ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Loading sites…
-        </p>
+        <p role="status" className="text-sm text-slate-500">Loading sites…</p>
       ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" role="alert">
@@ -165,9 +312,6 @@ export function SiteList({
           <AlertCircle aria-hidden="true" />
           <AlertDescription>Supervisors could not be loaded. Try again.</AlertDescription>
         </Alert>
-      ) : null}
-      {role === "Owner" && supervisors !== null && supervisors.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No active supervisors are in this business.</p>
       ) : null}
       {qrListError ? (
         <Alert variant="destructive" role="alert">
@@ -187,169 +331,528 @@ export function SiteList({
           <AlertDescription>Cleaners could not be loaded. Try again.</AlertDescription>
         </Alert>
       ) : null}
-      {(role === "Owner" || role === "Supervisor") && cleaners !== null && cleaners.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No active cleaners are in this business.</p>
+      {shiftListError ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>Shifts could not be loaded. Try again.</AlertDescription>
+        </Alert>
       ) : null}
       {sites !== null && sites.length === 0 ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {role === "Supervisor"
-            ? "No sites are assigned to you."
-            : "No sites are in this business."}
+        <p role="status" className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-sm text-slate-500">
+          {supervisorView ? "No sites are assigned to you." : "No sites are in this business. Add the first site to start shifts and QR codes."}
         </p>
       ) : null}
       {sites !== null && sites.length > 0 ? (
-        <ul className="flex flex-col gap-2">
-          {sites.map((site) => (
-            <li
-              key={site.id}
-              className="flex flex-col gap-0.5 rounded-xl border border-border bg-surface-subtle px-4 py-3"
-            >
-              <span className="text-sm font-medium text-foreground">
-                {site.siteName}
-                <span className="font-normal text-muted-foreground">
-                  {" "}
-                  · {site.siteCode} · {STATUS_LABELS[site.status]}
-                </span>
-              </span>
-              <span className="text-sm text-muted-foreground">{site.addressLine1}</span>
-              {site.addressLine2 !== null && site.addressLine2 !== "" ? (
-                <span className="text-sm text-muted-foreground">{site.addressLine2}</span>
-              ) : null}
-              <span className="text-sm text-muted-foreground">
-                {site.suburb} {site.state} {site.postcode}, {site.country}
-              </span>
-              <span className="text-sm text-muted-foreground">{site.timezone}</span>
-              <span className="text-sm text-muted-foreground">
-                {site.supervisorName !== null && site.supervisorName !== ""
-                  ? `Supervisor · ${site.supervisorName}`
-                  : "No supervisor"}
-              </span>
-              {site.clientName !== null && site.clientName !== "" ? (
-                <span className="text-sm text-muted-foreground">Client · {site.clientName}</span>
-              ) : null}
-              {site.siteContactName !== null && site.siteContactName !== "" ? (
-                <span className="text-sm text-muted-foreground">Contact · {site.siteContactName}</span>
-              ) : null}
-              {site.siteContactEmail !== null && site.siteContactEmail !== "" ? (
-                <span className="text-sm text-muted-foreground">{site.siteContactEmail}</span>
-              ) : null}
-              {site.phone !== null && site.phone !== "" ? (
-                <span className="text-sm text-muted-foreground">{site.phone}</span>
-              ) : null}
-              {site.accessInstructions !== null && site.accessInstructions !== "" ? (
-                <span className="text-sm text-muted-foreground">{site.accessInstructions}</span>
-              ) : null}
-              {site.status !== "INACTIVE" && (role === "Owner" || role === "Supervisor") ? (
-                <RegisterSiteQr
-                  sessionId={sessionId}
-                  membershipId={membershipId}
-                  siteId={site.id}
-                  siteName={site.siteName}
-                  registered={(activeQrLabels ?? []).some((item) => item.siteId === site.id)}
-                  currentToken={activeQrLabels?.find((item) => item.siteId === site.id)?.token ?? null}
-                  onRegistered={(nextToken) => {
-                    setActiveQrLabels((current) => {
-                      const rows = current ?? [];
-                      const existing = rows.find((item) => item.siteId === site.id);
-                      const token = nextToken ?? existing?.token ?? null;
-                      return existing !== undefined
-                        ? rows.map((item) => (item.siteId === site.id ? { ...item, token } : item))
-                        : [...rows, { siteId: site.id, token }];
-                    });
-                  }}
+        <div className="grid items-start gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3">
+            <div className="flex gap-2">
+              <div className="relative min-w-0 flex-1">
+                <Search aria-hidden="true" className="pointer-events-none absolute top-3 left-3 size-4 text-slate-400" />
+                <Input
+                  aria-label="Search sites"
+                  className="pl-9"
+                  placeholder="Search sites..."
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
                 />
-              ) : null}
-              {site.status !== "INACTIVE" && (role === "Owner" || role === "Supervisor") ? (
-                <ReplaceSiteQr
-                  sessionId={sessionId}
-                  membershipId={membershipId}
-                  siteId={site.id}
-                  siteName={site.siteName}
-                  registered={(activeQrLabels ?? []).some((item) => item.siteId === site.id)}
-                  pending={pendingReplacements?.find((item) => item.siteId === site.id) ?? null}
-                  onStarted={(replacement) => {
-                    setPendingReplacements((current) => [
-                      ...(current ?? []).filter((item) => item.siteId !== site.id),
-                      { id: replacement.id, siteId: site.id, labelNumber: replacement.labelNumber, token: replacement.token },
-                    ]);
-                  }}
-                  onFinished={(promotedToken) => {
-                    setPendingReplacements((current) =>
-                      (current ?? []).filter((item) => item.siteId !== site.id),
-                    );
-                    if (promotedToken !== undefined) {
-                      setActiveQrLabels((current) => {
-                        const rows = current ?? [];
-                        return rows.some((item) => item.siteId === site.id)
-                          ? rows.map((item) => (item.siteId === site.id ? { ...item, token: promotedToken } : item))
-                          : [...rows, { siteId: site.id, token: promotedToken }];
-                      });
-                    }
-                  }}
-                />
-              ) : null}
-              {site.status !== "INACTIVE" && (role === "Owner" || role === "Supervisor") ? (
-                <CreateShift
-                  sessionId={sessionId}
-                  membershipId={membershipId}
-                  siteId={site.id}
-                  siteName={site.siteName}
-                  cleaners={cleaners ?? []}
-                />
-              ) : null}
-              {role === "Owner" && supervisors !== null && supervisors.length > 0 ? (
-                <AssignSupervisor
-                  sessionId={sessionId}
-                  membershipId={membershipId}
-                  siteId={site.id}
-                  siteName={site.siteName}
-                  supervisorName={site.supervisorName}
-                  supervisors={supervisors}
-                  onAssigned={(supervisorName) => {
-                    setSites((current) =>
-                      current === null
-                        ? current
-                        : current.map((item) =>
-                            item.id === site.id ? { ...item, supervisorName } : item,
-                          ),
-                    );
-                  }}
-                />
-              ) : null}
-              <UpdateSite
-                sessionId={sessionId}
-                membershipId={membershipId}
-                site={site}
-                onSaved={(details) => {
-                  setSites((current) =>
-                    current === null
-                      ? current
-                      : current.map((item) => (item.id === site.id ? { ...item, ...details } : item)),
+              </div>
+              <select
+                aria-label="Site status"
+                className="h-11 rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-700"
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
+              >
+                <option value="ALL">All status</option>
+                <option value="ACTIVE">Active</option>
+                <option value="DRAFT">Draft</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
+            {visibleSites.length === 0 ? (
+              <p className="px-1 py-6 text-sm text-slate-500">No sites match that search.</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {visibleSites.map((site) => {
+                  const count = (shifts ?? []).filter((shift) => shift.siteId === site.id && shift.status !== "CANCELLED").length;
+                  const people = new Set(
+                    (shifts ?? [])
+                      .filter((shift) => shift.siteId === site.id)
+                      .flatMap((shift) => shift.assignments.filter((item) => item.assignmentStatus !== "ENDED").map((item) => item.cleanerName)),
+                  ).size;
+                  const current = selected?.id === site.id;
+                  return (
+                    <li key={site.id}>
+                      <button
+                        type="button"
+                        className={`flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left ${current ? selectedAccent : "border-slate-200 bg-white hover:bg-slate-50"}`}
+                        aria-current={current ? "true" : undefined}
+                        onClick={() => chooseSite(site.id)}
+                      >
+                        <span className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg ${supervisorView ? "bg-emerald-100 text-emerald-700" : "bg-sky-100 text-sky-700"}`}>
+                          <Building2 aria-hidden="true" className="size-5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="truncate text-sm font-semibold text-slate-900">{site.siteName}</span>
+                            <StatusPill status={site.status} />
+                          </span>
+                          <span className="mt-0.5 block truncate text-xs text-slate-500">
+                            {site.suburb} {site.state} {site.postcode}
+                          </span>
+                          <span className="mt-2 flex gap-3 text-xs text-slate-500">
+                            <span>{count} {count === 1 ? "shift" : "shifts"}</span>
+                            <span>{people > 0 ? `${people} ${people === 1 ? "cleaner" : "cleaners"}` : "No cleaner"}</span>
+                          </span>
+                        </span>
+                      </button>
+                    </li>
                   );
-                }}
-              />
-              {site.status === "INACTIVE" ? null : (
+                })}
+              </ul>
+            )}
+          </div>
+          {selected === null ? null : (
+            <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-xl font-semibold text-slate-900">{selected.siteName}</h2>
+                    <StatusPill status={selected.status} />
+                  </div>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin aria-hidden="true" className="size-4" />
+                      {selected.addressLine1}, {selected.suburb} {selected.state} {selected.postcode}
+                    </span>
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
+                      Code: {selected.siteCode}
+                    </span>
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <UpdateSite
+                    sessionId={sessionId}
+                    membershipId={membershipId}
+                    site={selected}
+                    onSaved={(details) => {
+                      setSites((current) =>
+                        current === null
+                          ? current
+                          : current.map((item) => (item.id === selected.id ? { ...item, ...details } : item)),
+                      );
+                    }}
+                  />
+                  <Button type="button" variant="outline" aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)}>
+                    {moreOpen ? "Hide" : "More"}
+                  </Button>
+                </div>
+              </div>
+              {moreOpen && selected.status !== "INACTIVE" ? (
                 <DeactivateSite
                   sessionId={sessionId}
                   membershipId={membershipId}
-                  siteId={site.id}
-                  siteName={site.siteName}
+                  siteId={selected.id}
+                  siteName={selected.siteName}
                   onDeactivated={() => {
                     setSites((current) =>
                       current === null
                         ? current
-                        : current.map((item) =>
-                            item.id === site.id ? { ...item, status: "INACTIVE" } : item,
-                          ),
+                        : current.map((item) => (item.id === selected.id ? { ...item, status: "INACTIVE" } : item)),
                     );
+                    setMoreOpen(false);
                   }}
+                />
+              ) : null}
+              {moreOpen && selected.status === "INACTIVE" ? (
+                <p className="text-sm text-slate-500">This site is inactive. Shifts and QR codes stay as they were.</p>
+              ) : null}
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Site sections">
+                {TABS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === item.id}
+                    className={`rounded-lg px-3 py-2 text-sm font-medium ${tab === item.id ? tabAccent : "text-slate-600 hover:bg-slate-100"}`}
+                    onClick={() => setTab(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              {tab === "overview" ? (
+                <div className="flex flex-col gap-4">
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <Stat icon={CalendarClock} label={`${openShifts.length} ${openShifts.length === 1 ? "Shift" : "Shifts"}`} detail="On this site" tint={supervisorView ? "text-emerald-600 bg-emerald-50" : "text-sky-600 bg-sky-50"} />
+                    <Stat icon={Users} label={`${cleanerNames.length} ${cleanerNames.length === 1 ? "Cleaner" : "Cleaners"}`} detail="Assigned now" tint={supervisorView ? "text-emerald-600 bg-emerald-50" : "text-sky-600 bg-sky-50"} />
+                    <Stat icon={Clock} label={durationLabel} detail={durations.length === 1 ? "Per shift" : "Shift length"} tint={supervisorView ? "text-emerald-600 bg-emerald-50" : "text-sky-600 bg-sky-50"} />
+                    <button type="button" className="rounded-2xl border border-slate-200 p-4 text-left hover:bg-slate-50" onClick={() => setTab("qr")}>
+                      <span className={`inline-flex size-9 items-center justify-center rounded-lg ${supervisorView ? "bg-emerald-50 text-emerald-600" : "bg-sky-50 text-sky-600"}`}>
+                        <QrCode aria-hidden="true" className="size-5" />
+                      </span>
+                      <span className="mt-3 block text-sm font-semibold text-slate-900">Site QR code</span>
+                      <span className="mt-1 block text-xs text-slate-500">{qrRegistered ? "Active" : "Not created"}</span>
+                    </button>
+                  </div>
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="rounded-2xl border border-slate-200 p-4">
+                      <h3 className="text-sm font-semibold text-slate-900">Site details</h3>
+                      <dl className="mt-3 flex flex-col gap-2 text-sm text-slate-600">
+                        <div className="flex justify-between gap-3"><dt>Supervisor</dt><dd className="text-right text-slate-900">{selected.supervisorName || "No supervisor"}</dd></div>
+                        <div className="flex justify-between gap-3"><dt>Client</dt><dd className="text-right text-slate-900">{selected.clientName || "—"}</dd></div>
+                        <div className="flex justify-between gap-3"><dt>Contact</dt><dd className="text-right text-slate-900">{selected.siteContactName || "—"}</dd></div>
+                        <div className="flex justify-between gap-3"><dt>Phone</dt><dd className="text-right text-slate-900">{selected.phone || "—"}</dd></div>
+                        <div className="flex justify-between gap-3"><dt>Time zone</dt><dd className="text-right text-slate-900">{selected.timezone}</dd></div>
+                      </dl>
+                      {role === "Owner" && supervisors !== null && supervisors.length > 0 ? (
+                        <AssignSupervisor
+                          sessionId={sessionId}
+                          membershipId={membershipId}
+                          siteId={selected.id}
+                          siteName={selected.siteName}
+                          supervisorName={selected.supervisorName}
+                          supervisors={supervisors}
+                          onAssigned={(supervisorName) => {
+                            setSites((current) =>
+                              current === null
+                                ? current
+                                : current.map((item) => (item.id === selected.id ? { ...item, supervisorName } : item)),
+                            );
+                          }}
+                        />
+                      ) : null}
+                      {role === "Owner" && supervisors !== null && supervisors.length === 0 ? (
+                        <p className="mt-3 text-sm text-slate-500">No active supervisors are in this business.</p>
+                      ) : null}
+                      {supervisorView ? (
+                        <p className="mt-3 text-sm text-slate-500">Only the owner can change the supervisor for this site.</p>
+                      ) : null}
+                    </div>
+                    <div className="rounded-2xl border border-slate-200 p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-slate-900">Shifts</h3>
+                        <button type="button" className="text-sm font-medium text-sky-700" onClick={() => setTab("shifts")}>Add shift</button>
+                      </div>
+                      {openShifts.length === 0 ? (
+                        <p className="mt-3 text-sm text-slate-500">No open shifts on this site.</p>
+                      ) : (
+                        <ul className="mt-3 flex flex-col gap-2">
+                          {openShifts.slice(0, 3).map((shift) => (
+                            <li key={shift.id} className="flex items-center justify-between gap-3 text-sm">
+                              <span>
+                                <span className="font-medium text-slate-900">{shift.shiftName}</span>
+                                <span className="mt-0.5 block text-xs text-slate-500">{shift.days.map((day) => DAY_SHORT[day]).join(", ")}</span>
+                              </span>
+                              <span className="text-slate-600">{shift.plannedStartTime ?? "—"} · {shift.expectedDurationMinutes} min</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <QuickAction label="Add shift" detail="Create a schedule" onClick={() => setTab("shifts")} />
+                    <QuickAction label="Assign cleaner" detail="Put someone on a shift" onClick={() => setTab("assignments")} />
+                    <QuickAction label="Invite cleaner" detail="Send a join link" onClick={() => setTab("cleaners")} />
+                    <QuickAction label="Print QR code" detail={qrRegistered ? "Open the code" : "Create a code first"} onClick={() => setTab("qr")} />
+                  </div>
+                </div>
+              ) : null}
+              {tab === "shifts" ? (
+                <div className="flex flex-col gap-3">
+                  {selected.status === "INACTIVE" ? (
+                    <p className="text-sm text-slate-500">Inactive sites cannot take a new shift.</p>
+                  ) : (
+                    <CreateShift
+                      sessionId={sessionId}
+                      membershipId={membershipId}
+                      siteId={selected.id}
+                      siteName={selected.siteName}
+                      cleaners={cleaners ?? []}
+                      showCreated={false}
+                      onCreated={reloadShifts}
+                    />
+                  )}
+                  <ShiftTable
+                    shifts={selectedShifts}
+                    sessionId={sessionId}
+                    membershipId={membershipId}
+                    siteName={selected.siteName}
+                    cleaners={cleaners ?? []}
+                    onChanged={reloadShifts}
+                  />
+                </div>
+              ) : null}
+              {tab === "assignments" ? (
+                <AssignmentList
+                  shifts={selectedShifts}
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  cleaners={cleaners ?? []}
+                  onChanged={reloadShifts}
+                />
+              ) : null}
+              {tab === "qr" ? (
+                selected.status === "INACTIVE" ? (
+                  <p className="text-sm text-slate-500">QR codes stay with the site, and a new code is not issued while it is inactive.</p>
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    <RegisterSiteQr
+                      sessionId={sessionId}
+                      membershipId={membershipId}
+                      siteId={selected.id}
+                      siteName={selected.siteName}
+                      registered={qrRegistered}
+                      currentToken={qrToken}
+                      onRegistered={(nextToken) => {
+                        setActiveQrLabels((current) => {
+                          const rows = current ?? [];
+                          const existing = rows.find((item) => item.siteId === selected.id);
+                          const token = nextToken ?? existing?.token ?? null;
+                          return existing !== undefined
+                            ? rows.map((item) => (item.siteId === selected.id ? { ...item, token } : item))
+                            : [...rows, { siteId: selected.id, token }];
+                        });
+                      }}
+                    />
+                    <ReplaceSiteQr
+                      sessionId={sessionId}
+                      membershipId={membershipId}
+                      siteId={selected.id}
+                      siteName={selected.siteName}
+                      registered={qrRegistered}
+                      pending={pendingReplacements?.find((item) => item.siteId === selected.id) ?? null}
+                      onStarted={(replacement) => {
+                        setPendingReplacements((current) => [
+                          ...(current ?? []).filter((item) => item.siteId !== selected.id),
+                          { id: replacement.id, siteId: selected.id, labelNumber: replacement.labelNumber, token: replacement.token },
+                        ]);
+                      }}
+                      onFinished={(promotedToken) => {
+                        setPendingReplacements((current) => (current ?? []).filter((item) => item.siteId !== selected.id));
+                        if (promotedToken !== undefined) {
+                          setActiveQrLabels((current) => {
+                            const rows = current ?? [];
+                            return rows.some((item) => item.siteId === selected.id)
+                              ? rows.map((item) => (item.siteId === selected.id ? { ...item, token: promotedToken } : item))
+                              : [...rows, { siteId: selected.id, token: promotedToken }];
+                          });
+                        }
+                      }}
+                    />
+                  </div>
+                )
+              ) : null}
+              {tab === "cleaners" ? (
+                <div className="flex flex-col gap-4">
+                  {cleanerNames.length === 0 ? (
+                    <p className="text-sm text-slate-500">No cleaner is assigned to an open shift on this site.</p>
+                  ) : (
+                    <ul className="flex flex-col gap-2">
+                      {cleanerNames.map((name) => (
+                        <li key={name} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-900">{name}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {(cleaners ?? []).length === 0 ? (
+                    <p className="text-sm text-slate-500">No active cleaners are in this business yet.</p>
+                  ) : null}
+                  <InviteCleaner sessionId={sessionId} membershipId={membershipId} disabled={disabled} />
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function StatusPill({ status }: { status: SiteStatus }) {
+  const tone = status === "ACTIVE"
+    ? "bg-emerald-50 text-emerald-700"
+    : status === "DRAFT"
+      ? "bg-amber-50 text-amber-700"
+      : "bg-slate-100 text-slate-600";
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>{STATUS_LABELS[status]}</span>;
+}
+
+function Stat({
+  icon: Icon,
+  label,
+  detail,
+  tint,
+}: {
+  icon: typeof CalendarClock;
+  label: string;
+  detail: string;
+  tint: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-200 p-4">
+      <span className={`inline-flex size-9 items-center justify-center rounded-lg ${tint}`}>
+        <Icon aria-hidden="true" className="size-5" />
+      </span>
+      <p className="mt-3 text-sm font-semibold text-slate-900">{label}</p>
+      <p className="text-xs text-slate-500">{detail}</p>
+    </div>
+  );
+}
+
+function QuickAction({ label, detail, onClick }: { label: string; detail: string; onClick: () => void }) {
+  return (
+    <button type="button" className="rounded-2xl border border-slate-200 px-3 py-3 text-left hover:bg-slate-50" onClick={onClick}>
+      <span className="block text-sm font-semibold text-slate-900">{label}</span>
+      <span className="block text-xs text-slate-500">{detail}</span>
+    </button>
+  );
+}
+
+function ShiftTable({
+  shifts,
+  sessionId,
+  membershipId,
+  siteName,
+  cleaners,
+  onChanged,
+}: {
+  shifts: SiteShift[];
+  sessionId: string;
+  membershipId: string;
+  siteName: string;
+  cleaners: CleanerChoice[];
+  onChanged: () => void;
+}) {
+  if (shifts.length === 0) {
+    return <p className="text-sm text-slate-500">No shifts are saved for this site.</p>;
+  }
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[720px] text-left text-sm">
+        <thead className="text-xs text-slate-500">
+          <tr>
+            <th className="py-2 pr-3 font-medium">Shift</th>
+            <th className="py-2 pr-3 font-medium">Days</th>
+            <th className="py-2 pr-3 font-medium">Start</th>
+            <th className="py-2 pr-3 font-medium">Duration</th>
+            <th className="py-2 pr-3 font-medium">Period</th>
+            <th className="py-2 pr-3 font-medium">Cleaner</th>
+            <th className="py-2 font-medium">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {shifts.map((shift) => {
+            const names = shift.assignments
+              .filter((assignment) => assignment.assignmentStatus !== "ENDED")
+              .map((assignment) => assignment.cleanerName);
+            return (
+              <tr key={shift.id} className="border-t border-slate-100 align-top">
+                <td className="py-3 pr-3 font-medium text-slate-900">
+                  {shift.shiftName}
+                  {shift.status === "CANCELLED" ? <span className="mt-1 block text-xs font-normal text-slate-500">Cancelled</span> : null}
+                </td>
+                <td className="py-3 pr-3 text-slate-600">{shift.days.map((day) => DAY_SHORT[day]).join(", ") || "—"}</td>
+                <td className="py-3 pr-3 text-slate-600">{shift.plannedStartTime ?? "—"}</td>
+                <td className="py-3 pr-3 text-slate-600">{shift.expectedDurationMinutes} min</td>
+                <td className="py-3 pr-3 text-slate-600">{shift.effectiveFrom}{shift.effectiveTo === null ? "" : ` – ${shift.effectiveTo}`}</td>
+                <td className="py-3 pr-3 text-slate-600">{names.length > 0 ? names.join(", ") : "Unassigned"}</td>
+                <td className="py-3">
+                  {shift.status === "CANCELLED" || shift.plannedStartTime === null ? null : (
+                    <div className="flex flex-col gap-2">
+                      <UpdateShift
+                        sessionId={sessionId}
+                        membershipId={membershipId}
+                        siteName={siteName}
+                        shift={{
+                          id: shift.id,
+                          shiftName: shift.shiftName,
+                          days: shift.days,
+                          plannedStartTime: shift.plannedStartTime,
+                          expectedDurationMinutes: shift.expectedDurationMinutes,
+                          effectiveFrom: shift.effectiveFrom,
+                          effectiveTo: shift.effectiveTo,
+                        }}
+                        onUpdated={onChanged}
+                      />
+                      <CancelShift
+                        sessionId={sessionId}
+                        membershipId={membershipId}
+                        scheduleId={shift.id}
+                        shiftName={shift.shiftName}
+                        onCancelled={onChanged}
+                      />
+                    </div>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {cleaners.length > 0 ? <p className="mt-2 text-xs text-slate-500">Assign a cleaner from the Assignments tab.</p> : null}
+    </div>
+  );
+}
+
+function AssignmentList({
+  shifts,
+  sessionId,
+  membershipId,
+  cleaners,
+  onChanged,
+}: {
+  shifts: SiteShift[];
+  sessionId: string;
+  membershipId: string;
+  cleaners: CleanerChoice[];
+  onChanged: () => void;
+}) {
+  const rows = shifts.flatMap((shift) =>
+    shift.assignments.map((assignment) => ({ ...assignment, shiftName: shift.shiftName, scheduleId: shift.id, shiftStatus: shift.status })),
+  );
+  return (
+    <div className="flex flex-col gap-4">
+      {rows.length === 0 ? <p className="text-sm text-slate-500">No cleaners are assigned to shifts on this site.</p> : (
+        <ul className="flex flex-col gap-3">
+          {rows.map((row) => (
+            <li key={row.id} className="rounded-xl border border-slate-200 px-3 py-3">
+              <p className="text-sm font-medium text-slate-900">{row.cleanerName}</p>
+              <p className="text-xs text-slate-500">
+                {row.shiftName} · from {row.startDate}
+                {row.endDate === null ? "" : ` to ${row.endDate}`}
+                {row.assignmentStatus === "ENDED" ? " · Ended" : ""}
+              </p>
+              {row.assignmentStatus === "ENDED" ? null : (
+                <EndAssignment
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  assignmentId={row.id}
+                  cleanerName={row.cleanerName}
+                  onEnded={onChanged}
                 />
               )}
             </li>
           ))}
         </ul>
-      ) : null}
-    </section>
+      )}
+      {shifts.filter((shift) => shift.status !== "CANCELLED").map((shift) => (
+        <div key={shift.id} className="rounded-xl border border-slate-200 p-3">
+          <p className="mb-2 text-sm font-medium text-slate-900">Assign to {shift.shiftName}</p>
+          {cleaners.length === 0 ? (
+            <p className="text-sm text-slate-500">Invite a cleaner before assigning this shift.</p>
+          ) : (
+            <AssignCleaner
+              sessionId={sessionId}
+              membershipId={membershipId}
+              scheduleId={shift.id}
+              shiftName={shift.shiftName}
+              cleaners={cleaners}
+              onAssigned={onChanged}
+            />
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -386,6 +889,117 @@ async function requestSites(
     return { error: "closed" };
   }
   return { error: "unavailable" };
+}
+
+async function requestShifts(
+  sessionId: string,
+  membershipId: string,
+): Promise<{ shifts: SiteShift[] } | { error: ListError }> {
+  let response: Response;
+  try {
+    response = await fetch(`${shell.apiBaseUrl}/sites/shifts/list`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId }),
+    });
+  } catch {
+    return { error: "unavailable" };
+  }
+  let body: { outcome?: unknown; shifts?: unknown; error?: unknown };
+  try {
+    body = (await response.json()) as { outcome?: unknown; shifts?: unknown; error?: unknown };
+  } catch {
+    return { error: "unavailable" };
+  }
+  if (body.outcome === "listed" && Array.isArray(body.shifts)) {
+    const shifts: SiteShift[] = [];
+    for (const item of body.shifts) {
+      const shift = readShift(item);
+      if (shift !== null) shifts.push(shift);
+    }
+    return { shifts };
+  }
+  if (body.error === "session") return { error: "session" };
+  if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
+    return { error: "closed" };
+  }
+  return { error: "unavailable" };
+}
+
+const SHIFT_DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] as const;
+
+function readShift(value: unknown): SiteShift | null {
+  if (value === null || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const status = record["status"];
+  const days = readShiftDays(record["days"]);
+  if (
+    typeof record["id"] !== "string" ||
+    typeof record["siteId"] !== "string" ||
+    typeof record["shiftName"] !== "string" ||
+    typeof record["expectedDurationMinutes"] !== "number" ||
+    typeof record["effectiveFrom"] !== "string" ||
+    days === null ||
+    (status !== "ACTIVE" && status !== "PAUSED" && status !== "CANCELLED")
+  ) {
+    return null;
+  }
+  const plannedStartTime = record["plannedStartTime"];
+  const effectiveTo = record["effectiveTo"];
+  if (plannedStartTime !== null && typeof plannedStartTime !== "string") return null;
+  if (effectiveTo !== null && typeof effectiveTo !== "string") return null;
+  if (!Array.isArray(record["assignments"])) return null;
+  const assignments: ShiftAssignment[] = [];
+  for (const item of record["assignments"]) {
+    const assignment = readShiftAssignment(item);
+    if (assignment === null) return null;
+    assignments.push(assignment);
+  }
+  return {
+    id: record["id"],
+    siteId: record["siteId"],
+    shiftName: record["shiftName"],
+    days,
+    plannedStartTime,
+    expectedDurationMinutes: record["expectedDurationMinutes"],
+    effectiveFrom: record["effectiveFrom"],
+    effectiveTo,
+    status,
+    assignments,
+  };
+}
+
+function readShiftDays(value: unknown): ShiftDay[] | null {
+  if (!Array.isArray(value)) return null;
+  const days: ShiftDay[] = [];
+  for (const day of value) {
+    if (!SHIFT_DAYS.includes(day as ShiftDay)) return null;
+    days.push(day as ShiftDay);
+  }
+  return days;
+}
+
+function readShiftAssignment(value: unknown): ShiftAssignment | null {
+  if (value === null || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const assignmentStatus = record["assignmentStatus"];
+  if (
+    typeof record["id"] !== "string" ||
+    typeof record["cleanerName"] !== "string" ||
+    typeof record["startDate"] !== "string" ||
+    (assignmentStatus !== "ACTIVE" && assignmentStatus !== "PAUSED" && assignmentStatus !== "ENDED")
+  ) {
+    return null;
+  }
+  const endDate = record["endDate"];
+  if (endDate !== null && typeof endDate !== "string") return null;
+  return {
+    id: record["id"],
+    cleanerName: record["cleanerName"],
+    startDate: record["startDate"],
+    endDate,
+    assignmentStatus,
+  };
 }
 
 async function requestReplacements(

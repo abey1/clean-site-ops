@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 
 const saved = {
+  appEnv: process.env.APP_ENV,
+  provider: process.env.EMAIL_PROVIDER,
   endpoint: process.env.COMMUNICATION_SERVICES_ENDPOINT,
   accessKey: process.env.COMMUNICATION_SERVICES_ACCESS_KEY,
   connectionString: process.env.COMMUNICATION_SERVICES_CONNECTION_STRING,
@@ -11,6 +13,8 @@ const saved = {
 const { deliverInvitationMail, resetInvitationDelivery } = await import("../dist/invitation-mail.js");
 
 after(() => {
+  restore("APP_ENV", saved.appEnv);
+  restore("EMAIL_PROVIDER", saved.provider);
   restore("COMMUNICATION_SERVICES_ENDPOINT", saved.endpoint);
   restore("COMMUNICATION_SERVICES_ACCESS_KEY", saved.accessKey);
   restore("COMMUNICATION_SERVICES_CONNECTION_STRING", saved.connectionString);
@@ -27,6 +31,7 @@ describe("invitation mail", () => {
 
   it("rejects a partial Azure email setup without revealing the link", async () => {
     clearMailEnv();
+    process.env.EMAIL_PROVIDER = "azure";
     process.env.COMMUNICATION_SERVICES_ENDPOINT = "https://example.communication.azure.com";
     const link = "http://127.0.0.1:5173/invitation?token=secret-token";
     await assert.rejects(
@@ -42,6 +47,8 @@ describe("invitation mail", () => {
 });
 
 function clearMailEnv() {
+  process.env.APP_ENV = "development";
+  delete process.env.EMAIL_PROVIDER;
   delete process.env.COMMUNICATION_SERVICES_ENDPOINT;
   delete process.env.COMMUNICATION_SERVICES_ACCESS_KEY;
   delete process.env.COMMUNICATION_SERVICES_CONNECTION_STRING;

@@ -70,13 +70,24 @@ export async function resendEmailVerification(input: {
       },
       tx,
     );
-    deliverVerificationMail({
+    return {
+      outcome: "issued" as const,
       to: user.email,
-      link: verificationLink(verificationPublicOrigin(), issued.token),
-    });
-    return { outcome: "sent" as const };
+      token: issued.token,
+    };
   });
-  return prepared;
+  if (prepared.outcome !== "issued") {
+    return prepared;
+  }
+  try {
+    await deliverVerificationMail({
+      to: prepared.to,
+      link: verificationLink(verificationPublicOrigin(), prepared.token),
+    });
+  } catch {
+    // The token is already stored. A later resend can try the message again.
+  }
+  return { outcome: "sent" };
 }
 
 function sessionIsOpen(

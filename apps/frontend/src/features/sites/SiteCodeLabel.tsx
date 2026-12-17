@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Printer } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { toString as renderQrSvg } from "qrcode";
 
 import { Button } from "@/components/ui/button";
@@ -70,21 +70,44 @@ export function SiteCodeLabel({
           {printError}
         </p>
       ) : null}
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full @sm:w-auto @sm:self-start"
-        disabled={svg === null}
-        onClick={() => {
-          const printed = printSiteCode({ siteName, token, kind, svg: svg ?? "" });
-          setPrintError(printed ? null : "The print window was blocked. Allow pop-ups for this site and try again.");
-        }}
-      >
-        <Printer aria-hidden="true" />
-        <span>{kind === "replacement" ? "Print replacement code" : "Print site code"}</span>
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={svg === null}
+          onClick={() => downloadSiteCode({ siteName, kind, svg: svg ?? "" })}
+        >
+          <Download aria-hidden="true" />
+          <span>Download</span>
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={svg === null}
+          onClick={() => {
+            const printed = printSiteCode({ siteName, token, kind, svg: svg ?? "" });
+            setPrintError(printed ? null : "The print window was blocked. Allow pop-ups for this site and try again.");
+          }}
+        >
+          <Printer aria-hidden="true" />
+          <span>{kind === "replacement" ? "Print replacement code" : "Print"}</span>
+        </Button>
+      </div>
     </div>
   );
+}
+
+function downloadSiteCode(input: { siteName: string; kind: LabelKind; svg: string }): void {
+  const image = safeQrSvg(input.svg);
+  if (image === null) return;
+  const blob = new Blob([image], { type: "image/svg+xml" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  const label = input.kind === "replacement" ? "replacement-code" : "site-code";
+  link.download = `${label}-${input.siteName.replace(/[^\w.-]+/g, "-").toLowerCase()}.svg`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function printSiteCode(input: { siteName: string; token: string; kind: LabelKind; svg: string }): boolean {

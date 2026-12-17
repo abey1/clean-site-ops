@@ -25,6 +25,7 @@ try {
     {
       appEnv: settings.appEnv,
       attachmentMaxBytes: settings.attachmentMaxBytes,
+      emailProvider: settings.emailProvider,
       pools: databaseSettingsPresent(process.env) ? ["app_worker"] : [],
       dbHost: process.env["DB_HOST"]?.trim() || undefined,
     },

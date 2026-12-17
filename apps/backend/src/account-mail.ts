@@ -1,37 +1,29 @@
-import { EmailClient } from "@azure/communication-email";
+import { createAzureEmailProvider } from "./azure-email-provider.js";
+import { createMailpitEmailProvider } from "./mailpit-email-provider.js";
+import { readAppEnvironment, readEmailDeliverySettings } from "./settings.js";
 
-export type AccountMail = {
+export type AccountMailMessage = {
   to: string;
   subject: string;
   plainText: string;
 };
 
-/** Send one account message when Azure email is configured. A missing setup does not throw. */
-export async function sendAccountMail(message: AccountMail, env: NodeJS.ProcessEnv = process.env): Promise<void> {
-  const settings = accountMailSettings(env);
-  if (settings === null) return;
-  const client = new EmailClient(settings.connectionString);
-  const poller = await client.beginSend({
-    senderAddress: settings.senderAddress,
-    content: { subject: message.subject, plainText: message.plainText },
-    recipients: { to: [{ address: message.to }] },
-  });
-  const result = await poller.pollUntilDone();
-  if (result.status !== "Succeeded") {
-    throw new Error("The account email was not accepted.");
+/**
+ * Hand an account message to the selected provider.
+ * Development with no provider, or Azure left blank, returns without sending.
+ * Mailpit never uses the Azure credentials. A failure does not include the message.
+ */
+export async function sendAccountMail(
+  message: AccountMailMessage,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<void> {
+  const settings = readEmailDeliverySettings(env, readAppEnvironment(env));
+  if (settings.provider === "none") {
+    return;
   }
-}
-
-function accountMailSettings(env: NodeJS.ProcessEnv): { connectionString: string; senderAddress: string } | null {
-  const senderAddress = env["EMAIL_SENDER_ADDRESS"]?.trim() ?? "";
-  const connectionString = env["COMMUNICATION_SERVICES_CONNECTION_STRING"]?.trim() ?? "";
-  const endpoint = env["COMMUNICATION_SERVICES_ENDPOINT"]?.trim() ?? "";
-  const accessKey = env["COMMUNICATION_SERVICES_ACCESS_KEY"]?.trim() ?? "";
-  if (connectionString === "" && endpoint === "" && accessKey === "") return null;
-  if (senderAddress === "" || (connectionString === "" && (endpoint === "" || accessKey === ""))) {
-    throw new Error("Account email is not configured.");
+  if (settings.provider === "mailpit") {
+    await createMailpitEmailProvider(settings).send(message);
+    return;
   }
-  if (connectionString !== "") return { connectionString, senderAddress };
-  const normalized = endpoint.endsWith("/") ? endpoint : `${endpoint}/`;
-  return { connectionString: `endpoint=${normalized};accesskey=${accessKey}`, senderAddress };
+  await createAzureEmailProvider(settings).send(message);
 }

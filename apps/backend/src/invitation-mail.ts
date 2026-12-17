@@ -9,7 +9,7 @@ const localOrigin = "http://127.0.0.1:5173";
 
 let deliver: (message: InvitationMessage) => void | Promise<void> = sendInvitationMail;
 
-/** Hand the invitation link to Azure Communication Services. The raw token is not logged. */
+/** Hand the invitation link to the selected email provider. The raw token is not logged. */
 export async function deliverInvitationMail(message: InvitationMessage): Promise<void> {
   await deliver(message);
 }

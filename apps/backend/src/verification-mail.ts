@@ -1,3 +1,5 @@
+import { sendAccountMail } from "./account-mail.js";
+
 export type VerificationMessage = {
   to: string;
   link: string;
@@ -5,17 +7,25 @@ export type VerificationMessage = {
 
 const localOrigin = "http://127.0.0.1:5173";
 
-let deliver: (message: VerificationMessage) => void = () => {
-  // No SMTP server is configured. Accept the message and do not log the link.
-};
+let deliver: (message: VerificationMessage) => void | Promise<void> = sendVerificationMail;
 
-/** Hand the verification link to the local account-mail sender. The raw token is not logged. */
-export function deliverVerificationMail(message: VerificationMessage): void {
-  deliver(message);
+/** Hand the verification link to the selected email provider. The raw token is not logged. */
+export async function deliverVerificationMail(message: VerificationMessage): Promise<void> {
+  await deliver(message);
+}
+
+async function sendVerificationMail(message: VerificationMessage): Promise<void> {
+  await sendAccountMail({
+    to: message.to,
+    subject: "Verify your email",
+    plainText: `Open this link to verify your email:\n${message.link}\n\nThe link expires in one day.`,
+  });
 }
 
 /** Tests replace the sender so they can read the link. The API process does not keep it. */
-export function setVerificationDelivery(next: (message: VerificationMessage) => void): void {
+export function setVerificationDelivery(
+  next: (message: VerificationMessage) => void | Promise<void>,
+): void {
   deliver = next;
 }
 

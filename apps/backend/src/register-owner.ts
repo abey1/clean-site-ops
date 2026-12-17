@@ -116,7 +116,7 @@ async function sendOwnerVerification(userId: string, email: string): Promise<voi
       "EMAIL_VERIFICATION_LIFETIME_SECONDS",
     ),
   });
-  deliverVerificationMail({
+  await deliverVerificationMail({
     to: email,
     link: verificationLink(verificationPublicOrigin(), issued.token),
   });

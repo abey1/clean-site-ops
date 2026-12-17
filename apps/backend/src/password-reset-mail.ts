@@ -9,7 +9,7 @@ const localOrigin = "http://127.0.0.1:5173";
 
 let deliver: (message: PasswordResetMessage) => void | Promise<void> = sendPasswordResetMail;
 
-/** Hand the reset link to Azure Communication Services. The raw token is not logged. */
+/** Hand the reset link to the selected email provider. The raw token is not logged. */
 export async function deliverPasswordResetMail(message: PasswordResetMessage): Promise<void> {
   await deliver(message);
 }

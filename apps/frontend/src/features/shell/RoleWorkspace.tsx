@@ -78,6 +78,7 @@ const SUPERVISOR_ITEMS: Item[] = [
 
 const RECEPTIONIST_ITEMS: Item[] = [
   { id: "home", label: "Dashboard", icon: LayoutDashboard },
+  { id: "sites", label: "Sites", icon: MapPin },
   { id: "reports", label: "Cleaning reports", icon: FileWarning },
   { id: "supplies", label: "Supply requests", icon: Package },
   { id: "equipment", label: "Equipment faults", icon: Wrench },

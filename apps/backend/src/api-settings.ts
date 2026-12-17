@@ -3,11 +3,13 @@ import { readAccessTokenSigningKey } from "./access-token.js";
 import {
   PHOTOGRAPH_FORMATS,
   readAppEnvironment,
+  readEmailDeliverySettings,
   readSharedLimits,
   readStorageSettings,
   readWholeNumber,
   rejectProductionEmulator,
   type AppEnvironment,
+  type EmailProviderName,
   type SharedLimits,
   type StorageSettings,
 } from "./settings.js";
@@ -27,6 +29,7 @@ export type ApiSettings = SharedLimits & {
   accessTokenSigningKey: string | null;
   storage: StorageSettings | null;
   billing: BillingConfig;
+  emailProvider: EmailProviderName;
 };
 
 export type ClientVisibleLimits = {
@@ -48,6 +51,7 @@ export function readApiSettings(
   appEnv: AppEnvironment = readAppEnvironment(env),
 ): ApiSettings {
   rejectProductionEmulator(appEnv, env);
+  const email = readEmailDeliverySettings(env, appEnv);
   const imageOutputWebpQualityPercent = readWholeNumber(
     env["IMAGE_OUTPUT_WEBP_QUALITY_PERCENT"],
     "IMAGE_OUTPUT_WEBP_QUALITY_PERCENT",
@@ -104,6 +108,7 @@ export function readApiSettings(
     accessTokenSigningKey: readAccessTokenSigningKey(env["ACCESS_TOKEN_SIGNING_KEY"]),
     storage: readStorageSettings(env),
     billing: readBillingConfig(env, appEnv),
+    emailProvider: email.provider,
   };
 }
 

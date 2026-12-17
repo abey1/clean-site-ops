@@ -49,6 +49,7 @@ describe("server settings", () => {
     assert.equal(settings.uploadTokenSigningKey, null);
     assert.equal(settings.accessTokenSigningKey, null);
     assert.equal(settings.photoMaxAttachments, 3);
+    assert.equal(settings.emailProvider, "none");
     assert.throws(
       () => requireUploadTokenSigningKey(settings),
       /required before public photograph upload/,
@@ -111,6 +112,7 @@ describe("server settings", () => {
   it("does not require Stripe settings for the worker", () => {
     const settings = readWorkerSettings(workerEnv());
     assert.equal(settings.pendingUploadSeconds, 86400);
+    assert.equal(settings.emailProvider, "none");
     assert.equal(settings.orphanBlobGraceSeconds, 86400);
   });
 });

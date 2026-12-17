@@ -31,7 +31,6 @@ import { AssignedShifts } from "../sites/AssignedShifts";
 import { AttendanceHistory } from "../sites/AttendanceHistory";
 import { AttendanceReview } from "../sites/AttendanceReview";
 import { CheckIn } from "../sites/CheckIn";
-import { CreateSite } from "../sites/CreateSite";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
@@ -181,18 +180,39 @@ function HomeSection(input: SectionInput) {
   );
 }
 
-function SitesSection({ role, sessionId, membershipId, loggingOut, sitesKey, setSitesKey }: SectionInput) {
+function SitesSection({ role, sessionId, membershipId, loggingOut, sitesKey, setSitesKey, restorationKey }: SectionInput) {
+  if (role === "Cleaner") {
+    return (
+      <section className="flex flex-col gap-4">
+        <PageHeading title="My sites" detail="Shifts assigned to you." />
+        <AssignedShifts sessionId={sessionId} membershipId={membershipId} />
+      </section>
+    );
+  }
+  if (role === "Receptionist") {
+    return (
+      <section className="flex flex-col gap-4">
+        <PageHeading
+          title="Sites"
+          detail="You invite the people who work at sites. Owners and supervisors keep the site records."
+        />
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          Shifts, QR codes, and site details stay with the owner and the assigned supervisor. Send an invitation when a cleaner or supervisor needs to join.
+        </div>
+        <InviteSupervisor sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} />
+        <InviteCleaner sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} refreshKey={restorationKey} />
+      </section>
+    );
+  }
   return (
-    <section className="flex flex-col gap-4">
-      <PageHeading title={role === "Cleaner" ? "My sites" : role === "Supervisor" ? "My sites" : "Sites"} detail="Sites, labels, and shifts." />
-      {role === "Cleaner" ? <AssignedShifts sessionId={sessionId} membershipId={membershipId} /> : null}
-      {role === "Owner" || role === "Supervisor" ? (
-        <CreateSite sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} onCreated={() => setSitesKey((value) => value + 1)} />
-      ) : null}
-      {role === "Owner" || role === "Supervisor" ? (
-        <SiteList sessionId={sessionId} membershipId={membershipId} role={role} refreshKey={sitesKey} />
-      ) : null}
-    </section>
+    <SiteList
+      sessionId={sessionId}
+      membershipId={membershipId}
+      role={role}
+      refreshKey={sitesKey}
+      disabled={loggingOut}
+      onSiteCreated={() => setSitesKey((value) => value + 1)}
+    />
   );
 }
 

@@ -35,6 +35,7 @@ import { updateSite } from "./update-site.js";
 import { deactivateSite } from "./deactivate-site.js";
 import { assignSiteSupervisor, listSiteSupervisors } from "./assign-site-supervisor.js";
 import { createShiftSchedule } from "./create-shift-schedule.js";
+import { listSiteShifts } from "./list-site-shifts.js";
 import { updateShiftSchedule } from "./update-shift-schedule.js";
 import { cancelShiftSchedule } from "./cancel-shift-schedule.js";
 import { assignCleanerToShift, listShiftCleaners } from "./assign-cleaner-to-shift.js";
@@ -811,6 +812,24 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("site supervisor assignment failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/shifts/list", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listSiteShifts({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("shift list failed");
       reply.code(503);
       return { error: "unavailable" };
     }
