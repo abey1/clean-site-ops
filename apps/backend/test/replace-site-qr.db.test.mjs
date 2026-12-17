@@ -97,11 +97,11 @@ describe("site QR replacement", { concurrency: 1, timeout: 120000 }, () => {
       membershipId: owner.membershipId,
     });
     assert.equal(listed.outcome, "listed");
-    assert.deepEqual(listed.replacements, [{ id: started.replacementId, siteId: north.id, labelNumber: 2 }]);
-    assert.equal(JSON.stringify(listed).includes(started.token), false);
+    assert.deepEqual(listed.replacements, [{ id: started.replacementId, siteId: north.id, labelNumber: 2, token: started.token }]);
+    assert.equal(JSON.stringify(listed).includes("tokenHash"), false);
     assert.deepEqual(
       (await listSiteQrReplacements({ sessionId: sam.sessionId, membershipId: sam.membershipId })).replacements,
-      [{ id: started.replacementId, siteId: north.id, labelNumber: 2 }],
+      [{ id: started.replacementId, siteId: north.id, labelNumber: 2, token: started.token }],
     );
     assert.deepEqual(
       await listSiteQrReplacements({ sessionId: sid.sessionId, membershipId: sid.membershipId }),
@@ -485,6 +485,9 @@ BEGIN
     DELETE FROM "QRReplacement" WHERE "siteId" IN (SELECT id FROM "Site" WHERE "businessId" = ANY(businesses));
     DELETE FROM "QRLabel" WHERE "siteId" IN (SELECT id FROM "Site" WHERE "businessId" = ANY(businesses));
     DELETE FROM "Site" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationDelivery" WHERE "notificationId" IN (SELECT id FROM "Notification" WHERE "businessId" = ANY(businesses));
+    DELETE FROM "Notification" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationPreference" WHERE "businessId" = ANY(businesses);
     DELETE FROM "AuditEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "OutboxEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "Invitation" WHERE "businessId" = ANY(businesses);

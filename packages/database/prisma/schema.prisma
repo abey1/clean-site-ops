@@ -521,6 +521,7 @@ model QRLabel {
   activatedAt         DateTime?     @db.Timestamptz(6)
   retiredAt           DateTime?     @db.Timestamptz(6)
   tokenHash           String        @unique @db.VarChar(255)
+  publicToken         String?       @unique @db.VarChar(128)
   keyVersion          Int
   createdAt           DateTime      @default(now()) @db.Timestamptz(6)
   updatedAt           DateTime      @updatedAt @db.Timestamptz(6)

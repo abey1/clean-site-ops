@@ -13,6 +13,7 @@ export type PendingSiteQrReplacement = {
   id: string;
   siteId: string;
   labelNumber: number;
+  token: string | null;
 };
 
 export type ListSiteQrReplacementsResult =
@@ -34,8 +35,8 @@ type OpenedMembership = {
 };
 
 /**
- * Pending site-code replacements the signed-in owner or assigned supervisor can see.
- * The replacement token is not returned.
+ * Pending site-code replacements the signed-in owner or assigned supervisor can see and print.
+ * The replacement code stays on the new label.
  */
 export async function listSiteQrReplacements(input: {
   sessionId: unknown;
@@ -66,14 +67,19 @@ export async function listSiteQrReplacements(input: {
       select: {
         id: true,
         siteId: true,
-        newQRLabel: { select: { labelNumber: true } },
+        newQRLabel: { select: { labelNumber: true, publicToken: true } },
       },
       orderBy: [{ siteId: "asc" }, { id: "asc" }],
     });
     return rows.flatMap((row) =>
       row.newQRLabel === null
         ? []
-        : [{ id: row.id, siteId: row.siteId, labelNumber: row.newQRLabel.labelNumber }],
+        : [{
+            id: row.id,
+            siteId: row.siteId,
+            labelNumber: row.newQRLabel.labelNumber,
+            token: row.newQRLabel.publicToken,
+          }],
     );
   });
   if (replacements === null) {
@@ -157,6 +163,7 @@ export async function startSiteQrReplacement(input: {
         replacementId: replacement.id,
         labelStatus: "PENDING",
         tokenHash,
+        publicToken: token,
         keyVersion,
       },
       select: { id: true },

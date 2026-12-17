@@ -24,6 +24,12 @@ type PendingReplacement = {
   id: string;
   siteId: string;
   labelNumber: number;
+  token: string | null;
+};
+
+type ActiveSiteQr = {
+  siteId: string;
+  token: string | null;
 };
 
 type ListError = "session" | "closed" | "unavailable";
@@ -57,7 +63,7 @@ export function SiteList({
   const [supervisorListError, setSupervisorListError] = useState(false);
   const [cleaners, setCleaners] = useState<CleanerChoice[] | null>(null);
   const [cleanerListError, setCleanerListError] = useState(false);
-  const [activeQrSiteIds, setActiveQrSiteIds] = useState<string[] | null>(null);
+  const [activeQrLabels, setActiveQrLabels] = useState<ActiveSiteQr[] | null>(null);
   const [qrListError, setQrListError] = useState(false);
   const [pendingReplacements, setPendingReplacements] = useState<PendingReplacement[] | null>(null);
   const [replacementListError, setReplacementListError] = useState(false);
@@ -79,11 +85,11 @@ export function SiteList({
         if (cancelled) return;
         if ("error" in result) {
           setQrListError(true);
-          setActiveQrSiteIds(null);
+          setActiveQrLabels(null);
           return;
         }
         setQrListError(false);
-        setActiveQrSiteIds(result.siteIds);
+        setActiveQrLabels(result.labels);
       });
       void requestReplacements(sessionId, membershipId).then((result) => {
         if (cancelled) return;
@@ -108,7 +114,7 @@ export function SiteList({
     } else {
       setCleaners(null);
       setCleanerListError(false);
-      setActiveQrSiteIds(null);
+      setActiveQrLabels(null);
       setQrListError(false);
       setPendingReplacements(null);
       setReplacementListError(false);
@@ -239,11 +245,17 @@ export function SiteList({
                   membershipId={membershipId}
                   siteId={site.id}
                   siteName={site.siteName}
-                  registered={(activeQrSiteIds ?? []).includes(site.id)}
-                  onRegistered={() => {
-                    setActiveQrSiteIds((current) =>
-                      current !== null && current.includes(site.id) ? current : [...(current ?? []), site.id],
-                    );
+                  registered={(activeQrLabels ?? []).some((item) => item.siteId === site.id)}
+                  currentToken={activeQrLabels?.find((item) => item.siteId === site.id)?.token ?? null}
+                  onRegistered={(nextToken) => {
+                    setActiveQrLabels((current) => {
+                      const rows = current ?? [];
+                      const existing = rows.find((item) => item.siteId === site.id);
+                      const token = nextToken ?? existing?.token ?? null;
+                      return existing !== undefined
+                        ? rows.map((item) => (item.siteId === site.id ? { ...item, token } : item))
+                        : [...rows, { siteId: site.id, token }];
+                    });
                   }}
                 />
               ) : null}
@@ -253,18 +265,26 @@ export function SiteList({
                   membershipId={membershipId}
                   siteId={site.id}
                   siteName={site.siteName}
-                  registered={(activeQrSiteIds ?? []).includes(site.id)}
+                  registered={(activeQrLabels ?? []).some((item) => item.siteId === site.id)}
                   pending={pendingReplacements?.find((item) => item.siteId === site.id) ?? null}
                   onStarted={(replacement) => {
                     setPendingReplacements((current) => [
                       ...(current ?? []).filter((item) => item.siteId !== site.id),
-                      { id: replacement.id, siteId: site.id, labelNumber: replacement.labelNumber },
+                      { id: replacement.id, siteId: site.id, labelNumber: replacement.labelNumber, token: replacement.token },
                     ]);
                   }}
-                  onFinished={() => {
+                  onFinished={(promotedToken) => {
                     setPendingReplacements((current) =>
                       (current ?? []).filter((item) => item.siteId !== site.id),
                     );
+                    if (promotedToken !== undefined) {
+                      setActiveQrLabels((current) => {
+                        const rows = current ?? [];
+                        return rows.some((item) => item.siteId === site.id)
+                          ? rows.map((item) => (item.siteId === site.id ? { ...item, token: promotedToken } : item))
+                          : [...rows, { siteId: site.id, token: promotedToken }];
+                      });
+                    }
                   }}
                 />
               ) : null}
@@ -413,7 +433,12 @@ function readReplacement(value: unknown): PendingReplacement | null {
   ) {
     return null;
   }
-  return { id: record["id"], siteId: record["siteId"], labelNumber: record["labelNumber"] };
+  return {
+    id: record["id"],
+    siteId: record["siteId"],
+    labelNumber: record["labelNumber"],
+    token: typeof record["token"] === "string" ? record["token"] : null,
+  };
 }
 
 function readSite(value: unknown): Site | null {
@@ -476,7 +501,7 @@ function readSite(value: unknown): Site | null {
 async function requestQrLabels(
   sessionId: string,
   membershipId: string,
-): Promise<{ siteIds: string[] } | { error: ListError }> {
+): Promise<{ labels: ActiveSiteQr[] } | { error: ListError }> {
   let response: Response;
   try {
     response = await fetch(`${shell.apiBaseUrl}/sites/qr/list`, {
@@ -494,13 +519,18 @@ async function requestQrLabels(
     return { error: "unavailable" };
   }
   if (body.outcome === "listed" && Array.isArray(body.labels)) {
-    const siteIds: string[] = [];
+    const labels: ActiveSiteQr[] = [];
     for (const item of body.labels) {
       if (item === null || typeof item !== "object") continue;
       const record = item as Record<string, unknown>;
-      if (typeof record["siteId"] === "string") siteIds.push(record["siteId"]);
+      if (typeof record["siteId"] === "string") {
+        labels.push({
+          siteId: record["siteId"],
+          token: typeof record["token"] === "string" ? record["token"] : null,
+        });
+      }
     }
-    return { siteIds };
+    return { labels };
   }
   if (body.error === "session") return { error: "session" };
   if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {

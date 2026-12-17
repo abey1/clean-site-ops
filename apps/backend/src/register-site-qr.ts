@@ -12,6 +12,7 @@ const keyVersion = 1;
 export type ActiveSiteQr = {
   siteId: string;
   labelNumber: number;
+  token: string | null;
 };
 
 export type ListSiteQrResult =
@@ -23,8 +24,8 @@ export type RegisterSiteQrResult =
   | { error: "session" | "forbidden" | "business" | "subscription" | "site" | "active" };
 
 /**
- * Active site codes the signed-in owner or assigned supervisor can see.
- * The token and its hash are not returned.
+ * Active site codes the signed-in owner or assigned supervisor can see and print.
+ * The code stays on the label. The hash is not returned.
  */
 export async function listSiteQrLabels(input: {
   sessionId: unknown;
@@ -51,10 +52,14 @@ export async function listSiteQrLabels(input: {
           ...(opened.role === "SUPERVISOR" ? { supervisorId: opened.userId } : {}),
         },
       },
-      select: { siteId: true, labelNumber: true },
+      select: { siteId: true, labelNumber: true, publicToken: true },
       orderBy: [{ siteId: "asc" }, { labelNumber: "asc" }],
     });
-    return rows;
+    return rows.map((row) => ({
+      siteId: row.siteId,
+      labelNumber: row.labelNumber,
+      token: row.publicToken,
+    }));
   });
   if (labels === null) {
     return blocked ?? { error: "business" };
@@ -65,7 +70,7 @@ export async function listSiteQrLabels(input: {
 /**
  * Register one logical site code.
  * Printed copies share this one row and this one token.
- * A site can have one ACTIVE code. The raw token is returned once and is not stored.
+ * A site can have one ACTIVE code. The code is stored so it can be printed again.
  */
 export async function registerSiteQr(input: {
   sessionId: unknown;
@@ -128,6 +133,7 @@ export async function registerSiteQr(input: {
         labelStatus: "ACTIVE",
         activatedAt: now,
         tokenHash,
+        publicToken: token,
         keyVersion,
       },
       select: { id: true },

@@ -114,10 +114,10 @@ describe("site QR registration", { concurrency: 1, timeout: 120000 }, () => {
 
     const listed = await listSiteQrLabels({ sessionId: owner.sessionId, membershipId: owner.membershipId });
     assert.equal(listed.outcome, "listed");
-    assert.deepEqual(listed.labels, [{ siteId: north.id, labelNumber: 2 }]);
-    assert.equal(JSON.stringify(listed).includes(again.token), false);
+    assert.deepEqual(listed.labels, [{ siteId: north.id, labelNumber: 2, token: again.token }]);
+    assert.equal(JSON.stringify(listed).includes("tokenHash"), false);
     const supervisorList = await listSiteQrLabels({ sessionId: sam.sessionId, membershipId: sam.membershipId });
-    assert.deepEqual(supervisorList.labels, [{ siteId: north.id, labelNumber: 2 }]);
+    assert.deepEqual(supervisorList.labels, [{ siteId: north.id, labelNumber: 2, token: again.token }]);
     assert.deepEqual(
       await listSiteQrLabels({ sessionId: sid.sessionId, membershipId: sid.membershipId }),
       { outcome: "listed", labels: [] },
@@ -350,8 +350,13 @@ BEGIN
   IF ids IS NULL THEN RETURN; END IF;
   SELECT array_agg(DISTINCT "businessId") INTO businesses FROM "UserRole" WHERE "userId" = ANY(ids);
   IF businesses IS NOT NULL THEN
+    UPDATE "QRLabel" SET "replacementId" = NULL WHERE "siteId" IN (SELECT id FROM "Site" WHERE "businessId" = ANY(businesses));
+    DELETE FROM "QRReplacement" WHERE "siteId" IN (SELECT id FROM "Site" WHERE "businessId" = ANY(businesses));
     DELETE FROM "QRLabel" WHERE "siteId" IN (SELECT id FROM "Site" WHERE "businessId" = ANY(businesses));
     DELETE FROM "Site" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationDelivery" WHERE "notificationId" IN (SELECT id FROM "Notification" WHERE "businessId" = ANY(businesses));
+    DELETE FROM "Notification" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationPreference" WHERE "businessId" = ANY(businesses);
     DELETE FROM "AuditEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "OutboxEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "Invitation" WHERE "businessId" = ANY(businesses);

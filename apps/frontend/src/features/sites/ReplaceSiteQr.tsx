@@ -4,6 +4,7 @@ import { AlertCircle, CheckCircle2, Loader2, Replace, X } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { shell } from "../../shell";
+import { SiteCodeLabel } from "./SiteCodeLabel";
 
 type ReplaceError = "site" | "label" | "pending" | "replacement" | "confirmed" | "cancelled" | "session" | "closed" | "unavailable";
 
@@ -22,6 +23,7 @@ const REPLACE_ERRORS: Record<ReplaceError, string> = {
 type PendingReplacement = {
   id: string;
   labelNumber: number;
+  token: string | null;
 };
 
 export function ReplaceSiteQr({
@@ -41,13 +43,14 @@ export function ReplaceSiteQr({
   registered: boolean;
   pending: PendingReplacement | null;
   onStarted: (replacement: PendingReplacement) => void;
-  onFinished: () => void;
+  onFinished: (promotedToken?: string | null) => void;
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<ReplaceError | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const errorMessage = error === null ? null : REPLACE_ERRORS[error];
+  const shownToken = token ?? pending?.token ?? null;
   const waiting = pending !== null && note === null;
 
   async function start() {
@@ -62,7 +65,7 @@ export function ReplaceSiteQr({
       return;
     }
     setToken(result.token);
-    onStarted({ id: result.replacementId, labelNumber: result.labelNumber });
+    onStarted({ id: result.replacementId, labelNumber: result.labelNumber, token: result.token });
   }
 
   async function confirm() {
@@ -77,7 +80,7 @@ export function ReplaceSiteQr({
     }
     setToken(null);
     setNote(`The replacement code is now the active code for ${siteName}.`);
-    onFinished();
+    onFinished(shownToken);
   }
 
   async function cancel() {
@@ -101,17 +104,10 @@ export function ReplaceSiteQr({
 
   return (
     <div className="mt-2 flex flex-col gap-2">
-      {token !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>
-            Print this replacement code onto every copy for {siteName}. The current code stays active until you confirm. It is shown once. {token}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {waiting && token === null ? (
+      {waiting && shownToken !== null ? <SiteCodeLabel siteName={siteName} token={shownToken} kind="replacement" /> : null}
+      {waiting && shownToken === null ? (
         <p role="status" className="text-sm text-muted-foreground">
-          A replacement code for {siteName} is waiting for confirmation.
+          A replacement code for {siteName} is waiting for confirmation. That code was saved before codes stayed visible.
         </p>
       ) : null}
       {note !== null ? (

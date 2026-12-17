@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, QrCode } from "lucide-react";
+import { AlertCircle, Loader2, QrCode } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { shell } from "../../shell";
+import { SiteCodeLabel } from "./SiteCodeLabel";
 
 type RegisterError = "site" | "active" | "session" | "closed" | "unavailable";
 
@@ -21,6 +22,7 @@ export function RegisterSiteQr({
   siteId,
   siteName,
   registered,
+  currentToken,
   onRegistered,
 }: {
   sessionId: string;
@@ -28,13 +30,15 @@ export function RegisterSiteQr({
   siteId: string;
   siteName: string;
   registered: boolean;
-  onRegistered: () => void;
+  currentToken: string | null;
+  onRegistered: (token?: string) => void;
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<RegisterError | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const errorMessage = error === null ? null : REGISTER_ERRORS[error];
-  const active = registered || token !== null;
+  const shownToken = token ?? currentToken;
+  const active = registered || shownToken !== null;
 
   async function register() {
     if (submitting || active) return;
@@ -48,7 +52,7 @@ export function RegisterSiteQr({
       return;
     }
     setToken(result.token);
-    onRegistered();
+    onRegistered(result.token);
   }
 
   return (
@@ -58,13 +62,11 @@ export function RegisterSiteQr({
           {siteName} site code · Active
         </p>
       ) : null}
-      {token !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>
-            Copy this code onto every printed label for {siteName}. It is shown once. {token}
-          </AlertDescription>
-        </Alert>
+      {shownToken !== null ? <SiteCodeLabel siteName={siteName} token={shownToken} kind="current" /> : null}
+      {active && shownToken === null ? (
+        <p className="text-sm text-muted-foreground">
+          This site code was saved before codes stayed visible. Replace it to get one you can print again.
+        </p>
       ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" role="alert">
