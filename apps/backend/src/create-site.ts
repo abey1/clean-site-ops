@@ -1,4 +1,4 @@
-import { verifiedBusinessId, withBusinessContext } from "@cleaning-platform/database";
+import { verifiedBusinessId, withBusinessContext, type Prisma } from "@cleaning-platform/database";
 import { appendAuditEvent } from "./audit-event.js";
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
@@ -28,7 +28,8 @@ export type CreateSiteResult =
 /**
  * Create a site in the signed-in membership's business.
  * An owner or supervisor can create it. A receptionist or cleaner cannot.
- * The site is not assigned to the supervisor. Their authorised sites stay unchanged.
+ * An owner leaves the supervisor empty. A supervisor is assigned to the site they create,
+ * so it appears on their site list.
  * The site and its audit row commit together.
  */
 export async function createSite(input: {
@@ -91,6 +92,11 @@ export async function createSite(input: {
         blocked = { error: "code" };
         return null;
       }
+      const supervisorId = await supervisorForCreator(tx, opened.businessId, opened.userId, opened.role);
+      if (supervisorId === "missing") {
+        blocked = { error: "site" };
+        return null;
+      }
       const created = await tx.site.create({
         data: {
           businessId: opened.businessId,
@@ -104,7 +110,7 @@ export async function createSite(input: {
           country: site.country,
           timezone: site.timezone,
           status: site.status,
-          supervisorId: null,
+          supervisorId,
           createdByUserId: opened.userId,
         },
         select: { id: true },
@@ -126,7 +132,7 @@ export async function createSite(input: {
           country: site.country,
           timezone: site.timezone,
           status: site.status,
-          supervisorId: null,
+          supervisorId: supervisorId ?? "none",
         },
       });
       return created.id;
@@ -141,6 +147,25 @@ export async function createSite(input: {
     }
     throw error;
   }
+}
+
+async function supervisorForCreator(
+  tx: Prisma.TransactionClient,
+  businessId: string,
+  userId: string,
+  role: string,
+): Promise<string | null | "missing"> {
+  if (role !== "SUPERVISOR") {
+    return null;
+  }
+  const profile = await tx.supervisorProfile.findUnique({
+    where: { businessId_userId: { businessId, userId } },
+    select: { supervisorStatus: true },
+  });
+  if (profile === null || profile.supervisorStatus !== "ACTIVE") {
+    return "missing";
+  }
+  return userId;
 }
 
 function readSite(input: {

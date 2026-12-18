@@ -64,7 +64,7 @@ after(async () => {
 });
 
 describe("site creation", { concurrency: 1, timeout: 120000 }, () => {
-  it("creates a site for the signed-in business and leaves supervisor access unchanged", async () => {
+  it("creates a site for the signed-in business and assigns a supervisor to a site they create", async () => {
     const owner = await openBusiness("owner");
     const supervisor = await addStaff(owner.businessId, "SUPERVISOR", "Sam Supervisor");
     const receptionist = await addStaff(owner.businessId, "RECEPTIONIST", "Rita Reception");
@@ -141,10 +141,10 @@ describe("site creation", { concurrency: 1, timeout: 120000 }, () => {
     assert.equal(drafted.outcome, "created");
     const supervisorSite = siteRow(drafted.siteId);
     assert.equal(supervisorSite.status, "DRAFT");
-    assert.equal(supervisorSite.supervisorId, "");
+    assert.equal(supervisorSite.supervisorId, supervisor.userId);
     assert.equal(supervisorSite.createdByUserId, supervisor.userId);
     assert.equal(supervisorSite.businessId, owner.businessId);
-    assert.equal(authorisedCount(owner.businessId, supervisor.userId), 1);
+    assert.equal(authorisedCount(owner.businessId, supervisor.userId), 2);
     assert.equal(siteRow(assigned.id).supervisorId, supervisor.userId);
 
     assert.deepEqual(
@@ -448,6 +448,11 @@ BEGIN
   SELECT array_agg(DISTINCT "businessId") INTO businesses FROM "UserRole" WHERE "userId" = ANY(ids);
   IF businesses IS NOT NULL THEN
     DELETE FROM "Site" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationDelivery" WHERE "notificationId" IN (
+      SELECT id FROM "Notification" WHERE "businessId" = ANY(businesses)
+    );
+    DELETE FROM "Notification" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationPreference" WHERE "businessId" = ANY(businesses);
     DELETE FROM "AuditEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "OutboxEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "Invitation" WHERE "businessId" = ANY(businesses);

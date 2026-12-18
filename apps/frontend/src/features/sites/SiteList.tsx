@@ -140,6 +140,7 @@ export function SiteList({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tab, setTab] = useState<BoardTab>("overview");
   const [addingSite, setAddingSite] = useState(false);
+  const [createdNote, setCreatedNote] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const supervisorView = role === "Supervisor";
 
@@ -285,6 +286,9 @@ export function SiteList({
           </Button>
         </div>
       </div>
+      {createdNote !== null ? (
+        <p role="status" className="text-sm text-slate-600">{createdNote}</p>
+      ) : null}
       {addingSite ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <CreateSite
@@ -292,6 +296,7 @@ export function SiteList({
             membershipId={membershipId}
             disabled={disabled}
             onCreated={() => {
+              setCreatedNote("The site was created.");
               setAddingSite(false);
               onSiteCreated?.();
             }}
