@@ -11,6 +11,7 @@ const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 export type ShiftCleanerChoice = {
   userId: string;
   name: string;
+  email: string;
 };
 
 export type ListShiftCleanersResult =
@@ -76,10 +77,10 @@ export async function listShiftCleaners(input: {
     });
     const users = await tx.user.findMany({
       where: { id: { in: profiles.map((profile) => profile.userId) }, accountStatus: "ACTIVE" },
-      select: { id: true, name: true },
+      select: { id: true, name: true, email: true },
       orderBy: [{ name: "asc" }, { id: "asc" }],
     });
-    return users.map((user) => ({ userId: user.id, name: user.name }));
+    return users.map((user) => ({ userId: user.id, name: user.name, email: user.email }));
   });
   if (cleaners === null) {
     return blocked ?? { error: "business" };

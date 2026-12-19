@@ -25,6 +25,7 @@ const fieldClassName =
 export type CleanerChoice = {
   userId: string;
   name: string;
+  email?: string;
 };
 
 export function AssignCleaner({

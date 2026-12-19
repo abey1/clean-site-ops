@@ -17,7 +17,9 @@ type AssignmentStatus = (typeof assignmentStatuses)[number];
 
 export type ListedShiftAssignment = {
   id: string;
+  cleanerUserId: string;
   cleanerName: string;
+  cleanerEmail: string;
   startDate: string;
   endDate: string | null;
   assignmentStatus: AssignmentStatus;
@@ -88,7 +90,8 @@ export async function listSiteShifts(input: {
             startDate: true,
             endDate: true,
             assignmentStatus: true,
-            cleaner: { select: { name: true } },
+            cleanerUserId: true,
+            cleaner: { select: { name: true, email: true } },
           },
         },
       },
@@ -111,7 +114,9 @@ export async function listSiteShifts(input: {
       status: shift.status,
       assignments: shift.siteAssignments.map((assignment) => ({
         id: assignment.id,
+        cleanerUserId: assignment.cleanerUserId,
         cleanerName: assignment.cleaner.name,
+        cleanerEmail: assignment.cleaner.email,
         startDate: formatDate(assignment.startDate),
         endDate: assignment.endDate === null ? null : formatDate(assignment.endDate),
         assignmentStatus: assignment.assignmentStatus,
