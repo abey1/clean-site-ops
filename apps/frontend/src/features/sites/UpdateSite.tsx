@@ -51,11 +51,13 @@ export function UpdateSite({
   membershipId,
   site,
   onSaved,
+  buttonClassName,
 }: {
   sessionId: string;
   membershipId: string;
   site: SiteDetails & { id: string; status: SiteStatus };
   onSaved: (details: SiteDetails) => void;
+  buttonClassName?: string;
 }) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -149,7 +151,7 @@ export function UpdateSite({
 
   if (!open) {
     return (
-      <div className="mt-2 flex flex-col gap-2">
+      <div className={`flex flex-col gap-2 ${buttonClassName === undefined ? "mt-2" : ""}`}>
         {note !== null ? (
           <Alert variant="success" role="status">
             <CheckCircle2 aria-hidden="true" />
@@ -159,7 +161,7 @@ export function UpdateSite({
         <Button
           type="button"
           variant="outline"
-          className="w-full @sm:w-auto @sm:self-start"
+          className={buttonClassName ?? "w-full @sm:w-auto @sm:self-start"}
           onClick={() => {
             fillFromSite();
             setOpen(true);

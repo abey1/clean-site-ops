@@ -100,6 +100,7 @@ import { updateEquipment } from "./update-equipment.js";
 import { listPublicReports } from "./list-public-reports.js";
 import { reviewAttendance } from "./review-attendance.js";
 import { endShiftAssignment } from "./end-shift-assignment.js";
+import { updateShiftAssignmentStatus } from "./update-shift-assignment-status.js";
 import { listSiteQrLabels, registerSiteQr } from "./register-site-qr.js";
 import {
   cancelSiteQrReplacement,
@@ -2300,6 +2301,36 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("attendance review failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/shifts/assignments/status", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await updateShiftAssignmentStatus({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        assignmentId: record["assignmentId"],
+        assignmentStatus: record["assignmentStatus"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "ended"
+            ? 409
+            : result.error === "details"
+              ? 400
+              : result.error === "assignment"
+                ? 404
+                : result.error === "session"
+                  ? 401
+                  : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("assignment status update failed");
       reply.code(503);
       return { error: "unavailable" };
     }

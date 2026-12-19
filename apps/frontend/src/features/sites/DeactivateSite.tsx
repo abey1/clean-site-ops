@@ -21,12 +21,14 @@ export function DeactivateSite({
   siteId,
   siteName,
   onDeactivated,
+  appearance = "button",
 }: {
   sessionId: string;
   membershipId: string;
   siteId: string;
   siteName: string;
   onDeactivated: () => void;
+  appearance?: "button" | "menu";
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<DeactivateError | null>(null);
@@ -46,6 +48,30 @@ export function DeactivateSite({
     }
     setNote("The site was deactivated.");
     onDeactivated();
+  }
+
+  if (appearance === "menu") {
+    return (
+      <div className="flex flex-col gap-1">
+        {errorMessage !== null ? (
+          <p role="alert" className="px-2 text-sm text-red-600">{errorMessage}</p>
+        ) : null}
+        <button
+          type="button"
+          role="menuitem"
+          className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-[#DC2626] hover:bg-[#FEF2F2] disabled:text-slate-400"
+          disabled={submitting}
+          onClick={() => void deactivate()}
+        >
+          {submitting ? (
+            <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+          ) : (
+            <OctagonMinus aria-hidden="true" className="size-4" />
+          )}
+          <span>{submitting ? "Deactivating…" : `Deactivate ${siteName}`}</span>
+        </button>
+      </div>
+    );
   }
 
   return (

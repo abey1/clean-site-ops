@@ -4,6 +4,7 @@ import {
   Building2,
   CalendarClock,
   Clock,
+  Ellipsis,
   MapPin,
   Plus,
   QrCode,
@@ -25,6 +26,7 @@ import { CreateSite } from "./CreateSite";
 import { DeactivateSite } from "./DeactivateSite";
 import { RegisterSiteQr } from "./RegisterSiteQr";
 import { ReplaceSiteQr } from "./ReplaceSiteQr";
+import { AssignmentList, type ShiftAssignment, type ShiftDay, type SiteShift } from "./ShiftAssignmentCard";
 import { UpdateShift } from "./UpdateShift";
 import { UpdateSite, type SiteDetails } from "./UpdateSite";
 
@@ -63,32 +65,8 @@ const STATUS_LABELS: Record<SiteStatus, string> = {
   INACTIVE: "Inactive",
 };
 
-type ShiftDay = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
 type BoardTab = "overview" | "shifts" | "assignments" | "qr" | "cleaners";
 type StatusFilter = "ALL" | SiteStatus;
-
-type ShiftAssignment = {
-  id: string;
-  cleanerUserId: string;
-  cleanerName: string;
-  cleanerEmail: string;
-  startDate: string;
-  endDate: string | null;
-  assignmentStatus: "ACTIVE" | "PAUSED" | "ENDED";
-};
-
-type SiteShift = {
-  id: string;
-  siteId: string;
-  shiftName: string;
-  days: ShiftDay[];
-  plannedStartTime: string | null;
-  expectedDurationMinutes: number;
-  effectiveFrom: string;
-  effectiveTo: string | null;
-  status: "ACTIVE" | "PAUSED" | "CANCELLED";
-  assignments: ShiftAssignment[];
-};
 
 const DAY_SHORT: Record<ShiftDay, string> = {
   MONDAY: "Mon",
@@ -144,6 +122,24 @@ export function SiteList({
   const [createdNote, setCreatedNote] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const supervisorView = role === "Supervisor";
+
+  useEffect(() => {
+    function closeSiteMenu(event: MouseEvent) {
+      const target = event.target;
+      if (!(target instanceof Element) || target.closest("[data-site-menu]") === null) {
+        setMoreOpen(false);
+      }
+    }
+    function closeSiteMenuOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMoreOpen(false);
+    }
+    document.addEventListener("mousedown", closeSiteMenu);
+    document.addEventListener("keydown", closeSiteMenuOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeSiteMenu);
+      document.removeEventListener("keydown", closeSiteMenuOnEscape);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -251,7 +247,7 @@ export function SiteList({
   const selectedAccent = supervisorView
     ? "border-emerald-300 bg-emerald-50"
     : "border-sky-300 bg-sky-50";
-  const tabAccent = supervisorView ? "bg-emerald-600 text-white" : "bg-[#1d4ed8] text-white";
+  const tabAccent = "bg-[#009E60] font-semibold text-white";
 
   function chooseSite(siteId: string) {
     setSelectedId(siteId);
@@ -435,11 +431,12 @@ export function SiteList({
                     </span>
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex items-center gap-2.5">
                   <UpdateSite
                     sessionId={sessionId}
                     membershipId={membershipId}
                     site={selected}
+                    buttonClassName="h-10 rounded-lg border-[#CBD5E1] bg-white px-3"
                     onSaved={(details) => {
                       setSites((current) =>
                         current === null
@@ -448,38 +445,43 @@ export function SiteList({
                       );
                     }}
                   />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    aria-label="More site actions"
-                    aria-expanded={moreOpen}
-                    onClick={() => setMoreOpen((open) => !open)}
-                  >
-                    ···
-                  </Button>
+                  <div className="relative" data-site-menu="">
+                    <button
+                      type="button"
+                      aria-label="More site actions"
+                      aria-expanded={moreOpen}
+                      aria-haspopup="menu"
+                      className="inline-flex size-10 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
+                      onClick={() => setMoreOpen((open) => !open)}
+                    >
+                      <Ellipsis aria-hidden="true" className="size-5" />
+                    </button>
+                    {moreOpen ? (
+                      <div role="menu" className="absolute right-0 z-20 mt-1 min-w-[210px] rounded-[12px] border border-[#E2E8F0] bg-white p-1.5 shadow-md">
+                        {selected.status !== "INACTIVE" ? (
+                          <DeactivateSite
+                            sessionId={sessionId}
+                            membershipId={membershipId}
+                            siteId={selected.id}
+                            siteName={selected.siteName}
+                            appearance="menu"
+                            onDeactivated={() => {
+                              setSites((current) =>
+                                current === null
+                                  ? current
+                                  : current.map((item) => (item.id === selected.id ? { ...item, status: "INACTIVE" } : item)),
+                              );
+                              setMoreOpen(false);
+                            }}
+                          />
+                        ) : (
+                          <p className="px-3 py-2 text-sm text-slate-500">This site is inactive. Shifts and QR codes stay as they were.</p>
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
               </div>
-              {moreOpen && selected.status !== "INACTIVE" ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
-                  <DeactivateSite
-                    sessionId={sessionId}
-                    membershipId={membershipId}
-                    siteId={selected.id}
-                    siteName={selected.siteName}
-                    onDeactivated={() => {
-                      setSites((current) =>
-                        current === null
-                          ? current
-                          : current.map((item) => (item.id === selected.id ? { ...item, status: "INACTIVE" } : item)),
-                      );
-                      setMoreOpen(false);
-                    }}
-                  />
-                </div>
-              ) : null}
-              {moreOpen && selected.status === "INACTIVE" ? (
-                <p className="text-sm text-slate-500">This site is inactive. Shifts and QR codes stay as they were.</p>
-              ) : null}
               <div className="flex flex-wrap gap-2" role="tablist" aria-label="Site sections">
                 {TABS.map((item) => (
                   <button
@@ -598,13 +600,18 @@ export function SiteList({
                 </div>
               ) : null}
               {tab === "assignments" ? (
-                <AssignmentList
-                  shifts={selectedShifts}
-                  sessionId={sessionId}
-                  membershipId={membershipId}
-                  cleaners={cleaners ?? []}
-                  onChanged={reloadShifts}
-                />
+                shifts === null && !shiftListError ? (
+                  <p role="status" className="text-sm text-slate-500">Loading assignments…</p>
+                ) : (
+                  <AssignmentList
+                    shifts={selectedShifts}
+                    sessionId={sessionId}
+                    membershipId={membershipId}
+                    cleaners={cleaners ?? []}
+                    siteInactive={selected.status === "INACTIVE"}
+                    onChanged={reloadShifts}
+                  />
+                )
               ) : null}
               {tab === "qr" ? (
                 selected.status === "INACTIVE" ? (
@@ -806,332 +813,6 @@ function ShiftTable({
       {cleaners.length > 0 ? <p className="mt-2 text-xs text-slate-500">Assign a cleaner from the Assignments tab.</p> : null}
     </div>
   );
-}
-
-function AssignmentList({
-  shifts,
-  sessionId,
-  membershipId,
-  cleaners,
-  onChanged,
-}: {
-  shifts: SiteShift[];
-  sessionId: string;
-  membershipId: string;
-  cleaners: CleanerChoice[];
-  onChanged: () => void;
-}) {
-  const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
-  const visible = shifts.filter((shift) => {
-    if (needle === "") return true;
-    const cleanersOnShift = shift.assignments
-      .map((assignment) => `${assignment.cleanerName} ${assignment.cleanerEmail}`)
-      .join(" ");
-    return `${shift.shiftName} ${cleanersOnShift}`.toLowerCase().includes(needle);
-  });
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="relative">
-        <Search aria-hidden="true" className="pointer-events-none absolute top-3 left-3 size-4 text-slate-400" />
-        <Input
-          aria-label="Search shifts or cleaner email"
-          className="pl-9"
-          placeholder="Search shifts (e.g. Morning, sa health) or cleaner email (e.g. cleaner@example.com)"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </div>
-      {visible.length === 0 ? (
-        <p className="text-sm text-slate-500">No shifts match that search.</p>
-      ) : (
-        visible.map((shift) => (
-          <AssignmentCard
-            key={`${shift.id}:${shift.status}:${shift.assignments
-              .filter((assignment) => assignment.assignmentStatus !== "ENDED")
-              .map((assignment) => `${assignment.id}:${assignment.cleanerUserId}:${assignment.startDate}:${assignment.endDate ?? ""}`)
-              .join("|")}`}
-            shift={shift}
-            sessionId={sessionId}
-            membershipId={membershipId}
-            cleaners={cleaners}
-            onChanged={onChanged}
-          />
-        ))
-      )}
-    </div>
-  );
-}
-
-function AssignmentCard({
-  shift,
-  sessionId,
-  membershipId,
-  cleaners,
-  onChanged,
-}: {
-  shift: SiteShift;
-  sessionId: string;
-  membershipId: string;
-  cleaners: CleanerChoice[];
-  onChanged: () => void;
-}) {
-  const openAssignments = shift.assignments.filter((assignment) => assignment.assignmentStatus !== "ENDED");
-  const current = openAssignments[0] ?? null;
-  const [choice, setChoice] = useState(current?.cleanerUserId ?? "");
-  const [startDate, setStartDate] = useState(current?.startDate ?? "");
-  const [endDate, setEndDate] = useState(current?.endDate ?? "");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [busy, setBusy] = useState<"assign" | "end" | "cancel" | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [note, setNote] = useState<string | null>(null);
-  const submitting = busy !== null;
-  const differentCleaner = choice !== "" && choice !== (current?.cleanerUserId ?? "");
-  const canAssign = differentCleaner && shift.status !== "CANCELLED" && !submitting;
-  const currentLabel = current === null ? "None" : current.cleanerEmail || current.cleanerName;
-  const days = shift.days.map((day) => DAY_SHORT[day]).join(", ");
-
-  async function assign() {
-    if (!canAssign) return;
-    if (startDate === "") {
-      setError("Choose a start date. The end date must be on or after the start date.");
-      return;
-    }
-    setBusy("assign");
-    setError(null);
-    setNote(null);
-    for (const assignment of openAssignments) {
-      const ended = await requestEndAssignment(sessionId, membershipId, assignment.id);
-      if (!ended.ok) {
-        setBusy(null);
-        setError(ended.error);
-        onChanged();
-        return;
-      }
-    }
-    const assigned = await requestAssignCleaner(sessionId, membershipId, shift.id, choice, startDate, endDate);
-    setBusy(null);
-    if (!assigned.ok) {
-      setError(assigned.error);
-      onChanged();
-      return;
-    }
-    setNote("The cleaner was assigned.");
-    onChanged();
-  }
-
-  async function endCurrent() {
-    if (current === null || submitting) return;
-    setBusy("end");
-    setError(null);
-    for (const assignment of openAssignments) {
-      const ended = await requestEndAssignment(sessionId, membershipId, assignment.id);
-      if (!ended.ok) {
-        setBusy(null);
-        setMenuOpen(false);
-        setError(ended.error);
-        onChanged();
-        return;
-      }
-    }
-    setBusy(null);
-    setMenuOpen(false);
-    onChanged();
-  }
-
-  async function cancelShift() {
-    if (submitting || shift.status === "CANCELLED") return;
-    setBusy("cancel");
-    setError(null);
-    const cancelled = await requestCancelShift(sessionId, membershipId, shift.id);
-    setBusy(null);
-    setMenuOpen(false);
-    if (!cancelled.ok) {
-      setError(cancelled.error);
-      return;
-    }
-    onChanged();
-  }
-
-  return (
-    <article className={`rounded-2xl border p-4 ${current === null ? "border-slate-200" : "border-emerald-200"}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-semibold text-slate-900">Assign to {shift.shiftName}</h3>
-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${current === null ? "bg-slate-100 text-slate-600" : "bg-emerald-50 text-emerald-700"}`}>
-              {shift.status === "CANCELLED" ? "Cancelled" : current === null ? "Not assigned" : "Assigned"}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-slate-500">Current cleaner: {currentLabel}</p>
-        </div>
-        <div className="flex items-start gap-3">
-          <p className="text-right text-xs text-slate-500">
-            {shift.shiftName} shift · {days || "—"} · {shift.plannedStartTime ?? "—"} · {shift.expectedDurationMinutes} minutes
-          </p>
-          <div className="relative">
-            <Button type="button" variant="outline" aria-label={`More actions for ${shift.shiftName}`} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-              ···
-            </Button>
-            {menuOpen ? (
-              <div className="absolute right-0 z-10 mt-1 flex w-44 flex-col rounded-xl border border-slate-200 bg-white p-1 shadow-md">
-                <button
-                  type="button"
-                  className="rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 disabled:text-slate-400"
-                  disabled={current === null || submitting}
-                  onClick={() => void endCurrent()}
-                >
-                  End assignment
-                </button>
-                <button
-                  type="button"
-                  className="rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 disabled:text-slate-400"
-                  disabled={shift.status === "CANCELLED" || submitting}
-                  onClick={() => void cancelShift()}
-                >
-                  Cancel shift
-                </button>
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </div>
-      {shift.status === "CANCELLED" ? (
-        <p className="mt-3 text-sm text-slate-500">This shift is cancelled.</p>
-      ) : (
-        <form
-          className="mt-4 flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void assign();
-          }}
-        >
-          <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-            Choose a cleaner
-            <select
-              aria-label={`Cleaner for ${shift.shiftName}`}
-              className="h-11 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900"
-              value={choice}
-              disabled={submitting || cleaners.length === 0}
-              onChange={(event) => {
-                setChoice(event.target.value);
-                setError(null);
-                setNote(null);
-              }}
-            >
-              <option value="">Choose a cleaner</option>
-              {cleaners.map((cleaner) => (
-                <option key={cleaner.userId} value={cleaner.userId}>
-                  {cleaner.email ?? cleaner.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-              From date
-              <Input
-                aria-label={`Assignment start for ${shift.shiftName}`}
-                type="date"
-                value={startDate}
-                disabled={submitting}
-                onChange={(event) => setStartDate(event.target.value)}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-              To date
-              <Input
-                aria-label={`Assignment end for ${shift.shiftName}`}
-                type="date"
-                value={endDate}
-                disabled={submitting}
-                onChange={(event) => setEndDate(event.target.value)}
-              />
-            </label>
-          </div>
-          {error !== null ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
-          {note !== null ? <p role="status" className="text-sm text-emerald-700">{note}</p> : null}
-          {cleaners.length === 0 ? <p className="text-sm text-slate-500">Invite a cleaner before assigning this shift.</p> : null}
-          <Button type="submit" variant={canAssign ? "default" : "outline"} className="w-full" disabled={!canAssign}>
-            {busy === "assign" ? "Assigning cleaner…" : "Assign cleaner"}
-          </Button>
-        </form>
-      )}
-    </article>
-  );
-}
-
-type ActionResult = { ok: true } | { ok: false; error: string };
-
-async function requestEndAssignment(sessionId: string, membershipId: string, assignmentId: string): Promise<ActionResult> {
-  try {
-    const response = await fetch(`${shell.apiBaseUrl}/sites/shifts/assignments/end`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sessionId, membershipId, assignmentId }),
-    });
-    const payload = (await response.json()) as { outcome?: unknown; error?: unknown };
-    if (payload.outcome === "ended") return { ok: true };
-    if (payload.error === "ended") return { ok: false, error: "This assignment has already ended." };
-    if (payload.error === "assignment") return { ok: false, error: "That assignment cannot be ended." };
-    if (payload.error === "session") return { ok: false, error: "This session cannot end an assignment. Sign in again." };
-    return { ok: false, error: "The assignment could not be ended. Try again." };
-  } catch {
-    return { ok: false, error: "The assignment could not be ended. Try again." };
-  }
-}
-
-async function requestCancelShift(sessionId: string, membershipId: string, scheduleId: string): Promise<ActionResult> {
-  try {
-    const response = await fetch(`${shell.apiBaseUrl}/sites/shifts/cancel`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sessionId, membershipId, scheduleId }),
-    });
-    const payload = (await response.json()) as { outcome?: unknown; error?: unknown };
-    if (payload.outcome === "cancelled") return { ok: true };
-    if (payload.error === "cancelled") return { ok: false, error: "This shift is already cancelled." };
-    if (payload.error === "schedule") return { ok: false, error: "That shift cannot be cancelled." };
-    if (payload.error === "session") return { ok: false, error: "This session cannot cancel a shift. Sign in again." };
-    return { ok: false, error: "The shift could not be cancelled. Try again." };
-  } catch {
-    return { ok: false, error: "The shift could not be cancelled. Try again." };
-  }
-}
-
-async function requestAssignCleaner(
-  sessionId: string,
-  membershipId: string,
-  scheduleId: string,
-  cleanerUserId: string,
-  startDate: string,
-  endDate: string,
-): Promise<ActionResult> {
-  try {
-    const response = await fetch(`${shell.apiBaseUrl}/sites/shifts/assign`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sessionId,
-        membershipId,
-        scheduleId,
-        cleanerUserId,
-        startDate,
-        endDate: endDate === "" ? null : endDate,
-      }),
-    });
-    const payload = (await response.json()) as { outcome?: unknown; error?: unknown };
-    if (payload.outcome === "assigned") return { ok: true };
-    if (payload.error === "assigned") return { ok: false, error: "That cleaner is already assigned to this shift." };
-    if (payload.error === "cancelled") return { ok: false, error: "This shift is cancelled." };
-    if (payload.error === "cleaner") return { ok: false, error: "Choose an active cleaner in this business." };
-    if (payload.error === "details") return { ok: false, error: "Choose a start date. The end date must be on or after the start date." };
-    if (payload.error === "schedule") return { ok: false, error: "That shift cannot take a cleaner." };
-    if (payload.error === "session") return { ok: false, error: "This session cannot assign a cleaner. Sign in again." };
-    return { ok: false, error: "The cleaner could not be assigned. Try again." };
-  } catch {
-    return { ok: false, error: "The cleaner could not be assigned. Try again." };
-  }
 }
 
 async function requestSites(
