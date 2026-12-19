@@ -216,9 +216,12 @@ model User {
   emailVerifiedAt  DateTime?     @db.Timestamptz(6)
   lastLoginAt      DateTime?     @db.Timestamptz(6)
   createdByUserId  String?       @db.Uuid
-  createdAt        DateTime      @default(now()) @db.Timestamptz(6)
-  updatedAt        DateTime      @updatedAt @db.Timestamptz(6)
-  disabledAt       DateTime?     @db.Timestamptz(6)
+  createdAt              DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt              DateTime  @updatedAt @db.Timestamptz(6)
+  disabledAt             DateTime? @db.Timestamptz(6)
+  profilePhotoStorageKey String?   @unique @db.Text
+  profilePhotoMimeType   String?   @db.VarChar(120)
+  profilePhotoUpdatedAt  DateTime? @db.Timestamptz(6)
 
   createdByUser             User?                    @relation("UserCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   usersCreated              User[]                   @relation("UserCreatedBy")
