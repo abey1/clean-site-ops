@@ -1,5 +1,25 @@
-import { useId, useState, type FormEvent } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Pencil } from "lucide-react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import {
+  AlertCircle,
+  Building,
+  Building2,
+  Check,
+  CheckCircle2,
+  CircleCheck,
+  CircleMinus,
+  Clock,
+  FileText,
+  Globe,
+  Loader2,
+  Mail,
+  Map,
+  MapPin,
+  Pencil,
+  Phone,
+  Tag,
+  User,
+} from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -44,7 +64,7 @@ const STATUS_LABELS: Record<SiteStatus, string> = {
 };
 
 const fieldClassName =
-  "flex min-h-24 w-full min-w-0 rounded-md border border-input bg-input-background px-3.5 py-2 text-base text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-70";
+  "h-12 rounded-[10px] border-[#CBD5E1] bg-white pl-11 text-[15px] text-[#0F172A] placeholder:text-[#94A3B8] focus-visible:border-[#009E60] focus-visible:ring-[#009E60]/25";
 
 export function UpdateSite({
   sessionId,
@@ -53,6 +73,8 @@ export function UpdateSite({
   onSaved,
   buttonClassName,
   compactTrigger = false,
+  formHost = null,
+  onEditingChange,
 }: {
   sessionId: string;
   membershipId: string;
@@ -60,6 +82,8 @@ export function UpdateSite({
   onSaved: (details: SiteDetails) => void;
   buttonClassName?: string;
   compactTrigger?: boolean;
+  formHost?: HTMLElement | null;
+  onEditingChange?: (open: boolean) => void;
 }) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -100,6 +124,19 @@ export function UpdateSite({
     setError(null);
     setNote(null);
   }
+
+  function setEditing(next: boolean) {
+    setOpen(next);
+    onEditingChange?.(next);
+  }
+
+  useEffect(() => {
+    setOpen(false);
+    setError(null);
+    onEditingChange?.(false);
+    // Close the form when the selected site changes. The callback is the parent setter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [site.id]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -146,7 +183,7 @@ export function UpdateSite({
     });
     onSaved(saved);
     setNote("The site was saved.");
-    setOpen(false);
+    setEditing(false);
   }
 
   const errorMessage = error === null ? null : UPDATE_ERRORS[error];
@@ -167,7 +204,7 @@ export function UpdateSite({
           className={buttonClassName ?? "w-full @sm:w-auto @sm:self-start"}
           onClick={() => {
             fillFromSite();
-            setOpen(true);
+            setEditing(true);
           }}
         >
           <Pencil aria-hidden="true" />
@@ -177,181 +214,330 @@ export function UpdateSite({
     );
   }
 
-  return (
-    <form onSubmit={(event) => void submit(event)} className="mt-2 flex flex-col gap-3" aria-busy={submitting}>
-      <Input
-        id={`${id}-name`}
-        name="siteName"
-        aria-label={`Site name for ${site.siteName}`}
-        value={siteName}
-        disabled={submitting}
-        onChange={(event) => {
-          setSiteName(event.target.value);
-          setError(null);
-        }}
-      />
-      <Input
-        id={`${id}-code`}
-        name="siteCode"
-        aria-label="Site code"
-        value={siteCode}
-        disabled={submitting}
-        onChange={(event) => {
-          setSiteCode(event.target.value);
-          setError(null);
-        }}
-      />
-      <Input
-        id={`${id}-client`}
-        name="clientName"
-        aria-label="Client name"
-        placeholder="Client name (optional)"
-        value={clientName}
-        disabled={submitting}
-        onChange={(event) => {
-          setClientName(event.target.value);
-          setError(null);
-        }}
-      />
-      <Input
-        id={`${id}-address`}
-        name="addressLine1"
-        aria-label="Address"
-        value={addressLine1}
-        disabled={submitting}
-        onChange={(event) => {
-          setAddressLine1(event.target.value);
-          setError(null);
-        }}
-      />
-      <Input
-        id={`${id}-address-2`}
-        name="addressLine2"
-        aria-label="Address line 2"
-        placeholder="Address line 2 (optional)"
-        value={addressLine2}
-        disabled={submitting}
-        onChange={(event) => {
-          setAddressLine2(event.target.value);
-          setError(null);
-        }}
-      />
-      <div className="grid grid-cols-1 gap-3 @sm:grid-cols-3">
-        <Input
-          aria-label="Suburb"
-          value={suburb}
-          disabled={submitting}
-          onChange={(event) => {
-            setSuburb(event.target.value);
-            setError(null);
-          }}
-        />
-        <Input
-          aria-label="State"
-          value={state}
-          disabled={submitting}
-          onChange={(event) => {
-            setState(event.target.value);
-            setError(null);
-          }}
-        />
-        <Input
-          aria-label="Postcode"
-          value={postcode}
-          disabled={submitting}
-          onChange={(event) => {
-            setPostcode(event.target.value);
-            setError(null);
-          }}
-        />
+  const form = (
+    <form
+      onSubmit={(event) => void submit(event)}
+      className="@container rounded-[16px] border border-[#E2E8F0] bg-white p-4 shadow-sm sm:p-6"
+      aria-busy={submitting}
+      aria-describedby={errorMessage ? errorId : undefined}
+    >
+      <div className="flex items-start gap-3">
+        <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-[12px] bg-[#D1FAE5] text-[#009E60] sm:size-14">
+          <Pencil aria-hidden="true" className="size-6 sm:size-7" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-[22px] font-semibold text-[#0F172A] sm:text-[24px]">Edit site</h2>
+          <p className="mt-1 text-[14px] text-[#64748B] sm:text-[15px]">Update the details for {site.siteName}.</p>
+        </div>
       </div>
-      <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2">
-        <Input
-          aria-label="Country"
-          value={country}
-          disabled={submitting}
-          onChange={(event) => {
-            setCountry(event.target.value);
-            setError(null);
-          }}
-        />
-        <Input
-          aria-label="Time zone"
-          value={timezone}
-          disabled={submitting}
-          onChange={(event) => {
-            setTimezone(event.target.value);
-            setError(null);
-          }}
-        />
+      <div className="mt-5 flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2 @min-[640px]:gap-5">
+          <SiteField id={`${id}-name`} label="Site name" required icon={<Building2 aria-hidden="true" className="size-4" />}>
+            <Input
+              id={`${id}-name`}
+              name="siteName"
+              autoComplete="off"
+              className={fieldClassName}
+              value={siteName}
+              disabled={submitting}
+              aria-required="true"
+              onChange={(event) => {
+                setSiteName(event.target.value);
+                setError(null);
+              }}
+            />
+          </SiteField>
+          <SiteField id={`${id}-code`} label="Site code" required icon={<Tag aria-hidden="true" className="size-4" />}>
+            <Input
+              id={`${id}-code`}
+              name="siteCode"
+              autoComplete="off"
+              className={fieldClassName}
+              value={siteCode}
+              disabled={submitting}
+              aria-required="true"
+              onChange={(event) => {
+                setSiteCode(event.target.value);
+                setError(null);
+              }}
+            />
+          </SiteField>
+        </div>
+        <SiteField id={`${id}-client`} label="Client name" optional icon={<User aria-hidden="true" className="size-4" />}>
+          <Input
+            id={`${id}-client`}
+            name="clientName"
+            autoComplete="off"
+            placeholder="Enter client name"
+            className={fieldClassName}
+            value={clientName}
+            disabled={submitting}
+            onChange={(event) => {
+              setClientName(event.target.value);
+              setError(null);
+            }}
+          />
+        </SiteField>
+        <SiteField id={`${id}-address`} label="Address" required icon={<MapPin aria-hidden="true" className="size-4" />}>
+          <Input
+            id={`${id}-address`}
+            name="addressLine1"
+            autoComplete="off"
+            className={fieldClassName}
+            value={addressLine1}
+            disabled={submitting}
+            aria-required="true"
+            onChange={(event) => {
+              setAddressLine1(event.target.value);
+              setError(null);
+            }}
+          />
+        </SiteField>
+        <SiteField id={`${id}-address-2`} label="Address line 2" optional icon={<Building aria-hidden="true" className="size-4" />}>
+          <Input
+            id={`${id}-address-2`}
+            name="addressLine2"
+            autoComplete="off"
+            placeholder="Apartment, suite, unit, etc."
+            className={fieldClassName}
+            value={addressLine2}
+            disabled={submitting}
+            onChange={(event) => {
+              setAddressLine2(event.target.value);
+              setError(null);
+            }}
+          />
+        </SiteField>
+        <div className="grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2 @min-[1024px]:grid-cols-3 @min-[640px]:gap-5">
+          <SiteField id={`${id}-suburb`} label="Suburb" required icon={<MapPin aria-hidden="true" className="size-4" />}>
+            <Input
+              id={`${id}-suburb`}
+              name="suburb"
+              autoComplete="off"
+              className={fieldClassName}
+              value={suburb}
+              disabled={submitting}
+              aria-required="true"
+              onChange={(event) => {
+                setSuburb(event.target.value);
+                setError(null);
+              }}
+            />
+          </SiteField>
+          <SiteField id={`${id}-state`} label="State" required icon={<Map aria-hidden="true" className="size-4" />}>
+            <Input
+              id={`${id}-state`}
+              name="state"
+              autoComplete="off"
+              className={fieldClassName}
+              value={state}
+              disabled={submitting}
+              aria-required="true"
+              onChange={(event) => {
+                setState(event.target.value);
+                setError(null);
+              }}
+            />
+          </SiteField>
+          <SiteField id={`${id}-postcode`} label="Postcode" required icon={<Mail aria-hidden="true" className="size-4" />}>
+            <Input
+              id={`${id}-postcode`}
+              name="postcode"
+              autoComplete="off"
+              className={fieldClassName}
+              value={postcode}
+              disabled={submitting}
+              aria-required="true"
+              onChange={(event) => {
+                setPostcode(event.target.value);
+                setError(null);
+              }}
+            />
+          </SiteField>
+        </div>
+        <div className="grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2 @min-[640px]:gap-5">
+          <SiteField id={`${id}-country`} label="Country" required icon={<Globe aria-hidden="true" className="size-4" />}>
+            <Input
+              id={`${id}-country`}
+              name="country"
+              autoComplete="off"
+              className={fieldClassName}
+              value={country}
+              disabled={submitting}
+              aria-required="true"
+              onChange={(event) => {
+                setCountry(event.target.value);
+                setError(null);
+              }}
+            />
+          </SiteField>
+          <SiteField id={`${id}-timezone`} label="Timezone" required icon={<Clock aria-hidden="true" className="size-4" />}>
+            <Input
+              id={`${id}-timezone`}
+              name="timezone"
+              autoComplete="off"
+              className={fieldClassName}
+              value={timezone}
+              disabled={submitting}
+              aria-required="true"
+              onChange={(event) => {
+                setTimezone(event.target.value);
+                setError(null);
+              }}
+            />
+          </SiteField>
+        </div>
+        <div className="grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2 @min-[640px]:gap-5">
+          <SiteField id={`${id}-contact-name`} label="Contact name" optional icon={<User aria-hidden="true" className="size-4" />}>
+            <Input
+              id={`${id}-contact-name`}
+              name="siteContactName"
+              autoComplete="off"
+              placeholder="Enter contact name"
+              className={fieldClassName}
+              value={siteContactName}
+              disabled={submitting}
+              onChange={(event) => {
+                setSiteContactName(event.target.value);
+                setError(null);
+              }}
+            />
+          </SiteField>
+          <SiteField id={`${id}-contact-email`} label="Contact email" optional icon={<Mail aria-hidden="true" className="size-4" />}>
+            <Input
+              id={`${id}-contact-email`}
+              name="siteContactEmail"
+              type="email"
+              autoComplete="off"
+              placeholder="Enter contact email"
+              className={fieldClassName}
+              value={siteContactEmail}
+              disabled={submitting}
+              onChange={(event) => {
+                setSiteContactEmail(event.target.value);
+                setError(null);
+              }}
+            />
+          </SiteField>
+        </div>
+        <SiteField id={`${id}-phone`} label="Phone" optional icon={<Phone aria-hidden="true" className="size-4" />}>
+          <Input
+            id={`${id}-phone`}
+            name="phone"
+            autoComplete="off"
+            placeholder="Enter phone number"
+            className={fieldClassName}
+            value={phone}
+            disabled={submitting}
+            onChange={(event) => {
+              setPhone(event.target.value);
+              setError(null);
+            }}
+          />
+        </SiteField>
+        <div>
+          <label htmlFor={`${id}-access`} className="text-sm font-medium text-[#0F172A]">
+            Access instructions <span className="font-normal text-[#64748B]">(optional)</span>
+          </label>
+          <div className="relative mt-1.5">
+            <FileText aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 size-4 text-[#64748B]" />
+            <textarea
+              id={`${id}-access`}
+              name="accessInstructions"
+              placeholder="Enter access instructions"
+              className="min-h-[104px] w-full rounded-[10px] border border-[#CBD5E1] bg-white py-3 pr-3 pl-11 text-[15px] text-[#0F172A] outline-none placeholder:text-[#94A3B8] focus-visible:border-[#009E60] focus-visible:ring-2 focus-visible:ring-[#009E60]/25 disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-[#94A3B8]"
+              value={accessInstructions}
+              disabled={submitting}
+              onChange={(event) => {
+                setAccessInstructions(event.target.value);
+                setError(null);
+              }}
+            />
+          </div>
+        </div>
+        <div>
+          <p className="text-sm font-medium text-[#0F172A]">Status</p>
+          <StatusIndicator status={site.status} />
+        </div>
       </div>
-      <Input
-        aria-label="Contact name"
-        placeholder="Contact name (optional)"
-        value={siteContactName}
-        disabled={submitting}
-        onChange={(event) => {
-          setSiteContactName(event.target.value);
-          setError(null);
-        }}
-      />
-      <Input
-        aria-label="Contact email"
-        type="email"
-        placeholder="Contact email (optional)"
-        value={siteContactEmail}
-        disabled={submitting}
-        onChange={(event) => {
-          setSiteContactEmail(event.target.value);
-          setError(null);
-        }}
-      />
-      <Input
-        aria-label="Phone"
-        placeholder="Phone (optional)"
-        value={phone}
-        disabled={submitting}
-        onChange={(event) => {
-          setPhone(event.target.value);
-          setError(null);
-        }}
-      />
-      <textarea
-        aria-label="Access instructions"
-        placeholder="Access instructions (optional)"
-        className={fieldClassName}
-        value={accessInstructions}
-        disabled={submitting}
-        onChange={(event) => {
-          setAccessInstructions(event.target.value);
-          setError(null);
-        }}
-      />
-      <p className="text-sm text-muted-foreground">Status: {STATUS_LABELS[site.status]}</p>
       {errorMessage !== null ? (
-        <Alert variant="destructive" id={errorId} role="alert">
+        <Alert variant="destructive" id={errorId} role="alert" className="mt-4">
           <AlertCircle aria-hidden="true" />
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       ) : null}
-      <div className="flex flex-col gap-2 @sm:flex-row">
-        <Button type="submit" variant="outline" disabled={submitting}>
-          {submitting ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : <Pencil aria-hidden="true" />}
-          <span>{submitting ? "Saving…" : "Save site"}</span>
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={submitting}
-          onClick={() => {
-            fillFromSite();
-            setOpen(false);
-          }}
-        >
-          Cancel
-        </Button>
+      <div className="mt-5 border-t border-[#E2E8F0] pt-4">
+        <div className="flex flex-col-reverse gap-3 @min-[640px]:flex-row @min-[640px]:justify-end">
+          <button
+            type="button"
+            className="inline-flex h-12 min-h-11 items-center justify-center rounded-[10px] border border-[#CBD5E1] bg-white px-6 text-[15px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-[#94A3B8]"
+            disabled={submitting}
+            onClick={() => {
+              fillFromSite();
+              setEditing(false);
+            }}
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="inline-flex h-12 min-h-11 items-center justify-center gap-2 rounded-[10px] bg-[#009E60] px-6 text-[15px] font-semibold text-white hover:bg-[#008552] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#94A3B8]"
+            disabled={submitting}
+          >
+            {submitting ? <Loader2 aria-hidden="true" className="size-5 motion-safe:animate-spin" /> : <Check aria-hidden="true" className="size-5" />}
+            <span>{submitting ? "Saving…" : "Save site"}</span>
+          </button>
+        </div>
       </div>
     </form>
+  );
+
+  return formHost === null ? form : createPortal(form, formHost);
+}
+
+function SiteField({
+  id,
+  label,
+  required = false,
+  optional = false,
+  icon,
+  children,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  optional?: boolean;
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="text-sm font-medium text-[#0F172A]">
+        {label}
+        {required ? <span className="text-[#DC2626]"> *</span> : null}
+        {optional ? <span className="font-normal text-[#64748B]"> (optional)</span> : null}
+      </label>
+      <div className="relative mt-1.5">
+        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#64748B]">{icon}</span>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function StatusIndicator({ status }: { status: SiteStatus }) {
+  const active = status === "ACTIVE";
+  const inactive = status === "INACTIVE";
+  const tone = active
+    ? "border-[#6EE7B7] bg-[#ECFDF5] text-[#047857]"
+    : inactive
+      ? "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
+      : "border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]";
+  return (
+    <p className={`mt-1.5 flex h-12 items-center gap-2 rounded-[10px] border px-3 text-[15px] font-medium ${tone}`}>
+      {inactive ? <CircleMinus aria-hidden="true" className="size-5" /> : <CircleCheck aria-hidden="true" className="size-5" />}
+      <span>{STATUS_LABELS[status]}</span>
+    </p>
   );
 }
 

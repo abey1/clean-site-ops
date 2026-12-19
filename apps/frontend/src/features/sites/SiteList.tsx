@@ -125,6 +125,8 @@ export function SiteList({
   const [moreOpen, setMoreOpen] = useState(false);
   const [siteDetailsOpen, setSiteDetailsOpen] = useState(false);
   const [shiftSummaryOpen, setShiftSummaryOpen] = useState(false);
+  const [editingSite, setEditingSite] = useState(false);
+  const [editHost, setEditHost] = useState<HTMLDivElement | null>(null);
   const compactBoard = useCompactBoard();
   const listRef = useRef<HTMLDivElement>(null);
   const listScroll = useRef(0);
@@ -575,11 +577,14 @@ export function SiteList({
                 </div>
                 <div className="flex items-center gap-2.5">
                   <UpdateSite
+                    key={selected.id}
                     sessionId={sessionId}
                     membershipId={membershipId}
                     site={selected}
                     compactTrigger
                     buttonClassName="h-11 min-w-11 rounded-lg border-[#CBD5E1] bg-white px-3"
+                    formHost={editHost}
+                    onEditingChange={setEditingSite}
                     onSaved={(details) => {
                       setSites((current) =>
                         current === null
@@ -625,6 +630,7 @@ export function SiteList({
                   </div>
                 </div>
               </div>
+              <div ref={setEditHost} />
               <div
                 ref={tabBarRef}
                 className="sticky top-14 z-10 -mx-4 flex gap-1 overflow-x-auto border-b border-[#E2E8F0] bg-white px-2 py-1 md:static md:mx-0 md:overflow-x-auto md:border-0 md:bg-transparent md:px-0 md:py-0"
@@ -652,7 +658,7 @@ export function SiteList({
                   );
                 })}
               </div>
-              {tab === "overview" ? (
+              {editingSite ? null : tab === "overview" ? (
                 <div className="flex flex-col gap-4">
                   <div className="order-1 grid grid-cols-2 gap-3 xl:grid-cols-4">
                     <Stat icon={CalendarClock} label={`${openShifts.length} ${openShifts.length === 1 ? "Shift" : "Shifts"}`} detail="On this site" tint={compactBoard ? "bg-[#D1FAE5] text-[#009E60]" : supervisorView ? "text-emerald-600 bg-emerald-50" : "text-sky-600 bg-sky-50"} compact={compactBoard} />
@@ -750,7 +756,7 @@ export function SiteList({
                   </div>
                 </div>
               ) : null}
-              {tab === "shifts" ? (
+              {editingSite ? null : tab === "shifts" ? (
                 <div className="flex flex-col gap-3">
                   {selected.status === "INACTIVE" ? (
                     <InactiveSiteBanner
@@ -785,7 +791,7 @@ export function SiteList({
                   )}
                 </div>
               ) : null}
-              {tab === "assignments" ? (
+              {editingSite ? null : tab === "assignments" ? (
                 shifts === null && !shiftListError ? (
                   <p role="status" className="text-sm text-slate-500">Loading assignments…</p>
                 ) : (
@@ -807,7 +813,7 @@ export function SiteList({
                   />
                 )
               ) : null}
-              {tab === "qr" ? (
+              {editingSite ? null : tab === "qr" ? (
                 qrListError ? null : activeQrLabels === null ? (
                   <p role="status" className="text-sm text-slate-500">Loading site code…</p>
                 ) : (
@@ -878,7 +884,7 @@ export function SiteList({
                   </div>
                 )
               ) : null}
-              {tab === "cleaners" ? (
+              {editingSite ? null : tab === "cleaners" ? (
                 <SiteCleanersTab
                   shifts={selectedShifts}
                   loading={shifts === null && !shiftListError}
