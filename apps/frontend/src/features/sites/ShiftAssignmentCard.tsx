@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
 import { type CleanerChoice } from "./AssignCleaner";
+import { InactiveSiteBanner } from "./ReactivateSite";
 
 export type ShiftDay = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
 
@@ -60,16 +61,20 @@ export function AssignmentList({
   shifts,
   sessionId,
   membershipId,
+  siteId,
   cleaners,
   siteInactive,
   onChanged,
+  onSiteReactivated,
 }: {
   shifts: SiteShift[];
   sessionId: string;
   membershipId: string;
+  siteId: string;
   cleaners: CleanerChoice[];
   siteInactive: boolean;
   onChanged: () => void;
+  onSiteReactivated: (status: "DRAFT" | "ACTIVE") => void;
 }) {
   const [query, setQuery] = useState("");
   const [expandedShiftId, setExpandedShiftId] = useState<string | null>(null);
@@ -125,7 +130,12 @@ export function AssignmentList({
         ) : null}
       </div>
       {siteInactive ? (
-        <p className="text-sm text-slate-500">This site is inactive. Assignments cannot be changed while it is inactive.</p>
+        <InactiveSiteBanner
+          sessionId={sessionId}
+          membershipId={membershipId}
+          siteId={siteId}
+          onReactivated={onSiteReactivated}
+        />
       ) : null}
       {visible.length === 0 ? (
         <p className="text-sm text-slate-500">No shifts match that search.</p>

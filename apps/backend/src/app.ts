@@ -33,6 +33,7 @@ import { createSite } from "./create-site.js";
 import { listSites } from "./list-sites.js";
 import { updateSite } from "./update-site.js";
 import { deactivateSite } from "./deactivate-site.js";
+import { reactivateSite } from "./reactivate-site.js";
 import { assignSiteSupervisor, listSiteSupervisors } from "./assign-site-supervisor.js";
 import { createShiftSchedule } from "./create-shift-schedule.js";
 import { listSiteShifts } from "./list-site-shifts.js";
@@ -767,6 +768,33 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("site deactivation failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/reactivate", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await reactivateSite({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        siteId: record["siteId"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "active"
+            ? 409
+            : result.error === "site"
+              ? 404
+              : result.error === "session"
+                ? 401
+                : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("site reactivation failed");
       reply.code(503);
       return { error: "unavailable" };
     }

@@ -607,9 +607,17 @@ export function SiteList({
                     shifts={selectedShifts}
                     sessionId={sessionId}
                     membershipId={membershipId}
+                    siteId={selected.id}
                     cleaners={cleaners ?? []}
                     siteInactive={selected.status === "INACTIVE"}
                     onChanged={reloadShifts}
+                    onSiteReactivated={(status) => {
+                      setSites((current) =>
+                        current === null
+                          ? current
+                          : current.map((item) => (item.id === selected.id ? { ...item, status } : item)),
+                      );
+                    }}
                   />
                 )
               ) : null}
