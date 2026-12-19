@@ -21,12 +21,14 @@ export function CancelShift({
   scheduleId,
   shiftName,
   onCancelled,
+  appearance = "button",
 }: {
   sessionId: string;
   membershipId: string;
   scheduleId: string;
   shiftName: string;
   onCancelled: () => void;
+  appearance?: "button" | "menu";
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<CancelError | null>(null);
@@ -46,6 +48,26 @@ export function CancelShift({
     }
     setNote("The shift was cancelled.");
     onCancelled();
+  }
+
+  if (appearance === "menu") {
+    return (
+      <div className="flex flex-col gap-1">
+        {errorMessage !== null ? (
+          <p role="alert" className="px-3 py-1 text-sm text-[#DC2626]">{errorMessage}</p>
+        ) : null}
+        <button
+          type="button"
+          role="menuitem"
+          className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-[#DC2626] hover:bg-[#FEF2F2] disabled:text-[#94A3B8]"
+          disabled={submitting}
+          onClick={() => void cancel()}
+        >
+          {submitting ? <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : <Ban aria-hidden="true" className="size-4" />}
+          {submitting ? "Cancelling…" : "Cancel shift"}
+        </button>
+      </div>
+    );
   }
 
   return (

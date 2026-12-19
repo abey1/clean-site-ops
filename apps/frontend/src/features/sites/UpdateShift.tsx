@@ -46,14 +46,16 @@ export function UpdateShift({
   siteName,
   shift,
   onUpdated,
+  startOpen = false,
 }: {
   sessionId: string;
   membershipId: string;
   siteName: string;
   shift: EditableShift;
   onUpdated: (shift: EditableShift) => void;
+  startOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [shiftName, setShiftName] = useState(shift.shiftName);
   const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>(shift.days);
   const [plannedStartTime, setPlannedStartTime] = useState(shift.plannedStartTime);
@@ -99,6 +101,14 @@ export function UpdateShift({
   }
 
   if (!open) {
+    if (startOpen) {
+      return note !== null ? (
+        <Alert variant="success" role="status">
+          <CheckCircle2 aria-hidden="true" />
+          <AlertDescription>{note}</AlertDescription>
+        </Alert>
+      ) : null;
+    }
     return (
       <div className="flex flex-col gap-2">
         {note !== null ? (

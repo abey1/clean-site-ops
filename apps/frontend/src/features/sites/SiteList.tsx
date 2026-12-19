@@ -20,14 +20,13 @@ import { shell } from "../../shell";
 import { InviteCleaner } from "../staff/InviteCleaner";
 import { type CleanerChoice } from "./AssignCleaner";
 import { AssignSupervisor, type SupervisorChoice } from "./AssignSupervisor";
-import { CancelShift } from "./CancelShift";
-import { CreateShift } from "./CreateShift";
 import { CreateSite } from "./CreateSite";
 import { DeactivateSite } from "./DeactivateSite";
 import { RegisterSiteQr } from "./RegisterSiteQr";
 import { ReplaceSiteQr } from "./ReplaceSiteQr";
 import { AssignmentList, type ShiftAssignment, type ShiftDay, type SiteShift } from "./ShiftAssignmentCard";
-import { UpdateShift } from "./UpdateShift";
+import { ShiftCardList } from "./ShiftCardList";
+import { DAY_SHORT } from "./shift-display";
 import { UpdateSite, type SiteDetails } from "./UpdateSite";
 
 type StaffRole = "Owner" | "Supervisor" | "Receptionist" | "Cleaner";
@@ -67,16 +66,6 @@ const STATUS_LABELS: Record<SiteStatus, string> = {
 
 type BoardTab = "overview" | "shifts" | "assignments" | "qr" | "cleaners";
 type StatusFilter = "ALL" | SiteStatus;
-
-const DAY_SHORT: Record<ShiftDay, string> = {
-  MONDAY: "Mon",
-  TUESDAY: "Tue",
-  WEDNESDAY: "Wed",
-  THURSDAY: "Thu",
-  FRIDAY: "Fri",
-  SATURDAY: "Sat",
-  SUNDAY: "Sun",
-};
 
 const TABS: Array<{ id: BoardTab; label: string }> = [
   { id: "overview", label: "Overview" },
@@ -578,25 +567,22 @@ export function SiteList({
                 <div className="flex flex-col gap-3">
                   {selected.status === "INACTIVE" ? (
                     <p className="text-sm text-slate-500">Inactive sites cannot take a new shift.</p>
+                  ) : null}
+                  {shiftListError ? null : shifts === null ? (
+                    <p role="status" className="text-sm text-slate-500">Loading shifts…</p>
                   ) : (
-                    <CreateShift
+                    <ShiftCardList
+                      shifts={selectedShifts}
                       sessionId={sessionId}
                       membershipId={membershipId}
                       siteId={selected.id}
                       siteName={selected.siteName}
-                      cleaners={cleaners ?? []}
-                      showCreated={false}
-                      onCreated={reloadShifts}
+                      siteInactive={selected.status === "INACTIVE"}
+                      siteTimezone={selected.timezone}
+                      canCreate={selected.status !== "INACTIVE"}
+                      onChanged={reloadShifts}
                     />
                   )}
-                  <ShiftTable
-                    shifts={selectedShifts}
-                    sessionId={sessionId}
-                    membershipId={membershipId}
-                    siteName={selected.siteName}
-                    cleaners={cleaners ?? []}
-                    onChanged={reloadShifts}
-                  />
                 </div>
               ) : null}
               {tab === "assignments" ? (
@@ -734,92 +720,6 @@ function QuickAction({ label, detail, onClick }: { label: string; detail: string
       <span className="block text-sm font-semibold text-slate-900">{label}</span>
       <span className="block text-xs text-slate-500">{detail}</span>
     </button>
-  );
-}
-
-function ShiftTable({
-  shifts,
-  sessionId,
-  membershipId,
-  siteName,
-  cleaners,
-  onChanged,
-}: {
-  shifts: SiteShift[];
-  sessionId: string;
-  membershipId: string;
-  siteName: string;
-  cleaners: CleanerChoice[];
-  onChanged: () => void;
-}) {
-  if (shifts.length === 0) {
-    return <p className="text-sm text-slate-500">No shifts are saved for this site.</p>;
-  }
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] text-left text-sm">
-        <thead className="text-xs text-slate-500">
-          <tr>
-            <th className="py-2 pr-3 font-medium">Shift</th>
-            <th className="py-2 pr-3 font-medium">Days</th>
-            <th className="py-2 pr-3 font-medium">Start</th>
-            <th className="py-2 pr-3 font-medium">Duration</th>
-            <th className="py-2 pr-3 font-medium">Period</th>
-            <th className="py-2 pr-3 font-medium">Cleaner</th>
-            <th className="py-2 font-medium">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {shifts.map((shift) => {
-            const names = shift.assignments
-              .filter((assignment) => assignment.assignmentStatus !== "ENDED")
-              .map((assignment) => assignment.cleanerName);
-            return (
-              <tr key={shift.id} className="border-t border-slate-100 align-top">
-                <td className="py-3 pr-3 font-medium text-slate-900">
-                  {shift.shiftName}
-                  {shift.status === "CANCELLED" ? <span className="mt-1 block text-xs font-normal text-slate-500">Cancelled</span> : null}
-                </td>
-                <td className="py-3 pr-3 text-slate-600">{shift.days.map((day) => DAY_SHORT[day]).join(", ") || "—"}</td>
-                <td className="py-3 pr-3 text-slate-600">{shift.plannedStartTime ?? "—"}</td>
-                <td className="py-3 pr-3 text-slate-600">{shift.expectedDurationMinutes} min</td>
-                <td className="py-3 pr-3 text-slate-600">{shift.effectiveFrom}{shift.effectiveTo === null ? "" : ` – ${shift.effectiveTo}`}</td>
-                <td className="py-3 pr-3 text-slate-600">{names.length > 0 ? names.join(", ") : "Unassigned"}</td>
-                <td className="py-3">
-                  {shift.status === "CANCELLED" || shift.plannedStartTime === null ? null : (
-                    <div className="flex flex-col gap-2">
-                      <UpdateShift
-                        sessionId={sessionId}
-                        membershipId={membershipId}
-                        siteName={siteName}
-                        shift={{
-                          id: shift.id,
-                          shiftName: shift.shiftName,
-                          days: shift.days,
-                          plannedStartTime: shift.plannedStartTime,
-                          expectedDurationMinutes: shift.expectedDurationMinutes,
-                          effectiveFrom: shift.effectiveFrom,
-                          effectiveTo: shift.effectiveTo,
-                        }}
-                        onUpdated={onChanged}
-                      />
-                      <CancelShift
-                        sessionId={sessionId}
-                        membershipId={membershipId}
-                        scheduleId={shift.id}
-                        shiftName={shift.shiftName}
-                        onCancelled={onChanged}
-                      />
-                    </div>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      {cleaners.length > 0 ? <p className="mt-2 text-xs text-slate-500">Assign a cleaner from the Assignments tab.</p> : null}
-    </div>
   );
 }
 

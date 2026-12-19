@@ -8,17 +8,21 @@ import {
   Loader2,
   OctagonMinus,
   Pencil,
-  Search,
   Trash2,
   User,
   UserPlus,
-  X,
 } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
 import { type CleanerChoice } from "./AssignCleaner";
 import { InactiveSiteBanner } from "./ReactivateSite";
+import {
+  CleanerAvatar,
+  orderedDayLabels,
+  scheduleSummary,
+  ShiftSearchInput,
+} from "./shift-display";
 
 export type ShiftDay = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
 
@@ -43,16 +47,6 @@ export type SiteShift = {
   effectiveTo: string | null;
   status: "ACTIVE" | "PAUSED" | "CANCELLED";
   assignments: ShiftAssignment[];
-};
-
-const DAY_SHORT: Record<ShiftDay, string> = {
-  MONDAY: "Mon",
-  TUESDAY: "Tue",
-  WEDNESDAY: "Wed",
-  THURSDAY: "Thu",
-  FRIDAY: "Fri",
-  SATURDAY: "Sat",
-  SUNDAY: "Sun",
 };
 
 type ActionResult = { ok: true } | { ok: false; error: string };
@@ -109,26 +103,12 @@ export function AssignmentList({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative">
-        <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
-        <Input
-          aria-label="Search shifts or cleaner email"
-          className="h-12 rounded-[10px] border-[#E2E8F0] bg-white pr-10 pl-9 text-[15px] placeholder:text-slate-400"
-          placeholder="Search shifts (e.g. Morning, sa health) or cleaner email (e.g. cleaner@example.com)"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        {query !== "" ? (
-          <button
-            type="button"
-            aria-label="Clear search"
-            className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
-            onClick={() => setQuery("")}
-          >
-            <X aria-hidden="true" className="size-4" />
-          </button>
-        ) : null}
-      </div>
+      <ShiftSearchInput
+        label="Search shifts or cleaner email"
+        placeholder="Search shifts (e.g. Morning, sa health) or cleaner email (e.g. cleaner@example.com)"
+        value={query}
+        onChange={setQuery}
+      />
       {siteInactive ? (
         <InactiveSiteBanner
           sessionId={sessionId}
@@ -205,7 +185,7 @@ function ShiftAssignmentCard({
   const alreadyAssigned = openAssignments.some((assignment) => assignment.cleanerUserId === choice);
   const canEdit = !siteInactive && shift.status !== "CANCELLED";
   const canAssign = canEdit && choice !== "" && !alreadyAssigned && !submitting;
-  const days = shift.days.map((day) => DAY_SHORT[day]).join(", ");
+  const days = orderedDayLabels(shift.days);
   const schedule = scheduleSummary(shift.shiftName, days, shift.plannedStartTime, shift.expectedDurationMinutes);
   const pausedOnly = assigned && openAssignments.every((assignment) => assignment.assignmentStatus === "PAUSED");
 
@@ -520,19 +500,6 @@ function AssignmentStatusPill({
   );
 }
 
-function CleanerAvatar({ name, email, size }: { name: string; email: string; size: number }) {
-  const initials = cleanerInitials(name, email);
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#C7D2FE] font-medium text-[#4338CA]"
-      style={{ width: size, height: size, fontSize: size >= 40 ? 14 : 12 }}
-    >
-      {initials}
-    </span>
-  );
-}
-
 function CleanerSelect({
   shiftName,
   cleaners,
@@ -665,31 +632,6 @@ function CleanerSelect({
       ) : null}
     </div>
   );
-}
-
-function cleanerInitials(name: string, email: string): string {
-  const parts = name.trim().split(/\s+/).filter((part) => part !== "");
-  if (parts.length >= 2) return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
-  if (parts.length === 1 && parts[0] !== undefined) return parts[0].slice(0, 2).toUpperCase();
-  return (email.trim()[0] ?? "?").toUpperCase();
-}
-
-function scheduleSummary(shiftName: string, days: string, start: string | null, duration: number): string {
-  if (start === null) return `${shiftName} shift · ${days || "—"} · ${duration} minutes`;
-  const end = endTime(start, duration);
-  return `${shiftName} shift · ${days || "—"} · ${start} – ${end.label} (${duration} minutes)`;
-}
-
-function endTime(start: string, duration: number): { label: string } {
-  const [hourText, minuteText] = start.split(":");
-  const hour = Number(hourText);
-  const minute = Number(minuteText);
-  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return { label: start };
-  const total = hour * 60 + minute + duration;
-  const endHour = Math.floor(total / 60) % 24;
-  const endMinute = total % 60;
-  const clock = `${String(endHour).padStart(2, "0")}:${String(endMinute).padStart(2, "0")}`;
-  return { label: total >= 24 * 60 ? `${clock} next day` : clock };
 }
 
 async function requestEndAssignment(sessionId: string, membershipId: string, assignmentId: string): Promise<ActionResult> {

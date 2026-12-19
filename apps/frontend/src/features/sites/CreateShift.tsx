@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { AlertCircle, CalendarClock, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, CalendarClock, CheckCircle2, Loader2, Plus } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,8 @@ export function CreateShift({
   cleaners,
   onCreated,
   showCreated = true,
+  appearance = "default",
+  startOpen = false,
 }: {
   sessionId: string;
   membershipId: string;
@@ -69,8 +71,10 @@ export function CreateShift({
   cleaners: CleanerChoice[];
   onCreated?: () => void;
   showCreated?: boolean;
+  appearance?: "default" | "toolbar";
+  startOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [shiftName, setShiftName] = useState("");
   const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>(["MONDAY"]);
   const [plannedStartTime, setPlannedStartTime] = useState("09:00");
@@ -119,7 +123,7 @@ export function CreateShift({
   }
 
   return (
-    <div className="mt-2 flex flex-col gap-2">
+    <div className={appearance === "toolbar" ? "flex w-full flex-col gap-2" : "mt-2 flex flex-col gap-2"}>
       {showCreated ? created.map((shift) => (
         <div key={shift.id} className="flex flex-col gap-2">
           <p role="status" className="text-sm text-muted-foreground">
@@ -273,6 +277,15 @@ export function CreateShift({
             <span>{submitting ? "Creating shift…" : "Create shift"}</span>
           </Button>
         </form>
+      ) : startOpen ? null : appearance === "toolbar" ? (
+        <button
+          type="button"
+          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#009E60] px-5 text-[15px] font-semibold text-white hover:bg-[#008552] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
+          onClick={() => setOpen(true)}
+        >
+          <Plus aria-hidden="true" className="size-4" />
+          <span>Add shift</span>
+        </button>
       ) : (
         <Button
           type="button"
