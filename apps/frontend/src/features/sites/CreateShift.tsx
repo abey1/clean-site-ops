@@ -1,31 +1,19 @@
-import { useState, type FormEvent } from "react";
-import { AlertCircle, CalendarClock, CheckCircle2, Loader2, Plus } from "lucide-react";
+import { useState } from "react";
+import { CalendarClock, Plus } from "lucide-react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
 import { AssignCleaner, type CleanerChoice } from "./AssignCleaner";
 import { CancelShift } from "./CancelShift";
 import { EndAssignment } from "./EndAssignment";
+import { ShiftForm, type ShiftFormValues } from "./ShiftForm";
+import { type ShiftDay } from "./shift-display";
 import { UpdateShift } from "./UpdateShift";
-
-const DAYS = [
-  ["MONDAY", "Monday"],
-  ["TUESDAY", "Tuesday"],
-  ["WEDNESDAY", "Wednesday"],
-  ["THURSDAY", "Thursday"],
-  ["FRIDAY", "Friday"],
-  ["SATURDAY", "Saturday"],
-  ["SUNDAY", "Sunday"],
-] as const;
-
-type DayOfWeek = (typeof DAYS)[number][0];
 
 type CreatedShift = {
   id: string;
   shiftName: string;
-  days: DayOfWeek[];
+  days: ShiftDay[];
   plannedStartTime: string;
   expectedDurationMinutes: number;
   effectiveFrom: string;
@@ -43,7 +31,7 @@ const CREATE_ERRORS: Record<CreateError, string> = {
   unavailable: "The shift could not be created. Try again.",
 };
 
-const DAY_LABELS: Record<DayOfWeek, string> = {
+const DAY_LABELS: Record<ShiftDay, string> = {
   MONDAY: "Monday",
   TUESDAY: "Tuesday",
   WEDNESDAY: "Wednesday",
@@ -53,6 +41,15 @@ const DAY_LABELS: Record<DayOfWeek, string> = {
   SUNDAY: "Sunday",
 };
 
+const CREATE_DEFAULTS = {
+  shiftName: "",
+  days: ["MONDAY"] as ShiftDay[],
+  plannedStartTime: "09:00",
+  expectedDurationMinutes: 480,
+  effectiveFrom: "",
+  effectiveTo: null,
+};
+
 export function CreateShift({
   sessionId,
   membershipId,
@@ -60,6 +57,7 @@ export function CreateShift({
   siteName,
   cleaners,
   onCreated,
+  onCancel,
   showCreated = true,
   appearance = "default",
   startOpen = false,
@@ -70,17 +68,13 @@ export function CreateShift({
   siteName: string;
   cleaners: CleanerChoice[];
   onCreated?: () => void;
+  onCancel?: () => void;
   showCreated?: boolean;
   appearance?: "default" | "toolbar";
   startOpen?: boolean;
 }) {
   const [open, setOpen] = useState(startOpen);
-  const [shiftName, setShiftName] = useState("");
-  const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>(["MONDAY"]);
-  const [plannedStartTime, setPlannedStartTime] = useState("09:00");
-  const [duration, setDuration] = useState("480");
-  const [effectiveFrom, setEffectiveFrom] = useState("");
-  const [effectiveTo, setEffectiveTo] = useState("");
+  const [formKey, setFormKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<CreateError | null>(null);
   const [created, setCreated] = useState<CreatedShift[]>([]);
@@ -89,26 +83,33 @@ export function CreateShift({
   >({});
   const errorMessage = error === null ? null : CREATE_ERRORS[error];
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  function openForm() {
+    setError(null);
+    setFormKey((current) => current + 1);
+    setOpen(true);
+  }
+
+  function closeForm() {
     if (submitting) return;
-    const expectedDurationMinutes = Number(duration);
-    if (!Number.isInteger(expectedDurationMinutes) || selectedDays.length === 0) {
-      setError("details");
-      return;
-    }
+    setError(null);
+    setOpen(false);
+    onCancel?.();
+  }
+
+  async function submit(values: ShiftFormValues) {
+    if (submitting) return;
     setSubmitting(true);
     setError(null);
     const result = await requestCreate({
       sessionId,
       membershipId,
       siteId,
-      shiftName,
-      days: selectedDays,
-      plannedStartTime,
-      expectedDurationMinutes,
-      effectiveFrom,
-      effectiveTo: effectiveTo === "" ? null : effectiveTo,
+      shiftName: values.shiftName,
+      days: values.days,
+      plannedStartTime: values.plannedStartTime,
+      expectedDurationMinutes: values.expectedDurationMinutes,
+      effectiveFrom: values.effectiveFrom,
+      effectiveTo: values.effectiveTo,
     });
     setSubmitting(false);
     if ("error" in result) {
@@ -116,8 +117,6 @@ export function CreateShift({
       return;
     }
     setCreated((current) => [...current, result.shift]);
-    setShiftName("");
-    setEffectiveTo("");
     setOpen(false);
     onCreated?.();
   }
@@ -200,88 +199,25 @@ export function CreateShift({
         </div>
       )) : null}
       {open ? (
-        <form className="flex flex-col gap-2" onSubmit={(event) => void submit(event)}>
-          {errorMessage !== null ? (
-            <Alert variant="destructive" role="alert">
-              <AlertCircle aria-hidden="true" />
-              <AlertDescription>{errorMessage}</AlertDescription>
-            </Alert>
-          ) : null}
-          <Input
-            aria-label={`Shift name for ${siteName}`}
-            placeholder="Shift name"
-            value={shiftName}
-            disabled={submitting}
-            onChange={(event) => setShiftName(event.target.value)}
-            required
-            maxLength={100}
-          />
-          <fieldset className="flex flex-col gap-1" disabled={submitting}>
-            <legend className="text-sm text-foreground">{`Days for ${siteName}`}</legend>
-            {DAYS.map(([value, label]) => (
-              <label key={value} className="flex items-center gap-2 text-sm text-foreground">
-                <input
-                  type="checkbox"
-                  checked={selectedDays.includes(value)}
-                  onChange={() => {
-                    setSelectedDays((current) =>
-                      current.includes(value) ? current.filter((day) => day !== value) : [...current, value],
-                    );
-                    setError(null);
-                  }}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </fieldset>
-          <Input
-            aria-label={`Start time for ${siteName}`}
-            type="time"
-            value={plannedStartTime}
-            disabled={submitting}
-            onChange={(event) => setPlannedStartTime(event.target.value)}
-            required
-          />
-          <Input
-            aria-label={`Duration in minutes for ${siteName}`}
-            type="number"
-            min={1}
-            max={1440}
-            step={1}
-            value={duration}
-            disabled={submitting}
-            onChange={(event) => setDuration(event.target.value)}
-            required
-          />
-          <Input
-            aria-label={`Effective from for ${siteName}`}
-            type="date"
-            value={effectiveFrom}
-            disabled={submitting}
-            onChange={(event) => setEffectiveFrom(event.target.value)}
-            required
-          />
-          <Input
-            aria-label={`Effective to for ${siteName}`}
-            type="date"
-            value={effectiveTo}
-            disabled={submitting}
-            onChange={(event) => setEffectiveTo(event.target.value)}
-          />
-          <Button type="submit" variant="outline" className="w-full @sm:w-auto @sm:self-start" disabled={submitting}>
-            {submitting ? (
-              <Loader2 aria-hidden="true" className="motion-safe:animate-spin" />
-            ) : (
-              <CheckCircle2 aria-hidden="true" />
-            )}
-            <span>{submitting ? "Creating shift…" : "Create shift"}</span>
-          </Button>
-        </form>
+        <ShiftForm
+          key={formKey}
+          mode="create"
+          siteName={siteName}
+          initial={CREATE_DEFAULTS}
+          submitting={submitting}
+          banner={errorMessage}
+          submitLabel="Create shift"
+          submittingLabel="Creating shift…"
+          durationPlaceholder="Enter duration (e.g. 60)"
+          onCancel={closeForm}
+          onDirty={() => setError(null)}
+          onSubmit={(values) => void submit(values)}
+        />
       ) : startOpen ? null : appearance === "toolbar" ? (
         <button
           type="button"
           className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#009E60] px-5 text-[15px] font-semibold text-white hover:bg-[#008552] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
-          onClick={() => setOpen(true)}
+          onClick={openForm}
         >
           <Plus aria-hidden="true" className="size-4" />
           <span>Add shift</span>
@@ -291,7 +227,7 @@ export function CreateShift({
           type="button"
           variant="outline"
           className="w-full @sm:w-auto @sm:self-start"
-          onClick={() => setOpen(true)}
+          onClick={openForm}
         >
           <CalendarClock aria-hidden="true" />
           <span>{`Add a shift for ${siteName}`}</span>
@@ -306,7 +242,7 @@ async function requestCreate(input: {
   membershipId: string;
   siteId: string;
   shiftName: string;
-  days: DayOfWeek[];
+  days: ShiftDay[];
   plannedStartTime: string;
   expectedDurationMinutes: number;
   effectiveFrom: string;
@@ -341,12 +277,22 @@ async function requestCreate(input: {
   return { error: "unavailable" };
 }
 
-function readDays(value: unknown): DayOfWeek[] | null {
+function readDays(value: unknown): ShiftDay[] | null {
   if (!Array.isArray(value) || value.length === 0) return null;
-  const selected: DayOfWeek[] = [];
+  const selected: ShiftDay[] = [];
   for (const day of value) {
-    if (!DAYS.some(([known]) => known === day)) return null;
-    selected.push(day as DayOfWeek);
+    if (
+      day !== "MONDAY" &&
+      day !== "TUESDAY" &&
+      day !== "WEDNESDAY" &&
+      day !== "THURSDAY" &&
+      day !== "FRIDAY" &&
+      day !== "SATURDAY" &&
+      day !== "SUNDAY"
+    ) {
+      return null;
+    }
+    selected.push(day);
   }
   return selected;
 }

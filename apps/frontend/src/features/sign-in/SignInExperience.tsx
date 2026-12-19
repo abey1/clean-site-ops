@@ -49,7 +49,7 @@ type SignInResponse =
     };
 
 export function SignInExperience() {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => readSignedInEmail());
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [view, setView] = useState<View>({ name: "restoring" });
@@ -80,6 +80,8 @@ export function SignInExperience() {
   function reset() {
     setPassword("");
     setSubmitting(false);
+    forgetSignedInEmail();
+    setEmail("");
     setView({ name: "sign-in", error: null });
   }
 
@@ -159,6 +161,7 @@ export function SignInExperience() {
     businessInactive: boolean;
   }) {
     rememberMembership(result.membershipId);
+    rememberSignedInEmail(email);
     setPassword("");
     setSubmitting(false);
     setView({
@@ -343,6 +346,7 @@ export function SignInExperience() {
         view="signed-in"
         signedIn={{
           businessName: signedIn.businessName,
+          email,
           role: signedIn.role,
           access: signedIn.access,
           businessInactive: signedIn.businessInactive,
@@ -616,6 +620,34 @@ async function requestVerificationResend(sessionId: string): Promise<Verificatio
     return { error: body.error };
   }
   return { error: "unavailable" };
+}
+
+const SIGNED_IN_EMAIL_KEY = "cleanprof.signed-in-email";
+
+function readSignedInEmail(): string {
+  try {
+    return sessionStorage.getItem(SIGNED_IN_EMAIL_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function rememberSignedInEmail(value: string) {
+  try {
+    const email = value.trim();
+    if (email === "") sessionStorage.removeItem(SIGNED_IN_EMAIL_KEY);
+    else sessionStorage.setItem(SIGNED_IN_EMAIL_KEY, email);
+  } catch {
+    // The profile menu can still show the name and role when storage is unavailable.
+  }
+}
+
+function forgetSignedInEmail() {
+  try {
+    sessionStorage.removeItem(SIGNED_IN_EMAIL_KEY);
+  } catch {
+    // Sign-out still continues when storage is unavailable.
+  }
 }
 
 function verificationMessage(result: VerificationResendResult): string {

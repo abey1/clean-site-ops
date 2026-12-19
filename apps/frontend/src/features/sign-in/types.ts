@@ -40,6 +40,7 @@ export type SignedInSummaryProps = {
   changingPassword: boolean;
   passwordChangeError: "current" | "password" | "session" | "unavailable" | null;
   passwordChanged: boolean;
+  email: string;
   profileName: string;
   profilePhone: string;
   profileStatus: "loading" | "ready" | "unavailable";

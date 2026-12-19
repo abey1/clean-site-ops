@@ -46,7 +46,9 @@ export function ShiftCardList({
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [focusEditId, setFocusEditId] = useState<string | null>(null);
+  const [focusAdd, setFocusAdd] = useState(false);
   const editButtons = useRef<Record<string, HTMLButtonElement | null>>({});
+  const addShiftButton = useRef<HTMLButtonElement | null>(null);
   const needle = query.trim().toLowerCase();
   const today = todayInTimeZone(siteTimezone);
   const visible = shifts.filter((shift) => {
@@ -81,6 +83,12 @@ export function ShiftCardList({
     setFocusEditId(null);
   }, [editingShiftId, focusEditId]);
 
+  useEffect(() => {
+    if (creating || !focusAdd) return;
+    addShiftButton.current?.focus();
+    setFocusAdd(false);
+  }, [creating, focusAdd]);
+
   function closeEditor(shiftId: string) {
     setEditingShiftId(null);
     setFocusEditId(shiftId);
@@ -88,27 +96,31 @@ export function ShiftCardList({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <ShiftSearchInput
-          label="Search shifts"
-          placeholder="Search shifts (e.g. Morning, sa health)"
-          value={query}
-          onChange={setQuery}
-        />
-        {canCreate && !creating ? (
-          <button
-            type="button"
-            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#009E60] px-5 text-[15px] font-semibold text-white hover:bg-[#008552] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
-            onClick={() => {
-              setOpenMenuId(null);
-              setCreating(true);
-            }}
-          >
-            <Plus aria-hidden="true" className="size-4" />
-            <span>Add shift</span>
-          </button>
-        ) : null}
-      </div>
+      {creating ? null : (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <ShiftSearchInput
+            label="Search shifts"
+            placeholder="Search shifts (e.g. Morning, sa health)"
+            value={query}
+            onChange={setQuery}
+          />
+          {canCreate ? (
+            <button
+              ref={addShiftButton}
+              type="button"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#009E60] px-5 text-[15px] font-semibold text-white hover:bg-[#008552] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
+              onClick={() => {
+                setOpenMenuId(null);
+                setNotice(null);
+                setCreating(true);
+              }}
+            >
+              <Plus aria-hidden="true" className="size-4" />
+              <span>Add shift</span>
+            </button>
+          ) : null}
+        </div>
+      )}
       {notice !== null ? (
         <p role="status" className="text-sm text-[#008A45]">{notice}</p>
       ) : null}
@@ -122,26 +134,36 @@ export function ShiftCardList({
           showCreated={false}
           appearance="toolbar"
           startOpen
+          onCancel={() => {
+            setCreating(false);
+            setFocusAdd(true);
+          }}
           onCreated={() => {
             setCreating(false);
+            setNotice("Shift created successfully.");
             onChanged();
           }}
         />
       ) : null}
       {shifts.length === 0 ? (
+        creating ? null : (
         <div className="rounded-[12px] border border-dashed border-[#E2E8F0] bg-white px-4 py-8 text-center">
           <p role="status" className="text-sm text-[#64748B]">No shifts are saved for this site.</p>
-          {canCreate && !creating ? (
+          {canCreate ? (
             <button
               type="button"
               className="mt-4 inline-flex h-12 items-center justify-center gap-2 rounded-[10px] bg-[#009E60] px-5 text-[15px] font-semibold text-white hover:bg-[#008552]"
-              onClick={() => setCreating(true)}
+              onClick={() => {
+                setNotice(null);
+                setCreating(true);
+              }}
             >
               <Plus aria-hidden="true" className="size-4" />
               <span>Add shift</span>
             </button>
           ) : null}
         </div>
+        )
       ) : visible.length === 0 ? (
         <p role="status" className="text-sm text-[#64748B]">No matching shifts found.</p>
       ) : (

@@ -98,6 +98,7 @@ export function SignedInSummary({
   changingPassword,
   passwordChangeError,
   passwordChanged,
+  email,
   profileName,
   profilePhone,
   profileStatus,
@@ -197,6 +198,7 @@ export function SignedInSummary({
     <RoleWorkspace
       role={role}
       personName={profileName}
+      email={email}
       section={section}
       onSection={setSection}
       onLogOut={onLogOut}

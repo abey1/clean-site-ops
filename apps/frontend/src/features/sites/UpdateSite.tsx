@@ -52,12 +52,14 @@ export function UpdateSite({
   site,
   onSaved,
   buttonClassName,
+  compactTrigger = false,
 }: {
   sessionId: string;
   membershipId: string;
   site: SiteDetails & { id: string; status: SiteStatus };
   onSaved: (details: SiteDetails) => void;
   buttonClassName?: string;
+  compactTrigger?: boolean;
 }) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -161,6 +163,7 @@ export function UpdateSite({
         <Button
           type="button"
           variant="outline"
+          aria-label={`Edit ${site.siteName}`}
           className={buttonClassName ?? "w-full @sm:w-auto @sm:self-start"}
           onClick={() => {
             fillFromSite();
@@ -168,7 +171,7 @@ export function UpdateSite({
           }}
         >
           <Pencil aria-hidden="true" />
-          <span>{`Edit ${site.siteName}`}</span>
+          <span className={compactTrigger ? "hidden md:inline" : undefined}>{`Edit ${site.siteName}`}</span>
         </Button>
       </div>
     );
