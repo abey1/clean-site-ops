@@ -325,20 +325,17 @@ export function UpdateShift({
         </fieldset>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
           <div>
-            <div className="flex min-h-8 flex-wrap items-center gap-2">
+            <div className="flex min-h-8 items-center">
               <label htmlFor={`${formId}-start`} className="text-sm font-medium text-[#0F172A]">
                 Start time <span className="text-[#DC2626]">*</span>
               </label>
-              <span className="inline-flex items-center rounded-full bg-[#D1FAE5] px-2.5 py-1 text-[12px] font-medium text-[#008A45]">
-                Today
-              </span>
             </div>
             <div className="relative mt-1.5">
               <Clock aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748B]" />
               <Input
                 id={`${formId}-start`}
                 type="time"
-                className={`${fieldClassName} pl-10`}
+                className={`${fieldClassName} pr-12 pl-10 [&::-webkit-calendar-picker-indicator]:hidden`}
                 value={plannedStartTime}
                 disabled={submitting}
                 aria-required="true"
@@ -350,6 +347,20 @@ export function UpdateShift({
                   setError(null);
                 }}
               />
+              <button
+                type="button"
+                aria-label="Choose start time"
+                disabled={submitting}
+                className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none disabled:text-[#94A3B8]"
+                onClick={() => {
+                  const input = document.getElementById(`${formId}-start`);
+                  if (!(input instanceof HTMLInputElement)) return;
+                  if (typeof input.showPicker === "function") input.showPicker();
+                  else input.focus();
+                }}
+              >
+                <Clock aria-hidden="true" className="size-4" />
+              </button>
             </div>
             <FieldError id={`${formId}-start-error`} message={fieldErrors.plannedStartTime} />
           </div>
@@ -542,26 +553,13 @@ function AustralianDateField({
         {optional ? <span className="font-normal text-[#64748B]"> (optional)</span> : null}
       </label>
       <div className="relative mt-1.5">
-        <button
-          type="button"
-          aria-label={`Choose ${label.toLowerCase()}`}
-          disabled={disabled}
-          className="absolute top-1/2 left-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none disabled:text-[#94A3B8]"
-          onClick={() => {
-            const picker = pickerRef.current;
-            if (picker === null) return;
-            if (typeof picker.showPicker === "function") picker.showPicker();
-            else picker.click();
-          }}
-        >
-          <Calendar aria-hidden="true" className="size-4" />
-        </button>
+        <Calendar aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748B]" />
         <Input
           id={id}
           inputMode="numeric"
           autoComplete="off"
           placeholder={placeholder ?? "DD/MM/YYYY"}
-          className={`${fieldClassName} pr-10 pl-11 ${error === undefined ? "" : "border-[#DC2626] bg-[#FEF2F2]"}`}
+          className={`${fieldClassName} pl-11 ${clearable && value !== "" ? "pr-20" : "pr-12"} ${error === undefined ? "" : "border-[#DC2626] bg-[#FEF2F2]"}`}
           value={value}
           disabled={disabled}
           aria-required={required}
@@ -586,12 +584,26 @@ function AustralianDateField({
             type="button"
             aria-label={`Clear ${label.toLowerCase()}`}
             disabled={disabled}
-            className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
+            className="absolute top-1/2 right-11 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
             onClick={() => onChange("")}
           >
             <X aria-hidden="true" className="size-4" />
           </button>
         ) : null}
+        <button
+          type="button"
+          aria-label={`Choose ${label.toLowerCase()}`}
+          disabled={disabled}
+          className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none disabled:text-[#94A3B8]"
+          onClick={() => {
+            const picker = pickerRef.current;
+            if (picker === null) return;
+            if (typeof picker.showPicker === "function") picker.showPicker();
+            else picker.click();
+          }}
+        >
+          <Calendar aria-hidden="true" className="size-4" />
+        </button>
       </div>
       <FieldError id={`${id}-error`} message={error} />
     </div>
