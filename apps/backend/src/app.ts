@@ -38,6 +38,7 @@ import { assignSiteSupervisor, listSiteSupervisors } from "./assign-site-supervi
 import { createShiftSchedule } from "./create-shift-schedule.js";
 import { listSiteShifts } from "./list-site-shifts.js";
 import { updateShiftSchedule } from "./update-shift-schedule.js";
+import { activateShiftSchedule } from "./activate-shift-schedule.js";
 import { cancelShiftSchedule } from "./cancel-shift-schedule.js";
 import { assignCleanerToShift, listShiftCleaners } from "./assign-cleaner-to-shift.js";
 import { listAssignedShifts } from "./list-assigned-shifts.js";
@@ -929,6 +930,34 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("shift update failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/sites/shifts/activate", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await activateShiftSchedule({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        siteId: record["siteId"],
+        scheduleId: record["scheduleId"],
+      });
+      if ("error" in result) {
+        reply.code(
+          result.error === "active" || result.error === "ended" || result.error === "inactive"
+            ? 409
+            : result.error === "schedule"
+              ? 404
+              : result.error === "session"
+                ? 401
+                : 403,
+        );
+      }
+      return result;
+    } catch {
+      app.log.warn("shift activation failed");
       reply.code(503);
       return { error: "unavailable" };
     }

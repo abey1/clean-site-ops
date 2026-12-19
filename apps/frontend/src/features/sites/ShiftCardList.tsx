@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Calendar, CalendarRange, Ellipsis, Pencil, Plus } from "lucide-react";
 
+import { ActivateShift } from "./ActivateShift";
 import { CancelShift } from "./CancelShift";
 import { CreateShift } from "./CreateShift";
 import { type SiteShift } from "./ShiftAssignmentCard";
@@ -43,6 +44,7 @@ export function ShiftCardList({
   const [creating, setCreating] = useState(false);
   const [editingShiftId, setEditingShiftId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const needle = query.trim().toLowerCase();
   const today = todayInTimeZone(siteTimezone);
   const visible = shifts.filter((shift) => {
@@ -94,6 +96,9 @@ export function ShiftCardList({
           </button>
         ) : null}
       </div>
+      {notice !== null ? (
+        <p role="status" className="text-sm text-[#008A45]">{notice}</p>
+      ) : null}
       {creating ? (
         <CreateShift
           sessionId={sessionId}
@@ -133,6 +138,7 @@ export function ShiftCardList({
             shift={shift}
             sessionId={sessionId}
             membershipId={membershipId}
+            siteId={siteId}
             siteName={siteName}
             siteInactive={siteInactive}
             today={today}
@@ -149,6 +155,12 @@ export function ShiftCardList({
               setOpenMenuId(null);
               onChanged();
             }}
+            onActivated={(shiftName) => {
+              setEditingShiftId(null);
+              setOpenMenuId(null);
+              setNotice(`${shiftName} shift activated successfully.`);
+              onChanged();
+            }}
           />
         ))
       )}
@@ -160,6 +172,7 @@ function ShiftCard({
   shift,
   sessionId,
   membershipId,
+  siteId,
   siteName,
   siteInactive,
   today,
@@ -169,10 +182,12 @@ function ShiftCard({
   onToggleMenu,
   onCloseMenu,
   onChanged,
+  onActivated,
 }: {
   shift: SiteShift;
   sessionId: string;
   membershipId: string;
+  siteId: string;
   siteName: string;
   siteInactive: boolean;
   today: string;
@@ -182,17 +197,26 @@ function ShiftCard({
   onToggleMenu: () => void;
   onCloseMenu: () => void;
   onChanged: () => void;
+  onActivated: (shiftName: string) => void;
 }) {
+  const [confirming, setConfirming] = useState(false);
   const cancelled = shift.status === "CANCELLED";
   const ended = shift.effectiveTo !== null && shift.effectiveTo < today;
   const canEdit = !siteInactive && !cancelled && !ended && shift.plannedStartTime !== null;
   const canCancel = !siteInactive && !cancelled;
+  const canOpenMenu = cancelled || canCancel;
+  const activateBlockedReason = siteInactive
+    ? "Activate the site before activating this shift."
+    : ended
+      ? "This shift has already ended."
+      : null;
   const visibleAssignments = cancelled
     ? shift.assignments
     : shift.assignments.filter((assignment) => assignment.assignmentStatus !== "ENDED");
   const days = orderedDayLabels(shift.days);
   const schedule = scheduleSummary(shift.shiftName, days, shift.plannedStartTime, shift.expectedDurationMinutes);
   const activeCard = shift.status === "ACTIVE";
+  const editLabel = cancelled ? "Activate this shift before editing." : `Edit ${shift.shiftName}`;
 
   return (
     <article
@@ -211,9 +235,9 @@ function ShiftCard({
           <button
             type="button"
             aria-label={`Edit ${shift.shiftName}`}
-            title={`Edit ${shift.shiftName}`}
+            title={editLabel}
             disabled={!canEdit || editing}
-            className={iconActionClassName}
+            className={`${iconActionClassName} disabled:cursor-not-allowed`}
             onClick={onEdit}
           >
             <Pencil aria-hidden="true" className="size-[18px]" />
@@ -224,58 +248,94 @@ function ShiftCard({
               aria-label={`More actions for ${shift.shiftName}`}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
-              disabled={!canCancel}
+              disabled={!canOpenMenu}
               className={iconActionClassName}
               onClick={onToggleMenu}
             >
               <Ellipsis aria-hidden="true" className="size-[18px]" />
             </button>
-            {menuOpen && canCancel ? (
+            {menuOpen && canOpenMenu ? (
               <div
                 role="menu"
                 className="absolute right-0 z-20 mt-1 flex min-w-[190px] flex-col rounded-[12px] border border-[#E2E8F0] bg-white p-1.5 shadow-md"
               >
-                <CancelShift
-                  sessionId={sessionId}
-                  membershipId={membershipId}
-                  scheduleId={shift.id}
-                  shiftName={shift.shiftName}
-                  appearance="menu"
-                  onCancelled={() => {
-                    onCloseMenu();
-                    onChanged();
-                  }}
-                />
+                {cancelled ? null : (
+                  <CancelShift
+                    sessionId={sessionId}
+                    membershipId={membershipId}
+                    scheduleId={shift.id}
+                    shiftName={shift.shiftName}
+                    appearance="menu"
+                    onCancelled={() => {
+                      onCloseMenu();
+                      onChanged();
+                    }}
+                  />
+                )}
+                {cancelled ? (
+                  <ActivateShift
+                    sessionId={sessionId}
+                    membershipId={membershipId}
+                    siteId={siteId}
+                    scheduleId={shift.id}
+                    shiftName={shift.shiftName}
+                    menuOpen
+                    confirming={confirming}
+                    disabled={activateBlockedReason !== null}
+                    disabledReason={activateBlockedReason}
+                    onConfirmingChange={(next) => {
+                      setConfirming(next);
+                      if (next) onCloseMenu();
+                    }}
+                    onActivated={() => onActivated(shift.shiftName)}
+                  />
+                ) : null}
               </div>
             ) : null}
           </div>
         </div>
       </div>
-      <div className="mt-3 flex flex-col gap-2">
+      {cancelled && confirming && !menuOpen ? (
+        <ActivateShift
+          sessionId={sessionId}
+          membershipId={membershipId}
+          siteId={siteId}
+          scheduleId={shift.id}
+          shiftName={shift.shiftName}
+          menuOpen={false}
+          confirming
+          disabled={activateBlockedReason !== null}
+          disabledReason={activateBlockedReason}
+          onConfirmingChange={setConfirming}
+          onActivated={() => onActivated(shift.shiftName)}
+        />
+      ) : null}
+      <div className="mt-3 flex flex-col gap-1.5">
         {visibleAssignments.length === 0 ? (
-          <div className="flex items-center gap-2">
+          <div className="flex items-start gap-2.5">
             <UnassignedAvatar size={38} />
-            <p className="text-[14px] text-[#0F172A]">Cleaner: None</p>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <p className="text-[14px] text-[#0F172A]">Cleaner: None</p>
+              <ScheduleLines schedule={schedule} period={formatShiftPeriod(shift.effectiveFrom, shift.effectiveTo)} />
+            </div>
           </div>
         ) : (
-          visibleAssignments.map((assignment) => (
-            <div key={assignment.id} className="flex items-start gap-2">
-              <CleanerAvatar name={assignment.cleanerName} email={assignment.cleanerEmail} size={38} />
-              <p className="min-w-0 break-words text-[14px] text-[#0F172A]">
-                {cancelled || assignment.assignmentStatus === "ENDED" ? "Previous cleaner: " : "Cleaner: "}
-                {cleanerDisplayName(assignment.cleanerName, assignment.cleanerEmail)}
-              </p>
+          <>
+            {visibleAssignments.map((assignment) => (
+              <div key={assignment.id} className="flex items-start gap-2.5">
+                <CleanerAvatar name={assignment.cleanerName} email={assignment.cleanerEmail} size={38} />
+                <p className="min-w-0 break-words pt-2 text-[14px] text-[#0F172A]">
+                  {cleanerLabel(cancelled, assignment.assignmentStatus)}
+                  {cleanerDisplayName(assignment.cleanerName, assignment.cleanerEmail)}
+                </p>
+              </div>
+            ))}
+            <div className="flex items-start gap-2.5">
+              <span aria-hidden="true" className="w-[38px] shrink-0" />
+              <ScheduleLines schedule={schedule} period={formatShiftPeriod(shift.effectiveFrom, shift.effectiveTo)} />
             </div>
-          ))
+          </>
         )}
-        <p className="flex items-start gap-2 text-[13px] text-[#475569]">
-          <Calendar aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span className="min-w-0 break-words">{schedule}</span>
-        </p>
-        <p className="flex items-start gap-2 text-[13px] text-[#475569]">
-          <CalendarRange aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span>{formatShiftPeriod(shift.effectiveFrom, shift.effectiveTo)}</span>
-        </p>
       </div>
       {editing && canEdit && shift.plannedStartTime !== null ? (
         <div className="mt-4 rounded-[10px] border border-[#E2E8F0] bg-white p-4">
@@ -299,4 +359,25 @@ function ShiftCard({
       ) : null}
     </article>
   );
+}
+
+function ScheduleLines({ schedule, period }: { schedule: string; period: string }) {
+  return (
+    <>
+      <p className="flex items-start gap-2 text-[13px] text-[#475569]">
+        <Calendar aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <span className="min-w-0 break-words">{schedule}</span>
+      </p>
+      <p className="flex items-start gap-2 text-[13px] text-[#475569]">
+        <CalendarRange aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <span>{period}</span>
+      </p>
+    </>
+  );
+}
+
+function cleanerLabel(cancelled: boolean, assignmentStatus: "ACTIVE" | "PAUSED" | "ENDED"): string {
+  if (cancelled || assignmentStatus === "ENDED") return "Previous cleaner: ";
+  if (assignmentStatus === "PAUSED") return "Paused cleaner: ";
+  return "Cleaner: ";
 }
