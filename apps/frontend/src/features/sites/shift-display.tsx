@@ -94,6 +94,53 @@ export function formatAustralianDate(value: string): string {
   return `${day}/${month}/${year}`;
 }
 
+export function parseAustralianDate(value: string): string | null {
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim());
+  if (match === null) return null;
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  const iso = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return iso;
+}
+
+export function formatDurationHours(minutes: number): string {
+  const whole = Math.trunc(minutes / 60);
+  const remainder = Math.abs(minutes % 60);
+  if (remainder === 0) return String(whole);
+  for (let digits = 1; digits <= 12; digits += 1) {
+    const text = (minutes / 60).toFixed(digits).replace(/0+$/, "").replace(/\.$/, "");
+    const restored = Number(text) * 60;
+    if (Math.round(restored) === minutes && Math.abs(restored - minutes) < 1e-6) return text;
+  }
+  return String(minutes / 60);
+}
+
+export function durationTextToMinutes(text: string, unit: "minutes" | "hours"): number | null {
+  const trimmed = text.trim();
+  if (trimmed === "") return null;
+  if (unit === "minutes") {
+    if (!/^\d+$/.test(trimmed)) return null;
+    const minutes = Number(trimmed);
+    return Number.isInteger(minutes) ? minutes : null;
+  }
+  if (!/^\d+(\.\d+)?$/.test(trimmed)) return null;
+  const hours = Number(trimmed);
+  if (!Number.isFinite(hours)) return null;
+  const minutes = hours * 60;
+  const rounded = Math.round(minutes);
+  if (Math.abs(minutes - rounded) > 1e-6) return null;
+  return rounded;
+}
+
 export function formatShiftPeriod(effectiveFrom: string, effectiveTo: string | null): string {
   const start = formatAustralianDate(effectiveFrom);
   return effectiveTo === null ? `Period: ${start}` : `Period: ${start} – ${formatAustralianDate(effectiveTo)}`;

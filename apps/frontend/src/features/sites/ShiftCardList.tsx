@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Calendar, CalendarRange, Ellipsis, Pencil, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Calendar, CalendarRange, Ellipsis, Pencil, Plus, X } from "lucide-react";
 
 import { ActivateShift } from "./ActivateShift";
 import { CancelShift } from "./CancelShift";
@@ -45,6 +45,8 @@ export function ShiftCardList({
   const [editingShiftId, setEditingShiftId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [focusEditId, setFocusEditId] = useState<string | null>(null);
+  const editButtons = useRef<Record<string, HTMLButtonElement | null>>({});
   const needle = query.trim().toLowerCase();
   const today = todayInTimeZone(siteTimezone);
   const visible = shifts.filter((shift) => {
@@ -72,6 +74,17 @@ export function ShiftCardList({
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, []);
+
+  useEffect(() => {
+    if (focusEditId === null || editingShiftId !== null) return;
+    editButtons.current[focusEditId]?.focus();
+    setFocusEditId(null);
+  }, [editingShiftId, focusEditId]);
+
+  function closeEditor(shiftId: string) {
+    setEditingShiftId(null);
+    setFocusEditId(shiftId);
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -144,15 +157,27 @@ export function ShiftCardList({
             today={today}
             editing={editingShiftId === shift.id}
             menuOpen={openMenuId === shift.id}
+            editButtonRef={(node) => {
+              editButtons.current[shift.id] = node;
+            }}
             onEdit={() => {
               setOpenMenuId(null);
+              setNotice(null);
               setEditingShiftId(shift.id);
             }}
+            onCancelEdit={() => closeEditor(shift.id)}
             onToggleMenu={() => setOpenMenuId((current) => (current === shift.id ? null : shift.id))}
             onCloseMenu={() => setOpenMenuId(null)}
             onChanged={() => {
               setEditingShiftId(null);
               setOpenMenuId(null);
+              onChanged();
+            }}
+            onUpdated={() => {
+              setEditingShiftId(null);
+              setOpenMenuId(null);
+              setNotice("Shift updated successfully.");
+              setFocusEditId(shift.id);
               onChanged();
             }}
             onActivated={(shiftName) => {
@@ -178,10 +203,13 @@ function ShiftCard({
   today,
   editing,
   menuOpen,
+  editButtonRef,
   onEdit,
+  onCancelEdit,
   onToggleMenu,
   onCloseMenu,
   onChanged,
+  onUpdated,
   onActivated,
 }: {
   shift: SiteShift;
@@ -193,10 +221,13 @@ function ShiftCard({
   today: string;
   editing: boolean;
   menuOpen: boolean;
+  editButtonRef: (node: HTMLButtonElement | null) => void;
   onEdit: () => void;
+  onCancelEdit: () => void;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
   onChanged: () => void;
+  onUpdated: () => void;
   onActivated: (shiftName: string) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
@@ -219,10 +250,11 @@ function ShiftCard({
   const editLabel = cancelled ? "Activate this shift before editing." : `Edit ${shift.shiftName}`;
 
   return (
+    <div className="flex flex-col">
     <article
       className={
         activeCard
-          ? "rounded-[12px] border border-[#86DDB4] bg-[#F0FDF7] p-4 text-[#0F172A] sm:p-5"
+          ? `rounded-[14px] border border-[#86DDB4] bg-[#F0FDF7] text-[#0F172A] ${editing ? "p-5 sm:p-6" : "p-4 sm:p-5"}`
           : "rounded-[12px] border border-[#E2E8F0] bg-white p-4 text-[#0F172A] sm:p-5"
       }
     >
@@ -231,8 +263,19 @@ function ShiftCard({
           <h3 className="text-[19px] font-semibold break-words text-[#0F172A]">{shift.shiftName}</h3>
           <ShiftStatusPill status={shift.status} />
         </div>
+        {editing && canEdit ? (
+          <button
+            type="button"
+            aria-label="Close shift editor"
+            className="inline-flex size-10 items-center justify-center rounded-[10px] border border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
+            onClick={onCancelEdit}
+          >
+            <X aria-hidden="true" className="size-5" />
+          </button>
+        ) : (
         <div className="flex shrink-0 items-center gap-2">
           <button
+            ref={editButtonRef}
             type="button"
             aria-label={`Edit ${shift.shiftName}`}
             title={editLabel}
@@ -294,6 +337,7 @@ function ShiftCard({
             ) : null}
           </div>
         </div>
+        )}
       </div>
       {cancelled && confirming && !menuOpen ? (
         <ActivateShift
@@ -313,7 +357,7 @@ function ShiftCard({
       <div className="mt-3 flex flex-col gap-1.5">
         {visibleAssignments.length === 0 ? (
           <div className="flex items-start gap-2.5">
-            <UnassignedAvatar size={38} />
+            <UnassignedAvatar size={editing ? 44 : 38} />
             <div className="flex min-w-0 flex-col gap-1.5">
               <p className="text-[14px] text-[#0F172A]">Cleaner: None</p>
               <ScheduleLines schedule={schedule} period={formatShiftPeriod(shift.effectiveFrom, shift.effectiveTo)} />
@@ -323,7 +367,7 @@ function ShiftCard({
           <>
             {visibleAssignments.map((assignment) => (
               <div key={assignment.id} className="flex items-start gap-2.5">
-                <CleanerAvatar name={assignment.cleanerName} email={assignment.cleanerEmail} size={38} />
+                <CleanerAvatar name={assignment.cleanerName} email={assignment.cleanerEmail} size={editing ? 44 : 38} />
                 <p className="min-w-0 break-words pt-2 text-[14px] text-[#0F172A]">
                   {cleanerLabel(cancelled, assignment.assignmentStatus)}
                   {cleanerDisplayName(assignment.cleanerName, assignment.cleanerEmail)}
@@ -331,33 +375,33 @@ function ShiftCard({
               </div>
             ))}
             <div className="flex items-start gap-2.5">
-              <span aria-hidden="true" className="w-[38px] shrink-0" />
+              <span aria-hidden="true" className={editing ? "w-[44px] shrink-0" : "w-[38px] shrink-0"} />
               <ScheduleLines schedule={schedule} period={formatShiftPeriod(shift.effectiveFrom, shift.effectiveTo)} />
             </div>
           </>
         )}
       </div>
-      {editing && canEdit && shift.plannedStartTime !== null ? (
-        <div className="mt-4 rounded-[10px] border border-[#E2E8F0] bg-white p-4">
-          <UpdateShift
-            sessionId={sessionId}
-            membershipId={membershipId}
-            siteName={siteName}
-            startOpen
-            shift={{
-              id: shift.id,
-              shiftName: shift.shiftName,
-              days: shift.days,
-              plannedStartTime: shift.plannedStartTime,
-              expectedDurationMinutes: shift.expectedDurationMinutes,
-              effectiveFrom: shift.effectiveFrom,
-              effectiveTo: shift.effectiveTo,
-            }}
-            onUpdated={onChanged}
-          />
-        </div>
-      ) : null}
     </article>
+      {editing && canEdit && shift.plannedStartTime !== null ? (
+        <UpdateShift
+          sessionId={sessionId}
+          membershipId={membershipId}
+          siteName={siteName}
+          startOpen
+          shift={{
+            id: shift.id,
+            shiftName: shift.shiftName,
+            days: shift.days,
+            plannedStartTime: shift.plannedStartTime,
+            expectedDurationMinutes: shift.expectedDurationMinutes,
+            effectiveFrom: shift.effectiveFrom,
+            effectiveTo: shift.effectiveTo,
+          }}
+          onCancel={onCancelEdit}
+          onUpdated={onUpdated}
+        />
+      ) : null}
+    </div>
   );
 }
 

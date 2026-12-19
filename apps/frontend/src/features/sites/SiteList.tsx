@@ -567,7 +567,20 @@ export function SiteList({
               {tab === "shifts" ? (
                 <div className="flex flex-col gap-3">
                   {selected.status === "INACTIVE" ? (
-                    <p className="text-sm text-slate-500">Inactive sites cannot take a new shift.</p>
+                    <InactiveSiteBanner
+                      sessionId={sessionId}
+                      membershipId={membershipId}
+                      siteId={selected.id}
+                      message="This site is inactive. Shifts cannot be changed while it is inactive."
+                      activateAppearance="activate"
+                      onReactivated={(status) => {
+                        setSites((current) =>
+                          current === null
+                            ? current
+                            : current.map((item) => (item.id === selected.id ? { ...item, status } : item)),
+                        );
+                      }}
+                    />
                   ) : null}
                   {shiftListError ? null : shifts === null ? (
                     <p role="status" className="text-sm text-slate-500">Loading shifts…</p>
