@@ -17,11 +17,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
-import { InviteCleaner } from "../staff/InviteCleaner";
 import { type CleanerChoice } from "./AssignCleaner";
 import { AssignSupervisor, type SupervisorChoice } from "./AssignSupervisor";
 import { CreateSite } from "./CreateSite";
 import { DeactivateSite } from "./DeactivateSite";
+import { InactiveSiteBanner } from "./ReactivateSite";
+import { SiteCleanersTab } from "./SiteCleanersTab";
 import { RegisterSiteQr } from "./RegisterSiteQr";
 import { ReplaceSiteQr } from "./ReplaceSiteQr";
 import { AssignmentList, type ShiftAssignment, type ShiftDay, type SiteShift } from "./ShiftAssignmentCard";
@@ -608,10 +609,26 @@ export function SiteList({
                 )
               ) : null}
               {tab === "qr" ? (
-                selected.status === "INACTIVE" ? (
-                  <p className="text-sm text-slate-500">QR codes stay with the site, and a new code is not issued while it is inactive.</p>
+                qrListError ? null : activeQrLabels === null ? (
+                  <p role="status" className="text-sm text-slate-500">Loading site code…</p>
                 ) : (
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-4">
+                    {selected.status === "INACTIVE" ? (
+                      <InactiveSiteBanner
+                        sessionId={sessionId}
+                        membershipId={membershipId}
+                        siteId={selected.id}
+                        message="QR codes stay with the site, and a new code is not issued while it is inactive."
+                        activateAppearance="activate"
+                        onReactivated={(status) => {
+                          setSites((current) =>
+                            current === null
+                              ? current
+                              : current.map((item) => (item.id === selected.id ? { ...item, status } : item)),
+                          );
+                        }}
+                      />
+                    ) : null}
                     <RegisterSiteQr
                       sessionId={sessionId}
                       membershipId={membershipId}
@@ -619,6 +636,8 @@ export function SiteList({
                       siteName={selected.siteName}
                       registered={qrRegistered}
                       currentToken={qrToken}
+                      siteActive={selected.status === "ACTIVE"}
+                      canRegister={selected.status !== "INACTIVE"}
                       onRegistered={(nextToken) => {
                         setActiveQrLabels((current) => {
                           const rows = current ?? [];
@@ -637,6 +656,8 @@ export function SiteList({
                       siteName={selected.siteName}
                       registered={qrRegistered}
                       pending={pendingReplacements?.find((item) => item.siteId === selected.id) ?? null}
+                      siteActive={selected.status === "ACTIVE"}
+                      canReplace={selected.status !== "INACTIVE"}
                       onStarted={(replacement) => {
                         setPendingReplacements((current) => [
                           ...(current ?? []).filter((item) => item.siteId !== selected.id),
@@ -659,21 +680,13 @@ export function SiteList({
                 )
               ) : null}
               {tab === "cleaners" ? (
-                <div className="flex flex-col gap-4">
-                  {cleanerNames.length === 0 ? (
-                    <p className="text-sm text-slate-500">No cleaner is assigned to an open shift on this site.</p>
-                  ) : (
-                    <ul className="flex flex-col gap-2">
-                      {cleanerNames.map((name) => (
-                        <li key={name} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-900">{name}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {(cleaners ?? []).length === 0 ? (
-                    <p className="text-sm text-slate-500">No active cleaners are in this business yet.</p>
-                  ) : null}
-                  <InviteCleaner sessionId={sessionId} membershipId={membershipId} disabled={disabled} />
-                </div>
+                <SiteCleanersTab
+                  shifts={selectedShifts}
+                  loading={shifts === null && !shiftListError}
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  disabled={disabled}
+                />
               ) : null}
             </div>
           )}

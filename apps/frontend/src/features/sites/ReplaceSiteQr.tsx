@@ -33,6 +33,8 @@ export function ReplaceSiteQr({
   siteName,
   registered,
   pending,
+  siteActive,
+  canReplace,
   onStarted,
   onFinished,
 }: {
@@ -42,6 +44,8 @@ export function ReplaceSiteQr({
   siteName: string;
   registered: boolean;
   pending: PendingReplacement | null;
+  siteActive: boolean;
+  canReplace: boolean;
   onStarted: (replacement: PendingReplacement) => void;
   onFinished: (promotedToken?: string | null) => void;
 }) {
@@ -103,10 +107,18 @@ export function ReplaceSiteQr({
   }
 
   return (
-    <div className="mt-2 flex flex-col gap-2">
-      {waiting && shownToken !== null ? <SiteCodeLabel siteName={siteName} token={shownToken} kind="replacement" /> : null}
+    <div className="flex flex-col gap-3">
+      {waiting && shownToken !== null ? (
+        <SiteCodeLabel
+          siteName={siteName}
+          token={shownToken}
+          kind="replacement"
+          labelStatus="PENDING"
+          siteActive={siteActive}
+        />
+      ) : null}
       {waiting && shownToken === null ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-sm text-[#64748B]">
           A replacement code for {siteName} is waiting for confirmation. That code was saved before codes stayed visible.
         </p>
       ) : null}
@@ -122,23 +134,22 @@ export function ReplaceSiteQr({
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       ) : null}
-      {registered && pending === null ? (
-        <Button
+      {registered && pending === null && canReplace ? (
+        <button
           type="button"
-          variant="outline"
-          className="w-full @sm:w-auto @sm:self-start"
+          className="mt-1 inline-flex h-14 w-full items-center justify-center gap-2 rounded-[12px] border border-[#CBD5E1] bg-white px-4 text-[15px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:text-[#94A3B8] sm:text-base"
           disabled={submitting}
           onClick={() => void start()}
         >
-          {submitting ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : <Replace aria-hidden="true" />}
+          {submitting ? <Loader2 aria-hidden="true" className="size-5 motion-safe:animate-spin" /> : <Replace aria-hidden="true" className="size-5" />}
           <span>{submitting ? "Starting replacement…" : `Replace the site code for ${siteName}`}</span>
-        </Button>
+        </button>
       ) : null}
-      {waiting ? (
-        <div className="flex flex-col gap-2 @sm:flex-row">
+      {waiting && canReplace ? (
+        <div className="flex flex-col gap-2 sm:flex-row">
           <Button
             type="button"
-            className="w-full @sm:w-auto"
+            className="h-12 w-full rounded-[10px] bg-[#009E60] px-5 text-[15px] font-semibold text-white hover:bg-[#008552] sm:w-auto"
             disabled={submitting}
             onClick={() => void confirm()}
           >
@@ -148,7 +159,7 @@ export function ReplaceSiteQr({
           <Button
             type="button"
             variant="outline"
-            className="w-full @sm:w-auto"
+            className="h-12 w-full rounded-[10px] border-[#CBD5E1] bg-white px-5 text-[15px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9] sm:w-auto"
             disabled={submitting}
             onClick={() => void cancel()}
           >

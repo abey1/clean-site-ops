@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { AlertCircle, CheckCircle2, Loader2, UserPlus } from "lucide-react";
+import { AlertCircle, Ban, CheckCircle2, Clock, Loader2, Mail, RefreshCw, UserPlus } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ type ActionError = "waiting" | "session" | "closed" | "unavailable";
 type PendingInvitation = {
   id: string;
   email: string;
+  expiresAt: string | null;
 };
 
 const INVITE_ERRORS: Record<InviteError, string> = {
@@ -35,11 +36,13 @@ export function InviteCleaner({
   membershipId,
   disabled = false,
   refreshKey = 0,
+  appearance = "form",
 }: {
   sessionId: string;
   membershipId: string;
   disabled?: boolean;
   refreshKey?: number;
+  appearance?: "form" | "site";
 }) {
   const id = useId();
   const emailId = `${id}-email`;
@@ -52,6 +55,7 @@ export function InviteCleaner({
   const [listError, setListError] = useState<InviteError | null>(null);
   const [action, setAction] = useState<{ id: string; kind: "resend" | "revoke" } | null>(null);
   const [actionError, setActionError] = useState<ActionError | null>(null);
+  const [revokeId, setRevokeId] = useState<string | null>(null);
 
   async function refreshWaiting() {
     const result = await requestPendingInvitations(sessionId, membershipId);
@@ -96,7 +100,9 @@ export function InviteCleaner({
     setNote(
       result.mail === "unsent"
         ? "The invitation was saved. The message could not be sent."
-        : "The cleaner invitation was sent.",
+        : appearance === "site"
+          ? "Invitation sent successfully."
+          : "The cleaner invitation was sent.",
     );
     await refreshWaiting();
   }
@@ -116,7 +122,9 @@ export function InviteCleaner({
     setNote(
       result.mail === "unsent"
         ? "The invitation was saved. The message could not be sent."
-        : "The cleaner invitation was sent again.",
+        : appearance === "site"
+          ? "Invitation resent successfully."
+          : "The cleaner invitation was sent again.",
     );
     await refreshWaiting();
   }
@@ -134,7 +142,8 @@ export function InviteCleaner({
       return;
     }
     setWaiting((current) => current.filter((item) => item.id !== invitationId));
-    setNote("The invitation was revoked.");
+    setRevokeId(null);
+    setNote(appearance === "site" ? "Invitation revoked successfully." : "The invitation was revoked.");
     await refreshWaiting();
   }
 
@@ -142,6 +151,162 @@ export function InviteCleaner({
   const listMessage = listError === null ? null : INVITE_ERRORS[listError];
   const actionMessage = actionError === null ? null : ACTION_ERRORS[actionError];
   const busy = submitting || action !== null;
+  const revokeTarget = waiting.find((item) => item.id === revokeId) ?? null;
+
+  if (appearance === "site") {
+    return (
+      <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-5" aria-busy={busy}>
+        <section className="rounded-[14px] border border-[#86DDB4] bg-[#F0FDF7] p-5 sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-[12px] bg-[#D1FAE5] text-[#008A45]">
+              <UserPlus aria-hidden="true" className="size-6" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-[21px] font-semibold text-[#0F172A]">Invite a cleaner</h3>
+              <p className="mt-1 text-[15px] text-[#64748B]">Send an invitation to a cleaner to join this business.</p>
+            </div>
+          </div>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative min-w-0 flex-1">
+              <Mail aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748B]" />
+              <Input
+                id={emailId}
+                name="email"
+                type="email"
+                autoComplete="off"
+                placeholder="Enter cleaner email (e.g. cleaner@example.com)"
+                value={email}
+                disabled={disabled || busy}
+                aria-invalid={error === "email" || undefined}
+                aria-describedby={errorMessage ? errorId : undefined}
+                className="h-12 rounded-[10px] border-[#CBD5E1] bg-white pr-3 pl-9 text-[15px] text-[#0F172A] placeholder:text-[#94A3B8]"
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setError(null);
+                  setNote(null);
+                }}
+              />
+            </div>
+            <button
+              type="submit"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#009E60] px-5 text-[15px] font-semibold text-white hover:bg-[#008552] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#86DDB4] sm:px-6"
+              disabled={disabled || busy}
+            >
+              {submitting ? <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : <UserPlus aria-hidden="true" className="size-4" />}
+              <span>{submitting ? "Sending…" : "Send invitation"}</span>
+            </button>
+          </div>
+        </section>
+        {note !== null ? (
+          <Alert variant="success" role="status">
+            <CheckCircle2 aria-hidden="true" />
+            <AlertDescription>{note}</AlertDescription>
+          </Alert>
+        ) : null}
+        {errorMessage !== null ? (
+          <Alert variant="destructive" id={errorId} role="alert">
+            <AlertCircle aria-hidden="true" />
+            <AlertDescription>{errorMessage}</AlertDescription>
+          </Alert>
+        ) : null}
+        <section>
+          <div className="mb-3 flex items-center gap-2">
+            <h3 className="text-[19px] font-semibold text-[#0F172A]">Waiting invitations</h3>
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#F1F5F9] px-2 text-xs font-medium text-[#475569]">
+              {waiting.length}
+            </span>
+          </div>
+          {waiting.length === 0 ? (
+            <p className="flex items-center gap-2 text-sm text-[#64748B]">
+              <Mail aria-hidden="true" className="size-4" />
+              No pending invitations.
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {waiting.map((item) => (
+                <li key={item.id} className="flex flex-col gap-3 rounded-[12px] border border-[#E2E8F0] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span aria-hidden="true" className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[#E0E7FF] text-sm font-semibold text-[#4338CA]">
+                      {invitationInitials(item.email)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-semibold break-all text-[#0F172A]">{item.email}</p>
+                      <p className="mt-1 flex items-center gap-1.5 text-[13px] text-[#64748B]">
+                        <Clock aria-hidden="true" className="size-3.5 shrink-0" />
+                        <span>{invitationStatus(item.expiresAt)}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2 sm:shrink-0">
+                    <button
+                      type="button"
+                      className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#0F172A] hover:bg-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none disabled:cursor-not-allowed disabled:text-[#94A3B8] sm:flex-none"
+                      disabled={disabled || busy}
+                      aria-label={`Resend invitation for ${item.email}`}
+                      onClick={() => void resend(item.id)}
+                    >
+                      {action?.id === item.id && action.kind === "resend" ? <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : <RefreshCw aria-hidden="true" className="size-4" />}
+                      {action?.id === item.id && action.kind === "resend" ? "Resending…" : "Resend"}
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#DC2626] hover:border-[#FECACA] hover:bg-[#FEF2F2] focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:outline-none disabled:cursor-not-allowed disabled:text-[#FECACA] sm:flex-none"
+                      disabled={disabled || busy}
+                      aria-label={`Revoke invitation for ${item.email}`}
+                      onClick={() => setRevokeId(item.id)}
+                    >
+                      <Ban aria-hidden="true" className="size-4" />
+                      Revoke
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        {actionMessage !== null ? (
+          <Alert variant="destructive" role="alert">
+            <AlertCircle aria-hidden="true" />
+            <AlertDescription>{actionMessage}</AlertDescription>
+          </Alert>
+        ) : null}
+        {listMessage !== null ? (
+          <Alert variant="destructive" role="alert">
+            <AlertCircle aria-hidden="true" />
+            <AlertDescription>{listMessage}</AlertDescription>
+          </Alert>
+        ) : null}
+        {revokeTarget !== null ? (
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/30 p-4">
+            <div role="dialog" aria-modal="true" aria-labelledby={`${id}-revoke-title`} className="w-full max-w-md rounded-[12px] border border-[#E2E8F0] bg-white p-5 shadow-lg">
+              <h2 id={`${id}-revoke-title`} className="text-lg font-semibold text-[#0F172A]">Revoke invitation?</h2>
+              <p className="mt-2 text-sm text-[#475569]">
+                {`Are you sure you want to revoke the invitation sent to ${revokeTarget.email}? The recipient will no longer be able to accept this invitation.`}
+              </p>
+              <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  className="inline-flex h-10 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#0F172A] hover:bg-slate-50"
+                  onClick={() => setRevokeId(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-4 text-sm font-medium text-white hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:bg-[#FECACA]"
+                  disabled={busy}
+                  onClick={() => void revoke(revokeTarget.id)}
+                >
+                  {action?.kind === "revoke" ? <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : <Ban aria-hidden="true" className="size-4" />}
+                  {action?.kind === "revoke" ? "Revoking…" : "Revoke invitation"}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </form>
+    );
+  }
 
   return (
     <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3" aria-busy={busy}>
@@ -270,9 +435,13 @@ async function requestPendingInvitations(
   const invitations: PendingInvitation[] = [];
   for (const item of result.invitations) {
     if (item === null || typeof item !== "object") continue;
-    const row = item as { id?: unknown; email?: unknown };
+    const row = item as { id?: unknown; email?: unknown; expiresAt?: unknown };
     if (typeof row.id !== "string" || typeof row.email !== "string") continue;
-    invitations.push({ id: row.id, email: row.email });
+    invitations.push({
+      id: row.id,
+      email: row.email,
+      expiresAt: typeof row.expiresAt === "string" ? row.expiresAt : null,
+    });
   }
   return { invitations };
 }
@@ -337,6 +506,24 @@ async function postInvitation(
     return { error: payload.error };
   }
   return { error: "unavailable" };
+}
+
+function invitationInitials(email: string): string {
+  const local = email.split("@")[0] ?? "";
+  const letters = local.replace(/[^a-zA-Z0-9]/g, "");
+  return (letters.slice(0, 2) || "?").toUpperCase();
+}
+
+function invitationStatus(expiresAt: string | null): string {
+  if (expiresAt === null) return "Invitation sent · Waiting for response";
+  const date = new Date(expiresAt);
+  if (Number.isNaN(date.getTime())) return "Invitation sent · Waiting for response";
+  const formatted = new Intl.DateTimeFormat("en-AU", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
+  return `Invitation sent · Waiting for response · Expires ${formatted}`;
 }
 
 function inviteError(result: { error: string }): InviteError {

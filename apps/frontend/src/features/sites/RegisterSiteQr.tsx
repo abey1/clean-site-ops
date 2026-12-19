@@ -23,6 +23,8 @@ export function RegisterSiteQr({
   siteName,
   registered,
   currentToken,
+  siteActive,
+  canRegister,
   onRegistered,
 }: {
   sessionId: string;
@@ -31,6 +33,8 @@ export function RegisterSiteQr({
   siteName: string;
   registered: boolean;
   currentToken: string | null;
+  siteActive: boolean;
+  canRegister: boolean;
   onRegistered: (token?: string) => void;
 }) {
   const [submitting, setSubmitting] = useState(false);
@@ -56,15 +60,18 @@ export function RegisterSiteQr({
   }
 
   return (
-    <div className="mt-2 flex flex-col gap-2">
-      {active ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {siteName} site code · Active
-        </p>
+    <div className="flex flex-col gap-3">
+      {shownToken !== null ? (
+        <SiteCodeLabel
+          siteName={siteName}
+          token={shownToken}
+          kind="current"
+          labelStatus="ACTIVE"
+          siteActive={siteActive}
+        />
       ) : null}
-      {shownToken !== null ? <SiteCodeLabel siteName={siteName} token={shownToken} kind="current" /> : null}
       {active && shownToken === null ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-[#64748B]">
           This site code was saved before codes stayed visible. Replace it to get one you can print again.
         </p>
       ) : null}
@@ -74,11 +81,11 @@ export function RegisterSiteQr({
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       ) : null}
-      {active ? null : (
+      {active || !canRegister ? null : (
         <Button
           type="button"
           variant="outline"
-          className="w-full @sm:w-auto @sm:self-start"
+          className="h-12 w-full rounded-[12px] border-[#CBD5E1] bg-white text-[15px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
           disabled={submitting}
           onClick={() => void register()}
         >

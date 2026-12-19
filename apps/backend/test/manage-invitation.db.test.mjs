@@ -571,6 +571,9 @@ BEGIN
   SELECT array_agg(DISTINCT "businessId") INTO businesses FROM "UserRole" WHERE "userId" = ANY(ids);
   IF businesses IS NOT NULL THEN
     DELETE FROM "Invitation" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationDelivery" WHERE "notificationId" IN (SELECT id FROM "Notification" WHERE "businessId" = ANY(businesses));
+    DELETE FROM "Notification" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationPreference" WHERE "businessId" = ANY(businesses);
     DELETE FROM "AuditEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "OutboxEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "CleanerProfile" WHERE "businessId" = ANY(businesses);

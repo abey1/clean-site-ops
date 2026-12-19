@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Play } from "lucide-react";
 
 import { shell } from "../../shell";
 
@@ -17,11 +17,15 @@ export function InactiveSiteBanner({
   sessionId,
   membershipId,
   siteId,
+  message = "This site is inactive. Assignments cannot be changed while it is inactive.",
+  activateAppearance = "danger",
   onReactivated,
 }: {
   sessionId: string;
   membershipId: string;
   siteId: string;
+  message?: string;
+  activateAppearance?: "danger" | "activate";
   onReactivated: (status: "DRAFT" | "ACTIVE") => void;
 }) {
   const [submitting, setSubmitting] = useState(false);
@@ -44,16 +48,18 @@ export function InactiveSiteBanner({
   return (
     <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-6 sm:px-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-[#991B1B]">
-          This site is inactive. Assignments cannot be changed while it is inactive.
-        </p>
+        <p className="text-sm text-[#991B1B]">{message}</p>
         <button
           type="button"
-          className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-[#DC2626] px-5 text-sm font-medium text-white hover:bg-[#B91C1C] focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#FECACA] disabled:text-[#991B1B] sm:ml-4"
+          className={
+            activateAppearance === "activate"
+              ? "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#009E60] bg-white px-5 text-sm font-medium text-[#008A45] hover:bg-[#F0FDF7] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:border-[#86DDB4] disabled:text-[#86DDB4] sm:ml-4"
+              : "inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-[#DC2626] px-5 text-sm font-medium text-white hover:bg-[#B91C1C] focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#FECACA] disabled:text-[#991B1B] sm:ml-4"
+          }
           disabled={submitting}
           onClick={() => void activate()}
         >
-          {submitting ? <Loader2 aria-hidden="true" className="mr-2 size-4 motion-safe:animate-spin" /> : null}
+          {submitting ? <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : activateAppearance === "activate" ? <Play aria-hidden="true" className="size-4" /> : null}
           {submitting ? "Activating…" : "Activate"}
         </button>
       </div>
