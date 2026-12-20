@@ -12,3 +12,6 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local HTTPS development certificates. Generate them with infrastructure/local-https/generate-certs.ps1.
+infrastructure/local-https/certs/

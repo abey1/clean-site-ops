@@ -99,7 +99,7 @@ services:
       STORAGE_ACCOUNT_NAME: ${STORAGE_ACCOUNT_NAME:-devstoreaccount1}
       STORAGE_CONTAINER: ${STORAGE_CONTAINER:-photographs}
       STORAGE_BLOB_ENDPOINT: http://azurite:10000/devstoreaccount1
-      STORAGE_PUBLIC_BLOB_ENDPOINT: ${STORAGE_PUBLIC_BLOB_ENDPOINT:-http://127.0.0.1:10000/devstoreaccount1}
+      STORAGE_PUBLIC_BLOB_ENDPOINT: ${STORAGE_PUBLIC_BLOB_ENDPOINT:-https://127.0.0.1:5173/devstoreaccount1}
       DB_HOST: postgres
       DB_PORT: "5432"
       DB_NAME: ${POSTGRES_DB:-cleaning_platform}
@@ -159,7 +159,7 @@ services:
       STORAGE_ACCOUNT_NAME: ${STORAGE_ACCOUNT_NAME:-devstoreaccount1}
       STORAGE_CONTAINER: ${STORAGE_CONTAINER:-photographs}
       STORAGE_BLOB_ENDPOINT: http://azurite:10000/devstoreaccount1
-      STORAGE_PUBLIC_BLOB_ENDPOINT: ${STORAGE_PUBLIC_BLOB_ENDPOINT:-http://127.0.0.1:10000/devstoreaccount1}
+      STORAGE_PUBLIC_BLOB_ENDPOINT: ${STORAGE_PUBLIC_BLOB_ENDPOINT:-https://127.0.0.1:5173/devstoreaccount1}
       DB_HOST: postgres
       DB_PORT: "5432"
       DB_NAME: ${POSTGRES_DB:-cleaning_platform}
@@ -200,17 +200,25 @@ services:
     stop_grace_period: 15s
     environment:
       VITE_HOST: 0.0.0.0
-      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://127.0.0.1:3001}
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://127.0.0.1:5173}
+      VITE_HTTPS_CERT: /certs/local-dev.pem
+      VITE_HTTPS_KEY: /certs/local-dev-key.pem
+      VITE_API_PROXY_TARGET: http://api:3001
+      VITE_BLOB_PROXY_TARGET: http://azurite:10000
       CHOKIDAR_USEPOLLING: "1"
     ports:
       - "${PWA_HOST_PORT:-5173}:5173"
     volumes:
       - ./apps/frontend/src:/app/apps/frontend/src
       - ./apps/frontend/index.html:/app/apps/frontend/index.html
+      - ./apps/frontend/vite.config.ts:/app/apps/frontend/vite.config.ts
+      - ./infrastructure/local-https/certs:/certs:ro
     networks:
       - cleaning_platform_net
     depends_on:
       api:
+        condition: service_started
+      azurite:
         condition: service_started
     healthcheck:
       test:
@@ -218,7 +226,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://127.0.0.1:5173/').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
+          "process.env.NODE_TLS_REJECT_UNAUTHORIZED='0'; fetch('https://127.0.0.1:5173/').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
         ]
       interval: 10s
       timeout: 5s

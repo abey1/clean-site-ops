@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { preparePhotograph } from "../photographs/prepare-photograph";
-import { shell } from "../../shell";
+import { browserStorageUrl, shell } from "../../shell";
 
 type EquipmentChoice = { id: string; siteName: string; equipmentName: string };
 
@@ -162,7 +162,7 @@ async function sendFault(input: {
     });
     const upload = (await authorised.json()) as { outcome?: unknown; attachmentId?: unknown; uploadUrl?: unknown };
     if (upload.outcome !== "authorised" || typeof upload.uploadUrl !== "string" || typeof upload.attachmentId !== "string") return "photograph";
-    const stored = await fetch(upload.uploadUrl, {
+    const stored = await fetch(browserStorageUrl(upload.uploadUrl), {
       method: "PUT",
       headers: { "x-ms-blob-type": "BlockBlob", "Content-Type": "image/webp" },
       body: prepared.photograph.blob,

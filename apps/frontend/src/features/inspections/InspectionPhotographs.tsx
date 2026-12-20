@@ -5,7 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { shell } from "../../shell";
+import { browserStorageUrl, shell } from "../../shell";
 import { preparePhotograph } from "../photographs/prepare-photograph";
 
 type SavedInspection = { inspectionId: string; siteName: string; templateName: string };
@@ -120,7 +120,7 @@ async function uploadPhotographs(input: {
     if (upload.error === "limit") return "limit";
     if (upload.error === "inspection") return "inspection";
     if (upload.outcome !== "authorised" || typeof upload.uploadUrl !== "string" || typeof upload.attachmentId !== "string") return "failed";
-    const stored = await fetch(upload.uploadUrl, {
+    const stored = await fetch(browserStorageUrl(upload.uploadUrl), {
       method: "PUT",
       headers: { "x-ms-blob-type": "BlockBlob", "Content-Type": "image/webp" },
       body: prepared.photograph.blob,

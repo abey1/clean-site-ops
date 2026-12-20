@@ -14,7 +14,7 @@ Leave `EMAIL_PROVIDER=mailpit` in `.env`. Docker Compose starts Mailpit and poin
 
 Mailpit is bound to localhost only. It accepts any recipient, including `owner@example.com` and `cleaner@example.com`.
 
-Links in those messages use `APP_PUBLIC_ORIGIN`. Locally that is `http://127.0.0.1:5173`. Open the app at that same address so the sign-in cookie matches the link.
+Links in those messages use `APP_PUBLIC_ORIGIN`. Locally that is `https://127.0.0.1:5173`. Open the app at that same address so the sign-in cookie matches the link.
 
 Switch to Azure only when you intend to send a real message:
 

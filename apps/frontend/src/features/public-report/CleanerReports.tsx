@@ -5,7 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { preparePhotograph } from "../photographs/prepare-photograph";
-import { shell } from "../../shell";
+import { browserStorageUrl, shell } from "../../shell";
 
 type AssignedReport = {
   reportId: string;
@@ -153,7 +153,7 @@ async function saveReport(input: {
     });
     const upload = (await authorised.json()) as { outcome?: unknown; uploadUrl?: unknown };
     if (upload.outcome !== "authorised" || typeof upload.uploadUrl !== "string") return "photograph";
-    const stored = await fetch(upload.uploadUrl, {
+    const stored = await fetch(browserStorageUrl(upload.uploadUrl), {
       method: "PUT",
       headers: { "x-ms-blob-type": "BlockBlob", "Content-Type": "image/webp" },
       body: prepared.photograph.blob,

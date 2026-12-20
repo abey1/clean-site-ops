@@ -5,7 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { shell } from "../../shell";
+import { browserStorageUrl, shell } from "../../shell";
 import { preparePhotograph } from "../photographs/prepare-photograph";
 
 type AssignedItem = { resultId: string; siteName: string; itemLabel: string };
@@ -137,7 +137,7 @@ async function sendResponse(input: {
     const upload = (await authorised.json()) as { outcome?: unknown; attachmentId?: unknown; uploadUrl?: unknown; error?: unknown };
     if (upload.error === "limit") return "limit";
     if (upload.outcome !== "authorised" || typeof upload.uploadUrl !== "string" || typeof upload.attachmentId !== "string") return "photograph";
-    const stored = await fetch(upload.uploadUrl, {
+    const stored = await fetch(browserStorageUrl(upload.uploadUrl), {
       method: "PUT",
       headers: { "x-ms-blob-type": "BlockBlob", "Content-Type": "image/webp" },
       body: prepared.photograph.blob,

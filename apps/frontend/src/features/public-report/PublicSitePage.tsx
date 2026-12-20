@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { preparePhotograph } from "../photographs/prepare-photograph";
-import { shell } from "../../shell";
+import { browserStorageUrl, shell } from "../../shell";
 
 type PageState =
   | { status: "loading" }
@@ -202,7 +202,7 @@ async function sendReport(body: {
     if ("error" in prepared) return "photograph";
     const uploaded = await authorisePhotograph(uploadToken);
     if (uploaded === null) return "photograph";
-    const stored = await fetch(uploaded.uploadUrl, {
+    const stored = await fetch(browserStorageUrl(uploaded.uploadUrl), {
       method: "PUT",
       headers: { "x-ms-blob-type": "BlockBlob", "Content-Type": "image/webp" },
       body: prepared.photograph.blob,

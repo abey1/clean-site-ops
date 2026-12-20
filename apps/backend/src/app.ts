@@ -142,14 +142,19 @@ export type HealthReport = {
   database: "ok" | "unavailable";
 };
 
-const allowedOrigins = new Set(["http://127.0.0.1:5173", "http://localhost:5173"]);
+const allowedOrigins = new Set([
+  "http://127.0.0.1:5173",
+  "http://localhost:5173",
+  "https://127.0.0.1:5173",
+  "https://localhost:5173",
+]);
 
 function originAllowed(origin: string): boolean {
   if (allowedOrigins.has(origin)) return true;
   if (process.env["APP_ENV"]?.trim() === "production") return false;
   try {
     const url = new URL(origin);
-    return url.protocol === "http:" && url.port === "5173";
+    return (url.protocol === "http:" || url.protocol === "https:") && url.port === "5173";
   } catch {
     return false;
   }
