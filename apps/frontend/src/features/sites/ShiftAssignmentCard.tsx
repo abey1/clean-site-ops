@@ -58,6 +58,7 @@ export function AssignmentList({
   siteId,
   cleaners,
   siteInactive,
+  canActivate,
   onChanged,
   onSiteReactivated,
 }: {
@@ -67,6 +68,7 @@ export function AssignmentList({
   siteId: string;
   cleaners: CleanerChoice[];
   siteInactive: boolean;
+  canActivate: boolean;
   onChanged: () => void;
   onSiteReactivated: (status: "DRAFT" | "ACTIVE") => void;
 }) {
@@ -103,20 +105,22 @@ export function AssignmentList({
 
   return (
     <div className="flex flex-col gap-4">
+      {siteInactive ? (
+        <InactiveSiteBanner
+          sessionId={sessionId}
+          membershipId={membershipId}
+          siteId={siteId}
+          description="Assignments cannot be changed while this site is inactive."
+          canActivate={canActivate}
+          onReactivated={onSiteReactivated}
+        />
+      ) : null}
       <ShiftSearchInput
         label="Search shifts or cleaner email"
         placeholder="Search shifts (e.g. Morning, sa health) or cleaner email (e.g. cleaner@example.com)"
         value={query}
         onChange={setQuery}
       />
-      {siteInactive ? (
-        <InactiveSiteBanner
-          sessionId={sessionId}
-          membershipId={membershipId}
-          siteId={siteId}
-          onReactivated={onSiteReactivated}
-        />
-      ) : null}
       {visible.length === 0 ? (
         <p className="text-sm text-slate-500">No shifts match that search.</p>
       ) : (

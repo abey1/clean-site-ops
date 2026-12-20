@@ -798,14 +798,14 @@ export function SiteList({
                 </div>
               ) : null}
               {editingSite ? null : tab === "shifts" ? (
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-4">
                   {selected.status === "INACTIVE" ? (
                     <InactiveSiteBanner
                       sessionId={sessionId}
                       membershipId={membershipId}
                       siteId={selected.id}
-                      message="This site is inactive. Shifts cannot be changed while it is inactive."
-                      activateAppearance="activate"
+                      description="Shifts cannot be changed while this site is inactive."
+                      canActivate={role === "Owner" || role === "Supervisor"}
                       onReactivated={(status) => {
                         setSites((current) =>
                           current === null
@@ -843,6 +843,7 @@ export function SiteList({
                     siteId={selected.id}
                     cleaners={cleaners ?? []}
                     siteInactive={selected.status === "INACTIVE"}
+                    canActivate={role === "Owner" || role === "Supervisor"}
                     onChanged={reloadShifts}
                     onSiteReactivated={(status) => {
                       setSites((current) =>
@@ -864,8 +865,8 @@ export function SiteList({
                         sessionId={sessionId}
                         membershipId={membershipId}
                         siteId={selected.id}
-                        message="QR codes stay with the site, and a new code is not issued while it is inactive."
-                        activateAppearance="activate"
+                        description="QR codes stay with the site, and a new code is not issued while it is inactive."
+                        canActivate={role === "Owner" || role === "Supervisor"}
                         onReactivated={(status) => {
                           setSites((current) =>
                             current === null
