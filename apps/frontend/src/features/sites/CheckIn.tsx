@@ -5,18 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { shell } from "../../shell";
-
-type CheckInError = "label" | "assignment" | "open" | "session" | "closed" | "unavailable";
-
-const CHECK_IN_ERRORS: Record<CheckInError, string> = {
-  label: "That site code cannot be used to check in.",
-  assignment: "You do not have a shift at that site.",
-  open: "You are already checked in.",
-  session: "This session cannot check in. Sign in again.",
-  closed: "This business cannot check you in right now.",
-  unavailable: "Check-in could not be saved. Try again.",
-};
+import { CHECK_IN_ERRORS, requestCheckIn, type CheckInChoice, type CheckInError } from "../attendance/attendance-api";
 
 export function CheckIn({
   sessionId,
@@ -27,24 +16,31 @@ export function CheckIn({
 }) {
   const [token, setToken] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<CheckInError | null>(null);
+  const [error, setError] = useState<Exclude<CheckInError, "choice"> | null>(null);
+  const [choices, setChoices] = useState<CheckInChoice[] | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const errorMessage = error === null ? null : CHECK_IN_ERRORS[error];
 
-  async function checkIn() {
+  async function checkIn(assignmentId?: string) {
     if (submitting || token.trim() === "") return;
     setSubmitting(true);
     setError(null);
     setNote(null);
-    const result = await requestCheckIn(sessionId, membershipId, token.trim());
+    const result = await requestCheckIn(sessionId, membershipId, token.trim(), assignmentId);
     setSubmitting(false);
     if ("error" in result) {
-      setError(result.error);
+      if (result.error === "choice" && result.assignments !== undefined) {
+        setChoices(result.assignments);
+        return;
+      }
+      setChoices(null);
+      setError(result.error === "choice" ? "unavailable" : result.error);
       return;
     }
+    setChoices(null);
     setToken("");
     setNote(
-      `You are checked in at ${result.siteName} for ${result.shiftName}. The expected duration is ${result.expectedDurationMinutes} minutes.`,
+      `You are checked in at ${result.attendance.siteName} for ${result.attendance.shiftName}. The expected duration is ${result.attendance.expectedDurationMinutes} minutes.`,
     );
   }
 
@@ -78,58 +74,20 @@ export function CheckIn({
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       ) : null}
+      {choices !== null ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium">Choose the shift to start</p>
+          {choices.map((choice) => (
+            <Button key={choice.id} type="button" variant="outline" disabled={submitting} onClick={() => void checkIn(choice.id)}>
+              {choice.shiftName}
+            </Button>
+          ))}
+        </div>
+      ) : null}
       <Button type="submit" className="w-full @sm:w-auto @sm:self-start" disabled={submitting || token.trim() === ""}>
         {submitting ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : <LogIn aria-hidden="true" />}
         <span>{submitting ? "Checking in…" : "Check in"}</span>
       </Button>
     </form>
   );
-}
-
-async function requestCheckIn(
-  sessionId: string,
-  membershipId: string,
-  token: string,
-): Promise<{ siteName: string; shiftName: string; expectedDurationMinutes: number } | { error: CheckInError }> {
-  let response: Response;
-  try {
-    response = await fetch(`${shell.apiBaseUrl}/attendance/check-in`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sessionId, membershipId, token }),
-    });
-  } catch {
-    return { error: "unavailable" };
-  }
-  let payload: {
-    outcome?: unknown;
-    attendance?: { siteName?: unknown; shiftName?: unknown; expectedDurationMinutes?: unknown };
-    error?: unknown;
-  };
-  try {
-    payload = (await response.json()) as typeof payload;
-  } catch {
-    return { error: "unavailable" };
-  }
-  const attendance = payload.attendance;
-  if (
-    payload.outcome === "checked-in" &&
-    attendance !== undefined &&
-    typeof attendance.siteName === "string" &&
-    typeof attendance.shiftName === "string" &&
-    typeof attendance.expectedDurationMinutes === "number"
-  ) {
-    return {
-      siteName: attendance.siteName,
-      shiftName: attendance.shiftName,
-      expectedDurationMinutes: attendance.expectedDurationMinutes,
-    };
-  }
-  if (payload.error === "label" || payload.error === "assignment" || payload.error === "open" || payload.error === "session") {
-    return { error: payload.error };
-  }
-  if (payload.error === "business" || payload.error === "subscription" || payload.error === "forbidden") {
-    return { error: "closed" };
-  }
-  return { error: "unavailable" };
 }

@@ -28,10 +28,13 @@ import { StartGroupConversation } from "../messages/StartGroupConversation";
 import { CleanerReports } from "../public-report/CleanerReports";
 import { PublicReportList } from "../public-report/PublicReportList";
 import { ConfirmPlan, SubscriptionSummary, UpdateBillingButton, ViewInvoicesButton } from "../billing/ConfirmPlan";
+import { CleanerHome } from "../attendance/CleanerHome";
+import { CleanerScanScreen } from "../attendance/CleanerScanScreen";
+import { ShiftCompleted } from "../attendance/ShiftCompleted";
+import type { CompletedAttendance } from "../attendance/attendance-api";
 import { AssignedShifts } from "../sites/AssignedShifts";
 import { AttendanceHistory } from "../sites/AttendanceHistory";
 import { AttendanceReview } from "../sites/AttendanceReview";
-import { CheckIn } from "../sites/CheckIn";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
@@ -65,6 +68,7 @@ export function WorkspaceBody(input: SectionInput) {
     );
   }
   if (section === "home") return <HomeSection {...input} />;
+  if (section === "scan") return <ScanSection {...input} />;
   if (section === "sites") return <SitesSection {...input} />;
   if (section === "employees") return <EmployeesSection {...input} />;
   if (section === "attendance") return <AttendanceSection {...input} />;
@@ -120,6 +124,11 @@ type SectionInput = {
   onSwitched: SignedInSummaryProps["onSwitched"];
   firstName: string;
   setSection: (section: WorkspaceSection) => void;
+  attendanceKey: number;
+  completedAttendance: CompletedAttendance | null;
+  onCheckedIn: () => void;
+  onCheckedOut: (attendance: CompletedAttendance) => void;
+  onLeaveCompleted: (next: "home" | "scan") => void;
   restorationKey: number;
   setRestorationKey: (update: (value: number) => number) => void;
   sitesKey: number;
@@ -144,17 +153,28 @@ type SectionInput = {
 function HomeSection(input: SectionInput) {
   const { role, firstName, sessionId, membershipId, setSection } = input;
   if (role === "Cleaner") {
+    if (input.completedAttendance !== null) {
+      return (
+        <ShiftCompleted
+          attendance={input.completedAttendance}
+          sessionId={sessionId}
+          membershipId={membershipId}
+          onScan={() => input.onLeaveCompleted("scan")}
+          onHome={() => input.onLeaveCompleted("home")}
+          onOpenSite={() => setSection("sites")}
+        />
+      );
+    }
     return (
-      <section className="flex flex-col gap-5">
-        <PageHeading title={`Welcome, ${firstName}!`} detail="Your tasks for today." />
-        <div className="grid gap-3 sm:grid-cols-3">
-          <ActionTile label="Check in" detail="Start your shift" className="bg-emerald-600" onClick={() => setSection("attendance")} />
-          <ActionTile label="Request supplies" detail="Get what you need" className="bg-blue-600" onClick={() => setSection("supplies")} />
-          <ActionTile label="Report fault" detail="Report an issue" className="bg-orange-500" onClick={() => setSection("equipment")} />
-        </div>
-        <AssignedShifts sessionId={sessionId} membershipId={membershipId} />
-        <CleanerReports sessionId={sessionId} membershipId={membershipId} />
-      </section>
+      <CleanerHome
+        firstName={firstName}
+        sessionId={sessionId}
+        membershipId={membershipId}
+        refreshKey={input.attendanceKey}
+        onSection={setSection}
+        onScan={() => setSection("scan")}
+        onCheckedOut={input.onCheckedOut}
+      />
     );
   }
   if (role === "Receptionist") {
@@ -182,6 +202,17 @@ function HomeSection(input: SectionInput) {
       />
       <RoleHome sessionId={sessionId} membershipId={membershipId} audience="owner" />
     </section>
+  );
+}
+
+function ScanSection(input: SectionInput) {
+  if (input.role !== "Cleaner") return null;
+  return (
+    <CleanerScanScreen
+      sessionId={input.sessionId}
+      membershipId={input.membershipId}
+      onCheckedIn={input.onCheckedIn}
+    />
   );
 }
 
@@ -399,50 +430,50 @@ export function CleanerMobileHome({
   firstName,
   sessionId,
   membershipId,
+  attendanceKey,
+  completedAttendance,
   onSection,
+  onCheckedIn,
+  onCheckedOut,
+  onLeaveCompleted,
+  scanOpen,
 }: {
   firstName: string;
   sessionId: string;
   membershipId: string;
+  attendanceKey: number;
+  completedAttendance: CompletedAttendance | null;
   onSection: (section: WorkspaceSection) => void;
+  onCheckedIn: () => void;
+  onCheckedOut: (attendance: CompletedAttendance) => void;
+  onLeaveCompleted: (next: "home" | "scan") => void;
+  scanOpen: boolean;
 }) {
-  const hour = new Date().getHours();
-  const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const today = new Intl.DateTimeFormat("en-AU", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
-  const tiles: { label: string; section: WorkspaceSection }[] = [
-    { label: "Request supplies", section: "supplies" },
-    { label: "Report a fault", section: "equipment" },
-    { label: "Inspections", section: "inspections" },
-    { label: "Messages", section: "messages" },
-  ];
+  if (scanOpen) {
+    return <CleanerScanScreen sessionId={sessionId} membershipId={membershipId} onCheckedIn={onCheckedIn} />;
+  }
+  if (completedAttendance !== null) {
+    return (
+      <ShiftCompleted
+        attendance={completedAttendance}
+        sessionId={sessionId}
+        membershipId={membershipId}
+        onScan={() => onLeaveCompleted("scan")}
+        onHome={() => onLeaveCompleted("home")}
+        onOpenSite={() => onSection("sites")}
+      />
+    );
+  }
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-semibold">{hello}, {firstName}!</h1>
-        <p className="text-sm text-slate-400">{today}</p>
-      </div>
-      <div className="rounded-2xl border border-slate-700 p-4">
-        <p className="text-xs uppercase tracking-wide text-slate-400">Your assigned site</p>
-        <AssignedShifts sessionId={sessionId} membershipId={membershipId} />
-      </div>
-      <div className="rounded-2xl bg-teal-700 p-4 text-white">
-        <p className="mb-2 text-center text-lg font-semibold">Scan QR & check in</p>
-        <p className="mb-3 text-center text-sm text-teal-100">Start your shift</p>
-        <CheckIn sessionId={sessionId} membershipId={membershipId} />
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        {tiles.map((tile) => (
-          <button
-            key={tile.section}
-            type="button"
-            className="rounded-2xl border border-slate-700 px-3 py-6 text-sm font-medium text-teal-200"
-            onClick={() => onSection(tile.section)}
-          >
-            {tile.label}
-          </button>
-        ))}
-      </div>
-    </div>
+    <CleanerHome
+      firstName={firstName}
+      sessionId={sessionId}
+      membershipId={membershipId}
+      refreshKey={attendanceKey}
+      onSection={onSection}
+      onScan={() => onSection("scan")}
+      onCheckedOut={onCheckedOut}
+    />
   );
 }
 

@@ -9,7 +9,10 @@ type DayOfWeek = (typeof weekdays)[number];
 
 export type AssignedShift = {
   id: string;
+  siteId: string;
   siteName: string;
+  siteCode: string;
+  timezone: string;
   shiftName: string;
   days: DayOfWeek[];
   plannedStartTime: string | null;
@@ -67,7 +70,7 @@ export async function listAssignedShifts(input: {
             effectiveFrom: true,
             effectiveTo: true,
             status: true,
-            site: { select: { siteName: true } },
+            site: { select: { id: true, siteName: true, siteCode: true, timezone: true } },
           },
         },
       },
@@ -75,7 +78,10 @@ export async function listAssignedShifts(input: {
     });
     return rows.map((row) => ({
       id: row.id,
+      siteId: row.shiftSchedule.site.id,
       siteName: row.shiftSchedule.site.siteName,
+      siteCode: row.shiftSchedule.site.siteCode,
+      timezone: row.shiftSchedule.site.timezone,
       shiftName: row.shiftSchedule.shiftName,
       days: readDays(row.shiftSchedule.recurrenceRule, row.shiftSchedule.dayOfWeek),
       plannedStartTime: row.shiftSchedule.plannedStartTime === null

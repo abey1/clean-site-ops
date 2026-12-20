@@ -6,7 +6,7 @@ import { RegisterExperience } from "./features/register/RegisterExperience";
 import { ForgotPasswordExperience } from "./features/reset-password/ForgotPasswordExperience";
 import { ResetPasswordExperience } from "./features/reset-password/ResetPasswordExperience";
 import { PreparePhotograph } from "./features/photographs/PreparePhotograph";
-import { PublicSitePage } from "./features/public-report/PublicSitePage";
+import { QrLanding } from "./features/public-report/QrLanding";
 import { SignInExperience } from "./features/sign-in/SignInExperience";
 import { VerifyEmailExperience } from "./features/verify-email/VerifyEmailExperience";
 
@@ -14,7 +14,7 @@ export function App() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   const reportToken = path.startsWith("/report/") ? decodeURIComponent(path.slice("/report/".length)) : null;
   const screen = reportToken !== null && reportToken !== "" ? (
-      <PublicSitePage token={reportToken} />
+      <QrLanding token={reportToken} />
     ) :
     path === "/billing/return" ? (
       <BillingPortalReturn />

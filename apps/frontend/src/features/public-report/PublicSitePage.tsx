@@ -14,7 +14,7 @@ type PageState =
   | { status: "label" }
   | { status: "unavailable" };
 
-export function PublicSitePage({ token }: { token: string }) {
+export function PublicSitePage({ token, cleanerSignIn }: { token: string; cleanerSignIn?: () => void }) {
   const [page, setPage] = useState<PageState>({ status: "loading" });
   const [reportType, setReportType] = useState("CLEANING_ATTENTION");
   const [description, setDescription] = useState("");
@@ -43,9 +43,15 @@ export function PublicSitePage({ token }: { token: string }) {
       <p role="status" className="text-sm text-muted-foreground">
         This is not an emergency service. If someone is in danger, contact emergency services.
       </p>
-      <a href="/" className="text-sm font-medium text-foreground underline">
-        Staff sign in
-      </a>
+      {cleanerSignIn === undefined ? (
+        <a href="/" className="text-sm font-medium text-foreground underline">
+          Staff sign in
+        </a>
+      ) : (
+        <button type="button" className="text-left text-sm font-medium text-foreground underline" onClick={cleanerSignIn}>
+          Cleaner sign in
+        </button>
+      )}
       {page.status === "loading" ? (
         <p role="status" className="text-sm text-muted-foreground">Opening the site code…</p>
       ) : null}

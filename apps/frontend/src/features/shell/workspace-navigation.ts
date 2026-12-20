@@ -90,6 +90,7 @@ const RECEPTIONIST_ITEMS: WorkspaceNavItem[] = [
 
 const CLEANER_ITEMS: WorkspaceNavItem[] = [
   { id: "home", label: "Home", mobileLabel: "Home", icon: Home, roles: ["Cleaner"] },
+  { id: "scan", label: "Scan QR", mobileLabel: "Scan QR", icon: ScanQrCode, roles: ["Cleaner"] },
   { id: "sites", label: "My sites", mobileLabel: "My sites", icon: MapPin, roles: ["Cleaner"] },
   { id: "attendance", label: "My attendance", mobileLabel: "History", icon: ClipboardCheck, roles: ["Cleaner"] },
   { id: "supplies", label: "Request supplies", mobileLabel: "Supplies", icon: Package, roles: ["Cleaner"] },
@@ -156,10 +157,11 @@ export function mobileMoreItems(role: NavigationRole, scanAvailable: boolean): W
       .filter((item) => item.kind === "section")
       .map((item) => item.id),
   );
-  return workspaceItemsFor(role).filter((item) => !primary.has(item.id));
+  return workspaceItemsFor(role).filter((item) => item.id !== "scan" && !primary.has(item.id));
 }
 
 export function moreItemIsActive(role: NavigationRole, section: WorkspaceSection, scanAvailable: boolean): boolean {
+  if (section === "scan") return false;
   if (section === "account") return true;
   return mobileMoreItems(role, scanAvailable).some((item) => item.id === section);
 }

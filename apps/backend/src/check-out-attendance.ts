@@ -11,7 +11,11 @@ export type CheckOutAttendanceResult =
       attendance: {
         id: string;
         siteName: string;
+        siteCode: string;
+        shiftName: string | null;
+        checkedInAt: string;
         checkedOutAt: string;
+        expectedDurationMinutes: number;
         recordedDurationMinutes: number;
       };
     }
@@ -46,7 +50,9 @@ export async function checkOutAttendance(input: {
       select: {
         id: true,
         checkedInAt: true,
-        site: { select: { siteName: true } },
+        expectedDurationMinutes: true,
+        site: { select: { siteName: true, siteCode: true } },
+        shiftSchedule: { select: { shiftName: true } },
       },
     });
     if (open === null) {
@@ -81,7 +87,11 @@ export async function checkOutAttendance(input: {
     return {
       id: open.id,
       siteName: open.site.siteName,
+      siteCode: open.site.siteCode,
+      shiftName: open.shiftSchedule?.shiftName ?? null,
+      checkedInAt: open.checkedInAt.toISOString(),
       checkedOutAt: now.toISOString(),
+      expectedDurationMinutes: open.expectedDurationMinutes,
       recordedDurationMinutes,
     };
   });

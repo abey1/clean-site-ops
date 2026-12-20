@@ -9,29 +9,42 @@ const weekdays = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATUR
 
 type DayOfWeek = (typeof weekdays)[number];
 
+export type CheckInChoice = {
+  id: string;
+  shiftName: string;
+  plannedStartTime: string | null;
+  expectedDurationMinutes: number;
+};
+
 export type CheckInAttendanceResult =
   | {
       outcome: "checked-in";
       attendance: {
         id: string;
+        siteId: string;
         siteName: string;
+        siteCode: string;
         shiftName: string;
         checkedInAt: string;
         expectedDurationMinutes: number;
         expectedFinishAt: string;
       };
     }
+  | { error: "choice"; assignments: CheckInChoice[] }
   | { error: "session" | "forbidden" | "business" | "subscription" | "label" | "assignment" | "open" };
 
 /**
  * Check a cleaner in from the active site code.
  * The server records the time and snapshots the shift duration.
- * A second open attendance for that cleaner is refused.
+ * A second open attendance at another site is refused.
+ * Scanning the same site again returns the existing open attendance.
+ * Two eligible shifts are not guessed; the cleaner must choose one.
  */
 export async function checkInAttendance(input: {
   sessionId: unknown;
   membershipId: unknown;
   token: unknown;
+  assignmentId?: unknown;
   now?: Date;
 }): Promise<CheckInAttendanceResult> {
   const now = input.now ?? new Date();
@@ -61,7 +74,7 @@ export async function checkInAttendance(input: {
         labelStatus: "ACTIVE",
         site: { businessId: opened.businessId, status: { not: "INACTIVE" } },
       },
-      select: { id: true, siteId: true, site: { select: { siteName: true, timezone: true } } },
+      select: { id: true, siteId: true, site: { select: { siteName: true, siteCode: true, timezone: true } } },
     });
     if (label === null) {
       blocked = { error: "label" };
@@ -96,24 +109,54 @@ export async function checkInAttendance(input: {
         },
       },
     });
-    const matches = candidates
-      .filter((row) => assignmentCovers(row, today, weekday))
-      .sort((left, right) => {
-        const leftTime = left.shiftSchedule.plannedStartTime?.getTime() ?? Number.MAX_SAFE_INTEGER;
-        const rightTime = right.shiftSchedule.plannedStartTime?.getTime() ?? Number.MAX_SAFE_INTEGER;
-        if (leftTime !== rightTime) return leftTime - rightTime;
-        return left.id.localeCompare(right.id);
-      });
-    const assignment = matches[0];
+    const matches = candidates.filter((row) => assignmentCovers(row, today, weekday));
+    const requestedId = typeof input.assignmentId === "string" ? input.assignmentId.trim() : "";
+    const assignment = requestedId === ""
+      ? (matches.length === 1 ? matches[0] : undefined)
+      : matches.find((row) => row.id === requestedId);
     if (assignment === undefined) {
+      if (requestedId === "" && matches.length > 1) {
+        blocked = {
+          error: "choice",
+          assignments: matches.map((row) => ({
+            id: row.id,
+            shiftName: row.shiftSchedule.shiftName,
+            plannedStartTime: row.shiftSchedule.plannedStartTime === null
+              ? null
+              : formatTime(row.shiftSchedule.plannedStartTime),
+            expectedDurationMinutes: row.shiftSchedule.expectedDurationMinutes,
+          })),
+        };
+        return null;
+      }
       blocked = { error: "assignment" };
       return null;
     }
     const open = await tx.attendance.findFirst({
       where: { cleanerUserId: opened.userId, attendanceStatus: "CHECKED_IN" },
-      select: { id: true },
+      select: {
+        id: true,
+        siteId: true,
+        checkedInAt: true,
+        expectedDurationMinutes: true,
+        expectedFinishAt: true,
+        site: { select: { siteName: true, siteCode: true } },
+        shiftSchedule: { select: { shiftName: true } },
+      },
     });
     if (open !== null) {
+      if (open.siteId === label.siteId) {
+        return {
+          id: open.id,
+          siteId: open.siteId,
+          siteName: open.site.siteName,
+          siteCode: open.site.siteCode,
+          shiftName: open.shiftSchedule?.shiftName ?? "Shift",
+          checkedInAt: open.checkedInAt.toISOString(),
+          expectedDurationMinutes: open.expectedDurationMinutes,
+          expectedFinishAt: open.expectedFinishAt.toISOString(),
+        };
+      }
       blocked = { error: "open" };
       return null;
     }
@@ -148,7 +191,9 @@ export async function checkInAttendance(input: {
     });
     return {
       id: saved.id,
+      siteId: label.siteId,
       siteName: label.site.siteName,
+      siteCode: label.site.siteCode,
       shiftName: assignment.shiftSchedule.shiftName,
       checkedInAt: now.toISOString(),
       expectedDurationMinutes,
@@ -167,7 +212,9 @@ export async function checkInAttendance(input: {
 
 type CheckedInAttendance = {
   id: string;
+  siteId: string;
   siteName: string;
+  siteCode: string;
   shiftName: string;
   checkedInAt: string;
   expectedDurationMinutes: number;
@@ -227,6 +274,10 @@ function calendarWeekday(now: Date, timezone: string): DayOfWeek | null {
 
 function utcDate(value: Date): string {
   return value.toISOString().slice(0, 10);
+}
+
+function formatTime(value: Date): string {
+  return `${String(value.getUTCHours()).padStart(2, "0")}:${String(value.getUTCMinutes()).padStart(2, "0")}`;
 }
 
 async function operationalGate(

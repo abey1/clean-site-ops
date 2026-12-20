@@ -154,7 +154,9 @@ describe("attendance check-in", { concurrency: 1, timeout: 120000 }, () => {
       token: active.token,
       now: checkedInAt,
     });
-    assert.equal(again.error, "open");
+    assert.equal(again.outcome, "checked-in");
+    assert.equal(again.attendance.id, checkedIn.attendance.id);
+    assert.equal(again.attendance.siteCode, "ND-1");
     const retiredAttempt = await checkInAttendance({
       sessionId: casey.sessionId,
       membershipId: casey.membershipId,
@@ -329,6 +331,9 @@ BEGIN
     DELETE FROM "UserRole" WHERE "businessId" = ANY(businesses);
     DELETE FROM "BusinessOwnerProfile" WHERE "businessId" = ANY(businesses);
     DELETE FROM "Subscription" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationDelivery" WHERE "notificationId" IN (SELECT id FROM "Notification" WHERE "businessId" = ANY(businesses));
+    DELETE FROM "Notification" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationPreference" WHERE "businessId" = ANY(businesses);
     DELETE FROM "Business" WHERE id = ANY(businesses);
   END IF;
   UPDATE "User" SET "createdByUserId" = NULL WHERE "createdByUserId" = ANY(ids) OR id = ANY(ids);

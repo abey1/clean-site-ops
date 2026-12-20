@@ -44,7 +44,7 @@ export function MobileBottomNavigation({
             item.kind === "more"
               ? moreActive
               : item.kind === "scan"
-                ? scanOpen
+                ? scanOpen || section === "scan"
                 : !moreOpen && !scanOpen && section === item.id;
           const prominent = item.kind === "scan";
           return (
@@ -64,6 +64,11 @@ export function MobileBottomNavigation({
                 }
                 if (item.kind === "scan") {
                   onMoreOpen(false);
+                  if (role === "Cleaner") {
+                    onScanOpen(false);
+                    onSection("scan");
+                    return;
+                  }
                   onScanOpen(!scanOpen);
                   return;
                 }

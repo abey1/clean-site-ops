@@ -16,6 +16,7 @@ import { ACCOUNT_NAV_ITEM, usesMobileBottomNavigation, workspaceItemsFor } from 
 
 export type WorkspaceSection =
   | "home"
+  | "scan"
   | "sites"
   | "employees"
   | "attendance"
@@ -410,8 +411,8 @@ function CleanerPhone({
     };
   }, [profileOpen]);
   return (
-    <div className="scheme-dark flex min-h-dvh flex-col bg-[#070b10] font-sans text-slate-100">
-      <header className="flex items-center justify-between bg-[#10243f] px-4 py-3 text-white">
+    <div className="scheme-light flex min-h-dvh flex-col bg-[#f3f6fb] font-sans text-slate-900">
+      <header className="flex items-center justify-between bg-[#0b2348] px-4 py-3 text-white">
         <span className="flex items-center gap-2 font-semibold">
           <Droplets aria-hidden="true" className="size-5 text-sky-300" />
           {BRAND}
@@ -424,7 +425,7 @@ function CleanerPhone({
             <button
               ref={profileButtonRef}
               type="button"
-              className="flex size-11 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold"
+              className="flex size-11 items-center justify-center rounded-full bg-[#C7D2FE] text-xs font-semibold text-[#3730A3]"
               aria-label="Open profile menu"
               aria-expanded={profileOpen}
               aria-haspopup="menu"
@@ -436,15 +437,15 @@ function CleanerPhone({
               <div
                 ref={profileMenuRef}
                 role="menu"
-                className="absolute right-0 z-30 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-700 bg-[#10243f] p-3 text-white shadow-md"
+                className="absolute right-0 z-30 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#E2E8F0] bg-white p-3 text-[#0F172A] shadow-md"
               >
                 <p className="truncate text-sm font-semibold">{personName || role}</p>
-                {email ? <p className="truncate text-xs text-slate-300">{email}</p> : null}
-                <p className="text-xs text-slate-300">{role}</p>
+                {email ? <p className="truncate text-xs text-[#64748B]">{email}</p> : null}
+                <p className="text-xs text-[#64748B]">{role}</p>
                 <button
                   type="button"
                   role="menuitem"
-                  className="mt-3 flex w-full items-center rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
+                  className="mt-3 flex w-full items-center rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50"
                   onClick={() => {
                     setProfileOpen(false);
                     onSection("account");
@@ -455,7 +456,7 @@ function CleanerPhone({
                 <button
                   type="button"
                   role="menuitem"
-                  className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
+                  className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50"
                   disabled={loggingOut}
                   onClick={onLogOut}
                 >
@@ -466,11 +467,11 @@ function CleanerPhone({
           </span>
         </span>
       </header>
-      {noticesOpen ? <div className="border-b border-slate-800 px-4 py-3">{notices}</div> : null}
+      {noticesOpen ? <div className="border-b border-slate-200 bg-white px-4 py-3">{notices}</div> : null}
       {logoutError ? (
-        <p className="px-4 pt-3 text-sm text-red-300" role="alert">{logoutError}</p>
+        <p className="px-4 pt-3 text-sm text-red-700" role="alert">{logoutError}</p>
       ) : null}
-      <main className="flex-1 px-4 py-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))]">{section === "home" ? cleanerHome : children}</main>
+      <main className="flex-1 px-4 py-5 pb-[calc(7.5rem+env(safe-area-inset-bottom))]">{section === "home" ? cleanerHome : children}</main>
       <MobileBottomNavigation
         role={role}
         section={section}
@@ -490,10 +491,10 @@ function CleanerPhone({
         onSection={onSection}
         onLogOut={onLogOut}
         loggingOut={loggingOut}
-        tone="dark"
+        tone="light"
       />
       {scanPanel !== null ? (
-        <MobileScanSheet open={scanOpen} onClose={() => onScanOpen(false)} tone="dark">
+        <MobileScanSheet open={scanOpen} onClose={() => onScanOpen(false)} tone="light">
           {scanPanel}
         </MobileScanSheet>
       ) : null}

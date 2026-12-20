@@ -6,9 +6,13 @@ const cleanerRoles = ["CLEANER"] as const;
 
 export type AttendanceHistoryRow = {
   id: string;
+  siteId: string;
   siteName: string;
+  siteCode: string;
+  timezone: string;
   shiftName: string | null;
   checkedInAt: string;
+  expectedFinishAt: string;
   checkedOutAt: string | null;
   expectedDurationMinutes: number;
   recordedDurationMinutes: number | null;
@@ -16,7 +20,7 @@ export type AttendanceHistoryRow = {
 };
 
 export type ListAttendanceHistoryResult =
-  | { outcome: "listed"; attendance: AttendanceHistoryRow[] }
+  | { outcome: "listed"; attendance: AttendanceHistoryRow[]; serverNow: string }
   | { error: "session" | "forbidden" | "business" | "subscription" };
 
 /**
@@ -47,10 +51,12 @@ export async function listAttendanceHistory(input: {
         id: true,
         checkedInAt: true,
         checkedOutAt: true,
+        siteId: true,
         expectedDurationMinutes: true,
+        expectedFinishAt: true,
         recordedDurationMinutes: true,
         attendanceStatus: true,
-        site: { select: { siteName: true } },
+        site: { select: { siteName: true, siteCode: true, timezone: true } },
         shiftSchedule: { select: { shiftName: true } },
       },
     });
@@ -60,11 +66,16 @@ export async function listAttendanceHistory(input: {
   }
   return {
     outcome: "listed",
+    serverNow: now.toISOString(),
     attendance: rows.map((row) => ({
       id: row.id,
+      siteId: row.siteId,
       siteName: row.site.siteName,
+      siteCode: row.site.siteCode,
+      timezone: row.site.timezone,
       shiftName: row.shiftSchedule?.shiftName ?? null,
       checkedInAt: row.checkedInAt.toISOString(),
+      expectedFinishAt: row.expectedFinishAt.toISOString(),
       checkedOutAt: row.checkedOutAt?.toISOString() ?? null,
       expectedDurationMinutes: row.expectedDurationMinutes,
       recordedDurationMinutes: row.recordedDurationMinutes,

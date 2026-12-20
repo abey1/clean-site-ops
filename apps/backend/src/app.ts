@@ -2300,10 +2300,11 @@ export function buildApp(
         sessionId: record["sessionId"],
         membershipId: record["membershipId"],
         token: record["token"],
+        assignmentId: record["assignmentId"],
       });
       if ("error" in result) {
         reply.code(
-          result.error === "open"
+          result.error === "open" || result.error === "choice"
             ? 409
             : result.error === "label" || result.error === "assignment"
               ? 404

@@ -1,5 +1,15 @@
 # Development progress
 
+## Cleaner QR-first attendance
+
+Status: implemented locally on 20 December 2026 and browser-verified. Not committed.
+
+A signed-in cleaner without open attendance now opens the Scan QR screen. A successful in-app scan or printed site code checks the cleaner in through the existing `/attendance/check-in` POST and then opens the active-shift Home. Home shows the stored check-in time, snapshotted duration, live countdown, assigned report and inspection counts, quick actions, and the next eligible shift. Check-out uses the existing `/attendance/check-out` POST and opens the completed-shift summary. Opening the printed `/report/{token}` page while signed in as a cleaner checks in with the same POST. A signed-out visitor still sees the public cleaning-report form and can choose Cleaner sign in. Owner and supervisor QR behaviour is unchanged. No database migration was added.
+
+The check-in service now restores an existing open attendance when the same site is scanned again, refuses a second site while already checked in, and asks the cleaner to choose when more than one eligible shift matches. Camera scanning uses the rear camera where the browser allows it. Plain HTTP LAN access is not a secure camera context, so manual site-code entry remains available.
+
+Verified locally: cleaner entry opens Scan QR, manual code check-in, active-shift countdown, check-out summary, Go to Home staying on the not-checked-in Home, signed-in native QR check-in, public report form with Cleaner sign in, unauthenticated Cleaner sign in resuming the saved QR context, owner QR landing leaving attendance unchanged, and tablet and desktop cleaner Home. The localhost scanner opened a live camera stream. A physical site QR was not scanned, and camera permission on a real phone was not exercised. Frontend typecheck and production build passed. There is no frontend lint script.
+
 ## Supervisor Home dashboard
 
 Status: implemented locally on 20 December 2026 and browser-verified. Not committed.

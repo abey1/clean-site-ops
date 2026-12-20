@@ -974,7 +974,7 @@ Implementation status: **Foundation present** means the Prisma model and table e
 - Actor: Cleaner
 - Priority: P1
 - Status: Foundation present
-- Description: An active shared site identity plus a valid assignment opens check-in. The server records the time and snapshots the expected duration. One open attendance exists per cleaner.
+- Description: An active shared site identity plus a valid assignment opens check-in. A signed-in cleaner can scan the site QR in the app or open the printed QR link; both use the same authenticated check-in POST. The server records the time and snapshots the expected duration. One open attendance exists per cleaner. A second scan of the same site restores that open attendance.
 - Source: Approved Q-004; V10 §5; Proposal V7 §2
 - Entities: Attendance, QRLabel, SiteAssignment, ShiftSchedule
 - Components: API, PWA

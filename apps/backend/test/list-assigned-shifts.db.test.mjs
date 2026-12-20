@@ -292,6 +292,9 @@ BEGIN
     DELETE FROM "UserRole" WHERE "businessId" = ANY(businesses);
     DELETE FROM "BusinessOwnerProfile" WHERE "businessId" = ANY(businesses);
     DELETE FROM "Subscription" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationDelivery" WHERE "notificationId" IN (SELECT id FROM "Notification" WHERE "businessId" = ANY(businesses));
+    DELETE FROM "Notification" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationPreference" WHERE "businessId" = ANY(businesses);
     DELETE FROM "Business" WHERE id = ANY(businesses);
   END IF;
   UPDATE "User" SET "createdByUserId" = NULL WHERE "createdByUserId" = ANY(ids) OR id = ANY(ids);

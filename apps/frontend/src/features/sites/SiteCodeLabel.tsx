@@ -126,7 +126,7 @@ export function SiteCodeLabel({
             <p role="alert" className="mt-2 text-sm text-[#991B1B]">The site code could not be copied. Copy it manually.</p>
           ) : null}
           <p className="mt-4 text-[15px] leading-6 text-[#64748B]">
-            Scanning the image opens the cleaning report. Type the code above to check in.
+            Scanning the image opens the site code. A signed-in cleaner can check in from that page. Type the code above to check in.
           </p>
           {printError !== null ? (
             <p role="alert" className="mt-3 text-sm text-[#991B1B]">
@@ -256,7 +256,7 @@ function printSiteCode(input: { siteName: string; token: string; kind: LabelKind
   <h2>${escapeHtml(title)}</h2>
   ${image}
   <p class="code">${escapeHtml(input.token)}</p>
-  <p>Scan the image to open the cleaning report. Type the code to check in.</p>
+  <p>Scan the image to open the site code. Type the code to check in.</p>
   <p>${escapeHtml(note)}</p>
 </body>
 </html>`);

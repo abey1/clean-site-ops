@@ -28,9 +28,9 @@ import { RoleHome } from "../dashboard/RoleHome";
 import { AuditHistory } from "../audit/AuditHistory";
 import { BusinessProfile } from "../business/BusinessProfile";
 import { MembershipSwitch } from "./MembershipSwitch";
-import { CheckIn } from "../sites/CheckIn";
-import { CheckOut } from "../sites/CheckOut";
-import { AssignedShifts } from "../sites/AssignedShifts";
+import { requestAttendanceHistory, requestCheckIn } from "../attendance/attendance-api";
+import { forgetPendingSiteQr, readPendingSiteQr } from "../attendance/pending-qr";
+import type { CompletedAttendance } from "../attendance/attendance-api";
 import { NotificationCentre } from "../notifications/NotificationCentre";
 import { shell } from "../../shell";
 import { NotificationPreferences } from "../notifications/NotificationPreferences";
@@ -125,9 +125,51 @@ export function SignedInSummary({
   const [section, setSection] = useState<WorkspaceSection>("home");
   const [noticesOpen, setNoticesOpen] = useState(false);
   const [unreadNotices, setUnreadNotices] = useState(false);
+  const [entryReady, setEntryReady] = useState(role !== "Cleaner");
+  const [attendanceKey, setAttendanceKey] = useState(0);
+  const [completedAttendance, setCompletedAttendance] = useState<CompletedAttendance | null>(null);
+  const entryChosen = useRef(false);
   useEffect(() => {
+    entryChosen.current = false;
+    setCompletedAttendance(null);
     setSection("home");
+    setEntryReady(role !== "Cleaner");
   }, [role, membershipId]);
+  useEffect(() => {
+    if (role !== "Cleaner" || entryChosen.current) return;
+    let cancelled = false;
+    void (async () => {
+      const pending = readPendingSiteQr();
+      if (pending !== null) {
+        const checkedIn = await requestCheckIn(sessionId, membershipId, pending);
+        if (cancelled) return;
+        if (!("error" in checkedIn)) {
+          forgetPendingSiteQr();
+          entryChosen.current = true;
+          setAttendanceKey((value) => value + 1);
+          setSection("home");
+          setEntryReady(true);
+          return;
+        }
+        if (checkedIn.error === "choice") {
+          entryChosen.current = true;
+          setSection("scan");
+          setEntryReady(true);
+          return;
+        }
+        forgetPendingSiteQr();
+      }
+      const history = await requestAttendanceHistory(sessionId, membershipId);
+      if (cancelled) return;
+      const open = !("error" in history) && history.attendance.some((row) => row.attendanceStatus === "CHECKED_IN");
+      entryChosen.current = true;
+      setSection(open ? "home" : "scan");
+      setEntryReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [role, membershipId, sessionId]);
   useEffect(() => {
     let cancelled = false;
     void fetch(`${shell.apiBaseUrl}/notifications`, {
@@ -198,6 +240,22 @@ export function SignedInSummary({
       onSwitched={onSwitched}
       firstName={firstName}
       setSection={setSection}
+      attendanceKey={attendanceKey}
+      completedAttendance={completedAttendance}
+      onCheckedIn={() => {
+        setCompletedAttendance(null);
+        setAttendanceKey((value) => value + 1);
+        setSection("home");
+      }}
+      onCheckedOut={(attendance) => {
+        setCompletedAttendance(attendance);
+        setAttendanceKey((value) => value + 1);
+        setSection("home");
+      }}
+      onLeaveCompleted={(next) => {
+        setCompletedAttendance(null);
+        setSection(next);
+      }}
       restorationKey={restorationKey}
       setRestorationKey={setRestorationKey}
       sitesKey={sitesKey}
@@ -235,23 +293,37 @@ export function SignedInSummary({
       unreadNotices={unreadNotices}
       onToggleNotices={() => setNoticesOpen((open) => !open)}
       cleanerHome={
-        <CleanerMobileHome
-          firstName={firstName}
-          sessionId={sessionId}
-          membershipId={membershipId}
-          onSection={setSection}
-        />
+        entryReady ? (
+          <CleanerMobileHome
+            firstName={firstName}
+            sessionId={sessionId}
+            membershipId={membershipId}
+            attendanceKey={attendanceKey}
+            completedAttendance={completedAttendance}
+            onSection={setSection}
+            onCheckedIn={() => {
+              setCompletedAttendance(null);
+              setAttendanceKey((value) => value + 1);
+              setSection("home");
+            }}
+            onCheckedOut={(attendance) => {
+              setCompletedAttendance(attendance);
+              setAttendanceKey((value) => value + 1);
+              setSection("home");
+            }}
+            onLeaveCompleted={(next) => {
+              setCompletedAttendance(null);
+              setSection(next);
+            }}
+            scanOpen={section === "scan"}
+          />
+        ) : (
+          <p role="status" className="text-sm text-[#64748B]">Loading your shift…</p>
+        )
       }
-      scanPanel={
-        role === "Cleaner" ? (
-          <div className="flex flex-col gap-4">
-            <CheckIn sessionId={sessionId} membershipId={membershipId} />
-            <CheckOut sessionId={sessionId} membershipId={membershipId} />
-          </div>
-        ) : null
-      }
+      scanPanel={null}
     >
-      {page}
+      {role === "Cleaner" && !entryReady ? <p role="status" className="text-sm text-[#64748B]">Loading your shift…</p> : page}
     </RoleWorkspace>
   );
 }
