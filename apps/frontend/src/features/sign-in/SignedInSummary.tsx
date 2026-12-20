@@ -32,6 +32,7 @@ import { CheckIn } from "../sites/CheckIn";
 import { CheckOut } from "../sites/CheckOut";
 import { AssignedShifts } from "../sites/AssignedShifts";
 import { NotificationCentre } from "../notifications/NotificationCentre";
+import { shell } from "../../shell";
 import { NotificationPreferences } from "../notifications/NotificationPreferences";
 import { AttendanceHistory } from "../sites/AttendanceHistory";
 import { ReportFault } from "../equipment/ReportFault";
@@ -123,9 +124,33 @@ export function SignedInSummary({
   const [supplyKey, setSupplyKey] = useState(0);
   const [section, setSection] = useState<WorkspaceSection>("home");
   const [noticesOpen, setNoticesOpen] = useState(false);
+  const [unreadNotices, setUnreadNotices] = useState(false);
   useEffect(() => {
     setSection("home");
   }, [role, membershipId]);
+  useEffect(() => {
+    let cancelled = false;
+    void fetch(`${shell.apiBaseUrl}/notifications`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId }),
+    })
+      .then(async (response) => {
+        const payload = (await response.json()) as { outcome?: unknown; centre?: unknown; notifications?: Array<{ read?: unknown }> };
+        if (cancelled) return;
+        if (payload.outcome !== "listed" || payload.centre !== true || !Array.isArray(payload.notifications)) {
+          setUnreadNotices(false);
+          return;
+        }
+        setUnreadNotices(payload.notifications.some((notification) => notification.read !== true));
+      })
+      .catch(() => {
+        if (!cancelled) setUnreadNotices(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId, membershipId, noticesOpen]);
   const firstName = profileName.trim().split(/\s+/)[0] || role;
   const notices = <NotificationCentre sessionId={sessionId} membershipId={membershipId} />;
   const page = section === "account" ? (
@@ -207,6 +232,7 @@ export function SignedInSummary({
       logoutError={logoutError}
       notices={notices}
       noticesOpen={noticesOpen}
+      unreadNotices={unreadNotices}
       onToggleNotices={() => setNoticesOpen((open) => !open)}
       cleanerHome={
         <CleanerMobileHome

@@ -5,9 +5,9 @@
 | Service | Container | Image | Host address | Container listen |
 | --- | --- | --- | --- | --- |
 | `postgres` | `cleaning-platform-postgres` | `cleaning-platform-postgres:17.12` | `127.0.0.1:${POSTGRES_HOST_PORT}` | `5432` |
-| `api` | `cleaning-platform-api` | `cleaning-platform-api:development` | `127.0.0.1:${API_HOST_PORT}` | `0.0.0.0:3001` |
+| `api` | `cleaning-platform-api` | `cleaning-platform-api:development` | `0.0.0.0:${API_HOST_PORT}` | `0.0.0.0:3001` |
 | `worker` | `cleaning-platform-worker` | `cleaning-platform-worker:development` | not published | `0.0.0.0:3002` |
-| `pwa` | `cleaning-platform-pwa` | `cleaning-platform-pwa:development` | `127.0.0.1:${PWA_HOST_PORT}` | `0.0.0.0:5173` |
+| `pwa` | `cleaning-platform-pwa` | `cleaning-platform-pwa:development` | `0.0.0.0:${PWA_HOST_PORT}` | `0.0.0.0:5173` |
 
 PostgreSQL stays on the official `postgres:17.12` image. The named volume `cleaning_platform_postgres_data` is not removed by `docker compose down`.
 
@@ -63,7 +63,7 @@ pnpm db:generate
 
 ## Open the applications
 
-- PWA: `http://127.0.0.1:5173/` when `PWA_HOST_PORT` is `5173`.
+- PWA: `http://127.0.0.1:5173/` when `PWA_HOST_PORT` is `5173`. A phone on the same Wi-Fi can use this computer's LAN address, for example `http://192.168.1.68:5173/`. The page then calls the API on that same host and port `3001`.
 - API health: `http://127.0.0.1:3001/health` when `API_HOST_PORT` is `3001`. A healthy response is `{"status":"ok","service":"backend","database":"ok"}`. The database field means `app_api` and `app_public_report` each ran `SELECT 1`. HTTP 503 means the process is up and that probe failed. The response has no tenant rows and no connection string.
 - Worker health is checked inside the container: `docker compose exec worker node -e "fetch('http://127.0.0.1:3002/health').then(async (response) => console.log(response.status, await response.text()))"`. Its database field covers the `app_worker` pool only.
 

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { BusinessProfile } from "../business/BusinessProfile";
 import { RoleHome } from "../dashboard/RoleHome";
+import { SupervisorHome } from "../dashboard/SupervisorHome";
 import { AuditHistory } from "../audit/AuditHistory";
 import { EquipmentFaults } from "../equipment/EquipmentFaults";
 import { EquipmentList } from "../equipment/EquipmentList";
@@ -170,13 +171,16 @@ function HomeSection(input: SectionInput) {
       </section>
     );
   }
+  if (role === "Supervisor") {
+    return <SupervisorHome sessionId={sessionId} membershipId={membershipId} firstName={firstName} onSection={setSection} />;
+  }
   return (
     <section className="flex flex-col gap-5">
       <PageHeading
-        title={role === "Owner" ? `Welcome back, ${firstName}!` : `Welcome, ${firstName}!`}
-        detail={role === "Owner" ? "Here's what's happening with your business today." : "Manage your assigned sites and team."}
+        title={`Welcome back, ${firstName}!`}
+        detail="Here's what's happening with your business today."
       />
-      <RoleHome sessionId={sessionId} membershipId={membershipId} audience={role === "Supervisor" ? "supervisor" : "owner"} />
+      <RoleHome sessionId={sessionId} membershipId={membershipId} audience="owner" />
     </section>
   );
 }

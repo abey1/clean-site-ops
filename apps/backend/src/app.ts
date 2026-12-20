@@ -144,6 +144,17 @@ export type HealthReport = {
 
 const allowedOrigins = new Set(["http://127.0.0.1:5173", "http://localhost:5173"]);
 
+function originAllowed(origin: string): boolean {
+  if (allowedOrigins.has(origin)) return true;
+  if (process.env["APP_ENV"]?.trim() === "production") return false;
+  try {
+    const url = new URL(origin);
+    return url.protocol === "http:" && url.port === "5173";
+  } catch {
+    return false;
+  }
+}
+
 export function buildApp(
   probeDatabase: () => Promise<void>,
   listPlans: () => Promise<SubscriptionPlanQuote[]> = listPublishedPlans,
@@ -153,7 +164,7 @@ export function buildApp(
 
   app.addHook("onRequest", async (request, reply) => {
     const origin = request.headers.origin;
-    if (typeof origin === "string" && allowedOrigins.has(origin)) {
+    if (typeof origin === "string" && originAllowed(origin)) {
       reply.header("Access-Control-Allow-Origin", origin);
       reply.header("Access-Control-Allow-Credentials", "true");
       reply.header("Vary", "Origin");

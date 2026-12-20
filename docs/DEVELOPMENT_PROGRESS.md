@@ -1,5 +1,15 @@
 # Development progress
 
+## Supervisor Home dashboard
+
+Status: implemented locally on 20 December 2026 and browser-verified. Not committed.
+
+Supervisor Home is now a daily operations dashboard. It greets the supervisor by local time and first name, then shows quick actions, assigned sites, assigned cleaners, live statistics, and recent authorised activity. Site and cleaner cards open the existing My sites and Cleaners detail views. Quick actions open the existing Inspections, Supplies, and Equipment pages. Scan QR opens the existing supervisor inspection site-code workflow and does not start cleaner check-in or check-out. Counts come from `/sites/list`, `/employees`, `/sites/shifts/list`, `/dashboard/sites`, `/attendance/review`, `/reports`, and `/inspections/history`. No database, role, or permission change was made.
+
+The supervisor mobile header uses the navy shell, CleanProf mark, notification bell, and initials avatar. The unread indicator appears only when unread notifications exist. Tablet and desktop keep the established hamburger and sidebar. Supervisor bottom navigation remains Home, My sites, Attendance, Cleaners, and More.
+
+Verified locally: greeting, real site and cleaner previews, View all, site and cleaner detail navigation, quick actions, live statistics, check-in activity, owner Home remaining on the previous dashboard, no horizontal overflow at 320px, 375px, 390px, and 430px, tablet shell at 768px, icon sidebar at 1024px, and expanded sidebar from 1280px. Camera QR scanning is not available. Profile photographs remain initials because the employee list does not return a photograph. Supply-request and equipment-fault lists do not return timestamps, so those events are not shown in recent activity. There is no dedicated activity page, so Recent activity has no View all link.
+
 ## Role-based mobile bottom navigation
 
 Status: implemented locally on 20 December 2026 and browser-verified. Not committed.

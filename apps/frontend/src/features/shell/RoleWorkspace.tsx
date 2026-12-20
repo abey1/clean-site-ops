@@ -48,6 +48,7 @@ export function RoleWorkspace({
   logoutError,
   notices,
   noticesOpen,
+  unreadNotices = false,
   onToggleNotices,
   cleanerHome,
   scanPanel = null,
@@ -63,6 +64,7 @@ export function RoleWorkspace({
   logoutError: string | null;
   notices: ReactNode;
   noticesOpen: boolean;
+  unreadNotices?: boolean;
   onToggleNotices: () => void;
   cleanerHome: ReactNode;
   scanPanel?: ReactNode;
@@ -197,7 +199,7 @@ export function RoleWorkspace({
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-3 lg:h-16 lg:px-5 xl:px-8">
+        <header className={`sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b px-3 lg:h-16 lg:px-5 xl:px-8 ${role === "Supervisor" ? "border-transparent bg-[#0b2348] text-white md:border-[#E2E8F0] md:bg-white md:text-[#0F172A]" : "border-[#E2E8F0] bg-white"}`}>
           <div className="flex min-w-0 items-center gap-2">
             <button
               ref={menuButtonRef}
@@ -209,18 +211,26 @@ export function RoleWorkspace({
             >
               <Menu aria-hidden="true" />
             </button>
-            <span className="truncate text-sm font-semibold text-[#0F172A] lg:hidden">{BRAND}</span>
+            {role === "Supervisor" ? (
+              <span className="flex min-w-0 items-center gap-2 lg:hidden">
+                <Droplets aria-hidden="true" className="size-5 text-sky-300 md:text-[#009E60]" />
+                <span className="truncate text-sm font-semibold">{BRAND}</span>
+              </span>
+            ) : (
+              <span className="truncate text-sm font-semibold text-[#0F172A] lg:hidden">{BRAND}</span>
+            )}
             <span className="hidden truncate text-sm font-semibold text-[#0F172A] lg:inline xl:hidden">{BRAND}</span>
           </div>
           <div className="ml-auto flex items-center gap-1 lg:gap-2">
             <button
               type="button"
-              className="inline-flex size-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"
-              aria-label="Notifications"
+              className={`relative inline-flex size-11 items-center justify-center rounded-full ${role === "Supervisor" ? "text-white hover:bg-white/10 md:text-slate-600 md:hover:bg-slate-100" : "text-slate-600 hover:bg-slate-100"}`}
+              aria-label={unreadNotices ? "Notifications, unread" : "Notifications"}
               aria-expanded={noticesOpen}
               onClick={onToggleNotices}
             >
               <Bell aria-hidden="true" className="size-5" />
+              {unreadNotices ? <span className="absolute top-2 right-2 size-2 rounded-full bg-[#22C55E]" aria-hidden="true" /> : null}
             </button>
             <span className="hidden max-w-[12rem] text-right lg:block">
               <span className="block truncate text-sm font-semibold text-slate-900">{personName || role}</span>

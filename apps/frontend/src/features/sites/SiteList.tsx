@@ -544,7 +544,7 @@ export function SiteList({
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center justify-between gap-2">
                             <span className="truncate text-sm font-semibold text-slate-900">{site.siteName}</span>
-                            <StatusPill status={site.status} />
+                            <SiteStatusPill status={site.status} />
                           </span>
                           <span className="mt-0.5 block truncate text-xs text-slate-500">
                             {site.suburb} {site.state} {site.postcode}
@@ -575,7 +575,7 @@ export function SiteList({
                     <div className="min-w-0">
                       <div className={`flex min-w-0 ${compactBoard ? "flex-col items-start gap-1" : "flex-wrap items-center gap-2"}`}>
                         <h2 className={`min-w-0 break-words font-semibold text-[#0F172A] ${compactBoard ? "text-[18px] leading-6" : "text-xl text-slate-900"}`}>{selected.siteName}</h2>
-                        <StatusPill status={selected.status} compact={compactBoard} />
+                        <SiteStatusPill status={selected.status} compact={compactBoard} />
                       </div>
                       {compactBoard ? null : (
                         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
@@ -943,7 +943,7 @@ export function SiteList({
   );
 }
 
-function StatusPill({ status, compact = false }: { status: SiteStatus; compact?: boolean }) {
+export function SiteStatusPill({ status, compact = false }: { status: SiteStatus; compact?: boolean }) {
   const tone = status === "ACTIVE"
     ? "bg-[#D1FAE5] text-[#047857]"
     : status === "DRAFT"
@@ -1056,7 +1056,7 @@ function useCompactBoard(): boolean {
   return compact;
 }
 
-async function requestSites(
+export async function requestSites(
   sessionId: string,
   membershipId: string,
 ): Promise<{ sites: Site[] } | { error: ListError }> {
@@ -1091,7 +1091,7 @@ async function requestSites(
   return { error: "unavailable" };
 }
 
-async function requestShifts(
+export async function requestShifts(
   sessionId: string,
   membershipId: string,
 ): Promise<{ shifts: SiteShift[] } | { error: ListError }> {
