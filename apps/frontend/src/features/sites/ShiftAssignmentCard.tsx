@@ -19,6 +19,7 @@ import { type CleanerChoice } from "./AssignCleaner";
 import { InactiveSiteBanner } from "./ReactivateSite";
 import {
   CleanerAvatar,
+  formatAustralianDate,
   orderedDayLabels,
   scheduleSummary,
   ShiftSearchInput,
@@ -61,6 +62,10 @@ export function AssignmentList({
   canActivate,
   onChanged,
   onSiteReactivated,
+  focusCleanerUserId,
+  siteName,
+  hideShiftCancel = false,
+  showEnded = false,
 }: {
   shifts: SiteShift[];
   sessionId: string;
@@ -71,18 +76,31 @@ export function AssignmentList({
   canActivate: boolean;
   onChanged: () => void;
   onSiteReactivated: (status: "DRAFT" | "ACTIVE") => void;
+  focusCleanerUserId?: string;
+  siteName?: string;
+  hideShiftCancel?: boolean;
+  showEnded?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [expandedShiftId, setExpandedShiftId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const needle = query.trim().toLowerCase();
-  const visible = shifts.filter((shift) => {
+  const scoped = focusCleanerUserId === undefined
+    ? shifts
+    : shifts.filter((shift) =>
+        shift.assignments.some(
+          (assignment) =>
+            assignment.cleanerUserId === focusCleanerUserId &&
+            (showEnded || assignment.assignmentStatus !== "ENDED"),
+        ),
+      );
+  const visible = scoped.filter((shift) => {
     if (needle === "") return true;
     const cleanersOnShift = shift.assignments
-      .filter((assignment) => assignment.assignmentStatus !== "ENDED")
+      .filter((assignment) => showEnded || assignment.assignmentStatus !== "ENDED")
       .map((assignment) => `${assignment.cleanerName} ${assignment.cleanerEmail}`)
       .join(" ");
-    return `${shift.shiftName} ${cleanersOnShift}`.toLowerCase().includes(needle);
+    return `${siteName ?? ""} ${shift.shiftName} ${cleanersOnShift}`.toLowerCase().includes(needle);
   });
 
   useEffect(() => {
@@ -115,14 +133,21 @@ export function AssignmentList({
           onReactivated={onSiteReactivated}
         />
       ) : null}
+      {siteName !== undefined ? <h3 className="text-sm font-semibold text-[#0F172A]">{siteName}</h3> : null}
       <ShiftSearchInput
-        label="Search shifts or cleaner email"
-        placeholder="Search shifts (e.g. Morning, sa health) or cleaner email (e.g. cleaner@example.com)"
+        label={focusCleanerUserId === undefined ? "Search shifts or cleaner email" : "Search site or shift"}
+        placeholder={
+          focusCleanerUserId === undefined
+            ? "Search shifts (e.g. Morning, sa health) or cleaner email (e.g. cleaner@example.com)"
+            : "Search site name, site code, or shift name"
+        }
         value={query}
         onChange={setQuery}
       />
       {visible.length === 0 ? (
-        <p className="text-sm text-slate-500">No shifts match that search.</p>
+        <p className="text-sm text-slate-500">
+          {focusCleanerUserId === undefined ? "No shifts match that search." : "This cleaner has no current assignments."}
+        </p>
       ) : (
         visible.map((shift) => (
           <ShiftAssignmentCard
@@ -132,6 +157,9 @@ export function AssignmentList({
             membershipId={membershipId}
             cleaners={cleaners}
             siteInactive={siteInactive}
+            {...(focusCleanerUserId === undefined ? {} : { focusCleanerUserId })}
+            hideShiftCancel={hideShiftCancel}
+            showEnded={showEnded}
             expanded={expandedShiftId === shift.id}
             menuOpen={openMenuId === shift.id}
             onToggleExpanded={() => {
@@ -162,6 +190,9 @@ function ShiftAssignmentCard({
   onCloseMenu,
   onCollapse,
   onChanged,
+  focusCleanerUserId,
+  hideShiftCancel,
+  showEnded,
 }: {
   shift: SiteShift;
   sessionId: string;
@@ -175,8 +206,14 @@ function ShiftAssignmentCard({
   onCloseMenu: () => void;
   onCollapse: () => void;
   onChanged: () => void;
+  focusCleanerUserId?: string;
+  hideShiftCancel: boolean;
+  showEnded: boolean;
 }) {
-  const openAssignments = shift.assignments.filter((assignment) => assignment.assignmentStatus !== "ENDED");
+  const openAssignments = shift.assignments.filter((assignment) => {
+    if (focusCleanerUserId !== undefined && assignment.cleanerUserId !== focusCleanerUserId) return false;
+    return showEnded || assignment.assignmentStatus !== "ENDED";
+  });
   const assigned = openAssignments.length > 0;
   const onlyAssignment = openAssignments.length === 1 ? openAssignments[0] : null;
   const [choice, setChoice] = useState("");
@@ -195,12 +232,12 @@ function ShiftAssignmentCard({
 
   useEffect(() => {
     if (!expanded) return;
-    setChoice("");
+    setChoice(focusCleanerUserId ?? "");
     setStartDate(onlyAssignment?.startDate ?? "");
     setEndDate(onlyAssignment?.endDate ?? "");
     setError(null);
     setNote(null);
-  }, [expanded, onlyAssignment?.startDate, onlyAssignment?.endDate, onlyAssignment?.id]);
+  }, [expanded, onlyAssignment?.startDate, onlyAssignment?.endDate, onlyAssignment?.id, focusCleanerUserId]);
 
   async function assign() {
     if (!canAssign) return;
@@ -274,7 +311,9 @@ function ShiftAssignmentCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-[19px] font-semibold text-[#0F172A]">Assign to {shift.shiftName}</h3>
+            <h3 className="text-[19px] font-semibold text-[#0F172A]">
+              {focusCleanerUserId === undefined ? `Assign to ${shift.shiftName}` : shift.shiftName}
+            </h3>
             <AssignmentStatusPill
               cancelled={shift.status === "CANCELLED"}
               assigned={assigned}
@@ -293,8 +332,8 @@ function ShiftAssignmentCard({
                         {assignment.cleanerEmail === "" ? "" : ` · ${assignment.cleanerEmail}`}
                       </p>
                       <p className="text-[13px] text-[#64748B]">
-                        {assignment.startDate}
-                        {assignment.endDate === null ? "" : ` to ${assignment.endDate}`}
+                        {formatAustralianDate(assignment.startDate)}
+                        {assignment.endDate === null ? "" : ` to ${formatAustralianDate(assignment.endDate)}`}
                         {assignment.assignmentStatus === "PAUSED" ? " · Paused" : ""}
                       </p>
                     </div>
@@ -342,7 +381,7 @@ function ShiftAssignmentCard({
                 role="menu"
                 className="absolute right-0 z-20 mt-1 flex min-w-[210px] flex-col rounded-[12px] border border-[#E2E8F0] bg-white p-1.5 shadow-md"
               >
-                {openAssignments.map((assignment) => (
+                {openAssignments.filter((assignment) => assignment.assignmentStatus !== "ENDED").map((assignment) => (
                   <div key={assignment.id}>
                     <button
                       type="button"
@@ -367,16 +406,18 @@ function ShiftAssignmentCard({
                     </button>
                   </div>
                 ))}
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-[#DC2626] hover:bg-[#FEF2F2] disabled:text-[#94A3B8]"
-                  disabled={siteInactive || shift.status === "CANCELLED" || submitting}
-                  onClick={() => void cancelShift()}
-                >
-                  <OctagonMinus aria-hidden="true" className="size-4" />
-                  Cancel shift
-                </button>
+                {hideShiftCancel ? null : (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-[#DC2626] hover:bg-[#FEF2F2] disabled:text-[#94A3B8]"
+                    disabled={siteInactive || shift.status === "CANCELLED" || submitting}
+                    onClick={() => void cancelShift()}
+                  >
+                    <OctagonMinus aria-hidden="true" className="size-4" />
+                    Cancel shift
+                  </button>
+                )}
               </div>
             ) : null}
           </div>
@@ -399,17 +440,23 @@ function ShiftAssignmentCard({
             void assign();
           }}
         >
-          <CleanerSelect
-            shiftName={shift.shiftName}
-            cleaners={cleaners}
-            value={choice}
-            disabled={submitting || cleaners.length === 0}
-            onChange={(userId) => {
-              setChoice(userId);
-              setError(null);
-              setNote(null);
-            }}
-          />
+          {focusCleanerUserId === undefined ? (
+            <CleanerSelect
+              shiftName={shift.shiftName}
+              cleaners={cleaners}
+              value={choice}
+              disabled={submitting || cleaners.length === 0}
+              onChange={(userId) => {
+                setChoice(userId);
+                setError(null);
+                setNote(null);
+              }}
+            />
+          ) : (
+            <p className="text-sm text-[#0F172A]">
+              {cleaners.find((cleaner) => cleaner.userId === focusCleanerUserId)?.name ?? "Selected cleaner"}
+            </p>
+          )}
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1 text-sm font-medium text-[#0F172A]">
               <span>

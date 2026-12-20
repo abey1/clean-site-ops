@@ -13,6 +13,8 @@ export type InspectionHistoryItem = {
   itemLabel: string;
   outcome: string;
   status: string;
+  issueNotes: string | null;
+  responsibleCleanerId: string | null;
   responses: InspectionHistoryResponse[];
 };
 
@@ -20,6 +22,7 @@ export type InspectionHistoryRecord = {
   inspectionId: string;
   siteName: string;
   status: string;
+  submittedAt: string | null;
   items: InspectionHistoryItem[];
 };
 
@@ -59,6 +62,8 @@ export async function listInspectionHistory(input: {
           select: {
             outcome: true,
             status: true,
+            issueNotes: true,
+            responsibleCleanerId: true,
             templateItem: { select: { itemLabel: true, sortOrder: true } },
             responses: {
               select: { responseText: true, decision: true, respondedAt: true },
@@ -74,10 +79,13 @@ export async function listInspectionHistory(input: {
       inspectionId: row.id,
       siteName: row.site.siteName,
       status: row.status,
+      submittedAt: row.submittedAt?.toISOString() ?? null,
       items: row.itemResults.map((item) => ({
         itemLabel: item.templateItem.itemLabel,
         outcome: item.outcome,
         status: item.status,
+        issueNotes: item.issueNotes,
+        responsibleCleanerId: item.responsibleCleanerId,
         responses: item.responses.map((response) => ({
           responseText: response.responseText,
           decision: response.decision,

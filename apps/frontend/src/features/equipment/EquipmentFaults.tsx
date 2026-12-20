@@ -13,10 +13,21 @@ type FaultRow = {
   faultTitle: string;
   description: string;
   status: string;
+  severity?: string | null;
+  reportedByUserId?: string;
+  reportedByName?: string;
   resolutionNotes: string | null;
 };
 
-export function EquipmentFaults({ sessionId, membershipId }: { sessionId: string; membershipId: string }) {
+export function EquipmentFaults({
+  sessionId,
+  membershipId,
+  reportedByUserId,
+}: {
+  sessionId: string;
+  membershipId: string;
+  reportedByUserId?: string;
+}) {
   const [faults, setFaults] = useState<FaultRow[] | null>(null);
   const [notice, setNotice] = useState<"completed" | "failed" | null>(null);
 
@@ -30,11 +41,15 @@ export function EquipmentFaults({ sessionId, membershipId }: { sessionId: string
     };
   }, [sessionId, membershipId, notice]);
 
+  const visible = (faults ?? []).filter((fault) => reportedByUserId === undefined || fault.reportedByUserId === reportedByUserId);
+
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold text-foreground">Equipment faults</h2>
       {faults === null ? <p>Loading faults…</p> : null}
-      {faults !== null && faults.length === 0 ? <p role="status">No equipment faults have been reported.</p> : null}
+      {faults !== null && visible.length === 0 ? (
+        <p role="status">{reportedByUserId === undefined ? "No equipment faults have been reported." : "No equipment faults from this cleaner."}</p>
+      ) : null}
       {notice === "completed" ? (
         <Alert variant="success" role="status">
           <CheckCircle2 aria-hidden="true" />
@@ -47,7 +62,7 @@ export function EquipmentFaults({ sessionId, membershipId }: { sessionId: string
           <AlertDescription>The fault could not be completed.</AlertDescription>
         </Alert>
       ) : null}
-      {faults?.map((fault) => (
+      {visible.map((fault) => (
         <FaultItem key={fault.id} fault={fault} sessionId={sessionId} membershipId={membershipId} onDone={(result) => setNotice(result)} />
       ))}
     </section>
@@ -83,6 +98,8 @@ function FaultItem({
     >
       <p className="font-medium">{fault.faultTitle}</p>
       <p>{fault.equipmentName} · {fault.siteName}</p>
+      {fault.reportedByName ? <p>Reported by {fault.reportedByName}</p> : null}
+      {fault.severity ? <p>Severity: {fault.severity.toLowerCase().replaceAll("_", " ")}</p> : null}
       <p>{fault.description}</p>
       <p>{done ? "Done" : "Pending"}</p>
       {done ? <p>{fault.resolutionNotes}</p> : (

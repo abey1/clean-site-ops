@@ -7,14 +7,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { shell } from "../../shell";
 
-type PendingResponse = { responseId: string; siteName: string; itemLabel: string; responseText: string };
+type PendingResponse = {
+  responseId: string;
+  siteName: string;
+  itemLabel: string;
+  responseText: string;
+  cleanerUserId?: string;
+  cleanerName?: string;
+};
 
 export function ReviewInspectionResponse({
   sessionId,
   membershipId,
+  cleanerUserId,
 }: {
   sessionId: string;
   membershipId: string;
+  cleanerUserId?: string;
 }) {
   const [responses, setResponses] = useState<PendingResponse[]>([]);
   const [responseId, setResponseId] = useState("");
@@ -23,19 +32,21 @@ export function ReviewInspectionResponse({
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<"response" | "decision" | "closed" | "failed" | null>(null);
-  const selected = responses.find((response) => response.responseId === responseId) ?? null;
+  const visible = cleanerUserId === undefined ? responses : responses.filter((response) => response.cleanerUserId === cleanerUserId);
+  const selected = visible.find((response) => response.responseId === responseId) ?? null;
 
   useEffect(() => {
     let cancelled = false;
     void loadPending(sessionId, membershipId).then((rows) => {
       if (cancelled) return;
+      const scoped = cleanerUserId === undefined ? rows : rows.filter((response) => response.cleanerUserId === cleanerUserId);
       setResponses(rows);
-      setResponseId((current) => current || rows[0]?.responseId || "");
+      setResponseId((current) => current || scoped[0]?.responseId || "");
     });
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId]);
+  }, [sessionId, membershipId, cleanerUserId]);
 
   return (
     <form
@@ -60,12 +71,12 @@ export function ReviewInspectionResponse({
       }}
     >
       <h2 className="text-lg font-semibold text-foreground">Review an inspection response</h2>
-      {responses.length === 0 ? <p className="text-sm text-muted-foreground">No inspection response is waiting for review.</p> : null}
-      {responses.length > 0 ? (
+      {visible.length === 0 ? <p className="text-sm text-muted-foreground">No inspection response is waiting for review.</p> : null}
+      {visible.length > 0 ? (
         <>
           <Label htmlFor="review-response">Response</Label>
           <select id="review-response" className="h-11 rounded-md border border-input bg-input-background px-3.5 text-base" value={responseId} disabled={saving} onChange={(event) => setResponseId(event.target.value)}>
-            {responses.map((response) => <option key={response.responseId} value={response.responseId}>{response.siteName} · {response.itemLabel}</option>)}
+            {visible.map((response) => <option key={response.responseId} value={response.responseId}>{response.siteName} · {response.itemLabel}</option>)}
           </select>
           {selected !== null ? <p className="text-sm text-muted-foreground">{selected.responseText}</p> : null}
           <Label htmlFor="review-decision">Decision</Label>

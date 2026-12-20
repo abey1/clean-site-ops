@@ -1,5 +1,25 @@
 # Development progress
 
+## Role-based mobile bottom navigation
+
+Status: implemented locally on 20 December 2026 and browser-verified. Not committed.
+
+Owner, supervisor, and cleaner workspaces now share one mobile bottom navigation below 768px. The existing hamburger remains from 768px to 1023px, the icon-only sidebar remains from 1024px to 1279px, and the expanded sidebar remains from 1280px. Sidebar, bottom navigation, and the More sheet consume the same role navigation configuration. Receptionist, sign-in, and public QR report pages keep their existing navigation.
+
+Owner primary items are Home, Sites, People, Reports, and More. Supervisor primary items are Home, My sites, Attendance, Cleaners, and More. Attendance replaces Scan QR because no authorised supervisor QR scanning workflow exists. Cleaner primary items are Home, My sites, Scan QR, History, and More. The cleaner Scan QR action reuses the existing CheckIn and CheckOut site-code workflow. Camera scanning is not available yet, and the public QR cleaning-report workflow was not changed.
+
+The mobile bar uses the navy sidebar colour, rounded top corners, a green active pill, and a circular emerald Scan QR action for the cleaner. Supervisor still uses Attendance in the centre slot because no authorised supervisor QR scanning workflow exists.
+
+Verified locally: role-specific items and destinations, More sheet destinations, account settings, and logout, active state for nested site tabs and More destinations, Escape dismissal and focus restore, existing invalid site-code check-in error, no bottom navigation on sign-in or public report pages, no horizontal overflow, and the established tablet and desktop shells. Playwright is not configured. Frontend typecheck and production build passed. There is no frontend lint script. Browser screenshots of the full mobile viewport were cropped above the bottom bar, so the bar was confirmed from live measurements and the accessibility tree.
+
+## Supervisor Cleaners management interface
+
+Status: implemented locally on 20 December 2026 and browser-verified. Not committed.
+
+The supervisor Cleaners page now uses the same master-detail pattern as My sites. A supervisor can select an assigned cleaner and open overview, assignments, read-only attendance, quality, and the existing reports, supply, and equipment modules filtered to that cleaner. Direct messaging reuses the existing conversation endpoint. Invitation, assignment, pause, resume, and end actions reuse the existing APIs. Assignment changes made on Cleaners appear on My sites, and My sites changes appear on Cleaners. No database, role, or permission change was made.
+
+Verified locally: cleaner search and status filter, invitation send with pending resend and revoke, overview counts from live data, assignment pause and resume across both pages, read-only attendance, quality and More empty states, direct messaging, desktop split layout from 1280px, compact list and details below 1280px, and no horizontal overflow at 320px. Profile photographs remain initials because the employee list does not return a photograph. A supervisor still sees only cleaners with a current assignment on a supervised site. The existing assignment form still cannot change dates on an already assigned cleaner, because that cleaner is treated as already assigned. No dedicated assignment-date update endpoint exists.
+
 ## Stage 1 — Local PostgreSQL development environment
 
 Status: implemented and verified locally on 29 November 2026. Not committed. Not pushed.

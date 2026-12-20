@@ -44,6 +44,7 @@ export type EmployeeProfile =
 
 export type EmployeeRecord = {
   membershipId: string;
+  userId: string;
   name: string;
   email: string;
   phone: string | null;
@@ -183,6 +184,7 @@ async function presentEmployees(
     }
     employees.push({
       membershipId: membership.id,
+      userId: membership.userId,
       name: person.name,
       email: person.email,
       phone: person.phone,

@@ -2,29 +2,17 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   AlertCircle,
   Bell,
-  Building2,
-  ClipboardCheck,
-  ClipboardList,
   Droplets,
-  FileWarning,
-  History,
-  Home,
-  LayoutDashboard,
   Loader2,
   LogOut,
-  MapPin,
   Menu,
-  MessageSquare,
-  Package,
-  Settings,
-  Shield,
-  Users,
-  Wrench,
   X,
 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { MembershipChoice } from "../sign-in/types";
+import { MobileBottomNavigation, MobileMoreSheet, MobileScanSheet } from "./MobileBottomNavigation";
+import { ACCOUNT_NAV_ITEM, usesMobileBottomNavigation, workspaceItemsFor } from "./workspace-navigation";
 
 export type WorkspaceSection =
   | "home"
@@ -46,56 +34,8 @@ const BRAND = "CleanProf";
 type Item = {
   id: WorkspaceSection;
   label: string;
-  icon: typeof Home;
+  icon: typeof ACCOUNT_NAV_ITEM.icon;
 };
-
-const OWNER_ITEMS: Item[] = [
-  { id: "home", label: "Dashboard", icon: LayoutDashboard },
-  { id: "sites", label: "Sites", icon: MapPin },
-  { id: "employees", label: "Employees", icon: Users },
-  { id: "attendance", label: "Attendance", icon: ClipboardCheck },
-  { id: "reports", label: "Cleaning reports", icon: FileWarning },
-  { id: "supplies", label: "Supplies", icon: Package },
-  { id: "equipment", label: "Equipment", icon: Wrench },
-  { id: "inspections", label: "Inspections", icon: ClipboardList },
-  { id: "messages", label: "Messages", icon: MessageSquare },
-  { id: "audit", label: "Audit history", icon: History },
-  { id: "billing", label: "Billing", icon: Shield },
-  { id: "business", label: "Business settings", icon: Building2 },
-];
-
-const SUPERVISOR_ITEMS: Item[] = [
-  { id: "home", label: "Dashboard", icon: LayoutDashboard },
-  { id: "sites", label: "My sites", icon: MapPin },
-  { id: "employees", label: "Cleaners", icon: Users },
-  { id: "attendance", label: "Attendance", icon: ClipboardCheck },
-  { id: "reports", label: "Cleaning reports", icon: FileWarning },
-  { id: "supplies", label: "Supply requests", icon: Package },
-  { id: "equipment", label: "Equipment", icon: Wrench },
-  { id: "inspections", label: "Inspections", icon: ClipboardList },
-  { id: "messages", label: "Messages", icon: MessageSquare },
-];
-
-const RECEPTIONIST_ITEMS: Item[] = [
-  { id: "home", label: "Dashboard", icon: LayoutDashboard },
-  { id: "sites", label: "Sites", icon: MapPin },
-  { id: "reports", label: "Cleaning reports", icon: FileWarning },
-  { id: "supplies", label: "Supply requests", icon: Package },
-  { id: "equipment", label: "Equipment faults", icon: Wrench },
-  { id: "messages", label: "Messages", icon: MessageSquare },
-];
-
-const CLEANER_ITEMS: Item[] = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "sites", label: "My sites", icon: MapPin },
-  { id: "attendance", label: "My attendance", icon: ClipboardCheck },
-  { id: "supplies", label: "Request supplies", icon: Package },
-  { id: "equipment", label: "Report a fault", icon: Wrench },
-  { id: "inspections", label: "Inspections", icon: ClipboardList },
-  { id: "messages", label: "Messages", icon: MessageSquare },
-];
-
-const ACCOUNT_ITEM: Item = { id: "account", label: "Account settings", icon: Settings };
 
 export function RoleWorkspace({
   role,
@@ -110,6 +50,7 @@ export function RoleWorkspace({
   noticesOpen,
   onToggleNotices,
   cleanerHome,
+  scanPanel = null,
   children,
 }: {
   role: MembershipChoice["role"];
@@ -124,22 +65,29 @@ export function RoleWorkspace({
   noticesOpen: boolean;
   onToggleNotices: () => void;
   cleanerHome: ReactNode;
+  scanPanel?: ReactNode;
   children: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const compactCleaner = useCompact(role === "Cleaner");
   const narrowNav = useNarrowNav();
-  const items = itemsFor(role);
+  const items = workspaceItemsFor(role);
+  const bottomNav = usesMobileBottomNavigation(role);
+  const scanAvailable = scanPanel !== null;
 
   function choose(next: WorkspaceSection) {
     onSection(next);
     setMenuOpen(false);
     setProfileOpen(false);
+    setMoreOpen(false);
+    setScanOpen(false);
   }
 
   useEffect(() => {
@@ -195,6 +143,12 @@ export function RoleWorkspace({
         noticesOpen={noticesOpen}
         onToggleNotices={onToggleNotices}
         cleanerHome={cleanerHome}
+        moreOpen={moreOpen}
+        scanOpen={scanOpen}
+        scanAvailable={scanAvailable}
+        scanPanel={scanPanel}
+        onMoreOpen={setMoreOpen}
+        onScanOpen={setScanOpen}
       >
         {children}
       </CleanerPhone>
@@ -239,7 +193,7 @@ export function RoleWorkspace({
           ))}
         </nav>
         <div className="px-3 py-4">
-          <NavButton item={ACCOUNT_ITEM} current={section === "account"} onChoose={choose} />
+          <NavButton item={ACCOUNT_NAV_ITEM} current={section === "account"} onChoose={choose} />
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -248,7 +202,7 @@ export function RoleWorkspace({
             <button
               ref={menuButtonRef}
               type="button"
-              className="inline-flex size-11 items-center justify-center rounded-lg text-[#0F172A] lg:hidden"
+              className="hidden size-11 items-center justify-center rounded-lg text-[#0F172A] md:inline-flex lg:hidden"
               aria-label="Open menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}
@@ -344,7 +298,36 @@ export function RoleWorkspace({
             </Alert>
           </div>
         ) : null}
-        <main className="flex-1 px-4 py-5 lg:px-5 xl:px-8">{children}</main>
+        <main className={`flex-1 px-4 py-5 lg:px-5 xl:px-8 ${bottomNav ? "pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-5" : ""}`}>{children}</main>
+        {bottomNav ? (
+          <>
+            <MobileBottomNavigation
+              role={role}
+              section={section}
+              scanAvailable={scanAvailable}
+              moreOpen={moreOpen}
+              scanOpen={scanOpen}
+              onSection={choose}
+              onMoreOpen={setMoreOpen}
+              onScanOpen={setScanOpen}
+            />
+            <MobileMoreSheet
+              role={role}
+              section={section}
+              scanAvailable={scanAvailable}
+              open={moreOpen}
+              onClose={() => setMoreOpen(false)}
+              onSection={choose}
+              onLogOut={onLogOut}
+              loggingOut={loggingOut}
+            />
+            {scanPanel !== null ? (
+              <MobileScanSheet open={scanOpen} onClose={() => setScanOpen(false)}>
+                {scanPanel}
+              </MobileScanSheet>
+            ) : null}
+          </>
+        ) : null}
       </div>
     </div>
   );
@@ -363,6 +346,12 @@ function CleanerPhone({
   onToggleNotices,
   logoutError,
   cleanerHome,
+  moreOpen,
+  scanOpen,
+  scanAvailable,
+  scanPanel,
+  onMoreOpen,
+  onScanOpen,
   children,
 }: {
   personName: string;
@@ -377,6 +366,12 @@ function CleanerPhone({
   onToggleNotices: () => void;
   logoutError: string | null;
   cleanerHome: ReactNode;
+  moreOpen: boolean;
+  scanOpen: boolean;
+  scanAvailable: boolean;
+  scanPanel: ReactNode;
+  onMoreOpen: (open: boolean) => void;
+  onScanOpen: (open: boolean) => void;
   children: ReactNode;
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
@@ -404,12 +399,6 @@ function CleanerPhone({
       document.removeEventListener("keydown", onKey);
     };
   }, [profileOpen]);
-  const tabs: Item[] = [
-    { id: "home", label: "Home", icon: Home },
-    { id: "sites", label: "My sites", icon: MapPin },
-    { id: "attendance", label: "History", icon: History },
-    { id: "account", label: "Profile", icon: Settings },
-  ];
   return (
     <div className="scheme-dark flex min-h-dvh flex-col bg-[#070b10] font-sans text-slate-100">
       <header className="flex items-center justify-between bg-[#10243f] px-4 py-3 text-white">
@@ -471,28 +460,33 @@ function CleanerPhone({
       {logoutError ? (
         <p className="px-4 pt-3 text-sm text-red-300" role="alert">{logoutError}</p>
       ) : null}
-      <main className="flex-1 px-4 py-5 pb-24">{section === "home" ? cleanerHome : children}</main>
-      <nav aria-label="Cleaner" className="fixed inset-x-0 bottom-0 grid grid-cols-4 border-t border-slate-800 bg-[#0b1016] px-2 py-2">
-        {tabs.map((item) => {
-          const Icon = item.icon;
-          const current = section === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-current={current ? "page" : undefined}
-              className={`flex flex-col items-center gap-1 rounded-lg py-1 text-xs ${current ? "text-teal-300" : "text-slate-400"}`}
-              onClick={() => onSection(item.id)}
-            >
-              <Icon aria-hidden="true" className="size-5" />
-              {item.label}
-            </button>
-          );
-        })}
-      </nav>
-      <button type="button" className="sr-only" disabled={loggingOut} onClick={onLogOut}>
-        Log out
-      </button>
+      <main className="flex-1 px-4 py-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))]">{section === "home" ? cleanerHome : children}</main>
+      <MobileBottomNavigation
+        role={role}
+        section={section}
+        scanAvailable={scanAvailable}
+        moreOpen={moreOpen}
+        scanOpen={scanOpen}
+        onSection={onSection}
+        onMoreOpen={onMoreOpen}
+        onScanOpen={onScanOpen}
+      />
+      <MobileMoreSheet
+        role={role}
+        section={section}
+        scanAvailable={scanAvailable}
+        open={moreOpen}
+        onClose={() => onMoreOpen(false)}
+        onSection={onSection}
+        onLogOut={onLogOut}
+        loggingOut={loggingOut}
+        tone="dark"
+      />
+      {scanPanel !== null ? (
+        <MobileScanSheet open={scanOpen} onClose={() => onScanOpen(false)} tone="dark">
+          {scanPanel}
+        </MobileScanSheet>
+      ) : null}
     </div>
   );
 }
@@ -519,13 +513,6 @@ function NavButton({
       <span className="lg:hidden xl:inline">{item.label}</span>
     </button>
   );
-}
-
-function itemsFor(role: MembershipChoice["role"]): Item[] {
-  if (role === "Owner") return OWNER_ITEMS;
-  if (role === "Supervisor") return SUPERVISOR_ITEMS;
-  if (role === "Receptionist") return RECEPTIONIST_ITEMS;
-  return CLEANER_ITEMS;
 }
 
 function initials(name: string, role: string): string {

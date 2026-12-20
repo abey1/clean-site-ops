@@ -6,10 +6,15 @@ const reviewRoles = ["BUSINESS_OWNER", "SUPERVISOR"] as const;
 
 export type AttendanceReviewRow = {
   id: string;
+  siteId: string;
   siteName: string;
+  cleanerUserId: string;
   cleanerName: string;
+  cleanerEmail: string;
+  shiftName: string | null;
   checkedInAt: string;
   checkedOutAt: string | null;
+  expectedFinishAt: string;
   expectedDurationMinutes: number;
   recordedDurationMinutes: number | null;
   reminderSentAt: string | null;
@@ -56,8 +61,12 @@ export async function reviewAttendance(input: {
         recordedDurationMinutes: true,
         reminderSentAt: true,
         attendanceStatus: true,
+        siteId: true,
+        cleanerUserId: true,
+        expectedFinishAt: true,
         site: { select: { siteName: true } },
-        cleaner: { select: { name: true } },
+        cleaner: { select: { name: true, email: true } },
+        shiftSchedule: { select: { shiftName: true } },
       },
     });
   });
@@ -68,10 +77,15 @@ export async function reviewAttendance(input: {
     outcome: "listed",
     attendance: rows.map((row) => ({
       id: row.id,
+      siteId: row.siteId,
       siteName: row.site.siteName,
+      cleanerUserId: row.cleanerUserId,
       cleanerName: row.cleaner.name,
+      cleanerEmail: row.cleaner.email,
+      shiftName: row.shiftSchedule?.shiftName ?? null,
       checkedInAt: row.checkedInAt.toISOString(),
       checkedOutAt: row.checkedOutAt?.toISOString() ?? null,
+      expectedFinishAt: row.expectedFinishAt.toISOString(),
       expectedDurationMinutes: row.expectedDurationMinutes,
       recordedDurationMinutes: row.recordedDurationMinutes,
       reminderSentAt: row.reminderSentAt?.toISOString() ?? null,

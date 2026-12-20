@@ -29,6 +29,7 @@ import { AuditHistory } from "../audit/AuditHistory";
 import { BusinessProfile } from "../business/BusinessProfile";
 import { MembershipSwitch } from "./MembershipSwitch";
 import { CheckIn } from "../sites/CheckIn";
+import { CheckOut } from "../sites/CheckOut";
 import { AssignedShifts } from "../sites/AssignedShifts";
 import { NotificationCentre } from "../notifications/NotificationCentre";
 import { NotificationPreferences } from "../notifications/NotificationPreferences";
@@ -214,6 +215,14 @@ export function SignedInSummary({
           membershipId={membershipId}
           onSection={setSection}
         />
+      }
+      scanPanel={
+        role === "Cleaner" ? (
+          <div className="flex flex-col gap-4">
+            <CheckIn sessionId={sessionId} membershipId={membershipId} />
+            <CheckOut sessionId={sessionId} membershipId={membershipId} />
+          </div>
+        ) : null
       }
     >
       {page}

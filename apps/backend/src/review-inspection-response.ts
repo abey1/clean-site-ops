@@ -15,6 +15,8 @@ export type PendingResponse = {
   siteName: string;
   itemLabel: string;
   responseText: string;
+  cleanerUserId: string;
+  cleanerName: string;
 };
 
 export type ListedPendingResponses =
@@ -45,6 +47,8 @@ export async function listPendingInspectionResponses(input: {
       select: {
         id: true,
         responseText: true,
+        cleanerUserId: true,
+        cleaner: { select: { name: true } },
         item: {
           select: {
             templateItem: { select: { itemLabel: true } },
@@ -59,6 +63,8 @@ export async function listPendingInspectionResponses(input: {
       siteName: row.item.inspection.site.siteName,
       itemLabel: row.item.templateItem.itemLabel,
       responseText: row.responseText,
+      cleanerUserId: row.cleanerUserId,
+      cleanerName: row.cleaner.name,
     }));
   });
   if (responses === null) return blocked ?? { error: "business" };

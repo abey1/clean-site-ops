@@ -19,6 +19,7 @@ type SupplyRequestRow = {
   id: string;
   status: string;
   siteName: string;
+  requestedByUserId?: string;
   requestedByName: string;
   lines: RequestLine[];
 };
@@ -36,9 +37,11 @@ const openStatuses = new Set(["SUBMITTED", "UNDER_REVIEW", "CHANGES_REQUESTED"])
 export function SupplyRequests({
   sessionId,
   membershipId,
+  requestedByUserId,
 }: {
   sessionId: string;
   membershipId: string;
+  requestedByUserId?: string;
 }) {
   const [requests, setRequests] = useState<SupplyRequestRow[] | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -53,6 +56,8 @@ export function SupplyRequests({
       cancelled = true;
     };
   }, [sessionId, membershipId, notice]);
+
+  const visible = (requests ?? []).filter((request) => requestedByUserId === undefined || request.requestedByUserId === requestedByUserId);
 
   return (
     <section className="flex flex-col gap-3">
@@ -70,10 +75,12 @@ export function SupplyRequests({
         </Alert>
       ) : null}
       {requests === null ? <p>Loading supply requests…</p> : null}
-      {requests !== null && requests.length === 0 ? <p role="status">No supply requests.</p> : null}
-      {requests !== null && requests.length > 0 ? (
+      {requests !== null && visible.length === 0 ? (
+        <p role="status">{requestedByUserId === undefined ? "No supply requests." : "No supply requests from this cleaner."}</p>
+      ) : null}
+      {requests !== null && visible.length > 0 ? (
         <ul className="flex flex-col gap-3">
-          {requests.map((request) => (
+          {visible.map((request) => (
             <li key={request.id} className="rounded-md border border-border px-3 py-2">
               <p className="font-medium">{request.siteName}</p>
               <p>{request.requestedByName} · {statusLabels[request.status] ?? request.status}</p>

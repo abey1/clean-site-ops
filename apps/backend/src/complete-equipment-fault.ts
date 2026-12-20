@@ -14,6 +14,9 @@ export type FaultRecord = {
   faultTitle: string;
   description: string;
   status: "PENDING" | "DONE";
+  severity: string | null;
+  reportedByUserId: string;
+  reportedByName: string;
   resolutionNotes: string | null;
 };
 
@@ -57,6 +60,9 @@ export async function listEquipmentFaults(input: {
         faultTitle: true,
         description: true,
         status: true,
+        severity: true,
+        reportedByUserId: true,
+        reportedBy: { select: { name: true } },
         resolutionNotes: true,
         equipment: { select: { equipmentName: true, site: { select: { siteName: true } } } },
       },
@@ -72,6 +78,9 @@ export async function listEquipmentFaults(input: {
       faultTitle: fault.faultTitle,
       description: fault.description,
       status: fault.status,
+      severity: fault.severity,
+      reportedByUserId: fault.reportedByUserId,
+      reportedByName: fault.reportedBy.name,
       resolutionNotes: fault.resolutionNotes,
     })),
   };

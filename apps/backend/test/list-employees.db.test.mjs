@@ -143,6 +143,7 @@ describe("employee list", { concurrency: 1, timeout: 120000 }, () => {
     assert.equal(receptionRow.profile.employeeNumber, "HIDE-RECEPTION");
     assert.equal(receptionRow.profile.receptionLocation, "Front desk");
     const activeRow = row(owned, active.email);
+    assert.equal(activeRow.userId, active.userId);
     assert.equal(activeRow.profile.kind, "cleaner");
     assert.equal(activeRow.profile.employeeNumber, "SHOW-CLEANER");
     assert.equal(activeRow.profile.employmentStatus, "ACTIVE");

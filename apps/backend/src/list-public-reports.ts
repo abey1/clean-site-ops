@@ -17,6 +17,7 @@ export type PublicReportRow = {
   submittedAt: string;
   status: "RECEIVED" | "IN_PROGRESS" | "RESOLVED" | "DISMISSED_INVALID";
   assignedCleanerName: string | null;
+  assignedCleanerId: string | null;
   cleaners: SiteCleaner[];
 };
 
@@ -63,6 +64,7 @@ export async function listPublicReports(input: {
         reporterPhone: true,
         submittedAt: true,
         status: true,
+        assignedCleanerId: true,
         assignedCleaner: { select: { name: true } },
         site: { select: { siteName: true, timezone: true } },
       },
@@ -90,6 +92,7 @@ export async function listPublicReports(input: {
       submittedAt: row.submittedAt.toISOString(),
       status: row.status,
       assignedCleanerName: row.assignedCleaner?.name ?? null,
+      assignedCleanerId: row.assignedCleanerId,
       cleaners: rows.cleaners.get(row.siteId) ?? [],
     })),
   };

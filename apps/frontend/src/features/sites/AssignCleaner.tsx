@@ -34,6 +34,7 @@ export function AssignCleaner({
   scheduleId,
   shiftName,
   cleaners,
+  lockedCleanerUserId,
   onAssigned,
 }: {
   sessionId: string;
@@ -41,9 +42,10 @@ export function AssignCleaner({
   scheduleId: string;
   shiftName: string;
   cleaners: CleanerChoice[];
+  lockedCleanerUserId?: string;
   onAssigned: (assignment: { id: string; cleanerName: string; startDate: string }) => void;
 }) {
-  const [choice, setChoice] = useState("");
+  const [choice, setChoice] = useState(lockedCleanerUserId ?? "");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -64,7 +66,7 @@ export function AssignCleaner({
       return;
     }
     setNote(`${result.assignment.cleanerName} is assigned from ${result.assignment.startDate}.`);
-    setChoice("");
+    setChoice(lockedCleanerUserId ?? "");
     setStartDate("");
     setEndDate("");
     onAssigned({
@@ -88,24 +90,30 @@ export function AssignCleaner({
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       ) : null}
-      <select
-        aria-label={`Cleaner for ${shiftName}`}
-        className={fieldClassName}
-        value={choice}
-        disabled={submitting}
-        onChange={(event) => {
-          setChoice(event.target.value);
-          setNote(null);
-          setError(null);
-        }}
-      >
-        <option value="">Choose a cleaner</option>
-        {cleaners.map((cleaner) => (
-          <option key={cleaner.userId} value={cleaner.userId}>
-            {cleaner.name}
-          </option>
-        ))}
-      </select>
+      {lockedCleanerUserId === undefined ? (
+        <select
+          aria-label={`Cleaner for ${shiftName}`}
+          className={fieldClassName}
+          value={choice}
+          disabled={submitting}
+          onChange={(event) => {
+            setChoice(event.target.value);
+            setNote(null);
+            setError(null);
+          }}
+        >
+          <option value="">Choose a cleaner</option>
+          {cleaners.map((cleaner) => (
+            <option key={cleaner.userId} value={cleaner.userId}>
+              {cleaner.name}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <p className="text-sm text-[#0F172A]">
+          {cleaners.find((cleaner) => cleaner.userId === lockedCleanerUserId)?.name ?? "Selected cleaner"}
+        </p>
+      )}
       <Input
         aria-label={`Assignment start for ${shiftName}`}
         type="date"

@@ -39,6 +39,7 @@ export function InviteCleaner({
   refreshKey = 0,
   appearance = "form",
   emailFieldId,
+  onClose,
 }: {
   sessionId: string;
   membershipId: string;
@@ -46,6 +47,7 @@ export function InviteCleaner({
   refreshKey?: number;
   appearance?: "form" | "site" | "page";
   emailFieldId?: string;
+  onClose?: () => void;
 }) {
   const id = useId();
   const emailId = emailFieldId ?? `${id}-email`;
@@ -324,6 +326,15 @@ export function InviteCleaner({
                 <h2 className="text-[16px] font-semibold text-[#0F172A] @min-[640px]:text-[18px]">Invite a cleaner</h2>
                 <p className="mt-1 text-[13px] text-[#64748B] @min-[640px]:text-sm">Send a join link so they can access the platform.</p>
               </div>
+              {onClose !== undefined ? (
+                <button
+                  type="button"
+                  className="ml-auto inline-flex h-11 min-h-11 items-center justify-center rounded-[10px] border border-[#CBD5E1] bg-white px-3 text-sm font-medium text-[#0F172A] hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
+                  onClick={onClose}
+                >
+                  Close
+                </button>
+              ) : null}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-3 @min-[720px]:flex-row @min-[720px]:items-center">
               <div className="relative min-w-0 flex-1">

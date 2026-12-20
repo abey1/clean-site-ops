@@ -15,12 +15,15 @@ type EmployeeProfile = {
   supervisorStatus?: string;
   jobTitle?: string | null;
   receptionLocation?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
   emergencyContactName: string | null;
   emergencyContactPhone: string | null;
 };
 
 export type Employee = {
   membershipId: string;
+  userId: string;
   name: string;
   email: string;
   phone: string | null;
@@ -738,6 +741,7 @@ function readEmployee(value: unknown): Employee | null {
   if (value === null || typeof value !== "object") return null;
   const row = value as {
     membershipId?: unknown;
+    userId?: unknown;
     name?: unknown;
     email?: unknown;
     phone?: unknown;
@@ -760,6 +764,7 @@ function readEmployee(value: unknown): Employee | null {
   }
   return {
     membershipId: row.membershipId,
+    userId: typeof row.userId === "string" ? row.userId : "",
     name: row.name,
     email: row.email,
     phone: typeof row.phone === "string" ? row.phone : null,
@@ -781,6 +786,8 @@ function readProfile(value: unknown): EmployeeProfile | null {
     supervisorStatus?: unknown;
     jobTitle?: unknown;
     receptionLocation?: unknown;
+    startDate?: unknown;
+    endDate?: unknown;
     emergencyContactName?: unknown;
     emergencyContactPhone?: unknown;
   };
@@ -790,6 +797,8 @@ function readProfile(value: unknown): EmployeeProfile | null {
     ...(typeof row.supervisorStatus === "string" ? { supervisorStatus: row.supervisorStatus } : {}),
     ...(typeof row.jobTitle === "string" ? { jobTitle: row.jobTitle } : {}),
     ...(typeof row.receptionLocation === "string" ? { receptionLocation: row.receptionLocation } : {}),
+    ...(typeof row.startDate === "string" || row.startDate === null ? { startDate: row.startDate } : {}),
+    ...(typeof row.endDate === "string" || row.endDate === null ? { endDate: row.endDate } : {}),
     emergencyContactName: typeof row.emergencyContactName === "string" ? row.emergencyContactName : null,
     emergencyContactPhone: typeof row.emergencyContactPhone === "string" ? row.emergencyContactPhone : null,
   };

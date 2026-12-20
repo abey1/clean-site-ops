@@ -19,6 +19,7 @@ export type SupplyRequestList =
         id: string;
         status: string;
         siteName: string;
+        requestedByUserId: string;
         requestedByName: string;
         lines: Array<{
           id: string;
@@ -63,6 +64,7 @@ export async function listSupplyRequests(input: {
         id: true,
         status: true,
         site: { select: { siteName: true } },
+        requestedByUserId: true,
         requestedBy: { select: { name: true } },
         lines: {
           orderBy: { createdAt: "asc" },
@@ -80,6 +82,7 @@ export async function listSupplyRequests(input: {
       id: row.id,
       status: row.status,
       siteName: row.site.siteName,
+      requestedByUserId: row.requestedByUserId,
       requestedByName: row.requestedBy.name,
       lines: row.lines.map((line) => ({
         id: line.id,

@@ -217,7 +217,7 @@ function SitesSection({ role, sessionId, membershipId, loggingOut, sitesKey, set
   );
 }
 
-function EmployeesSection({ role, sessionId, membershipId, loggingOut, setRestorationKey, restorationKey }: SectionInput) {
+function EmployeesSection({ role, sessionId, membershipId, loggingOut, setRestorationKey, restorationKey, setSection }: SectionInput) {
   if (role === "Supervisor") {
     return (
       <SupervisorCleanersPage
@@ -225,6 +225,7 @@ function EmployeesSection({ role, sessionId, membershipId, loggingOut, setRestor
         membershipId={membershipId}
         disabled={loggingOut}
         refreshKey={restorationKey}
+        onOpenMessages={() => setSection("messages")}
       />
     );
   }

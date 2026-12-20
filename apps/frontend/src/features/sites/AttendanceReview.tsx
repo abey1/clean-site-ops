@@ -7,10 +7,15 @@ import { shell } from "../../shell";
 
 type ReviewRow = {
   id: string;
+  siteId?: string;
   siteName: string;
+  cleanerUserId?: string;
   cleanerName: string;
+  cleanerEmail?: string;
+  shiftName?: string | null;
   checkedInAt: string;
   checkedOutAt: string | null;
+  expectedFinishAt?: string;
   expectedDurationMinutes: number;
   recordedDurationMinutes: number | null;
   reminderSentAt: string | null;
@@ -28,12 +33,19 @@ const LIST_ERRORS: Record<ListError, string> = {
 export function AttendanceReview({
   sessionId,
   membershipId,
+  cleanerUserId,
+  detailed = false,
 }: {
   sessionId: string;
   membershipId: string;
+  cleanerUserId?: string;
+  detailed?: boolean;
 }) {
   const [rows, setRows] = useState<ReviewRow[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
+  const [siteFilter, setSiteFilter] = useState("ALL");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -53,6 +65,15 @@ export function AttendanceReview({
   }, [sessionId, membershipId]);
 
   const errorMessage = error === null ? null : LIST_ERRORS[error];
+  const scoped = (rows ?? []).filter((row) => cleanerUserId === undefined || row.cleanerUserId === cleanerUserId);
+  const sites = [...new Set(scoped.map((row) => row.siteName))].sort();
+  const visible = scoped.filter((row) => {
+    if (siteFilter !== "ALL" && row.siteName !== siteFilter) return false;
+    const day = row.checkedInAt.slice(0, 10);
+    if (fromDate !== "" && day < fromDate) return false;
+    if (toDate !== "" && day > toDate) return false;
+    return true;
+  });
 
   return (
     <section className="flex flex-col gap-2" aria-busy={rows === null && error === null}>
@@ -61,6 +82,44 @@ export function AttendanceReview({
         <span>Attendance</span>
       </p>
       <ContextualAlert sessionId={sessionId} membershipId={membershipId} code="ATTENDANCE_CHECKOUT_REMINDER" />
+      {detailed && rows !== null ? (
+        <div className="grid gap-2 sm:grid-cols-3">
+          <label className="flex flex-col gap-1 text-sm text-[#0F172A]">
+            Site
+            <select
+              aria-label="Attendance site"
+              className="h-11 rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-sm"
+              value={siteFilter}
+              onChange={(event) => setSiteFilter(event.target.value)}
+            >
+              <option value="ALL">All sites</option>
+              {sites.map((site) => (
+                <option key={site} value={site}>{site}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm text-[#0F172A]">
+            From
+            <input
+              aria-label="Attendance from date"
+              type="date"
+              className="h-11 rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-sm"
+              value={fromDate}
+              onChange={(event) => setFromDate(event.target.value)}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm text-[#0F172A]">
+            To
+            <input
+              aria-label="Attendance to date"
+              type="date"
+              className="h-11 rounded-[10px] border border-[#E2E8F0] bg-white px-3 text-sm"
+              value={toDate}
+              onChange={(event) => setToDate(event.target.value)}
+            />
+          </label>
+        </div>
+      ) : null}
       {rows === null && error === null ? (
         <p role="status" className="text-sm text-muted-foreground">Loading attendance…</p>
       ) : null}
@@ -70,14 +129,16 @@ export function AttendanceReview({
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       ) : null}
-      {rows !== null && rows.length === 0 ? (
-        <p role="status" className="text-sm text-muted-foreground">No attendance is recorded for your sites.</p>
+      {rows !== null && visible.length === 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {cleanerUserId === undefined ? "No attendance is recorded for your sites." : "No attendance records for the selected period."}
+        </p>
       ) : null}
-      {rows !== null && rows.length > 0 ? (
+      {rows !== null && visible.length > 0 ? (
         <ul className="flex flex-col gap-2">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <p role="status" className="text-sm text-muted-foreground">{describe(row)}</p>
+          {visible.map((row) => (
+            <li key={row.id} className={detailed ? "rounded-[12px] border border-[#E2E8F0] bg-white p-3" : undefined}>
+              <p role="status" className="text-sm text-muted-foreground">{describe(row, detailed)}</p>
             </li>
           ))}
         </ul>
@@ -86,13 +147,21 @@ export function AttendanceReview({
   );
 }
 
-function describe(row: ReviewRow): string {
+function describe(row: ReviewRow, detailed: boolean): string {
   const checkedOut = row.checkedOutAt === null ? "still checked in" : `out ${formatWhen(row.checkedOutAt)}`;
   const recorded = row.recordedDurationMinutes === null
     ? "recorded duration not set"
     : `recorded ${row.recordedDurationMinutes} minutes`;
   const reminder = row.reminderSentAt === null ? "reminder not sent" : `reminder sent ${formatWhen(row.reminderSentAt)}`;
-  return `${row.siteName} · ${row.cleanerName} · in ${formatWhen(row.checkedInAt)} · ${checkedOut} · expected ${row.expectedDurationMinutes} minutes · ${recorded} · ${reminder}`;
+  if (!detailed) {
+    return `${row.siteName} · ${row.cleanerName} · in ${formatWhen(row.checkedInAt)} · ${checkedOut} · expected ${row.expectedDurationMinutes} minutes · ${recorded} · ${reminder}`;
+  }
+  const shift = row.shiftName === null || row.shiftName === undefined || row.shiftName === "" ? "Shift not recorded" : row.shiftName;
+  const expectedFinish = row.expectedFinishAt === undefined ? "" : ` · expected finish ${formatWhen(row.expectedFinishAt)}`;
+  const difference = row.recordedDurationMinutes === null
+    ? ""
+    : ` · ${row.recordedDurationMinutes - row.expectedDurationMinutes} minutes versus expected`;
+  return `${row.siteName} · ${shift} · ${row.attendanceStatus === "CHECKED_IN" ? "Checked in" : "Checked out"} · in ${formatWhen(row.checkedInAt)} · ${checkedOut}${expectedFinish} · expected ${row.expectedDurationMinutes} minutes · ${recorded}${difference} · ${reminder}`;
 }
 
 function formatWhen(value: string): string {

@@ -19,6 +19,7 @@ type ReportRow = {
   submittedAt: string;
   status: "RECEIVED" | "IN_PROGRESS" | "RESOLVED" | "DISMISSED_INVALID";
   assignedCleanerName: string | null;
+  assignedCleanerId?: string | null;
   cleaners: Array<{ id: string; name: string }>;
 };
 
@@ -46,10 +47,12 @@ export function PublicReportList({
   sessionId,
   membershipId,
   role,
+  assignedCleanerId,
 }: {
   sessionId: string;
   membershipId: string;
   role: "Owner" | "Supervisor";
+  assignedCleanerId?: string;
 }) {
   const [rows, setRows] = useState<ReportRow[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
@@ -73,6 +76,7 @@ export function PublicReportList({
   }, [sessionId, membershipId, refreshKey]);
 
   const errorMessage = error === null ? null : LIST_ERRORS[error];
+  const visible = (rows ?? []).filter((row) => assignedCleanerId === undefined || row.assignedCleanerId === assignedCleanerId);
 
   return (
     <section className="flex flex-col gap-2" aria-busy={rows === null && error === null}>
@@ -90,12 +94,14 @@ export function PublicReportList({
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       ) : null}
-      {rows !== null && rows.length === 0 ? (
-        <p role="status" className="text-sm text-muted-foreground">No cleaning reports have been received.</p>
+      {rows !== null && visible.length === 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {assignedCleanerId === undefined ? "No cleaning reports have been received." : "No cleaning reports are assigned to this cleaner."}
+        </p>
       ) : null}
-      {rows !== null && rows.length > 0 ? (
+      {rows !== null && visible.length > 0 ? (
         <ul className="flex flex-col gap-2">
-          {rows.map((row) => (
+          {visible.map((row) => (
             <li key={row.id} className="flex flex-col gap-2">
               <p role="status" className="text-sm text-muted-foreground">{describe(row)}</p>
               {role === "Supervisor" && row.status !== "RESOLVED" && row.status !== "DISMISSED_INVALID" ? (

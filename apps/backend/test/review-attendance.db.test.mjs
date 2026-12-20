@@ -95,6 +95,8 @@ describe("attendance review", { concurrency: 1, timeout: 120000 }, () => {
     assert.deepEqual(ownerView.attendance.map((row) => row.cleanerName).sort(), ["Casey Cleaner", "Drew Cleaner"]);
     const caseyRow = ownerView.attendance.find((row) => row.cleanerName === "Casey Cleaner");
     assert.equal(caseyRow.siteName, "North Depot");
+    assert.equal(caseyRow.cleanerUserId, casey.userId);
+    assert.equal(typeof caseyRow.cleanerEmail, "string");
     assert.equal(caseyRow.expectedDurationMinutes, 480);
     assert.equal(caseyRow.recordedDurationMinutes, null);
     assert.equal(caseyRow.checkedInAt, checkedInAt.toISOString());
