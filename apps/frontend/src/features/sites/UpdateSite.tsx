@@ -208,7 +208,7 @@ export function UpdateSite({
           }}
         >
           <Pencil aria-hidden="true" />
-          <span className={compactTrigger ? "hidden md:inline" : undefined}>{`Edit ${site.siteName}`}</span>
+          <span className={compactTrigger ? "hidden" : undefined}>{`Edit ${site.siteName}`}</span>
         </Button>
       </div>
     );
