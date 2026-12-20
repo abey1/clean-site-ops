@@ -73,6 +73,7 @@ export function SupervisorCleanersPage({
   }, [cleaners, needle, statusFilter]);
 
   const filtering = needle !== "" || statusFilter !== "ALL";
+  const compactSearch = useCompactSearch();
   const errorMessage =
     error === "session"
       ? "This session cannot show cleaners. Sign in again."
@@ -89,37 +90,68 @@ export function SupervisorCleanersPage({
     if (input instanceof HTMLInputElement) input.focus();
   }
 
+  const filterActive = statusFilter !== "ALL";
+  const filterLabel =
+    statusFilter === "ACTIVE" ? "Active" : statusFilter === "INACTIVE" ? "Inactive" : "All statuses";
+
   return (
-    <section className="@container flex flex-col gap-4">
-      <div className="flex flex-col gap-3 @min-[640px]:flex-row @min-[640px]:items-start @min-[640px]:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-[#D1FAE5] text-[#009E60]">
-            <Users aria-hidden="true" className="size-5" />
+    <section className="@container -mx-1 flex flex-col gap-3 @min-[480px]:mx-0 @min-[640px]:gap-4">
+      <div className="flex items-start justify-between gap-2 @min-[640px]:gap-3">
+        <div className="flex min-w-0 items-start gap-2 @min-[480px]:gap-3">
+          <span className="hidden size-9 shrink-0 items-center justify-center rounded-[10px] bg-[#D1FAE5] text-[#009E60] @min-[360px]:inline-flex @min-[480px]:size-11 @min-[480px]:rounded-[12px]">
+            <Users aria-hidden="true" className="size-4 @min-[480px]:size-5" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight text-[#0F172A]">Cleaners</h1>
-            <p className="text-sm text-[#64748B]">People in this business.</p>
+            <h1 className="text-[21px] font-semibold tracking-tight text-[#0F172A] @min-[480px]:text-2xl">Cleaners</h1>
+            <p className="text-[12px] text-[#64748B] @min-[480px]:text-sm">People in this business.</p>
           </div>
         </div>
         <button
           type="button"
           disabled={disabled}
-          className="inline-flex h-11 min-h-11 items-center justify-center gap-2 self-start rounded-[10px] bg-[#009E60] px-4 text-sm font-semibold text-white hover:bg-[#008552] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#86DDB4]"
+          aria-label="Invite cleaner"
+          className="inline-flex h-11 min-h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#009E60] px-3 text-sm font-semibold text-white hover:bg-[#008552] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#86DDB4] @min-[480px]:px-4"
           onClick={focusInvite}
         >
           <UserPlus aria-hidden="true" className="size-4" />
-          <span>Invite cleaner</span>
+          <span className="@min-[480px]:hidden">Invite</span>
+          <span className="hidden @min-[480px]:inline">Invite cleaner</span>
         </button>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-[12px] border border-[#E2E8F0] bg-white p-3 @min-[640px]:flex-row @min-[640px]:items-center">
+      <div className="flex items-center gap-2 @min-[640px]:rounded-[12px] @min-[640px]:border @min-[640px]:border-[#E2E8F0] @min-[640px]:bg-white @min-[640px]:p-3">
         <ShiftSearchInput
           label="Search cleaners"
-          placeholder="Search cleaners by name or email..."
+          placeholder={compactSearch ? "Search cleaners..." : "Search cleaners by name or email..."}
           value={query}
           onChange={setQuery}
+          inputClassName="h-11 @min-[640px]:h-12"
         />
-        <div className="relative @min-[640px]:w-48">
+        <div
+          className={`relative size-11 shrink-0 rounded-[10px] focus-within:ring-2 focus-within:ring-[#009E60] @min-[640px]:hidden ${
+            filterActive ? "bg-[#ECFDF5]" : "bg-white"
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none inline-flex size-11 items-center justify-center rounded-[10px] border text-[#0F172A] ${
+              filterActive ? "border-[#059669] bg-[#ECFDF5] text-[#047857]" : "border-[#E2E8F0] bg-white"
+            }`}
+          >
+            <Filter className="size-4" />
+          </span>
+          <select
+            aria-label={`Cleaner status, ${filterLabel}`}
+            className="absolute inset-0 h-11 w-11 cursor-pointer opacity-0"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
+          >
+            <option value="ALL">All statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        </div>
+        <div className="relative hidden @min-[640px]:block @min-[640px]:w-48">
           <Filter aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748B]" />
           <select
             aria-label="Cleaner status"
@@ -158,8 +190,8 @@ export function SupervisorCleanersPage({
 
       {employees !== null ? (
         <>
-          <div>
-            <h2 className="text-lg font-semibold text-[#0F172A]">
+          <div className="mt-0">
+            <h2 className="text-[16px] font-semibold text-[#0F172A]">
               {visible.length} {visible.length === 1 ? "Cleaner" : "Cleaners"}
             </h2>
             {filtering ? (
@@ -199,7 +231,7 @@ export function SupervisorCleanersPage({
               </button>
             </div>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-2 @min-[640px]:gap-3">
               {visible.map((cleaner) => (
                 <li key={cleaner.membershipId}>
                   <CleanerCard
@@ -235,53 +267,82 @@ function CleanerCard({ cleaner, siteCount }: { cleaner: Employee; siteCount: num
   const showEmail = email !== "" && title.toLowerCase() !== email.toLowerCase();
   const inactive = cleaner.deactivated;
 
+  const status = (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium @min-[640px]:px-2.5 @min-[640px]:py-1 @min-[640px]:text-[13px] ${
+        inactive ? "bg-[#FEE2E2] text-[#B91C1C]" : "bg-[#D1FAE5] text-[#047857]"
+      }`}
+    >
+      {inactive ? <CircleMinus aria-hidden="true" className="size-3.5" /> : <CircleCheck aria-hidden="true" className="size-3.5" />}
+      {inactive ? "Inactive" : "Active"}
+    </span>
+  );
+
   return (
-    <article className="rounded-[12px] border border-[#E2E8F0] bg-white p-3 @min-[720px]:p-4">
-      <div className="flex flex-col gap-3 @min-[720px]:flex-row @min-[720px]:items-center">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
-          <CleanerAvatar name={cleaner.name} email={cleaner.email} size={44} />
-          <div className="min-w-0">
-            <p className="text-[15px] font-semibold break-words text-[#0F172A]">{title}</p>
-            <p className="text-sm text-[#64748B]">Cleaner</p>
-            {showEmail ? (
-              <p className="mt-0.5 flex items-start gap-1.5 text-sm break-all text-[#64748B]">
-                <Mail aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                {email}
-              </p>
-            ) : null}
-            {cleaner.phone !== null && cleaner.phone !== "" ? (
-              <p className="mt-0.5 text-sm text-[#64748B]">{cleaner.phone}</p>
-            ) : null}
-            {profileLine(cleaner) !== null ? (
-              <p className="mt-0.5 text-sm text-[#64748B]">{profileLine(cleaner)}</p>
-            ) : null}
-            {emergencyContact(cleaner) !== null ? (
-              <p className="mt-0.5 text-sm text-[#64748B]">{emergencyContact(cleaner)}</p>
-            ) : null}
-          </div>
+    <article className="@container rounded-[12px] border border-[#E2E8F0] bg-white p-3 @min-[720px]:p-4">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 gap-y-2 @min-[720px]:grid-cols-[auto_minmax(0,1fr)_auto_auto] @min-[720px]:items-center @min-[720px]:gap-x-3">
+        <div className="row-span-2 @min-[720px]:row-span-1">
+          <span className="@min-[640px]:hidden">
+            <CleanerAvatar name={cleaner.name} email={cleaner.email} size={38} />
+          </span>
+          <span className="hidden @min-[640px]:inline">
+            <CleanerAvatar name={cleaner.name} email={cleaner.email} size={44} />
+          </span>
         </div>
+        <div className="min-w-0">
+          <p className="text-[14px] font-semibold break-words text-[#0F172A] @min-[640px]:text-[15px]">{title}</p>
+          <p className="text-[12px] text-[#64748B] @min-[640px]:text-sm">Cleaner</p>
+          {showEmail ? (
+            <p className="mt-0.5 flex items-start gap-1.5 text-[12px] break-all text-[#64748B] @min-[640px]:text-sm">
+              <Mail aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+              {email}
+            </p>
+          ) : null}
+          {cleaner.phone !== null && cleaner.phone !== "" ? (
+            <p className="mt-0.5 hidden text-sm text-[#64748B] @min-[640px]:block">{cleaner.phone}</p>
+          ) : null}
+          {profileLine(cleaner) !== null ? (
+            <p className="mt-0.5 hidden text-sm text-[#64748B] @min-[640px]:block">{profileLine(cleaner)}</p>
+          ) : null}
+          {emergencyContact(cleaner) !== null ? (
+            <p className="mt-0.5 hidden text-sm text-[#64748B] @min-[640px]:block">{emergencyContact(cleaner)}</p>
+          ) : null}
+        </div>
+        <div className="col-start-3 row-start-1 hidden @min-[480px]:block @min-[720px]:col-start-4">{status}</div>
         {siteCount !== undefined ? (
-          <div className="flex min-w-0 items-center gap-2 border-[#E2E8F0] @min-[720px]:w-44 @min-[720px]:border-l @min-[720px]:pl-4">
-            <MapPin aria-hidden="true" className="size-4 shrink-0 text-[#64748B]" />
-            <div className="min-w-0">
+          <div className="col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 @min-[720px]:col-start-3 @min-[720px]:row-start-1 @min-[720px]:w-44 @min-[720px]:border-l @min-[720px]:border-[#E2E8F0] @min-[720px]:pl-4">
+            <MapPin aria-hidden="true" className="size-3.5 shrink-0 text-[#64748B] @min-[640px]:size-4" />
+            <p className="min-w-0 text-[12px] font-medium text-[#0F172A] @min-[640px]:hidden">
+              {siteCount === 0
+                ? "No assigned sites"
+                : `${siteCount} assigned ${siteCount === 1 ? "site" : "sites"}`}
+            </p>
+            <div className="hidden min-w-0 @min-[640px]:block">
               <p className="text-sm font-semibold text-[#0F172A]">
                 {siteCount === 0 ? "No assigned sites" : `${siteCount} ${siteCount === 1 ? "site" : "sites"}`}
               </p>
               <p className="text-xs text-[#64748B]">Assigned to sites</p>
             </div>
           </div>
-        ) : null}
-        <span
-          className={`inline-flex shrink-0 items-center gap-1 self-start rounded-full px-2.5 py-1 text-[13px] font-medium @min-[720px]:self-center ${
-            inactive ? "bg-[#FEE2E2] text-[#B91C1C]" : "bg-[#D1FAE5] text-[#047857]"
-          }`}
-        >
-          {inactive ? <CircleMinus aria-hidden="true" className="size-3.5" /> : <CircleCheck aria-hidden="true" className="size-3.5" />}
-          {inactive ? "Inactive" : "Active"}
-        </span>
+        ) : (
+          <div className="col-start-2 row-start-2 @min-[480px]:hidden" />
+        )}
+        <div className="col-start-3 row-start-2 justify-self-end @min-[480px]:hidden">{status}</div>
       </div>
     </article>
   );
+}
+
+function useCompactSearch(): boolean {
+  const [compact, setCompact] = useState(() => !window.matchMedia("(min-width: 640px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 640px)");
+    const update = () => setCompact(!query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return compact;
 }
 
 function cleanerTitle(cleaner: Employee): string {
@@ -296,7 +357,6 @@ function profileLine(cleaner: Employee): string | null {
   if (profile === null) return null;
   const parts: string[] = [];
   if (profile.employeeNumber !== null && profile.employeeNumber !== "") parts.push(`No. ${profile.employeeNumber}`);
-  if (profile.employmentStatus !== undefined && profile.employmentStatus !== "") parts.push(profile.employmentStatus);
   return parts.length === 0 ? null : parts.join(" · ");
 }
 

@@ -313,16 +313,16 @@ export function InviteCleaner({
 
   if (appearance === "page") {
     return (
-      <form id="invite-cleaner" onSubmit={(event) => void submit(event)} className="@container flex flex-col gap-4" aria-busy={busy}>
-        <section className="rounded-[12px] border border-[#A7F3D0] bg-[#ECFDF5] p-4">
-          <div className="flex flex-col gap-4 @min-[720px]:flex-row @min-[720px]:items-center">
+      <form id="invite-cleaner" onSubmit={(event) => void submit(event)} className="@container flex flex-col gap-3 @min-[640px]:gap-4" aria-busy={busy}>
+        <section className="rounded-[12px] border border-[#A7F3D0] bg-[#ECFDF5] p-3 @min-[640px]:p-4">
+          <div className="flex flex-col gap-3 @min-[720px]:flex-row @min-[720px]:items-center @min-[720px]:gap-4">
             <div className="flex min-w-0 flex-1 items-start gap-3">
-              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-[#D1FAE5] text-[#009E60]">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[#D1FAE5] text-[#009E60] @min-[640px]:size-11">
                 <Mail aria-hidden="true" className="size-5" />
               </span>
               <div className="min-w-0">
-                <h2 className="text-[18px] font-semibold text-[#0F172A]">Invite a cleaner</h2>
-                <p className="mt-1 text-sm text-[#64748B]">Send a join link so they can access the platform.</p>
+                <h2 className="text-[16px] font-semibold text-[#0F172A] @min-[640px]:text-[18px]">Invite a cleaner</h2>
+                <p className="mt-1 text-[13px] text-[#64748B] @min-[640px]:text-sm">Send a join link so they can access the platform.</p>
               </div>
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-3 @min-[720px]:flex-row @min-[720px]:items-center">
@@ -367,17 +367,14 @@ export function InviteCleaner({
           </div>
         ) : null}
         <section>
-          <div className="mb-3 flex items-center gap-2">
+          <div className="mb-2 flex items-center gap-2">
             <h3 className="text-[16px] font-semibold text-[#0F172A]">Pending invitations</h3>
             <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#FFFBEB] px-2 text-xs font-medium text-[#92400E]">
               {waiting.length}
             </span>
           </div>
           {waiting.length === 0 ? (
-            <p className="flex items-center gap-2 text-sm text-[#64748B]">
-              <Mail aria-hidden="true" className="size-4" />
-              No pending invitations.
-            </p>
+            <p className="text-sm text-[#64748B]">No pending invitations.</p>
           ) : (
             <ul className="flex flex-col gap-3">
               {waiting.map((item) => (
