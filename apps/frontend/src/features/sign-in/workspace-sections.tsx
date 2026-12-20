@@ -34,6 +34,7 @@ import { CheckIn } from "../sites/CheckIn";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
+import { SupervisorCleanersPage } from "../staff/SupervisorCleanersPage";
 import { InviteReceptionist } from "../staff/InviteReceptionist";
 import { InviteSupervisor } from "../staff/InviteSupervisor";
 import { ApprovedSupplyRequests } from "../supplies/ApprovedSupplyRequests";
@@ -217,13 +218,23 @@ function SitesSection({ role, sessionId, membershipId, loggingOut, sitesKey, set
 }
 
 function EmployeesSection({ role, sessionId, membershipId, loggingOut, setRestorationKey, restorationKey }: SectionInput) {
+  if (role === "Supervisor") {
+    return (
+      <SupervisorCleanersPage
+        sessionId={sessionId}
+        membershipId={membershipId}
+        disabled={loggingOut}
+        refreshKey={restorationKey}
+      />
+    );
+  }
   return (
     <section className="flex flex-col gap-4">
-      <PageHeading title={role === "Supervisor" ? "Cleaners" : "Employees"} detail="People in this business." />
+      <PageHeading title="Employees" detail="People in this business." />
       <EmployeeList
         sessionId={sessionId}
         membershipId={membershipId}
-        role={role === "Supervisor" ? "Supervisor" : "Owner"}
+        role="Owner"
         onRestored={() => setRestorationKey((value) => value + 1)}
         onRoleInvited={() => setRestorationKey((value) => value + 1)}
       />

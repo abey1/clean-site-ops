@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { AlertCircle, Ban, CheckCircle2, Clock, Loader2, Mail, RefreshCw, UserPlus } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AnnouncementBanner } from "@/components/ui/announcement-banner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,15 +38,17 @@ export function InviteCleaner({
   disabled = false,
   refreshKey = 0,
   appearance = "form",
+  emailFieldId,
 }: {
   sessionId: string;
   membershipId: string;
   disabled?: boolean;
   refreshKey?: number;
-  appearance?: "form" | "site";
+  appearance?: "form" | "site" | "page";
+  emailFieldId?: string;
 }) {
   const id = useId();
-  const emailId = `${id}-email`;
+  const emailId = emailFieldId ?? `${id}-email`;
   const errorId = `${id}-error`;
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -275,6 +278,152 @@ export function InviteCleaner({
             <AlertCircle aria-hidden="true" />
             <AlertDescription>{listMessage}</AlertDescription>
           </Alert>
+        ) : null}
+        {revokeTarget !== null ? (
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/30 p-4">
+            <div role="dialog" aria-modal="true" aria-labelledby={`${id}-revoke-title`} className="w-full max-w-md rounded-[12px] border border-[#E2E8F0] bg-white p-5 shadow-lg">
+              <h2 id={`${id}-revoke-title`} className="text-lg font-semibold text-[#0F172A]">Revoke invitation?</h2>
+              <p className="mt-2 text-sm text-[#475569]">
+                {`Are you sure you want to revoke the invitation sent to ${revokeTarget.email}? The recipient will no longer be able to accept this invitation.`}
+              </p>
+              <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  className="inline-flex h-10 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#0F172A] hover:bg-slate-50"
+                  onClick={() => setRevokeId(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-4 text-sm font-medium text-white hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:bg-[#FECACA]"
+                  disabled={busy}
+                  onClick={() => void revoke(revokeTarget.id)}
+                >
+                  {action?.kind === "revoke" ? <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : <Ban aria-hidden="true" className="size-4" />}
+                  {action?.kind === "revoke" ? "Revoking…" : "Revoke invitation"}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </form>
+    );
+  }
+
+  if (appearance === "page") {
+    return (
+      <form id="invite-cleaner" onSubmit={(event) => void submit(event)} className="@container flex flex-col gap-4" aria-busy={busy}>
+        <section className="rounded-[12px] border border-[#A7F3D0] bg-[#ECFDF5] p-4">
+          <div className="flex flex-col gap-4 @min-[720px]:flex-row @min-[720px]:items-center">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-[#D1FAE5] text-[#009E60]">
+                <Mail aria-hidden="true" className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-[18px] font-semibold text-[#0F172A]">Invite a cleaner</h2>
+                <p className="mt-1 text-sm text-[#64748B]">Send a join link so they can access the platform.</p>
+              </div>
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-3 @min-[720px]:flex-row @min-[720px]:items-center">
+              <div className="relative min-w-0 flex-1">
+                <label htmlFor={emailId} className="sr-only">Email address</label>
+                <Mail aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748B]" />
+                <Input
+                  id={emailId}
+                  name="email"
+                  type="email"
+                  autoComplete="off"
+                  placeholder="Enter cleaner email address..."
+                  value={email}
+                  disabled={disabled || busy}
+                  aria-invalid={error === "email" || undefined}
+                  aria-describedby={errorMessage ? errorId : undefined}
+                  className="h-12 rounded-[10px] border-[#CBD5E1] bg-white pr-3 pl-9 text-[15px] text-[#0F172A] placeholder:text-[#94A3B8]"
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setError(null);
+                    setNote(null);
+                  }}
+                />
+              </div>
+              <button
+                type="submit"
+                className="inline-flex h-12 min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#009E60] px-5 text-[15px] font-semibold text-white hover:bg-[#008552] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#86DDB4] @min-[720px]:w-auto"
+                disabled={disabled || busy}
+              >
+                {submitting ? <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : <UserPlus aria-hidden="true" className="size-4" />}
+                <span>{submitting ? "Sending…" : "Send invitation"}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+        {note !== null ? (
+          <AnnouncementBanner variant="success" title="Invitation updated" description={note} />
+        ) : null}
+        {errorMessage !== null ? (
+          <div id={errorId}>
+            <AnnouncementBanner variant="error" title="Invitation could not be sent" description={errorMessage} />
+          </div>
+        ) : null}
+        <section>
+          <div className="mb-3 flex items-center gap-2">
+            <h3 className="text-[16px] font-semibold text-[#0F172A]">Pending invitations</h3>
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#FFFBEB] px-2 text-xs font-medium text-[#92400E]">
+              {waiting.length}
+            </span>
+          </div>
+          {waiting.length === 0 ? (
+            <p className="flex items-center gap-2 text-sm text-[#64748B]">
+              <Mail aria-hidden="true" className="size-4" />
+              No pending invitations.
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {waiting.map((item) => (
+                <li key={item.id} className="flex flex-col gap-3 rounded-[12px] border border-[#FDE68A] bg-[#FFFBEB] p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-semibold break-all text-[#0F172A]">{item.email}</p>
+                    <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-[#92400E]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 font-medium">
+                        <Clock aria-hidden="true" className="size-3.5" />
+                        Pending
+                      </span>
+                      <span>{invitationStatus(item.expiresAt)}</span>
+                    </p>
+                  </div>
+                  <div className="flex gap-2 sm:shrink-0">
+                    <button
+                      type="button"
+                      className="inline-flex h-11 min-h-11 flex-1 items-center justify-center gap-2 rounded-[10px] border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#0F172A] hover:bg-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none disabled:cursor-not-allowed disabled:text-[#94A3B8] sm:flex-none"
+                      disabled={disabled || busy}
+                      aria-label={`Resend invitation for ${item.email}`}
+                      onClick={() => void resend(item.id)}
+                    >
+                      {action?.id === item.id && action.kind === "resend" ? <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : <RefreshCw aria-hidden="true" className="size-4" />}
+                      {action?.id === item.id && action.kind === "resend" ? "Resending…" : "Resend"}
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex h-11 min-h-11 flex-1 items-center justify-center gap-2 rounded-[10px] border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#DC2626] hover:border-[#FECACA] hover:bg-[#FEF2F2] focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:outline-none disabled:cursor-not-allowed disabled:text-[#FECACA] sm:flex-none"
+                      disabled={disabled || busy}
+                      aria-label={`Revoke invitation for ${item.email}`}
+                      onClick={() => setRevokeId(item.id)}
+                    >
+                      <Ban aria-hidden="true" className="size-4" />
+                      Revoke
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        {actionMessage !== null ? (
+          <AnnouncementBanner variant="error" title="Invitation could not be changed" description={actionMessage} />
+        ) : null}
+        {listMessage !== null ? (
+          <AnnouncementBanner variant="error" title="Pending invitations could not be loaded" description={listMessage} />
         ) : null}
         {revokeTarget !== null ? (
           <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/30 p-4">

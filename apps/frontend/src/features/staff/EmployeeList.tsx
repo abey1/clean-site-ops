@@ -19,7 +19,7 @@ type EmployeeProfile = {
   emergencyContactPhone: string | null;
 };
 
-type Employee = {
+export type Employee = {
   membershipId: string;
   name: string;
   email: string;
@@ -554,7 +554,7 @@ function ProfileLine({ profile }: { profile: EmployeeProfile | null }) {
   return <span className="text-sm text-muted-foreground">{parts.join(" · ")}</span>;
 }
 
-async function requestEmployees(
+export async function requestEmployees(
   sessionId: string,
   membershipId: string,
 ): Promise<{ employees: Employee[] } | { error: ListError }> {
