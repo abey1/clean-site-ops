@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { MembershipChoice } from "../sign-in/types";
 import { MobileBottomNavigation, MobileMoreSheet, MobileScanSheet } from "./MobileBottomNavigation";
 import { ACCOUNT_NAV_ITEM, usesMobileBottomNavigation, workspaceItemsFor } from "./workspace-navigation";
+import { usePhoneLayout } from "./use-phone-layout";
 
 export type WorkspaceSection =
   | "home"
@@ -79,9 +80,9 @@ export function RoleWorkspace({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
-  const compactCleaner = useCompact(role === "Cleaner");
+  const compactCleaner = usePhoneLayout(role === "Cleaner");
   const narrowNav = useNarrowNav();
-  const items = workspaceItemsFor(role);
+  const items = workspaceItemsFor(role).filter((item) => !(role === "Cleaner" && item.id === "scan" && !compactCleaner));
   const bottomNav = usesMobileBottomNavigation(role);
   const scanAvailable = scanPanel !== null;
 
@@ -530,19 +531,6 @@ function initials(name: string, role: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return role.slice(0, 2).toUpperCase();
   return parts.slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("");
-}
-
-function useCompact(enabled: boolean): boolean {
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    if (!enabled) return;
-    const query = window.matchMedia("(min-width: 768px)");
-    const apply = () => setCompact(!query.matches);
-    apply();
-    query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
-  }, [enabled]);
-  return enabled && compact;
 }
 
 function useNarrowNav(): boolean {

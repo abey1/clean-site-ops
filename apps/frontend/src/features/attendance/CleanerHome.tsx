@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ClipboardList,
   FileWarning,
+  LogIn,
   LogOut,
   MessageSquare,
   Package,
@@ -38,6 +39,7 @@ export function CleanerHome({
   onSection,
   onScan,
   onCheckedOut,
+  scannerAvailable,
 }: {
   firstName: string;
   sessionId: string;
@@ -46,6 +48,7 @@ export function CleanerHome({
   onSection: (section: WorkspaceSection) => void;
   onScan: () => void;
   onCheckedOut: (attendance: CompletedAttendance) => void;
+  scannerAvailable: boolean;
 }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -125,7 +128,11 @@ export function CleanerHome({
       ) : (
         <div className="rounded-[18px] border border-[#E2E8F0] bg-white p-4">
           <p className="text-sm font-semibold text-[#0F172A]">Not checked in</p>
-          <p className="mt-1 text-sm text-[#64748B]">Scan the site QR code when you arrive to start your shift.</p>
+          <p className="mt-1 text-sm text-[#64748B]">
+            {scannerAvailable
+              ? "Scan the site QR code when you arrive to start your shift."
+              : "Enter the printed site code on My sites when you arrive to start your shift."}
+          </p>
           {upcoming !== null ? (
             <p className="mt-2 text-sm text-[#334155]">
               Next: {upcoming.siteName} ({upcoming.siteCode}) · {upcoming.shiftName}
@@ -136,8 +143,8 @@ export function CleanerHome({
             className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#009E60] text-[15px] font-semibold text-white"
             onClick={onScan}
           >
-            <ScanQrCode aria-hidden="true" className="size-5" />
-            Scan site QR code
+            {scannerAvailable ? <ScanQrCode aria-hidden="true" className="size-5" /> : <LogIn aria-hidden="true" className="size-5" />}
+            {scannerAvailable ? "Scan site QR code" : "Enter site code"}
           </button>
         </div>
       )}

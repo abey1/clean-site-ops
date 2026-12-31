@@ -128,7 +128,8 @@ type SectionInput = {
   completedAttendance: CompletedAttendance | null;
   onCheckedIn: () => void;
   onCheckedOut: (attendance: CompletedAttendance) => void;
-  onLeaveCompleted: (next: "home" | "scan") => void;
+  onLeaveCompleted: (next: "home" | "scan" | "sites") => void;
+  phoneLayout: boolean;
   restorationKey: number;
   setRestorationKey: (update: (value: number) => number) => void;
   sitesKey: number;
@@ -159,9 +160,10 @@ function HomeSection(input: SectionInput) {
           attendance={input.completedAttendance}
           sessionId={sessionId}
           membershipId={membershipId}
-          onScan={() => input.onLeaveCompleted("scan")}
+          onScan={() => input.onLeaveCompleted(input.phoneLayout ? "scan" : "sites")}
           onHome={() => input.onLeaveCompleted("home")}
           onOpenSite={() => setSection("sites")}
+          scannerAvailable={input.phoneLayout}
         />
       );
     }
@@ -172,8 +174,9 @@ function HomeSection(input: SectionInput) {
         membershipId={membershipId}
         refreshKey={input.attendanceKey}
         onSection={setSection}
-        onScan={() => setSection("scan")}
+        onScan={() => setSection(input.phoneLayout ? "scan" : "sites")}
         onCheckedOut={input.onCheckedOut}
+        scannerAvailable={input.phoneLayout}
       />
     );
   }
@@ -206,7 +209,7 @@ function HomeSection(input: SectionInput) {
 }
 
 function ScanSection(input: SectionInput) {
-  if (input.role !== "Cleaner") return null;
+  if (input.role !== "Cleaner" || !input.phoneLayout) return null;
   return (
     <CleanerScanScreen
       sessionId={input.sessionId}
@@ -446,7 +449,7 @@ export function CleanerMobileHome({
   onSection: (section: WorkspaceSection) => void;
   onCheckedIn: () => void;
   onCheckedOut: (attendance: CompletedAttendance) => void;
-  onLeaveCompleted: (next: "home" | "scan") => void;
+  onLeaveCompleted: (next: "home" | "scan" | "sites") => void;
   scanOpen: boolean;
 }) {
   if (scanOpen) {
@@ -461,6 +464,7 @@ export function CleanerMobileHome({
         onScan={() => onLeaveCompleted("scan")}
         onHome={() => onLeaveCompleted("home")}
         onOpenSite={() => onSection("sites")}
+        scannerAvailable
       />
     );
   }
@@ -473,6 +477,7 @@ export function CleanerMobileHome({
       onSection={onSection}
       onScan={() => onSection("scan")}
       onCheckedOut={onCheckedOut}
+      scannerAvailable
     />
   );
 }

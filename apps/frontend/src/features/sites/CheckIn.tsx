@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, LogIn } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CHECK_IN_ERRORS, requestCheckIn, type CheckInChoice, type CheckInError } from "../attendance/attendance-api";
+import { forgetPendingSiteQr, readPendingSiteQr } from "../attendance/pending-qr";
 
 export function CheckIn({
   sessionId,
@@ -20,6 +21,12 @@ export function CheckIn({
   const [choices, setChoices] = useState<CheckInChoice[] | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const errorMessage = error === null ? null : CHECK_IN_ERRORS[error];
+
+  useEffect(() => {
+    const pending = readPendingSiteQr();
+    if (pending === null) return;
+    setToken(pending);
+  }, []);
 
   async function checkIn(assignmentId?: string) {
     if (submitting || token.trim() === "") return;
@@ -39,6 +46,7 @@ export function CheckIn({
     }
     setChoices(null);
     setToken("");
+    forgetPendingSiteQr();
     setNote(
       `You are checked in at ${result.attendance.siteName} for ${result.attendance.shiftName}. The expected duration is ${result.attendance.expectedDurationMinutes} minutes.`,
     );

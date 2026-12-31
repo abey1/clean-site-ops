@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Building2, CalendarClock, CheckCircle2, ChevronRight, Clock, Home, ScanQrCode, Timer } from "lucide-react";
+import { Building2, CalendarClock, CheckCircle2, ChevronRight, Clock, Home, LogIn, ScanQrCode, Timer } from "lucide-react";
 
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
 import type { CompletedAttendance } from "./attendance-api";
@@ -15,6 +15,7 @@ export function ShiftCompleted({
   onScan,
   onHome,
   onOpenSite,
+  scannerAvailable,
 }: {
   attendance: CompletedAttendance;
   sessionId: string;
@@ -22,6 +23,7 @@ export function ShiftCompleted({
   onScan: () => void;
   onHome: () => void;
   onOpenSite: () => void;
+  scannerAvailable: boolean;
 }) {
   const [upcoming, setUpcoming] = useState<UpcomingShift | null | undefined>(undefined);
 
@@ -73,8 +75,8 @@ export function ShiftCompleted({
         className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#009E60] text-[15px] font-semibold text-white"
         onClick={onScan}
       >
-        <ScanQrCode aria-hidden="true" className="size-5" />
-        Scan another site
+        {scannerAvailable ? <ScanQrCode aria-hidden="true" className="size-5" /> : <LogIn aria-hidden="true" className="size-5" />}
+        {scannerAvailable ? "Scan another site" : "Enter another site code"}
       </button>
       <button
         type="button"

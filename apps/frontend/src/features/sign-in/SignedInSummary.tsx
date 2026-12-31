@@ -30,6 +30,7 @@ import { BusinessProfile } from "../business/BusinessProfile";
 import { MembershipSwitch } from "./MembershipSwitch";
 import { requestAttendanceHistory, requestCheckIn } from "../attendance/attendance-api";
 import { forgetPendingSiteQr, readPendingSiteQr } from "../attendance/pending-qr";
+import { usePhoneLayout } from "../shell/use-phone-layout";
 import type { CompletedAttendance } from "../attendance/attendance-api";
 import { NotificationCentre } from "../notifications/NotificationCentre";
 import { shell } from "../../shell";
@@ -129,6 +130,7 @@ export function SignedInSummary({
   const [attendanceKey, setAttendanceKey] = useState(0);
   const [completedAttendance, setCompletedAttendance] = useState<CompletedAttendance | null>(null);
   const entryChosen = useRef(false);
+  const phoneLayout = usePhoneLayout(role === "Cleaner");
   useEffect(() => {
     entryChosen.current = false;
     setCompletedAttendance(null);
@@ -153,7 +155,7 @@ export function SignedInSummary({
         }
         if (checkedIn.error === "choice") {
           entryChosen.current = true;
-          setSection("scan");
+          setSection(phoneLayout ? "scan" : "sites");
           setEntryReady(true);
           return;
         }
@@ -163,13 +165,17 @@ export function SignedInSummary({
       if (cancelled) return;
       const open = !("error" in history) && history.attendance.some((row) => row.attendanceStatus === "CHECKED_IN");
       entryChosen.current = true;
-      setSection(open ? "home" : "scan");
+      setSection(open || !phoneLayout ? "home" : "scan");
       setEntryReady(true);
     })();
     return () => {
       cancelled = true;
     };
-  }, [role, membershipId, sessionId]);
+  }, [role, membershipId, sessionId, phoneLayout]);
+  useEffect(() => {
+    if (role !== "Cleaner" || phoneLayout || section !== "scan") return;
+    setSection("home");
+  }, [role, phoneLayout, section]);
   useEffect(() => {
     let cancelled = false;
     void fetch(`${shell.apiBaseUrl}/notifications`, {
@@ -254,8 +260,9 @@ export function SignedInSummary({
       }}
       onLeaveCompleted={(next) => {
         setCompletedAttendance(null);
-        setSection(next);
+        setSection(next === "scan" && !phoneLayout ? "sites" : next);
       }}
+      phoneLayout={phoneLayout}
       restorationKey={restorationKey}
       setRestorationKey={setRestorationKey}
       sitesKey={sitesKey}
