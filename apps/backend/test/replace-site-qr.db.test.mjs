@@ -26,7 +26,7 @@ delete process.env.APP_PUBLIC_ORIGIN;
 const { closePrismaClients, verifiedBusinessId, withBusinessContext } = await import("@cleaning-platform/database");
 const { buildApp } = await import("../dist/app.js");
 const { hashPassword } = await import("../dist/password.js");
-const { registerSiteQr } = await import("../dist/register-site-qr.js");
+const { listSiteQrLabels, registerSiteQr } = await import("../dist/register-site-qr.js");
 const {
   cancelSiteQrReplacement,
   confirmSiteQrReplacement,
@@ -123,6 +123,22 @@ describe("site QR replacement", { concurrency: 1, timeout: 120000 }, () => {
       }),
       { error: "replacement" },
     );
+    const receptionistLabels = await listSiteQrLabels({
+      sessionId: receptionist.sessionId,
+      membershipId: receptionist.membershipId,
+    });
+    assert.equal(receptionistLabels.outcome, "listed");
+    assert.deepEqual(
+      receptionistLabels.labels.find((label) => label.siteId === north.id),
+      { siteId: north.id, labelNumber: 1, token: active.token },
+    );
+    assert.deepEqual(
+      (await listSiteQrReplacements({
+        sessionId: receptionist.sessionId,
+        membershipId: receptionist.membershipId,
+      })).replacements,
+      [{ id: started.replacementId, siteId: north.id, labelNumber: 2, token: started.token }],
+    );
     assert.deepEqual(
       await startSiteQrReplacement({
         sessionId: receptionist.sessionId,
@@ -131,6 +147,28 @@ describe("site QR replacement", { concurrency: 1, timeout: 120000 }, () => {
       }),
       { error: "forbidden" },
     );
+    assert.deepEqual(
+      await confirmSiteQrReplacement({
+        sessionId: receptionist.sessionId,
+        membershipId: receptionist.membershipId,
+        replacementId: started.replacementId,
+      }),
+      { error: "forbidden" },
+    );
+    assert.deepEqual(
+      await cancelSiteQrReplacement({
+        sessionId: receptionist.sessionId,
+        membershipId: receptionist.membershipId,
+        replacementId: started.replacementId,
+      }),
+      { error: "forbidden" },
+    );
+    assert.equal(pendingCount(north.id), 1);
+    assert.equal(activeCount(north.id), 1);
+    assert.equal(labelState(north.id, "ACTIVE"), `1|North Depot|${digest(active.token)}|`);
+    assert.equal(labelState(north.id, "PENDING"), `2|North Depot|${digest(started.token)}|`);
+    assert.equal(auditCount("QR_REPLACEMENT_CONFIRMED", north.id), 0);
+    assert.equal(auditCount("QR_REPLACEMENT_CANCELLED", north.id), 0);
 
     const confirmed = await confirmSiteQrReplacement({
       sessionId: sam.sessionId,
@@ -279,6 +317,52 @@ describe("site QR replacement", { concurrency: 1, timeout: 120000 }, () => {
       });
       assert.equal(anonymous.statusCode, 401);
     }
+    const receptionistStart = await app.inject({
+      method: "POST",
+      url: "/sites/qr/replace",
+      headers: { "content-type": "application/json" },
+      payload: {
+        sessionId: receptionist.sessionId,
+        membershipId: receptionist.membershipId,
+        siteId: south.id,
+        role: "BUSINESS_OWNER",
+        businessId: owner.businessId,
+      },
+    });
+    assert.equal(receptionistStart.statusCode, 403);
+    assert.equal(receptionistStart.json().error, "forbidden");
+    assert.equal(receptionistStart.json().message, "You do not have permission to replace site QR codes.");
+    const receptionistConfirm = await app.inject({
+      method: "POST",
+      url: "/sites/qr/replacements/confirm",
+      headers: { "content-type": "application/json" },
+      payload: {
+        sessionId: receptionist.sessionId,
+        membershipId: receptionist.membershipId,
+        replacementId: restarted.replacementId,
+        role: "BUSINESS_OWNER",
+      },
+    });
+    assert.equal(receptionistConfirm.statusCode, 403);
+    assert.equal(receptionistConfirm.json().message, "You do not have permission to replace site QR codes.");
+    const receptionistCancel = await app.inject({
+      method: "POST",
+      url: "/sites/qr/replacements/cancel",
+      headers: { "content-type": "application/json" },
+      payload: {
+        sessionId: receptionist.sessionId,
+        membershipId: receptionist.membershipId,
+        replacementId: restarted.replacementId,
+        role: "SUPERVISOR",
+      },
+    });
+    assert.equal(receptionistCancel.statusCode, 403);
+    assert.equal(receptionistCancel.json().message, "You do not have permission to replace site QR codes.");
+    assert.equal(pendingCount(south.id), 1);
+    assert.equal(activeCount(south.id), 1);
+    assert.equal(labelState(south.id, "ACTIVE").startsWith("1|South Depot|"), true);
+    assert.equal(auditCount("QR_REPLACEMENT_CONFIRMED", south.id), 0);
+    assert.equal(auditCount("QR_REPLACEMENT_CANCELLED", south.id), 1);
     const posted = await app.inject({
       method: "POST",
       url: "/sites/qr/replacements/confirm",

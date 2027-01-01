@@ -1,5 +1,13 @@
 # Development progress
 
+## Receptionist site QR replacement restriction
+
+Status: implemented locally on 1 January 2027. Not committed.
+
+Receptionists may view, download, and print an existing site QR code. They cannot start, confirm, cancel, or otherwise perform a site QR replacement. The shared Sites QR tab hides the replace, confirm, and cancel actions for a receptionist and keeps the existing code view. The API reads the role from the authenticated membership. `/sites/qr/replace`, `/sites/qr/replacements/confirm`, and `/sites/qr/replacements/cancel` return HTTP 403 for a receptionist before any QR token, replacement row, or replacement audit event is written. Owner and assigned supervisor replacement is unchanged. No database migration was added.
+
+Approved business rule: Receptionists may access existing site QR codes for authorized operational purposes but must not initiate, confirm, cancel or otherwise perform site QR code replacement operations.
+
 ## Page-level operation notifications
 
 Status: implemented locally on 1 January 2027. Frontend typecheck passed. Desktop, tablet, and phone layouts were checked in a local browser, including a signed-in Sites save. Not committed.

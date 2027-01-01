@@ -2538,6 +2538,9 @@ export function buildApp(
                 ? 401
                 : 403,
         );
+        if (result.error === "forbidden") {
+          return { error: "forbidden", message: "You do not have permission to replace site QR codes." };
+        }
       }
       return result;
     } catch {
@@ -2565,6 +2568,9 @@ export function buildApp(
                 ? 401
                 : 403,
         );
+        if (result.error === "forbidden") {
+          return { error: "forbidden", message: "You do not have permission to replace site QR codes." };
+        }
       }
       return result;
     } catch {
@@ -2592,6 +2598,9 @@ export function buildApp(
                 ? 401
                 : 403,
         );
+        if (result.error === "forbidden") {
+          return { error: "forbidden", message: "You do not have permission to replace site QR codes." };
+        }
       }
       return result;
     } catch {

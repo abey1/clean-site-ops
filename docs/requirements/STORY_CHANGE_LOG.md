@@ -46,6 +46,7 @@ Merged stories leave the backlog. Their surviving identifiers stay. Split counts
 | SITE-008 | An authorised user grants site access to a non-staff user. | Removed. | Public reporters have no account. | None | Yes — confirm removal |
 | SITE-009 | An authorised user revokes non-staff site access. | Removed with SITE-008. | There is no non-staff membership. | None | Yes — confirm removal |
 | SITE-011 | An authorised user replaces or revokes a site QR code. | Replaced by the PENDING, CONFIRMED, and CANCELLED flow. | Section 26 removed the extra replacement states. | SITE-011 | Yes — Q-004 |
+| SITE-011 | Assigned supervisor or owner replaces a site QR identity. | Receptionists may view, download, and print an existing site QR code. They must not start, confirm, cancel, or otherwise perform a site QR replacement. Owner and assigned supervisor replacement stays unchanged. | Approved 1 January 2027. | SITE-011 | Yes |
 | SCH-001 | A supervisor creates a cleaning schedule. | Creates a ShiftSchedule, not a task. | The scheduling entity is the shift. | SCH-001 | Yes |
 | SCH-002 | A supervisor creates a recurring cleaning schedule. | Recurrence is days and effective dates on the shift. | No generated instance table exists. | SCH-002 | Yes |
 | SCH-003 | The system generates recurring shifts or tasks. | Merged into SCH-002. | Generation would invent rows the model does not have. | SCH-002 | Yes |

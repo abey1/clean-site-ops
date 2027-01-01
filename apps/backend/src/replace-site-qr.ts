@@ -4,7 +4,8 @@ import { appendAuditEvent } from "./audit-event.js";
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
-const siteRoles = ["BUSINESS_OWNER", "SUPERVISOR", "RECEPTIONIST"] as const;
+const viewRoles = ["BUSINESS_OWNER", "SUPERVISOR", "RECEPTIONIST"] as const;
+const replaceRoles = ["BUSINESS_OWNER", "SUPERVISOR"] as const;
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const keyVersion = 1;
@@ -44,7 +45,7 @@ export async function listSiteQrReplacements(input: {
   now?: Date;
 }): Promise<ListSiteQrReplacementsResult> {
   const now = input.now ?? new Date();
-  const opened = await openInviteMembership(input.sessionId, input.membershipId, now, siteRoles);
+  const opened = await openInviteMembership(input.sessionId, input.membershipId, now, viewRoles);
   if ("error" in opened) {
     return opened;
   }
@@ -100,7 +101,7 @@ export async function startSiteQrReplacement(input: {
   now?: Date;
 }): Promise<StartSiteQrReplacementResult> {
   const now = input.now ?? new Date();
-  const opened = await openInviteMembership(input.sessionId, input.membershipId, now, siteRoles);
+  const opened = await openInviteMembership(input.sessionId, input.membershipId, now, replaceRoles);
   if ("error" in opened) {
     return opened;
   }
@@ -229,7 +230,7 @@ async function finishReplacement(
   action: "confirm" | "cancel",
 ): Promise<FinishSiteQrReplacementResult> {
   const now = input.now ?? new Date();
-  const opened = await openInviteMembership(input.sessionId, input.membershipId, now, siteRoles);
+  const opened = await openInviteMembership(input.sessionId, input.membershipId, now, replaceRoles);
   if ("error" in opened) {
     return opened;
   }

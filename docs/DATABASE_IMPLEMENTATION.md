@@ -29,6 +29,7 @@ A required Prisma field is `NOT NULL`. A field written `Type?` is nullable. Defa
 
 - Row-Level Security session values will be `app.business_id`, `app.user_id`, and `app.role`. Policies are Stage 5.
 - QR replacement status is `PENDING`, `CONFIRMED`, or `CANCELLED`. Confirmation is `confirmedByUserId` and `confirmedAt`.
+- Receptionists may access existing site QR codes for authorized operational purposes but must not initiate, confirm, cancel or otherwise perform site QR code replacement operations.
 - Role profiles use the composite primary key `(businessId, userId)`.
 - A receptionist may invite a supervisor or a cleaner. `InvitationRole` is `SUPERVISOR`, `RECEPTIONIST`, or `CLEANER`.
 - The site supervisor is `Site.supervisorId`.

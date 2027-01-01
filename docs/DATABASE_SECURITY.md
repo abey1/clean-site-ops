@@ -81,3 +81,5 @@ Use port value `POSTGRES_HOST_PORT` if it is not 5433. The migration login is `a
 ## Authorization layers
 
 Application roles decide what a person may do inside a business. PostgreSQL roles decide what the API, worker, reporting, migration, and public-report processes may do. Row-Level Security decides which rows those processes can see. The grants in this file do not replace membership checks. The row policies are in `docs/DATABASE_RLS.md`.
+
+Receptionists may access existing site QR codes for authorized operational purposes but must not initiate, confirm, cancel or otherwise perform site QR code replacement operations. The API reads the role from the authenticated membership in the current business. It does not trust a role, user id, or business id supplied by the client. A receptionist replacement request returns HTTP 403 before any QR token, replacement row, or replacement audit event is written.

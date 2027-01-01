@@ -7,7 +7,7 @@ import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 import { SiteCodeLabel } from "./SiteCodeLabel";
 
-type ReplaceError = "site" | "label" | "pending" | "replacement" | "confirmed" | "cancelled" | "session" | "closed" | "unavailable";
+type ReplaceError = "site" | "label" | "pending" | "replacement" | "confirmed" | "cancelled" | "session" | "forbidden" | "closed" | "unavailable";
 
 const REPLACE_ERRORS: Record<ReplaceError, string> = {
   site: "That site cannot replace its code.",
@@ -17,6 +17,7 @@ const REPLACE_ERRORS: Record<ReplaceError, string> = {
   confirmed: "This replacement is already confirmed.",
   cancelled: "This replacement is already cancelled.",
   session: "This session cannot replace a site code. Sign in again.",
+  forbidden: "You do not have permission to replace site QR codes.",
   closed: "This business cannot replace a site code right now.",
   unavailable: "The site code replacement could not be saved. Try again.",
 };
@@ -65,7 +66,7 @@ export function ReplaceSiteQr({
     const result = await requestStart(sessionId, membershipId, siteId);
     setSubmitting(false);
     if ("error" in result) {
-      setError(result.error);
+      reportReplaceError(result.error, setError, notify);
       return;
     }
     setToken(result.token);
@@ -84,7 +85,7 @@ export function ReplaceSiteQr({
     const result = await requestFinish(sessionId, membershipId, pending.id, "confirm");
     setSubmitting(false);
     if ("error" in result) {
-      setError(result.error);
+      reportReplaceError(result.error, setError, notify);
       return;
     }
     setToken(null);
@@ -103,7 +104,7 @@ export function ReplaceSiteQr({
     const result = await requestFinish(sessionId, membershipId, pending.id, "cancel");
     setSubmitting(false);
     if ("error" in result) {
-      setError(result.error);
+      reportReplaceError(result.error, setError, notify);
       return;
     }
     setToken(null);
@@ -179,6 +180,21 @@ export function ReplaceSiteQr({
   );
 }
 
+function reportReplaceError(
+  error: ReplaceError,
+  setError: (error: ReplaceError) => void,
+  notify: (input: { variant: "error"; title: string; description: string }) => void,
+) {
+  setError(error);
+  if (error === "forbidden") {
+    notify({
+      variant: "error",
+      title: "Unable to replace site QR code",
+      description: REPLACE_ERRORS.forbidden,
+    });
+  }
+}
+
 async function requestStart(
   sessionId: string,
   membershipId: string,
@@ -241,11 +257,12 @@ async function requestJson<T>(
     payload.error === "replacement" ||
     payload.error === "confirmed" ||
     payload.error === "cancelled" ||
-    payload.error === "session"
+    payload.error === "session" ||
+    payload.error === "forbidden"
   ) {
     return { error: payload.error };
   }
-  if (payload.error === "business" || payload.error === "subscription" || payload.error === "forbidden") {
+  if (payload.error === "business" || payload.error === "subscription") {
     return { error: "closed" };
   }
   return { error: "unavailable" };

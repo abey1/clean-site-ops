@@ -123,6 +123,7 @@ export function SiteList({
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const canManageSupervisors = role === "Owner" || role === "Receptionist";
+  const canReplaceQr = role === "Owner" || role === "Supervisor";
   const initialNav = readSiteNavigation(canManageSupervisors);
   const [selectedId, setSelectedId] = useState<string | null>(initialNav.siteId);
   const [tab, setTab] = useState<BoardTab>(initialNav.tab);
@@ -874,7 +875,7 @@ export function SiteList({
                       registered={qrRegistered}
                       pending={pendingReplacements?.find((item) => item.siteId === selected.id) ?? null}
                       siteActive={selected.status === "ACTIVE"}
-                      canReplace={selected.status !== "INACTIVE"}
+                      canReplace={canReplaceQr && selected.status !== "INACTIVE"}
                       onStarted={(replacement) => {
                         setPendingReplacements((current) => [
                           ...(current ?? []).filter((item) => item.siteId !== selected.id),
