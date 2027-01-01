@@ -9,7 +9,15 @@ const cleanerRoles = ["CLEANER"] as const;
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type AssignedItem = { resultId: string; siteName: string; itemLabel: string };
+export type AssignedItem = {
+  resultId: string;
+  siteId: string;
+  siteName: string;
+  itemLabel: string;
+  issueNotes: string | null;
+  status: string;
+  createdAt: string;
+};
 
 export type ListedAssignedItems =
   | { outcome: "listed"; items: AssignedItem[] }
@@ -47,15 +55,22 @@ export async function listAssignedInspectionItems(input: {
       },
       select: {
         id: true,
+        issueNotes: true,
+        status: true,
+        createdAt: true,
         templateItem: { select: { itemLabel: true } },
-        inspection: { select: { site: { select: { siteName: true } } } },
+        inspection: { select: { siteId: true, site: { select: { siteName: true } } } },
       },
       orderBy: { createdAt: "asc" },
     });
     return rows.map((row) => ({
       resultId: row.id,
+      siteId: row.inspection.siteId,
       siteName: row.inspection.site.siteName,
       itemLabel: row.templateItem.itemLabel,
+      issueNotes: row.issueNotes,
+      status: row.status,
+      createdAt: row.createdAt.toISOString(),
     }));
   });
   if (items === null) return blocked ?? { error: "business" };

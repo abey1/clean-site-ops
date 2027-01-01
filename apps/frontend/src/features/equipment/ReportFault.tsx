@@ -8,9 +8,17 @@ import { Label } from "@/components/ui/label";
 import { preparePhotograph } from "../photographs/prepare-photograph";
 import { browserStorageUrl, shell } from "../../shell";
 
-type EquipmentChoice = { id: string; siteName: string; equipmentName: string };
+type EquipmentChoice = { id: string; siteId?: string; siteName: string; equipmentName: string };
 
-export function ReportFault({ sessionId, membershipId }: { sessionId: string; membershipId: string }) {
+export function ReportFault({
+  sessionId,
+  membershipId,
+  siteId,
+}: {
+  sessionId: string;
+  membershipId: string;
+  siteId?: string | null;
+}) {
   const [equipment, setEquipment] = useState<EquipmentChoice[]>([]);
   const [equipmentId, setEquipmentId] = useState("");
   const [faultTitle, setFaultTitle] = useState("");
@@ -24,13 +32,14 @@ export function ReportFault({ sessionId, membershipId }: { sessionId: string; me
     let cancelled = false;
     void loadEquipment(sessionId, membershipId).then((rows) => {
       if (cancelled) return;
-      setEquipment(rows);
-      setEquipmentId((current) => current || rows[0]?.id || "");
+      const visible = siteId ? rows.filter((row) => row.siteId === siteId) : rows;
+      setEquipment(visible);
+      setEquipmentId((current) => current || visible[0]?.id || "");
     });
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId]);
+  }, [sessionId, membershipId, siteId]);
 
   return (
     <form

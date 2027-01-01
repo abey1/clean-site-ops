@@ -8,14 +8,23 @@ import { Label } from "@/components/ui/label";
 import { browserStorageUrl, shell } from "../../shell";
 import { preparePhotograph } from "../photographs/prepare-photograph";
 
-type AssignedItem = { resultId: string; siteName: string; itemLabel: string };
+type AssignedItem = {
+  resultId: string;
+  siteId?: string;
+  siteName: string;
+  itemLabel: string;
+  issueNotes?: string | null;
+  status?: string;
+};
 
 export function SubmitInspectionResponse({
   sessionId,
   membershipId,
+  siteId,
 }: {
   sessionId: string;
   membershipId: string;
+  siteId?: string | null;
 }) {
   const [items, setItems] = useState<AssignedItem[]>([]);
   const [resultId, setResultId] = useState("");
@@ -29,13 +38,14 @@ export function SubmitInspectionResponse({
     let cancelled = false;
     void loadItems(sessionId, membershipId).then((rows) => {
       if (cancelled) return;
-      setItems(rows);
-      setResultId((current) => current || rows[0]?.resultId || "");
+      const visible = siteId ? rows.filter((row) => row.siteId === siteId) : rows;
+      setItems(visible);
+      setResultId((current) => current || visible[0]?.resultId || "");
     });
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId]);
+  }, [sessionId, membershipId, siteId]);
 
   return (
     <form

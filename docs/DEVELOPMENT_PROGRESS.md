@@ -1,5 +1,11 @@
 # Development progress
 
+## Cleaner My sites redesign and QR-only check-in
+
+Status: implemented locally on 1 January 2027. Not committed.
+
+The cleaner My sites page is now a site-based master-detail board. Assigned sites appear once, with search and current or previous filters. Overview, Shifts, Tasks, History, and More use the selected site, and switching sites keeps the current tab. Manual site-code check-in was removed from My sites, History, the scanner fallback, and desktop Home. Cleaner check-in still requires a valid QR token. A request that sends only a site id, site code, assignment id, or shift id is rejected. Check-out remains on Home. No database migration was added.
+
 ## Preserve the selected Sites tab when switching sites
 
 Status: implemented locally on 1 January 2027. Not committed.

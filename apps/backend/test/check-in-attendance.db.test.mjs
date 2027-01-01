@@ -192,6 +192,33 @@ describe("attendance check-in", { concurrency: 1, timeout: 120000 }, () => {
     });
     assert.equal(anonymous.statusCode, 401);
     assert.deepEqual(anonymous.json(), { error: "session" });
+    const assignment = await withBusinessContext(verifiedBusinessId(owner.businessId), (tx) =>
+      tx.siteAssignment.findFirst({
+        where: { cleanerUserId: casey.userId },
+        select: { id: true, shiftScheduleId: true, shiftSchedule: { select: { siteId: true, site: { select: { siteCode: true } } } } },
+      }),
+    );
+    assert.ok(assignment);
+    for (const payload of [
+      { sessionId: casey.sessionId, membershipId: casey.membershipId, siteId: assignment.shiftSchedule.siteId },
+      { sessionId: casey.sessionId, membershipId: casey.membershipId, siteCode: assignment.shiftSchedule.site.siteCode },
+      { sessionId: casey.sessionId, membershipId: casey.membershipId, assignmentId: assignment.id },
+      { sessionId: casey.sessionId, membershipId: casey.membershipId, shiftScheduleId: assignment.shiftScheduleId },
+      { sessionId: casey.sessionId, membershipId: casey.membershipId, token: assignment.shiftSchedule.site.siteCode },
+    ]) {
+      const refused = await app.inject({
+        method: "POST",
+        url: "/attendance/check-in",
+        headers: { "content-type": "application/json" },
+        payload,
+      });
+      assert.equal(refused.statusCode, 404);
+      assert.equal(refused.json().error, "label");
+    }
+    const afterManual = await withBusinessContext(verifiedBusinessId(owner.businessId), (tx) =>
+      tx.attendance.count({ where: { cleanerUserId: casey.userId } }),
+    );
+    assert.equal(afterManual, 1);
     await app.close();
   });
 });

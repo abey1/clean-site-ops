@@ -13,9 +13,11 @@ type CatalogueItem = { id: string; itemName: string; unitOfMeasure: string };
 export function RequestSupplies({
   sessionId,
   membershipId,
+  initialSiteId,
 }: {
   sessionId: string;
   membershipId: string;
+  initialSiteId?: string | null;
 }) {
   const [sites, setSites] = useState<SiteChoice[]>([]);
   const [items, setItems] = useState<CatalogueItem[]>([]);
@@ -30,13 +32,13 @@ export function RequestSupplies({
     void Promise.all([loadSites(sessionId, membershipId), loadCatalogue(sessionId, membershipId)]).then(([siteRows, itemRows]) => {
       if (cancelled) return;
       setSites(siteRows);
-      setSiteId((current) => current || siteRows[0]?.id || "");
+      setSiteId((current) => current || (initialSiteId && siteRows.some((site) => site.id === initialSiteId) ? initialSiteId : siteRows[0]?.id) || "");
       setItems(itemRows);
     });
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId]);
+  }, [sessionId, membershipId, initialSiteId]);
 
   const chosen = items.flatMap((item) => {
     const quantity = quantities[item.id]?.trim() ?? "";

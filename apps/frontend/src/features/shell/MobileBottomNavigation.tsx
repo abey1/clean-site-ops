@@ -218,7 +218,7 @@ export function MobileScanSheet({
   return (
     <BottomSheet title="Check in" titleId={titleId} closeRef={closeRef} onClose={onClose} tone={tone}>
       <p className={`mb-3 text-sm ${tone === "dark" ? "text-slate-300" : "text-[#64748B]"}`}>
-        Enter the site code to check in or check out. Camera scanning is not available yet.
+        Scan the physical site QR code to check in. Check out stays on Home.
       </p>
       {children}
     </BottomSheet>

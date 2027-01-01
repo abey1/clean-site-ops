@@ -60,7 +60,9 @@ export function nextEligibleShift(assignments: UpcomingAssignment[], now: Date):
           shiftName: assignment.shiftName,
           dateLabel: day.label,
           startLabel: startMinutes === null ? "Time not set" : formatMinutes(startMinutes),
-          finishLabel: finishMinutes === null ? "Time not set" : formatMinutes(finishMinutes),
+          finishLabel: finishMinutes === null
+            ? "Time not set"
+            : `${formatMinutes(finishMinutes)}${finishMinutes >= 24 * 60 ? " next day" : ""}`,
           durationMinutes: assignment.expectedDurationMinutes,
         },
       };

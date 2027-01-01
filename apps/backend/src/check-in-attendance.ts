@@ -34,7 +34,8 @@ export type CheckInAttendanceResult =
   | { error: "session" | "forbidden" | "business" | "subscription" | "label" | "assignment" | "open" };
 
 /**
- * Check a cleaner in from the active site code.
+ * Check a cleaner in from the active site QR token.
+ * A site id, site code, assignment id, or shift id cannot start check-in.
  * The server records the time and snapshots the shift duration.
  * A second open attendance at another site is refused.
  * Scanning the same site again returns the existing open attendance.

@@ -155,7 +155,7 @@ export function SignedInSummary({
         }
         if (checkedIn.error === "choice") {
           entryChosen.current = true;
-          setSection(phoneLayout ? "scan" : "sites");
+          setSection("scan");
           setEntryReady(true);
           return;
         }
@@ -172,10 +172,6 @@ export function SignedInSummary({
       cancelled = true;
     };
   }, [role, membershipId, sessionId, phoneLayout]);
-  useEffect(() => {
-    if (role !== "Cleaner" || phoneLayout || section !== "scan") return;
-    setSection("home");
-  }, [role, phoneLayout, section]);
   useEffect(() => {
     let cancelled = false;
     void fetch(`${shell.apiBaseUrl}/notifications`, {
@@ -261,7 +257,7 @@ export function SignedInSummary({
       }}
       onLeaveCompleted={(next) => {
         setCompletedAttendance(null);
-        setSection(next === "scan" && !phoneLayout ? "sites" : next);
+        setSection(next);
       }}
       phoneLayout={phoneLayout}
       restorationKey={restorationKey}

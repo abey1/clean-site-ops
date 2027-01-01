@@ -14,6 +14,7 @@ type Severity = (typeof severities)[number];
 
 export type ReportableEquipment = {
   id: string;
+  siteId: string;
   siteName: string;
   equipmentName: string;
   conditionStatus: "GOOD" | "NEEDS_ATTENTION" | "OUT_OF_SERVICE" | "RETIRED";
@@ -58,6 +59,7 @@ export async function listReportableEquipment(input: {
         id: true,
         equipmentName: true,
         conditionStatus: true,
+        siteId: true,
         site: { select: { siteName: true } },
       },
     });
@@ -67,6 +69,7 @@ export async function listReportableEquipment(input: {
     outcome: "listed",
     equipment: equipment.map((row) => ({
       id: row.id,
+      siteId: row.siteId,
       siteName: row.site.siteName,
       equipmentName: row.equipmentName,
       conditionStatus: row.conditionStatus,

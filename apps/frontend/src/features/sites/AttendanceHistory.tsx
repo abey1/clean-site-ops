@@ -7,6 +7,7 @@ import { shell } from "../../shell";
 
 type HistoryRow = {
   id: string;
+  siteId?: string;
   siteName: string;
   shiftName: string | null;
   checkedInAt: string;
@@ -27,9 +28,11 @@ const LIST_ERRORS: Record<ListError, string> = {
 export function AttendanceHistory({
   sessionId,
   membershipId,
+  siteId,
 }: {
   sessionId: string;
   membershipId: string;
+  siteId?: string | null;
 }) {
   const [rows, setRows] = useState<HistoryRow[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
@@ -44,12 +47,12 @@ export function AttendanceHistory({
         return;
       }
       setError(null);
-      setRows(result.attendance);
+      setRows(siteId ? result.attendance.filter((row) => row.siteId === siteId) : result.attendance);
     });
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId]);
+  }, [sessionId, membershipId, siteId]);
 
   const errorMessage = error === null ? null : LIST_ERRORS[error];
 
@@ -135,6 +138,7 @@ function isHistoryRow(value: unknown): value is HistoryRow {
   if (typeof value !== "object" || value === null) return false;
   const row = value as Record<string, unknown>;
   return typeof row.id === "string"
+    && (row.siteId === undefined || typeof row.siteId === "string")
     && typeof row.siteName === "string"
     && (row.shiftName === null || typeof row.shiftName === "string")
     && typeof row.checkedInAt === "string"

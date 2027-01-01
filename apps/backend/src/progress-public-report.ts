@@ -8,10 +8,12 @@ const uuidPattern =
 
 export type AssignedReport = {
   reportId: string;
+  siteId: string;
   siteName: string;
   description: string;
   status: string;
   notes: string | null;
+  submittedAt: string;
 };
 
 export type AssignedReports =
@@ -43,6 +45,8 @@ export async function listAssignedReports(input: {
         description: true,
         status: true,
         resolutionNotes: true,
+        submittedAt: true,
+        siteId: true,
         site: { select: { siteName: true } },
       },
       orderBy: { submittedAt: "desc" },
@@ -51,10 +55,12 @@ export async function listAssignedReports(input: {
       outcome: "listed" as const,
       reports: reports.map((report) => ({
         reportId: report.id,
+        siteId: report.siteId,
         siteName: report.site.siteName,
         description: report.description,
         status: report.status,
         notes: report.resolutionNotes,
+        submittedAt: report.submittedAt.toISOString(),
       })),
     };
   });

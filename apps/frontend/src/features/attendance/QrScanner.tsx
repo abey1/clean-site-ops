@@ -123,8 +123,8 @@ export function QrScanner({
       {status === "denied" || status === "unavailable" ? (
         <p role="alert" className="absolute inset-x-4 bottom-4 rounded-xl bg-white/95 px-3 py-2 text-sm text-[#991B1B]">
           {status === "denied"
-            ? "Camera permission was denied. Enter the site code instead."
-            : "Camera scanning is not available here. Enter the site code instead."}
+            ? "Camera permission was denied. Scan the site QR code with your phone camera."
+            : "Camera scanning is not available here. Scan the site QR code with your phone camera."}
         </p>
       ) : null}
       <div className="absolute top-3 right-3 flex gap-2">

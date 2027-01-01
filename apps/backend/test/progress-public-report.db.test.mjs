@@ -96,7 +96,7 @@ describe("cleaner report progress", { concurrency: 1, timeout: 120000 }, () => {
       sessionId: other.sessionId, membershipId: other.membershipId, reportId, notes: "No",
     })).error, "report");
     const listed = await listAssignedReports({ sessionId: casey.sessionId, membershipId: casey.membershipId });
-    assert.equal(listed.reports.some((report) => report.reportId === reportId && report.notes === "Wiped the lobby glass"), true);
+    assert.equal(listed.reports.some((report) => report.reportId === reportId && report.notes === "Wiped the lobby glass" && typeof report.siteId === "string"), true);
     assert.equal((await listAssignedReports({ sessionId: other.sessionId, membershipId: other.membershipId })).reports.length, 0);
 
     let token = { sessionId: casey.sessionId, membershipId: casey.membershipId, reportId };

@@ -13,6 +13,17 @@ export type AssignedShift = {
   siteName: string;
   siteCode: string;
   timezone: string;
+  siteStatus: "DRAFT" | "ACTIVE" | "INACTIVE";
+  addressLine1: string;
+  addressLine2: string | null;
+  suburb: string;
+  state: string;
+  postcode: string;
+  country: string;
+  accessInstructions: string | null;
+  supervisorName: string | null;
+  supervisorEmail: string | null;
+  supervisorPhone: string | null;
   shiftName: string;
   days: DayOfWeek[];
   plannedStartTime: string | null;
@@ -70,7 +81,23 @@ export async function listAssignedShifts(input: {
             effectiveFrom: true,
             effectiveTo: true,
             status: true,
-            site: { select: { id: true, siteName: true, siteCode: true, timezone: true } },
+            site: {
+              select: {
+                id: true,
+                siteName: true,
+                siteCode: true,
+                timezone: true,
+                status: true,
+                addressLine1: true,
+                addressLine2: true,
+                suburb: true,
+                state: true,
+                postcode: true,
+                country: true,
+                accessInstructions: true,
+                supervisor: { select: { name: true, email: true, phone: true } },
+              },
+            },
           },
         },
       },
@@ -82,6 +109,17 @@ export async function listAssignedShifts(input: {
       siteName: row.shiftSchedule.site.siteName,
       siteCode: row.shiftSchedule.site.siteCode,
       timezone: row.shiftSchedule.site.timezone,
+      siteStatus: row.shiftSchedule.site.status,
+      addressLine1: row.shiftSchedule.site.addressLine1,
+      addressLine2: row.shiftSchedule.site.addressLine2,
+      suburb: row.shiftSchedule.site.suburb,
+      state: row.shiftSchedule.site.state,
+      postcode: row.shiftSchedule.site.postcode,
+      country: row.shiftSchedule.site.country,
+      accessInstructions: row.shiftSchedule.site.accessInstructions,
+      supervisorName: row.shiftSchedule.site.supervisor?.name ?? null,
+      supervisorEmail: row.shiftSchedule.site.supervisor?.email ?? null,
+      supervisorPhone: row.shiftSchedule.site.supervisor?.phone ?? null,
       shiftName: row.shiftSchedule.shiftName,
       days: readDays(row.shiftSchedule.recurrenceRule, row.shiftSchedule.dayOfWeek),
       plannedStartTime: row.shiftSchedule.plannedStartTime === null

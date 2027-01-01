@@ -9,25 +9,35 @@ import { browserStorageUrl, shell } from "../../shell";
 
 type AssignedReport = {
   reportId: string;
+  siteId?: string;
   siteName: string;
   description: string;
   status: string;
   notes: string | null;
+  submittedAt?: string;
 };
 
-export function CleanerReports({ sessionId, membershipId }: { sessionId: string; membershipId: string }) {
+export function CleanerReports({
+  sessionId,
+  membershipId,
+  siteId,
+}: {
+  sessionId: string;
+  membershipId: string;
+  siteId?: string | null;
+}) {
   const [reports, setReports] = useState<AssignedReport[]>([]);
   const [notice, setNotice] = useState<"started" | "failed" | "photograph" | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     void loadReports(sessionId, membershipId).then((rows) => {
-      if (!cancelled) setReports(rows);
+      if (!cancelled) setReports(siteId ? rows.filter((row) => row.siteId === siteId) : rows);
     });
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId, notice]);
+  }, [sessionId, membershipId, notice, siteId]);
 
   return (
     <section className="flex flex-col gap-3">
@@ -90,7 +100,7 @@ function CleanerReport({
         });
       }}
     >
-      <p className="text-sm text-foreground">{report.siteName} · {report.description} · {labelStatus(report.status)}</p>
+      <p className="text-sm text-foreground">{report.siteName} · {report.description} · {labelStatus(report.status)}{report.submittedAt ? ` · ${new Date(report.submittedAt).toLocaleDateString("en-AU")}` : ""}</p>
       {finished ? null : (
         <>
           <Label htmlFor={`notes-${report.reportId}`}>Completion notes</Label>

@@ -6,7 +6,6 @@ import {
   ChevronRight,
   ClipboardList,
   FileWarning,
-  LogIn,
   LogOut,
   MessageSquare,
   Package,
@@ -131,21 +130,23 @@ export function CleanerHome({
           <p className="mt-1 text-sm text-[#64748B]">
             {scannerAvailable
               ? "Scan the site QR code when you arrive to start your shift."
-              : "Enter the printed site code on My sites when you arrive to start your shift."}
+              : "Scan the physical site QR code with your phone camera when you arrive to start your shift."}
           </p>
           {upcoming !== null ? (
             <p className="mt-2 text-sm text-[#334155]">
               Next: {upcoming.siteName} ({upcoming.siteCode}) · {upcoming.shiftName}
             </p>
           ) : null}
-          <button
-            type="button"
-            className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#009E60] text-[15px] font-semibold text-white"
-            onClick={onScan}
-          >
-            {scannerAvailable ? <ScanQrCode aria-hidden="true" className="size-5" /> : <LogIn aria-hidden="true" className="size-5" />}
-            {scannerAvailable ? "Scan site QR code" : "Enter site code"}
-          </button>
+          {scannerAvailable ? (
+            <button
+              type="button"
+              className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#009E60] text-[15px] font-semibold text-white"
+              onClick={onScan}
+            >
+              <ScanQrCode aria-hidden="true" className="size-5" />
+              Scan site QR code
+            </button>
+          ) : null}
         </div>
       )}
       <TaskRow
