@@ -1,21 +1,35 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Bell,
-  ChevronRight,
+  ChartNoAxesColumn,
   CircleCheck,
   Clock3,
   Mail,
   MessageSquare,
   Package,
   PackageCheck,
+  PackagePlus,
   UserPlus,
   Users,
 } from "lucide-react";
 
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
+import { Button } from "@/components/ui/button";
+import { DASHBOARD_ILLUSTRATIONS } from "../../assets/illustrations";
 import { PageNotificationHost } from "../shell/page-notification";
 import { shell } from "../../shell";
 import type { WorkspaceSection } from "../shell/RoleWorkspace";
+import {
+  DashboardEmptyState,
+  DashboardListItem,
+  DashboardSection,
+  DashboardSectionHeader,
+  DashboardSkeleton,
+  DashboardStatCard,
+  DashboardStatusBadge,
+  IllustratedWelcomeBanner,
+  QuickActionCard,
+} from "./dashboard-ui";
 
 type ApprovedLine = {
   itemName: string;
@@ -97,224 +111,327 @@ export function ReceptionistHome({
   }, [sessionId, membershipId, reloadKey]);
 
   const data = dashboard.status === "ready" ? dashboard.data : null;
+  const retry = () => setReloadKey((value) => value + 1);
+
+  function openSection(section: WorkspaceSection, key?: string, value?: string) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("request");
+    url.searchParams.delete("item");
+    if (key !== undefined && value !== undefined) url.searchParams.set(key, value);
+    window.history.replaceState(window.history.state, "", url);
+    onSection(section);
+  }
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-5 pb-2">
-      <header>
-        <h1 className="text-[22px] font-semibold tracking-tight text-[#0F172A] md:text-2xl">{hello}, {name}!</h1>
-        <p className="mt-1 text-sm text-[#64748B]">Here's what's happening today.</p>
-      </header>
+    <div className="flex w-full min-w-0 flex-col gap-3 md:gap-4">
+      <IllustratedWelcomeBanner
+        greeting={hello}
+        name={name}
+        description="Here's what's happening today."
+        illustrationSrc={DASHBOARD_ILLUSTRATIONS.receptionist}
+        greetingLayout="inline"
+        bannerClassName="min-h-[10.5rem] pb-0 md:min-h-[11.5rem]"
+        contentClassName="max-w-[58%] pb-16 md:max-w-[46%] md:pb-0"
+        illustrationClassName="dashboard-welcome-illustration pointer-events-none absolute right-0 bottom-0 h-auto w-[62%] max-w-[18rem] object-contain object-right-bottom select-none md:w-[min(50%,38rem)] md:max-w-none"
+      />
       <PageNotificationHost />
 
       <section aria-label="Quick actions" className="grid min-w-0 grid-cols-2 gap-2.5 lg:grid-cols-4">
-        <QuickActionCard title="Approved requests" description={countLabel(data?.approvedToday, "approved today", "approved today", "Approved today")} icon={PackageCheck} tone="mint" onClick={() => onSection("supplies")} />
-        <QuickActionCard title="Supply catalogue" description={countLabel(data?.activeItems, "active item", "active items", "Active items")} icon={Package} tone="blue" onClick={() => onSection("catalogue")} />
-        <QuickActionCard title="Invite staff" description="Cleaner or supervisor" icon={UserPlus} tone="amber" onClick={() => onSection("employees")} />
-        <QuickActionCard title="Messages" description={countLabel(data?.unreadMessages, "unread conversation", "unread conversations", "Unread messages")} icon={MessageSquare} tone="purple" onClick={() => onSection("messages")} />
+        <QuickActionCard
+          title="Approved requests"
+          description={countLabel(data?.approvedToday, "approved today", "approved today", "Approved today")}
+          icon={Package}
+          tone="mint"
+          showChevron
+          onClick={() => onSection("supplies")}
+        />
+        <QuickActionCard
+          title="Supply catalogue"
+          description={countLabel(data?.activeItems, "active item", "active items", "Active items")}
+          icon={Package}
+          tone="blue"
+          showChevron
+          onClick={() => onSection("catalogue")}
+        />
+        <QuickActionCard
+          title="Invite staff"
+          description="Cleaner or supervisor"
+          icon={UserPlus}
+          tone="cream"
+          showChevron
+          onClick={() => onSection("employees")}
+        />
+        <QuickActionCard
+          title="Messages"
+          description={countLabel(data?.unreadMessages, "unread conversation", "unread conversations", "Unread messages")}
+          icon={MessageSquare}
+          tone="lavender"
+          showChevron
+          onClick={() => onSection("messages")}
+        />
       </section>
 
-      {dashboard.status === "error" ? (
-        <AnnouncementBanner variant="error" title="Dashboard could not be loaded" description="Try again." action={{ label: "Try again", onClick: () => setReloadKey((value) => value + 1) }} />
-      ) : null}
-
-      <section className="min-w-0">
-        <SectionHeader icon={PackageCheck} title="Approved supply requests" actionLabel="View all" onAction={() => onSection("supplies")} />
-        {dashboard.status === "loading" ? <PreviewSkeleton /> : null}
-        {data !== null && data.approvedRequests.length === 0 ? <EmptyState text="No approved supply requests yet." /> : null}
-        {data !== null && data.approvedRequests.length > 0 ? (
-          <ul className="flex min-w-0 flex-col gap-2">
-            {data.approvedRequests.map((request) => (
-              <li key={request.id}>
-                <PreviewButton onClick={() => onSection("supplies")}>
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#D1FAE5] text-[#009E60]">
-                    <Package aria-hidden="true" className="size-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-[#0F172A]">{request.siteName}</span>
-                    <span className="block truncate text-xs text-[#64748B]">{request.lines.map((line) => line.itemName).join(", ")}</span>
-                    <span className="block text-xs text-[#64748B]">{request.lines.length} {request.lines.length === 1 ? "item" : "items"} · Approved {relativeTime(request.approvedAt)}</span>
-                  </span>
-                  <StatusPill label="Approved" />
-                </PreviewButton>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
-
-      <div className="grid min-w-0 gap-5 lg:grid-cols-2">
-        <section className="min-w-0">
-          <SectionHeader icon={Package} title="Supply catalogue" actionLabel="View all" onAction={() => onSection("catalogue")} />
-          {dashboard.status === "loading" ? <PreviewSkeleton rows={2} /> : null}
-          {data !== null && data.catalogue.length === 0 ? <EmptyState text="No supply items found." /> : null}
-          {data !== null && data.catalogue.length > 0 ? (
+      <DashboardSection
+        header={(
+          <DashboardSectionHeader
+            icon={Package}
+            title="Approved supply requests"
+            actionLabel="View all"
+            onAction={() => onSection("supplies")}
+            className="mb-0"
+          />
+        )}
+      >
+        <SectionBody
+          status={dashboard.status}
+          errorTitle="Approved supply requests could not be loaded"
+          empty={data !== null && data.approvedRequests.length === 0}
+          emptyText="No approved supply requests."
+          loadingRows={3}
+          onRetry={retry}
+        >
+          {data !== null && data.approvedRequests.length > 0 ? (
             <ul className="flex min-w-0 flex-col gap-2">
-              {data.catalogue.map((item) => (
-                <li key={item.id}>
-                  <PreviewButton onClick={() => onSection("catalogue")}>
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#DBEAFE] text-[#1D4ED8]">
-                      <Package aria-hidden="true" className="size-5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-[#0F172A]">{item.itemName}</span>
-                      <span className="block truncate text-xs text-[#64748B]">{[item.category, item.unitOfMeasure].filter(Boolean).join(" · ")}</span>
-                    </span>
-                    <StatusPill label={item.isActive ? "Active" : "Inactive"} tone={item.isActive ? "green" : "slate"} />
-                  </PreviewButton>
+              {data.approvedRequests.map((request) => (
+                <li key={request.id}>
+                  <DashboardListItem
+                    leading={<IconWell tone="mint"><Package aria-hidden="true" className="size-5" strokeWidth={1.75} /></IconWell>}
+                    title={request.siteName}
+                    detail={request.lines.map((line) => line.itemName).join(", ")}
+                    meta={`${request.lines.length} ${request.lines.length === 1 ? "item" : "items"} · Approved ${relativeTime(request.approvedAt)}`}
+                    badge={<DashboardStatusBadge label="Approved" />}
+                    onClick={() => openSection("supplies", "request", request.id)}
+                  />
                 </li>
               ))}
             </ul>
           ) : null}
-          <button type="button" className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#009E60] px-4 text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none" onClick={() => onSection("catalogue")}>
-            <Package aria-hidden="true" className="size-4" />
+        </SectionBody>
+      </DashboardSection>
+
+      <div className="grid min-w-0 items-stretch gap-3 md:gap-4 lg:grid-cols-2">
+        <DashboardSection
+          className="h-full"
+          header={(
+            <DashboardSectionHeader
+              icon={Package}
+              title="Supply catalogue"
+              actionLabel="View all"
+              onAction={() => onSection("catalogue")}
+              className="mb-0"
+            />
+          )}
+        >
+          <SectionBody
+            status={dashboard.status}
+            errorTitle="Supply catalogue could not be loaded"
+            empty={data !== null && data.catalogue.length === 0}
+            emptyText="No supply catalogue items."
+            loadingRows={3}
+            onRetry={retry}
+          >
+            {data !== null && data.catalogue.length > 0 ? (
+              <ul className="flex min-w-0 flex-col gap-2">
+                {data.catalogue.map((item) => (
+                  <li key={item.id}>
+                    <DashboardListItem
+                      leading={<IconWell tone="blue"><Package aria-hidden="true" className="size-5" strokeWidth={1.75} /></IconWell>}
+                      title={item.itemName}
+                      detail={[item.category, item.unitOfMeasure].filter(Boolean).join(" · ")}
+                      badge={<DashboardStatusBadge label={item.isActive ? "Active" : "Inactive"} tone={item.isActive ? "green" : "slate"} />}
+                      onClick={() => openSection("catalogue", "item", item.id)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </SectionBody>
+          <Button type="button" className="mt-3 w-full rounded-xl" onClick={() => onSection("catalogue")}>
+            <PackagePlus aria-hidden="true" className="size-4" />
             Add supply item
-          </button>
-        </section>
+          </Button>
+        </DashboardSection>
 
-        <section className="min-w-0">
-          <SectionHeader icon={Users} title="Staff invitations" actionLabel="View all" onAction={() => onSection("employees")} />
-          {dashboard.status === "loading" ? <PreviewSkeleton rows={2} /> : null}
-          {data !== null && data.invitations.length === 0 ? <EmptyState text="No staff invitations yet." /> : null}
-          {data !== null && data.invitations.length > 0 ? (
-            <ul className="flex min-w-0 flex-col gap-2">
-              {data.invitations.map((invitation) => (
-                <li key={invitation.id}>
-                  <PreviewButton onClick={() => onSection("employees")}>
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#E0E7FF] text-xs font-semibold text-[#3730A3]">{initials(invitation.email)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-[#0F172A]">{invitation.email}</span>
-                      <span className="block truncate text-xs text-[#64748B]">{invitation.role} · {relativeTime(invitation.createdAt)}</span>
-                    </span>
-                    <StatusPill label={titleCase(invitation.status)} tone={invitation.status === "ACCEPTED" ? "green" : invitation.status === "PENDING" ? "amber" : "slate"} />
-                  </PreviewButton>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <button type="button" className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#009E60] px-4 text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none" onClick={() => onSection("employees")}>
+        <DashboardSection
+          className="h-full"
+          header={(
+            <DashboardSectionHeader
+              icon={Users}
+              title="Staff invitations"
+              actionLabel="View all"
+              onAction={() => onSection("employees")}
+              className="mb-0"
+            />
+          )}
+        >
+          <SectionBody
+            status={dashboard.status}
+            errorTitle="Staff invitations could not be loaded"
+            empty={data !== null && data.invitations.length === 0}
+            emptyText="No recent staff invitations."
+            loadingRows={3}
+            onRetry={retry}
+          >
+            {data !== null && data.invitations.length > 0 ? (
+              <ul className="flex min-w-0 flex-col gap-2">
+                {data.invitations.map((invitation) => (
+                  <li key={invitation.id}>
+                    <DashboardListItem
+                      leading={(
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-overview-lavender text-xs font-semibold text-overview-lavender-icon">
+                          {initials(invitation.email)}
+                        </span>
+                      )}
+                      title={invitation.email}
+                      detail={`${invitation.role} · ${relativeTime(invitation.createdAt)}`}
+                      badge={<DashboardStatusBadge label={titleCase(invitation.status)} tone={invitationTone(invitation.status)} />}
+                      onClick={() => onSection("employees")}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </SectionBody>
+          <Button type="button" className="mt-3 w-full rounded-xl" onClick={() => onSection("employees")}>
             <UserPlus aria-hidden="true" className="size-4" />
             Invite staff
-          </button>
-        </section>
+          </Button>
+        </DashboardSection>
       </div>
 
-      <section className="min-w-0">
-        <SectionHeader icon={Clock3} title="Quick stats" />
-        <div className="grid min-w-0 grid-cols-2 gap-2.5 md:grid-cols-4">
-          <StatCard label="Approved today" icon={PackageCheck} value={data?.approvedToday ?? null} error={dashboard.status === "error"} onClick={() => onSection("supplies")} />
-          <StatCard label="Active supply items" icon={Package} value={data?.activeItems ?? null} error={dashboard.status === "error"} onClick={() => onSection("catalogue")} />
-          <StatCard label="Pending invitations" icon={Mail} value={data?.pendingInvitations ?? null} error={dashboard.status === "error"} onClick={() => onSection("employees")} />
-          <StatCard label="New notifications" icon={Bell} value={data?.unreadNotifications ?? null} error={dashboard.status === "error"} onClick={() => onSection("account")} />
-        </div>
-      </section>
+      <DashboardSection
+        header={<DashboardSectionHeader icon={ChartNoAxesColumn} title="Quick stats" className="mb-0" />}
+      >
+        {dashboard.status === "error" ? (
+          <AnnouncementBanner variant="error" title="Quick stats could not be loaded" description="Try again." action={{ label: "Try again", onClick: retry }} />
+        ) : (
+          <div className="grid min-w-0 grid-cols-2 gap-2.5 md:grid-cols-4">
+            <DashboardStatCard
+              label="Approved today"
+              icon={PackageCheck}
+              tone="mint"
+              value={data?.approvedToday ?? null}
+              error={false}
+              onClick={() => onSection("supplies")}
+            />
+            <DashboardStatCard
+              label="Active supply items"
+              icon={Package}
+              tone="blue"
+              value={data?.activeItems ?? null}
+              error={false}
+              onClick={() => onSection("catalogue")}
+            />
+            <DashboardStatCard
+              label="Pending invitations"
+              icon={Mail}
+              tone="cream"
+              value={data?.pendingInvitations ?? null}
+              error={false}
+              onClick={() => onSection("employees")}
+            />
+            <DashboardStatCard
+              label="New notifications"
+              icon={Bell}
+              tone="lavender"
+              value={data?.unreadNotifications ?? null}
+              error={false}
+              onClick={() => onSection("account")}
+            />
+          </div>
+        )}
+      </DashboardSection>
 
-      <section className="min-w-0">
-        <SectionHeader icon={Clock3} title="Recent activity" />
-        {dashboard.status === "loading" ? <PreviewSkeleton rows={3} /> : null}
-        {data !== null && data.activity.length === 0 ? <EmptyState text="No recent activity." /> : null}
-        {data !== null && data.activity.length > 0 ? (
-          <ul className="flex min-w-0 flex-col gap-2">
-            {data.activity.map((item) => (
-              <li key={item.id}>
-                <PreviewButton onClick={() => onSection(item.section)}>
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#047857]">
-                    <CircleCheck aria-hidden="true" className="size-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-[#0F172A]">{item.title}</span>
-                    <span className="block truncate text-xs text-[#64748B]">{item.detail} · {relativeTime(item.at)}</span>
-                  </span>
-                </PreviewButton>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
+      <DashboardSection
+        header={<DashboardSectionHeader icon={Clock3} title="Recent activity" className="mb-0" />}
+      >
+        <SectionBody
+          status={dashboard.status}
+          errorTitle="Recent activity could not be loaded"
+          empty={data !== null && data.activity.length === 0}
+          emptyText="No recent activity."
+          loadingRows={3}
+          onRetry={retry}
+        >
+          {data !== null && data.activity.length > 0 ? (
+            <ul className="flex min-w-0 flex-col gap-2">
+              {data.activity.map((item) => {
+                const visual = activityVisual(item);
+                return (
+                  <li key={item.id}>
+                    <DashboardListItem
+                      leading={<IconWell tone={visual.tone}>{visual.icon}</IconWell>}
+                      title={item.title}
+                      detail={`${item.detail} · ${relativeTime(item.at)}`}
+                      onClick={() => onSection(item.section)}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </SectionBody>
+      </DashboardSection>
     </div>
   );
 }
 
-function QuickActionCard({
-  title,
-  description,
-  icon: Icon,
-  tone,
-  onClick,
+function SectionBody({
+  status,
+  errorTitle,
+  empty,
+  emptyText,
+  loadingRows,
+  onRetry,
+  children,
 }: {
-  title: string;
-  description: string;
-  icon: typeof Package;
-  tone: "mint" | "blue" | "amber" | "purple";
-  onClick: () => void;
+  status: LoadState["status"];
+  errorTitle: string;
+  empty: boolean;
+  emptyText: string;
+  loadingRows: number;
+  onRetry: () => void;
+  children: ReactNode;
 }) {
-  const tones = {
-    mint: "bg-[#ECFDF5] text-[#047857]",
-    blue: "bg-[#EFF6FF] text-[#1D4ED8]",
-    amber: "bg-[#FFFBEB] text-[#B45309]",
-    purple: "bg-[#F5F3FF] text-[#6D28D9]",
-  };
-  return (
-    <button type="button" className={`flex min-h-[92px] min-w-0 items-center gap-3 rounded-2xl border border-transparent px-3 py-3 text-left focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none ${tones[tone]}`} onClick={onClick}>
-      <Icon aria-hidden="true" className="size-6 shrink-0" />
-      <span className="min-w-0">
-        <span className="block text-sm font-semibold text-[#0F172A]">{title}</span>
-        <span className="block text-xs leading-4 text-[#64748B]">{description}</span>
-      </span>
-    </button>
-  );
+  if (status === "loading") return <DashboardSkeleton rows={loadingRows} />;
+  if (status === "error") {
+    return <AnnouncementBanner variant="error" title={errorTitle} description="Try again." action={{ label: "Try again", onClick: onRetry }} />;
+  }
+  if (empty) return <DashboardEmptyState text={emptyText} />;
+  return children;
 }
 
-function SectionHeader({ icon: Icon, title, actionLabel, onAction }: { icon: typeof Package; title: string; actionLabel?: string; onAction?: () => void }) {
-  return (
-    <div className="mb-2.5 flex items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2 text-base font-semibold text-[#0F172A]">
-        <Icon aria-hidden="true" className="size-4" />
-        {title}
-      </h2>
-      {actionLabel !== undefined && onAction !== undefined ? (
-        <button type="button" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-[#009E60] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none" onClick={onAction}>
-          {actionLabel}
-          <ChevronRight aria-hidden="true" className="size-4" />
-        </button>
-      ) : null}
-    </div>
-  );
+function IconWell({ tone, children }: { tone: "mint" | "blue" | "cream" | "lavender"; children: ReactNode }) {
+  const className = tone === "blue"
+    ? "bg-overview-blue text-overview-blue-icon"
+    : tone === "cream"
+      ? "bg-overview-cream text-warning"
+      : tone === "lavender"
+        ? "bg-overview-lavender text-overview-lavender-icon"
+        : "bg-overview-icon text-primary";
+  return <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${className}`}>{children}</span>;
 }
 
-function PreviewButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
-  return (
-    <button type="button" className="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-3 py-3 text-left focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none" onClick={onClick}>
-      {children}
-      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-[#64748B]" />
-    </button>
-  );
+function activityVisual(item: Activity): { tone: "mint" | "blue" | "cream" | "lavender"; icon: ReactNode } {
+  if (item.section === "employees") {
+    return { tone: "lavender", icon: <UserPlus aria-hidden="true" className="size-5" strokeWidth={1.75} /> };
+  }
+  if (item.section === "catalogue") {
+    return { tone: "blue", icon: <Package aria-hidden="true" className="size-5" strokeWidth={1.75} /> };
+  }
+  if (item.section === "messages") {
+    return { tone: "lavender", icon: <MessageSquare aria-hidden="true" className="size-5" strokeWidth={1.75} /> };
+  }
+  if (item.title.toLowerCase().includes("approved")) {
+    return { tone: "mint", icon: <CircleCheck aria-hidden="true" className="size-5" strokeWidth={1.75} /> };
+  }
+  return { tone: "mint", icon: <PackageCheck aria-hidden="true" className="size-5" strokeWidth={1.75} /> };
 }
 
-function StatusPill({ label, tone = "green" }: { label: string; tone?: "green" | "amber" | "slate" }) {
-  const className = tone === "amber" ? "bg-[#FEF3C7] text-[#B45309]" : tone === "slate" ? "bg-[#F1F5F9] text-[#475569]" : "bg-[#D1FAE5] text-[#047857]";
-  return <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${className}`}>{label}</span>;
-}
-
-function StatCard({ label, icon: Icon, value, error, onClick }: { label: string; icon: typeof Package; value: number | null; error: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className="flex min-h-[88px] flex-col items-start rounded-2xl border border-[#E2E8F0] bg-white px-3 py-3 text-left shadow-sm focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none" onClick={onClick}>
-      <Icon aria-hidden="true" className="size-4 text-[#009E60]" />
-      <span className="mt-2 text-xl font-semibold text-[#0F172A]">{error ? "—" : value === null ? "…" : value}</span>
-      <span className="text-xs text-[#64748B]">{label}</span>
-    </button>
-  );
-}
-
-function PreviewSkeleton({ rows = 3 }: { rows?: number }) {
-  return (
-    <div className="flex flex-col gap-2" aria-hidden="true">
-      {Array.from({ length: rows }, (_, index) => <div key={index} className="h-[68px] animate-pulse rounded-2xl bg-slate-200/70" />)}
-    </div>
-  );
-}
-
-function EmptyState({ text }: { text: string }) {
-  return <p role="status" className="rounded-2xl border border-dashed border-[#E2E8F0] bg-white px-4 py-5 text-sm text-[#64748B]">{text}</p>;
+function invitationTone(status: Invitation["status"]): "green" | "amber" | "slate" {
+  if (status === "ACCEPTED") return "green";
+  if (status === "PENDING") return "amber";
+  return "slate";
 }
 
 function countLabel(value: number | undefined, singular: string, plural: string, fallback: string): string {

@@ -38,7 +38,7 @@ export function SupplyCatalogue({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() => new URLSearchParams(window.location.search).get("item"));
   const [sort, setSort] = useState<"name" | "nameDesc">("name");
   const [confirmToggle, setConfirmToggle] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -51,6 +51,13 @@ export function SupplyCatalogue({
     apply();
     query.addEventListener("change", apply);
     return () => query.removeEventListener("change", apply);
+  }, []);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("item")) return;
+    url.searchParams.delete("item");
+    window.history.replaceState(window.history.state, "", url);
   }, []);
 
   useEffect(() => {

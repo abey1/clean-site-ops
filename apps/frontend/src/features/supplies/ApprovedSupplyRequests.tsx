@@ -46,7 +46,7 @@ export function ApprovedSupplyRequests({
   const [approvedTo, setApprovedTo] = useState("");
   const [sort, setSort] = useState<"newest" | "oldest" | "site">("newest");
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() => new URLSearchParams(window.location.search).get("request"));
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1280px)").matches);
   const [reloadKey, setReloadKey] = useState(0);
   const [optionRequests, setOptionRequests] = useState<ApprovedRequest[]>([]);
@@ -57,6 +57,13 @@ export function ApprovedSupplyRequests({
     apply();
     query.addEventListener("change", apply);
     return () => query.removeEventListener("change", apply);
+  }, []);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("request")) return;
+    url.searchParams.delete("request");
+    window.history.replaceState(window.history.state, "", url);
   }, []);
 
   useEffect(() => {

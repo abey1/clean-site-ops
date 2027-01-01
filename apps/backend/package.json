@@ -32,7 +32,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "node scripts/dev-watch.mjs",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "seed:mock": "tsx seed/index.ts",
+    "seed:mock:dry-run": "tsx seed/index.ts --dry-run",
+    "seed:mock:validate": "tsx seed/index.ts --validate",
+    "seed:mock:live-attendance": "tsx seed/index.ts --live-attendance"
   },
   "dependencies": {
     "@azure/communication-email": "^1.1.0",
