@@ -68,6 +68,16 @@
   --info: light-dark(#2563eb, #60a5fa);
   --info-soft: light-dark(#eff6ff, #102033);
   --info-soft-border: light-dark(#bfdbfe, #1e3a5f);
+  --overview-mint: light-dark(#ecfdf5, #10302f);
+  --overview-mint-border: light-dark(#a7f3d0, #1d5450);
+  --overview-blue: light-dark(#eff6ff, #102033);
+  --overview-blue-border: light-dark(#bfdbfe, #1e3a5f);
+  --overview-blue-icon: light-dark(#2563eb, #93c5fd);
+  --overview-cream: light-dark(#fffbeb, #2a2010);
+  --overview-cream-border: light-dark(#fde68a, #5b4413);
+  --overview-lavender: light-dark(#f5f3ff, #1e1633);
+  --overview-lavender-border: light-dark(#ddd6fe, #4c3d7a);
+  --overview-lavender-icon: light-dark(#6d28d9, #c4b5fd);
 
   /* Elevation and shape */
   --shadow-card: light-dark(
@@ -127,6 +137,16 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-info-soft-border: var(--info-soft-border);
+  --color-overview-mint: var(--overview-mint);
+  --color-overview-mint-border: var(--overview-mint-border);
+  --color-overview-blue: var(--overview-blue);
+  --color-overview-blue-border: var(--overview-blue-border);
+  --color-overview-blue-icon: var(--overview-blue-icon);
+  --color-overview-cream: var(--overview-cream);
+  --color-overview-cream-border: var(--overview-cream-border);
+  --color-overview-lavender: var(--overview-lavender);
+  --color-overview-lavender-border: var(--overview-lavender-border);
+  --color-overview-lavender-icon: var(--overview-lavender-icon);
 
   --shadow-card: var(--shadow-card);
   --radius-md: var(--radius);

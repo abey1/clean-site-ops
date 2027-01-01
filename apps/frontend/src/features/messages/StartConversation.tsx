@@ -12,12 +12,14 @@ type Colleague = { userId: string; name: string; role: string };
 export function StartConversation({
   sessionId,
   membershipId,
+  initialColleagueUserId = null,
 }: {
   sessionId: string;
   membershipId: string;
+  initialColleagueUserId?: string | null;
 }) {
   const [colleagues, setColleagues] = useState<Colleague[]>([]);
-  const [colleagueUserId, setColleagueUserId] = useState("");
+  const [colleagueUserId, setColleagueUserId] = useState(initialColleagueUserId ?? "");
   const [saving, setSaving] = useState(false);
   const { notify } = usePageNotification();
   const [error, setError] = useState<"self" | "colleague" | "failed" | null>(null);
@@ -27,12 +29,18 @@ export function StartConversation({
     void loadColleagues(sessionId, membershipId).then((rows) => {
       if (cancelled) return;
       setColleagues(rows);
-      setColleagueUserId((current) => current || rows[0]?.userId || "");
+      setColleagueUserId((current) => {
+        if (current !== "" && rows.some((row) => row.userId === current)) return current;
+        if (initialColleagueUserId !== null && rows.some((row) => row.userId === initialColleagueUserId)) {
+          return initialColleagueUserId;
+        }
+        return rows[0]?.userId || "";
+      });
     });
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId]);
+  }, [sessionId, membershipId, initialColleagueUserId]);
 
   return (
     <form

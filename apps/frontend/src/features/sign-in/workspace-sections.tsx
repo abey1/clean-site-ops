@@ -34,7 +34,7 @@ import { CleanerScanScreen } from "../attendance/CleanerScanScreen";
 import { ShiftCompleted } from "../attendance/ShiftCompleted";
 import type { CompletedAttendance } from "../attendance/attendance-api";
 import { CleanerSitesPage } from "../sites/CleanerSitesPage";
-import { readCleanerSite } from "../sites/cleaner-site-context";
+import { readCleanerColleague, readCleanerSite } from "../sites/cleaner-site-context";
 import { AttendanceHistory } from "../sites/AttendanceHistory";
 import { AttendanceReview } from "../sites/AttendanceReview";
 import { SiteList } from "../sites/SiteList";
@@ -440,7 +440,7 @@ function MessagesSection({ sessionId, membershipId }: SectionInput) {
     <section className="flex flex-col gap-4">
       <PageHeading title="Messages" detail="Conversations with your team." />
       <PageNotificationHost />
-      <StartConversation sessionId={sessionId} membershipId={membershipId} />
+      <StartConversation sessionId={sessionId} membershipId={membershipId} initialColleagueUserId={readCleanerColleague()} />
       <StartGroupConversation sessionId={sessionId} membershipId={membershipId} />
       <SendMessage sessionId={sessionId} membershipId={membershipId} />
       <MessageHistory sessionId={sessionId} membershipId={membershipId} />

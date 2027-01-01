@@ -3,22 +3,26 @@ import {
   ArrowLeft,
   Building2,
   Calendar,
+  CalendarDays,
   ChevronRight,
+  CircleCheck,
   ClipboardCheck,
   Clock,
   Ellipsis,
+  Hash,
   History,
   House,
+  ListFilter,
   MapPin,
   MessageSquare,
   Navigation,
   Package,
-  Phone,
   Search,
   UserRound,
   Wrench,
 } from "lucide-react";
 
+import { AnnouncementBanner } from "@/components/ui/announcement-banner";
 import { Input } from "@/components/ui/input";
 import { PageNotificationHost } from "../shell/page-notification";
 import type { WorkspaceSection } from "../shell/RoleWorkspace";
@@ -29,8 +33,16 @@ import { useShiftCountdown } from "../attendance/use-shift-countdown";
 import { CleanerReports } from "../public-report/CleanerReports";
 import { SubmitInspectionResponse } from "../inspections/SubmitInspectionResponse";
 import { AttendanceHistory } from "./AttendanceHistory";
-import { rememberCleanerSite } from "./cleaner-site-context";
+import { forgetCleanerColleague, rememberCleanerColleague, rememberCleanerSite } from "./cleaner-site-context";
 import { orderedDayLabels, type ShiftDay } from "./shift-display";
+import {
+  OverviewSkeleton,
+  OverviewSummaryCard,
+  SiteActionButton,
+  SiteActionsPanel,
+  SiteHeaderArt,
+  SiteInfoPanel,
+} from "./site-overview";
 import { shell } from "../../shell";
 
 type DayOfWeek = ShiftDay;
@@ -51,6 +63,7 @@ type AssignedShift = {
   postcode: string;
   country: string;
   accessInstructions: string | null;
+  supervisorUserId: string | null;
   supervisorName: string | null;
   supervisorEmail: string | null;
   supervisorPhone: string | null;
@@ -79,6 +92,7 @@ type CleanerSite = {
   postcode: string;
   country: string;
   accessInstructions: string | null;
+  supervisorUserId: string | null;
   supervisorName: string | null;
   supervisorEmail: string | null;
   supervisorPhone: string | null;
@@ -108,7 +122,7 @@ export function CleanerSitesPage({
   const [assignments, setAssignments] = useState<AssignedShift[] | null>(null);
   const [history, setHistory] = useState<HistoryRow[] | null>(null);
   const [serverNow, setServerNow] = useState<string | undefined>(undefined);
-  const [taskCount, setTaskCount] = useState<Record<string, number>>({});
+  const [taskCount, setTaskCount] = useState<Record<string, number | null>>({});
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [siteFilter, setSiteFilter] = useState<SiteFilter>("CURRENT");
@@ -170,9 +184,7 @@ export function CleanerSitesPage({
   useEffect(() => {
     if (selected === null) return;
     let cancelled = false;
-    void Promise.all([
-      loadSiteTaskCount(sessionId, membershipId, selected.id),
-    ]).then(([count]) => {
+    void loadSiteTaskCount(sessionId, membershipId, selected.id).then((count) => {
       if (!cancelled) setTaskCount((current) => ({ ...current, [selected.id]: count }));
     });
     return () => {
@@ -213,8 +225,12 @@ export function CleanerSitesPage({
     writeNavigation(null, tab, "replace");
   }
 
-  function openOperation(section: WorkspaceSection, siteId: string) {
+  function openOperation(section: WorkspaceSection, siteId: string, colleagueUserId?: string | null) {
     rememberCleanerSite(siteId);
+    if (section === "messages") {
+      if (colleagueUserId) rememberCleanerColleague(colleagueUserId);
+      else forgetCleanerColleague();
+    }
     onSection(section);
   }
 
@@ -245,8 +261,15 @@ export function CleanerSitesPage({
         </div>
       )}
       <PageNotificationHost />
-      {error !== null ? <p role="alert" className="text-sm text-[#991B1B]">{error}</p> : null}
-      {assignments === null && error === null ? <p role="status" className="text-sm text-slate-500">Loading assigned sites…</p> : null}
+      {error !== null ? (
+        <AnnouncementBanner appearance="page" variant="error" title="Assigned sites could not be loaded" description={error} />
+      ) : null}
+      {assignments === null && error === null ? (
+        <>
+          <p role="status" className="sr-only">Loading assigned sites…</p>
+          <OverviewSkeleton />
+        </>
+      ) : null}
       {assignments !== null ? (
         <div className="grid items-start gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
           <div ref={listRef} className={`flex flex-col gap-3 ${compactBoard ? "" : "rounded-2xl border border-slate-200 bg-white p-3"} ${compactBoard && detailsOpen ? "hidden" : ""}`}>
@@ -255,16 +278,19 @@ export function CleanerSitesPage({
                 <Search aria-hidden="true" className="pointer-events-none absolute top-3 left-3 size-4 text-slate-400" />
                 <Input aria-label="Search sites" className="pl-9" placeholder="Search sites..." value={query} onChange={(event) => setQuery(event.target.value)} />
               </div>
-              <select
-                aria-label="Assigned site filter"
-                className="h-11 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700"
-                value={siteFilter}
-                onChange={(event) => setSiteFilter(event.target.value as SiteFilter)}
-              >
+              <label className="relative">
+                <ListFilter aria-hidden="true" className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" />
+                <select
+                  aria-label="Assigned site filter"
+                  className="h-11 rounded-md border border-border bg-card py-0 pr-3 pl-9 text-sm text-foreground"
+                  value={siteFilter}
+                  onChange={(event) => setSiteFilter(event.target.value as SiteFilter)}
+                >
                 <option value="CURRENT">Current</option>
                 <option value="PREVIOUS">Previous</option>
-                <option value="ALL">All</option>
-              </select>
+                  <option value="ALL">All</option>
+                </select>
+              </label>
             </div>
             {visibleSites.length === 0 ? (
               <p className="px-1 py-6 text-sm text-slate-500">{sites.length === 0 ? "No sites are assigned to you." : "No sites match that search."}</p>
@@ -279,11 +305,11 @@ export function CleanerSitesPage({
                     <li key={site.id}>
                       <button
                         type="button"
-                        className={`flex w-full items-start gap-3 rounded-xl border px-4 py-3.5 text-left focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none ${current ? "border-emerald-300 bg-emerald-50" : "border-[#E2E8F0] bg-white hover:bg-slate-50"}`}
+                        className={`flex w-full items-start gap-3 rounded-xl border px-4 py-3.5 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${current ? "border-overview-mint-border bg-overview-mint" : "border-border bg-card hover:bg-secondary-hover"}`}
                         aria-current={current ? "true" : undefined}
                         onClick={() => chooseSite(site.id)}
                       >
-                        <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#D1FAE5] text-[#009E60]">
+                        <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg bg-overview-mint text-primary">
                           <Building2 aria-hidden="true" className="size-5" />
                         </span>
                         <span className="min-w-0 flex-1">
@@ -291,7 +317,7 @@ export function CleanerSitesPage({
                             <span className="truncate text-sm font-semibold text-slate-900">{site.siteName}</span>
                             {working ? <span className="rounded-full bg-[#D1FAE5] px-2 py-0.5 text-[11px] font-semibold text-[#047857]">Working</span> : null}
                           </span>
-                          <span className="mt-0.5 block truncate text-xs text-slate-500">{site.suburb} {site.state} {site.postcode}</span>
+                          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{[site.addressLine1, `${site.suburb} ${site.state} ${site.postcode}`].filter((part) => part.trim() !== "").join(", ")}</span>
                           <span className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
                             <span>{shiftCount} {shiftCount === 1 ? "shift" : "shifts"}</span>
                             <span>{next === null ? "No upcoming shift" : `Next ${next.dateLabel} ${next.startLabel}`}</span>
@@ -307,31 +333,31 @@ export function CleanerSitesPage({
           </div>
           {selected === null ? null : (
             <div className={`flex flex-col ${compactBoard ? "gap-3" : "gap-4"} ${compactBoard ? "" : "rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"} ${compactBoard && !detailsOpen ? "hidden" : ""}`}>
-              <div className={compactBoard ? "rounded-[12px] border border-[#A7F3D0] bg-[#ECFDF5] p-3" : ""}>
-                <div className={`min-w-0 ${compactBoard ? "flex items-start gap-2.5" : ""}`}>
-                  {compactBoard ? (
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-[#D1FAE5] text-[#009E60]">
-                      <Building2 aria-hidden="true" className="size-6" />
-                    </span>
-                  ) : null}
-                  <div className="min-w-0">
-                    <div className={`flex min-w-0 ${compactBoard ? "flex-col items-start gap-1" : "flex-wrap items-center gap-2"}`}>
-                      <h2 className={`min-w-0 break-words font-semibold text-[#0F172A] ${compactBoard ? "text-[18px] leading-6" : "text-xl text-slate-900"}`}>{selected.siteName}</h2>
-                      <span className="rounded-full bg-[#D1FAE5] px-2 py-0.5 text-xs font-semibold text-[#047857]">
+              <div className="rounded-2xl border border-overview-mint-border bg-overview-mint p-3 sm:p-4">
+                <div className="flex items-start gap-3">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-card text-primary">
+                    <Building2 aria-hidden="true" className="size-6" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <h2 className="min-w-0 break-words text-lg font-semibold text-foreground sm:text-xl">{selected.siteName}</h2>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-xs font-semibold text-primary">
+                        <CircleCheck aria-hidden="true" className="size-3.5" />
                         {siteIsCurrent(selected) ? "Assigned site" : "Previous site"}
                       </span>
                     </div>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                       <span className="inline-flex min-w-0 items-start gap-1 break-words">
                         <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                         {fullAddress(selected)}
                       </span>
-                      <span className="max-w-full truncate rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">Code: {selected.siteCode}</span>
+                      <span className="max-w-full truncate rounded-md bg-card px-2 py-0.5 font-mono text-xs text-foreground">Code: {selected.siteCode}</span>
                     </p>
                     {selectedAttendance !== null ? (
-                      <p className="mt-2 text-sm font-medium text-[#047857]">Working now · {countdown.label}</p>
+                      <p className="mt-2 text-sm font-medium text-primary">Working now · {countdown.label}</p>
                     ) : null}
                   </div>
+                  <SiteHeaderArt />
                 </div>
               </div>
               <div className="site-detail-tabs -mx-4 flex gap-1 overflow-x-auto border-b border-[#E2E8F0] bg-white px-2 py-1 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0" role="tablist" aria-label="Site sections">
@@ -357,8 +383,8 @@ export function CleanerSitesPage({
               {tab === "overview" ? (
                 <OverviewTab
                   site={selected}
-                  taskCount={taskCount[selected.id] ?? 0}
-                  onOpen={(section) => openOperation(section, selected.id)}
+                  taskCount={selected.id in taskCount ? taskCount[selected.id] : undefined}
+                  onOpen={(section) => openOperation(section, selected.id, section === "messages" ? selected.supervisorUserId : null)}
                 />
               ) : null}
               {tab === "shifts" ? (
@@ -371,7 +397,7 @@ export function CleanerSitesPage({
                 </div>
               ) : null}
               {tab === "history" ? <AttendanceHistory sessionId={sessionId} membershipId={membershipId} siteId={selected.id} /> : null}
-              {tab === "more" ? <MoreTab site={selected} onOpen={(section) => openOperation(section, selected.id)} /> : null}
+              {tab === "more" ? <MoreTab site={selected} onOpen={(section) => openOperation(section, selected.id, section === "messages" ? selected.supervisorUserId : null)} /> : null}
             </div>
           )}
         </div>
@@ -386,38 +412,43 @@ function OverviewTab({
   onOpen,
 }: {
   site: CleanerSite;
-  taskCount: number;
+  taskCount: number | null | undefined;
   onOpen: (section: WorkspaceSection) => void;
 }) {
   const next = nextEligibleShift(site.assignments, new Date());
   const supervisor = site.supervisorName ?? site.supervisorEmail ?? "Not assigned";
+  const supervisorAssigned = site.supervisorUserId !== null || site.supervisorName !== null || site.supervisorEmail !== null;
+  const taskValue = taskCount === undefined ? "Loading…" : taskCount === null ? "Unavailable" : `${taskCount} outstanding`;
+  const fields = [
+    { id: "name", icon: Building2, label: "Site name", value: site.siteName, className: "order-1 md:order-1 md:border-r" },
+    { id: "address", icon: MapPin, label: "Address", value: fullAddress(site), className: "order-3 md:order-2" },
+    { id: "code", icon: Hash, label: "Site code", value: site.siteCode, className: "order-2 md:order-3 md:border-r" },
+    { id: "supervisor", icon: UserRound, label: "Supervisor", value: supervisor, className: "order-4 md:order-4" },
+    ...(site.accessInstructions
+      ? [{ id: "instructions", icon: MapPin, label: "Site instructions", value: site.accessInstructions, className: "order-5 md:col-span-2 md:order-5" }]
+      : []),
+  ];
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
-        <SummaryCard icon={Calendar} label="Next shift" value={next === null ? "None scheduled" : `${next.dateLabel}, ${next.startLabel}`} />
-        <SummaryCard icon={Clock} label="Shift duration" value={next === null ? "—" : formatDurationMinutes(next.durationMinutes)} />
-        <SummaryCard icon={UserRound} label="Supervisor" value={supervisor} />
-        <SummaryCard icon={ClipboardCheck} label="Assigned tasks" value={`${taskCount} outstanding`} />
+      <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 xl:grid-cols-4">
+        <OverviewSummaryCard icon={CalendarDays} label="Next shift" value={next === null ? "No upcoming shift" : `${next.dateLabel}, ${next.startLabel}`} tone="mint" />
+        <OverviewSummaryCard icon={Clock} label="Shift duration" value={next === null ? "No upcoming shift" : formatDurationMinutes(next.durationMinutes)} tone="blue" />
+        <OverviewSummaryCard icon={UserRound} label="Supervisor" value={supervisor} tone="cream" />
+        <OverviewSummaryCard icon={ClipboardCheck} label="Assigned tasks" value={taskValue} tone="lavender" />
       </div>
-      <section className="rounded-2xl border border-slate-200 bg-white p-4">
-        <h3 className="text-sm font-semibold text-slate-900">Site information</h3>
-        <dl className="mt-3 grid gap-2 text-sm text-slate-600">
-          <div><dt className="text-xs text-slate-500">Site name</dt><dd>{site.siteName}</dd></div>
-          <div><dt className="text-xs text-slate-500">Address</dt><dd>{fullAddress(site)}</dd></div>
-          <div><dt className="text-xs text-slate-500">Site code</dt><dd>{site.siteCode}</dd></div>
-          <div><dt className="text-xs text-slate-500">Supervisor</dt><dd>{supervisor}</dd></div>
-          {site.accessInstructions ? <div><dt className="text-xs text-slate-500">Site instructions</dt><dd>{site.accessInstructions}</dd></div> : null}
-        </dl>
-      </section>
-      <section className="rounded-2xl border border-slate-200 bg-white p-4">
-        <h3 className="text-sm font-semibold text-slate-900">Site actions</h3>
-        <div className="mt-2 flex flex-col">
-          <ActionRow icon={Navigation} label="Get directions" onClick={() => openDirections(site)} />
-          <ActionRow icon={Phone} label="Contact supervisor" onClick={() => contactSupervisor(site)} />
-          <ActionRow icon={Package} label="Request supplies" onClick={() => onOpen("supplies")} />
-          <ActionRow icon={Wrench} label="Report a fault" onClick={() => onOpen("equipment")} />
-        </div>
-      </section>
+      <SiteInfoPanel fields={fields} />
+      <SiteActionsPanel>
+        <SiteActionButton icon={Navigation} label="Get directions" onClick={() => openDirections(site)} />
+        <SiteActionButton
+          icon={MessageSquare}
+          label="Contact supervisor"
+          disabled={!supervisorAssigned}
+          detail={supervisorAssigned ? undefined : "No supervisor is assigned to this site."}
+          onClick={() => onOpen("messages")}
+        />
+        <SiteActionButton icon={Package} label="Request supplies" onClick={() => onOpen("supplies")} />
+        <SiteActionButton icon={Wrench} label="Report a fault" onClick={() => onOpen("equipment")} />
+      </SiteActionsPanel>
     </div>
   );
 }
@@ -469,7 +500,12 @@ function MoreTab({ site, onOpen }: { site: CleanerSite; onOpen: (section: Worksp
       <div className="mt-2 flex flex-col">
         <ActionRow icon={Package} label="Request supplies" onClick={() => onOpen("supplies")} />
         <ActionRow icon={Wrench} label="Report equipment faults" onClick={() => onOpen("equipment")} />
-        <ActionRow icon={Phone} label="Contact supervisor" onClick={() => contactSupervisor(site)} />
+        <ActionRow
+          icon={MessageSquare}
+          label="Contact supervisor"
+          disabled={site.supervisorUserId === null && site.supervisorName === null && site.supervisorEmail === null}
+          onClick={() => onOpen("messages")}
+        />
         <ActionRow icon={MessageSquare} label="View messages" onClick={() => onOpen("messages")} />
         <ActionRow icon={Navigation} label="Get directions" onClick={() => openDirections(site)} />
       </div>
@@ -477,21 +513,9 @@ function MoreTab({ site, onOpen }: { site: CleanerSite; onOpen: (section: Worksp
   );
 }
 
-function SummaryCard({ icon: Icon, label, value }: { icon: typeof Calendar; label: string; value: string }) {
+function ActionRow({ icon: Icon, label, disabled, onClick }: { icon: typeof Navigation; label: string; disabled?: boolean | undefined; onClick: () => void }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-3">
-      <span className="inline-flex size-8 items-center justify-center rounded-lg bg-[#D1FAE5] text-[#009E60]">
-        <Icon aria-hidden="true" className="size-4" />
-      </span>
-      <p className="mt-2 text-xs text-slate-500">{label}</p>
-      <p className="text-sm font-semibold text-slate-900">{value}</p>
-    </div>
-  );
-}
-
-function ActionRow({ icon: Icon, label, onClick }: { icon: typeof Navigation; label: string; onClick: () => void }) {
-  return (
-    <button type="button" className="flex min-h-12 items-center gap-3 border-b border-slate-100 py-2 text-left last:border-b-0" onClick={onClick}>
+    <button type="button" disabled={disabled} className="flex min-h-12 items-center gap-3 border-b border-slate-100 py-2 text-left last:border-b-0 disabled:cursor-not-allowed disabled:opacity-60" onClick={onClick}>
       <Icon aria-hidden="true" className="size-4 text-[#009E60]" />
       <span className="flex-1 text-sm font-medium text-slate-900">{label}</span>
       <ChevronRight aria-hidden="true" className="size-4 text-slate-400" />
@@ -520,6 +544,7 @@ function groupSites(assignments: AssignedShift[]): CleanerSite[] {
       postcode: assignment.postcode,
       country: assignment.country,
       accessInstructions: assignment.accessInstructions,
+      supervisorUserId: assignment.supervisorUserId,
       supervisorName: assignment.supervisorName,
       supervisorEmail: assignment.supervisorEmail,
       supervisorPhone: assignment.supervisorPhone,
@@ -567,16 +592,6 @@ function finishLabel(start: string | null, durationMinutes: number): string | nu
 
 function openDirections(site: CleanerSite) {
   window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress(site))}`, "_blank", "noopener,noreferrer");
-}
-
-function contactSupervisor(site: CleanerSite) {
-  if (site.supervisorPhone) {
-    window.location.href = `tel:${site.supervisorPhone}`;
-    return;
-  }
-  if (site.supervisorEmail) {
-    window.location.href = `mailto:${site.supervisorEmail}`;
-  }
 }
 
 function readNavigation(): { siteId: string | null; tab: BoardTab } {
@@ -664,6 +679,7 @@ function readAssignment(value: unknown): AssignedShift | null {
     postcode: typeof record.postcode === "string" ? record.postcode : "",
     country: typeof record.country === "string" ? record.country : "",
     accessInstructions: typeof record.accessInstructions === "string" ? record.accessInstructions : null,
+    supervisorUserId: typeof record.supervisorUserId === "string" ? record.supervisorUserId : null,
     supervisorName: typeof record.supervisorName === "string" ? record.supervisorName : null,
     supervisorEmail: typeof record.supervisorEmail === "string" ? record.supervisorEmail : null,
     supervisorPhone: typeof record.supervisorPhone === "string" ? record.supervisorPhone : null,
@@ -680,20 +696,27 @@ function readAssignment(value: unknown): AssignedShift | null {
   };
 }
 
-async function loadSiteTaskCount(sessionId: string, membershipId: string, siteId: string): Promise<number> {
-  const [reports, inspections] = await Promise.all([
-    fetch(`${shell.apiBaseUrl}/reports/assigned`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sessionId, membershipId }),
-    }).then((response) => response.json() as Promise<{ reports?: Array<{ siteId?: string; status?: string }> }>).catch(() => ({ reports: [] })),
-    fetch(`${shell.apiBaseUrl}/inspections/assigned`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sessionId, membershipId }),
-    }).then((response) => response.json() as Promise<{ items?: Array<{ siteId?: string }> }>).catch(() => ({ items: [] })),
-  ]);
-  const reportCount = (reports.reports ?? []).filter((report) => report.siteId === siteId && report.status !== "RESOLVED" && report.status !== "DISMISSED_INVALID").length;
-  const inspectionCount = (inspections.items ?? []).filter((item) => item.siteId === siteId).length;
-  return reportCount + inspectionCount;
+async function loadSiteTaskCount(sessionId: string, membershipId: string, siteId: string): Promise<number | null> {
+  try {
+    const [reportsResponse, inspectionsResponse] = await Promise.all([
+      fetch(`${shell.apiBaseUrl}/reports/assigned`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, membershipId }),
+      }),
+      fetch(`${shell.apiBaseUrl}/inspections/assigned`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, membershipId }),
+      }),
+    ]);
+    if (!reportsResponse.ok || !inspectionsResponse.ok) return null;
+    const reports = (await reportsResponse.json()) as { reports?: Array<{ siteId?: string; status?: string }> };
+    const inspections = (await inspectionsResponse.json()) as { items?: Array<{ siteId?: string }> };
+    const reportCount = (reports.reports ?? []).filter((report) => report.siteId === siteId && report.status !== "RESOLVED" && report.status !== "DISMISSED_INVALID").length;
+    const inspectionCount = (inspections.items ?? []).filter((item) => item.siteId === siteId).length;
+    return reportCount + inspectionCount;
+  } catch {
+    return null;
+  }
 }

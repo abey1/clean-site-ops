@@ -1,5 +1,11 @@
 # Development progress
 
+## Cleaner My sites Overview redesign
+
+Status: implemented locally on 1 January 2027. Not committed.
+
+The cleaner My sites Overview now uses a pale-mint site header, pastel summary cards, a two-column Site information panel on wider screens, and a stacked information and action layout on phones. Contact supervisor opens the existing Messages page and preselects the assigned supervisor. Request supplies and Report a fault still open the existing workflows with the selected site. Assigned shifts now include the supervisor user id so messaging can target that person. No database migration was added. QR-only check-in is unchanged.
+
 ## Cleaner My sites redesign and QR-only check-in
 
 Status: implemented locally on 1 January 2027. Not committed.

@@ -98,6 +98,8 @@ describe("assigned shifts", { concurrency: 1, timeout: 120000 }, () => {
     assert.equal(listed.assignments[0].scheduleStatus, "ACTIVE");
     assert.equal(listed.assignments[0].addressLine1, "10 North Street");
     assert.equal(listed.assignments[0].suburb, "Adelaide");
+    assert.equal(listed.assignments[0].supervisorUserId, sam.userId);
+    assert.equal(listed.assignments[0].supervisorName, "Sam Supervisor");
     assert.equal(typeof listed.assignments[0].siteId, "string");
     assert.equal(JSON.stringify(listed).includes("token"), false);
     assert.equal(JSON.stringify(listed).includes("task"), false);

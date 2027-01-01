@@ -21,6 +21,7 @@ export type AssignedShift = {
   postcode: string;
   country: string;
   accessInstructions: string | null;
+  supervisorUserId: string | null;
   supervisorName: string | null;
   supervisorEmail: string | null;
   supervisorPhone: string | null;
@@ -95,7 +96,7 @@ export async function listAssignedShifts(input: {
                 postcode: true,
                 country: true,
                 accessInstructions: true,
-                supervisor: { select: { name: true, email: true, phone: true } },
+                supervisor: { select: { id: true, name: true, email: true, phone: true } },
               },
             },
           },
@@ -117,6 +118,7 @@ export async function listAssignedShifts(input: {
       postcode: row.shiftSchedule.site.postcode,
       country: row.shiftSchedule.site.country,
       accessInstructions: row.shiftSchedule.site.accessInstructions,
+      supervisorUserId: row.shiftSchedule.site.supervisor?.id ?? null,
       supervisorName: row.shiftSchedule.site.supervisor?.name ?? null,
       supervisorEmail: row.shiftSchedule.site.supervisor?.email ?? null,
       supervisorPhone: row.shiftSchedule.site.supervisor?.phone ?? null,
