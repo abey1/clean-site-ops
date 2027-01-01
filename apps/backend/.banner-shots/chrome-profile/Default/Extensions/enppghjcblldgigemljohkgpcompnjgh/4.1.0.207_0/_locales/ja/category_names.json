@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "芸術/文化/歴史"
+  },
+  "category_id_al_name": {
+    "message": "アルコール"
+  },
+  "category_id_an_name": {
+    "message": "覆面サイト"
+  },
+  "category_id_103_name": {
+    "message": "成人向けトピック"
+  },
+  "category_id_au_name": {
+    "message": "匿名ツール"
+  },
+  "category_id_bu_name": {
+    "message": "ビジネス"
+  },
+  "category_id_ch_name": {
+    "message": "チャット"
+  },
+  "category_id_cm_name": {
+    "message": "公共情報"
+  },
+  "category_id_cs_name": {
+    "message": "犯罪活動の可能性"
+  },
+  "category_id_dr_name": {
+    "message": "ドラッグ"
+  },
+  "category_id_ed_name": {
+    "message": "教育/リファレンス"
+  },
+  "category_id_et_name": {
+    "message": "娯楽"
+  },
+  "category_id_ex_name": {
+    "message": "過激"
+  },
+  "category_id_fi_name": {
+    "message": "金融/銀行"
+  },
+  "category_id_gb_name": {
+    "message": "ギャンブル"
+  },
+  "category_id_gm_name": {
+    "message": "ゲーム"
+  },
+  "category_id_gv_name": {
+    "message": "政府/軍事"
+  },
+  "category_id_hk_name": {
+    "message": "ハッキング/コンピューター犯罪の可能性"
+  },
+  "category_id_hl_name": {
+    "message": "健康"
+  },
+  "category_id_hm_name": {
+    "message": "ユーモア/コミック"
+  },
+  "category_id_hs_name": {
+    "message": "差別的な表現"
+  },
+  "category_id_im_name": {
+    "message": "インスタント メッセージ"
+  },
+  "category_id_in_name": {
+    "message": "株式取引"
+  },
+  "category_id_ir_name": {
+    "message": "インターネット ラジオ/テレビ"
+  },
+  "category_id_js_name": {
+    "message": "求人"
+  },
+  "category_id_io_name": {
+    "message": "情報セキュリティ"
+  },
+  "category_id_mm_name": {
+    "message": "出会い系/ソーシャル ネットワーキング"
+  },
+  "category_id_mo_name": {
+    "message": "携帯電話"
+  },
+  "category_id_mp_name": {
+    "message": "メディアのダウンロード"
+  },
+  "category_id_ms_name": {
+    "message": "悪意のあるサイト"
+  },
+  "category_id_na_name": {
+    "message": "インターネット ニュース"
+  },
+  "category_id_nd_name": {
+    "message": "ヌード"
+  },
+  "category_id_np_name": {
+    "message": "非営利団体/権利擁護団体/NGO"
+  },
+  "category_id_nw_name": {
+    "message": "一般ニュース"
+  },
+  "category_id_os_name": {
+    "message": "オンライン ショッピング"
+  },
+  "category_id_pa_name": {
+    "message": "挑発的な服装"
+  },
+  "category_id_pn_name": {
+    "message": "P2P/ファイル共有"
+  },
+  "category_id_po_name": {
+    "message": "政治/意見"
+  },
+  "category_id_pp_name": {
+    "message": "個人のページ"
+  },
+  "category_id_ps_name": {
+    "message": "ポータル サイト"
+  },
+  "category_id_ra_name": {
+    "message": "リモート アクセス"
+  },
+  "category_id_rl_name": {
+    "message": "宗教/思想"
+  },
+  "category_id_rs_name": {
+    "message": "リソース共有"
+  },
+  "category_id_se_name": {
+    "message": "検索エンジン"
+  },
+  "category_id_sp_name": {
+    "message": "スポーツ"
+  },
+  "category_id_st_name": {
+    "message": "ストリーミング メディア"
+  },
+  "category_id_sw_name": {
+    "message": "シェアウェア/フリーウェア"
+  },
+  "category_id_sx_name": {
+    "message": "ポルノ"
+  },
+  "category_id_sy_name": {
+    "message": "スパイウェア/アドウェア/キーロガー"
+  },
+  "category_id_tb_name": {
+    "message": "タバコ"
+  },
+  "category_id_tr_name": {
+    "message": "旅行"
+  },
+  "category_id_vi_name": {
+    "message": "暴力"
+  },
+  "category_id_wa_name": {
+    "message": "Web 広告"
+  },
+  "category_id_we_name": {
+    "message": "武器"
+  },
+  "category_id_wm_name": {
+    "message": "Web メール"
+  },
+  "category_id_wp_name": {
+    "message": "Web 電話"
+  },
+  "category_id_eb_name": {
+    "message": "オークション/求人広告"
+  },
+  "category_id_mb_name": {
+    "message": "フォーラム/掲示板"
+  },
+  "category_id_pr_name": {
+    "message": "冒涜"
+  },
+  "category_id_sc_name": {
+    "message": "カンニング情報"
+  },
+  "category_id_sm_name": {
+    "message": "性的な内容"
+  },
+  "category_id_tg_name": {
+    "message": "グロテスクな内容"
+  },
+  "category_id_vs_name": {
+    "message": "ビジュアル検索エンジン"
+  },
+  "category_id_tf_name": {
+    "message": "テクニカル/ビジネス フォーラム"
+  },
+  "category_id_gr_name": {
+    "message": "ギャンブル関連"
+  },
+  "category_id_mg_name": {
+    "message": "メッセージング"
+  },
+  "category_id_cv_name": {
+    "message": "暴力的なゲーム/漫画"
+  },
+  "category_id_ph_name": {
+    "message": "フィッシング詐欺"
+  },
+  "category_id_ns_name": {
+    "message": "個人用ネットワーク ストレージ"
+  },
+  "category_id_su_name": {
+    "message": "スパム URL"
+  },
+  "category_id_ia_name": {
+    "message": "対話型 Web アプリケーション"
+  },
+  "category_id_fb_name": {
+    "message": "ファッション/美容"
+  },
+  "category_id_hw_name": {
+    "message": "ソフトウェア/ハードウェア"
+  },
+  "category_id_il_name": {
+    "message": "潜在的違法ソフトウェア"
+  },
+  "category_id_is_name": {
+    "message": "コンテンツ サーバー"
+  },
+  "category_id_it_name": {
+    "message": "インターネット サービス"
+  },
+  "category_id_md_name": {
+    "message": "メディアの共有"
+  },
+  "category_id_mn_name": {
+    "message": "偶発的に表示されたヌード"
+  },
+  "category_id_mk_name": {
+    "message": "マーケティング/販売活動"
+  },
+  "category_id_pd_name": {
+    "message": "保留ドメイン"
+  },
+  "category_id_pm_name": {
+    "message": "薬局"
+  },
+  "category_id_rb_name": {
+    "message": "レストラン"
+  },
+  "category_id_re_name": {
+    "message": "不動産"
+  },
+  "category_id_rh_name": {
+    "message": "レクリエーション/趣味"
+  },
+  "category_id_bl_name": {
+    "message": "ブログ/wiki"
+  },
+  "category_id_dc_name": {
+    "message": "デジタル ポストカード"
+  },
+  "category_id_hr_name": {
+    "message": "歴史修正主義"
+  },
+  "category_id_ti_name": {
+    "message": "テクニカル情報"
+  },
+  "category_id_dp_name": {
+    "message": "出会い系/個人的なサイト"
+  },
+  "category_id_mv_name": {
+    "message": "自動車"
+  },
+  "category_id_nt_name": {
+    "message": "プロフェッショナル ネットワーキング"
+  },
+  "category_id_sn_name": {
+    "message": "ソーシャル ネットワーキング"
+  },
+  "category_id_tt_name": {
+    "message": "テキストの翻訳"
+  },
+  "category_id_wx_name": {
+    "message": "Web ミーティング"
+  },
+  "category_id_co_name": {
+    "message": "物議を醸す意見"
+  },
+  "category_id_pc_name": {
+    "message": "住宅の IP アドレス"
+  },
+  "category_id_be_name": {
+    "message": "ブラウザー エクスプロイト"
+  },
+  "category_id_cp_name": {
+    "message": "消費者保護"
+  },
+  "category_id_uk_name": {
+    "message": "英国で違法の内容"
+  },
+  "category_id_rm_name": {
+    "message": "主な世界宗教"
+  },
+  "category_id_dl_name": {
+    "message": "不正なダウンロード"
+  },
+  "category_id_pu_name": {
+    "message": "不審なプログラム"
+  },
+  "category_id_fk_name": {
+    "message": "子供向け"
+  },
+  "category_id_hi_name": {
+    "message": "履歴"
+  },
+  "category_id_mr_name": {
+    "message": "穏健"
+  },
+  "category_id_to_name": {
+    "message": "テキスト/音声のみ"
+  }
+}

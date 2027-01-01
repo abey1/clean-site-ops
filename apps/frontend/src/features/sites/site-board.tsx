@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Building2, ChevronRight, Search } from "lucide-react";
+import { Building2, Check, ChevronRight, Search } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
@@ -134,7 +134,8 @@ export function SiteStatusBadge({
       : "bg-destructive-soft text-destructive";
   const label = status === "ACTIVE" ? "Active" : status === "DRAFT" ? "Draft" : "Inactive";
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone}`}>
+      {status === "ACTIVE" ? <Check aria-hidden="true" className="size-3" strokeWidth={2.25} /> : null}
       {label}
     </span>
   );

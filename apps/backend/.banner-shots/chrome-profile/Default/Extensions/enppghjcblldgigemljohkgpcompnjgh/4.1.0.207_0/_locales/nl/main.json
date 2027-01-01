@@ -1,0 +1,5 @@
+{
+  "PRODUCT_NAME": { "message": "McAfee® Beveiligd zoeken" },
+  "SEARCH_SUGGEST_URL": { "message": "https://nl.search.yahoo.com/sugg/gossip/gossip-nl-partner?output=fxjson&appid=mca&source=yahoo_mcafee_searchassist&command={searchTerms}" }
+}
+  

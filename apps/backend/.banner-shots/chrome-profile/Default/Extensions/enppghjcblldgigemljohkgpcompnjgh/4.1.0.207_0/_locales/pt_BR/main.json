@@ -1,0 +1,5 @@
+{
+  "PRODUCT_NAME": { "message": "McAfee® Pesquisa segura" },
+  "SEARCH_SUGGEST_URL": { "message": "https://br.search.yahoo.com/sugg/gossip/gossip-br-partner?output=fxjson&appid=mca&source=yahoo_mcafee_searchassist&command={searchTerms}" }
+}
+  

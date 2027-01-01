@@ -1,0 +1,20 @@
+{
+  "annotation_balloon_color_green": {
+    "message": "Tento odkaz je bezpečný"
+  },
+  "annotation_balloon_color_red": {
+    "message": "Tento odkaz je nebezpečný"
+  },
+  "annotation_balloon_color_grey": {
+    "message": "Neznáma úroveň bezpečnosti"
+  },
+  "annotation_balloon_color_yellow": {
+    "message": "Tento odkaz je podozrivý"
+  },
+  "annotation_balloon_view_site_report": {
+    "message": "Zobraziť podrobnosti"
+  },
+  "annotation_balloon_info_hint": {
+    "message": "Ďalšie informácie"
+  }
+}

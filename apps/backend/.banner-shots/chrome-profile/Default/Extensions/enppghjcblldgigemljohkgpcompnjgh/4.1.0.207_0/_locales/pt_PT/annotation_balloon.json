@@ -1,0 +1,20 @@
+{
+  "annotation_balloon_color_green": {
+    "message": "Esta ligação é segura"
+  },
+  "annotation_balloon_color_red": {
+    "message": "Esta ligação é perigosa"
+  },
+  "annotation_balloon_color_grey": {
+    "message": "Segurança desconhecida"
+  },
+  "annotation_balloon_color_yellow": {
+    "message": "Esta ligação é suspeita"
+  },
+  "annotation_balloon_view_site_report": {
+    "message": "Ver detalhes"
+  },
+  "annotation_balloon_info_hint": {
+    "message": "Mais informações"
+  }
+}

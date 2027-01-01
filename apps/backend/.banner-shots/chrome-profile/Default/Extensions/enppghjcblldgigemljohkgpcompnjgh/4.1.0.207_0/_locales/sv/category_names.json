@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "Konst/kultur/kulturarv"
+  },
+  "category_id_al_name": {
+    "message": "Alkohol"
+  },
+  "category_id_an_name": {
+    "message": "Anonymiserare"
+  },
+  "category_id_103_name": {
+    "message": "Vuxna ämnen"
+  },
+  "category_id_au_name": {
+    "message": "Anonymiseringsverktyg"
+  },
+  "category_id_bu_name": {
+    "message": "Företagsinformation"
+  },
+  "category_id_ch_name": {
+    "message": "Chatt"
+  },
+  "category_id_cm_name": {
+    "message": "Offentlig information"
+  },
+  "category_id_cs_name": {
+    "message": "Potentiellt kriminella handlingar"
+  },
+  "category_id_dr_name": {
+    "message": "Droger"
+  },
+  "category_id_ed_name": {
+    "message": "Utbildning/Referens"
+  },
+  "category_id_et_name": {
+    "message": "Underhållning"
+  },
+  "category_id_ex_name": {
+    "message": "Extremt"
+  },
+  "category_id_fi_name": {
+    "message": "Finans/Bankärende"
+  },
+  "category_id_gb_name": {
+    "message": "Spel med pengainsats"
+  },
+  "category_id_gm_name": {
+    "message": "Spel"
+  },
+  "category_id_gv_name": {
+    "message": "Regering/militär"
+  },
+  "category_id_hk_name": {
+    "message": "Potentiella hackningar/datorbrott"
+  },
+  "category_id_hl_name": {
+    "message": "Hälsa"
+  },
+  "category_id_hm_name": {
+    "message": "Humor/serier"
+  },
+  "category_id_hs_name": {
+    "message": "Diskriminering"
+  },
+  "category_id_im_name": {
+    "message": "Snabbmeddelanden"
+  },
+  "category_id_in_name": {
+    "message": "Aktiehandel"
+  },
+  "category_id_ir_name": {
+    "message": "Internetradio/-tv"
+  },
+  "category_id_js_name": {
+    "message": "Jobbsökning"
+  },
+  "category_id_io_name": {
+    "message": "Informationssäkerhet"
+  },
+  "category_id_mm_name": {
+    "message": "Dejting/Sociala nätverk"
+  },
+  "category_id_mo_name": {
+    "message": "Mobiltelefon"
+  },
+  "category_id_mp_name": {
+    "message": "Medienedladdningar"
+  },
+  "category_id_ms_name": {
+    "message": "Skadliga webbplatser"
+  },
+  "category_id_na_name": {
+    "message": "Usenet-nyheter"
+  },
+  "category_id_nd_name": {
+    "message": "Nakenhet"
+  },
+  "category_id_np_name": {
+    "message": "Ideella organisationer/Intresseorganisationer/Icke-statliga organisationer"
+  },
+  "category_id_nw_name": {
+    "message": "Allmänna nyheter"
+  },
+  "category_id_os_name": {
+    "message": "Onlineshopping"
+  },
+  "category_id_pa_name": {
+    "message": "Utmanande klädsel"
+  },
+  "category_id_pn_name": {
+    "message": "Peer-to-peer/fildelning"
+  },
+  "category_id_po_name": {
+    "message": "Politik/åsikt"
+  },
+  "category_id_pp_name": {
+    "message": "Personliga sidor"
+  },
+  "category_id_ps_name": {
+    "message": "Portalwebbplatser"
+  },
+  "category_id_ra_name": {
+    "message": "Fjärråtkomst"
+  },
+  "category_id_rl_name": {
+    "message": "Religion/ideologi"
+  },
+  "category_id_rs_name": {
+    "message": "Resursdelning"
+  },
+  "category_id_se_name": {
+    "message": "Sökmotorer"
+  },
+  "category_id_sp_name": {
+    "message": "Sport"
+  },
+  "category_id_st_name": {
+    "message": "Strömmande media"
+  },
+  "category_id_sw_name": {
+    "message": "Shareware/gratisprogram"
+  },
+  "category_id_sx_name": {
+    "message": "Pornografi"
+  },
+  "category_id_sy_name": {
+    "message": "Spionprogram/reklamprogram/registreringsprogram för tangenttryckningar"
+  },
+  "category_id_tb_name": {
+    "message": "Tobak"
+  },
+  "category_id_tr_name": {
+    "message": "Resor"
+  },
+  "category_id_vi_name": {
+    "message": "Våld"
+  },
+  "category_id_wa_name": {
+    "message": "Webbannonser"
+  },
+  "category_id_we_name": {
+    "message": "Vapen"
+  },
+  "category_id_wm_name": {
+    "message": "Webbaserad e-post"
+  },
+  "category_id_wp_name": {
+    "message": "Webbtelefon"
+  },
+  "category_id_eb_name": {
+    "message": "Auktioner/radannonser"
+  },
+  "category_id_mb_name": {
+    "message": "Forum/anslagstavlor"
+  },
+  "category_id_pr_name": {
+    "message": "Svordomar"
+  },
+  "category_id_sc_name": {
+    "message": "Skolfuskinformation"
+  },
+  "category_id_sm_name": {
+    "message": "Sexuellt innehåll"
+  },
+  "category_id_tg_name": {
+    "message": "Äckligt innehåll"
+  },
+  "category_id_vs_name": {
+    "message": "Grafisk sökmotor"
+  },
+  "category_id_tf_name": {
+    "message": "Forum för teknik/företagsinformation"
+  },
+  "category_id_gr_name": {
+    "message": "Relaterat till spel med pengainsats"
+  },
+  "category_id_mg_name": {
+    "message": "Meddelandetjänster"
+  },
+  "category_id_cv_name": {
+    "message": "Spel/tecknat våld"
+  },
+  "category_id_ph_name": {
+    "message": "Nätfiske"
+  },
+  "category_id_ns_name": {
+    "message": "Personlig nätverkslagring"
+  },
+  "category_id_su_name": {
+    "message": "Skräppost-URL:er"
+  },
+  "category_id_ia_name": {
+    "message": "Interaktiva webbprogram"
+  },
+  "category_id_fb_name": {
+    "message": "Mode/skönhet"
+  },
+  "category_id_hw_name": {
+    "message": "Programvara/maskinvara"
+  },
+  "category_id_il_name": {
+    "message": "Potentiellt olaglig programvara"
+  },
+  "category_id_is_name": {
+    "message": "Innehållsserver"
+  },
+  "category_id_it_name": {
+    "message": "Internettjänster"
+  },
+  "category_id_md_name": {
+    "message": "Mediedelning"
+  },
+  "category_id_mn_name": {
+    "message": "Tillfällig nakenhet"
+  },
+  "category_id_mk_name": {
+    "message": "Marknadsföring/försäljning"
+  },
+  "category_id_pd_name": {
+    "message": "Parkerad domän"
+  },
+  "category_id_pm_name": {
+    "message": "Apotek"
+  },
+  "category_id_rb_name": {
+    "message": "Restauranger"
+  },
+  "category_id_re_name": {
+    "message": "Fastigheter"
+  },
+  "category_id_rh_name": {
+    "message": "Fritid/hobby"
+  },
+  "category_id_bl_name": {
+    "message": "Bloggar/wiki"
+  },
+  "category_id_dc_name": {
+    "message": "Digitala vykort"
+  },
+  "category_id_hr_name": {
+    "message": "Historierevisionism"
+  },
+  "category_id_ti_name": {
+    "message": "Teknisk information"
+  },
+  "category_id_dp_name": {
+    "message": "Dejting/personligt"
+  },
+  "category_id_mv_name": {
+    "message": "Motorfordon"
+  },
+  "category_id_nt_name": {
+    "message": "Professionella nätverk"
+  },
+  "category_id_sn_name": {
+    "message": "Sociala nätverk"
+  },
+  "category_id_tt_name": {
+    "message": "Textöversättare"
+  },
+  "category_id_wx_name": {
+    "message": "Webbmöten"
+  },
+  "category_id_co_name": {
+    "message": "Kontroversiella åsikter"
+  },
+  "category_id_pc_name": {
+    "message": "Privata IP-adresser"
+  },
+  "category_id_be_name": {
+    "message": "Webbläsarutnyttjanden"
+  },
+  "category_id_cp_name": {
+    "message": "Konsumentskydd"
+  },
+  "category_id_uk_name": {
+    "message": "Olagligt i Storbritannien"
+  },
+  "category_id_rm_name": {
+    "message": "Större världsreligioner"
+  },
+  "category_id_dl_name": {
+    "message": "Skadliga nedladdningar"
+  },
+  "category_id_pu_name": {
+    "message": "PUP"
+  },
+  "category_id_fk_name": {
+    "message": "För barn"
+  },
+  "category_id_hi_name": {
+    "message": "Historik"
+  },
+  "category_id_mr_name": {
+    "message": "Modererade"
+  },
+  "category_id_to_name": {
+    "message": "Endast text/tal"
+  }
+}

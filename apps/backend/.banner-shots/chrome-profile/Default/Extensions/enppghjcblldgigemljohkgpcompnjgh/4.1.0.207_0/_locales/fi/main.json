@@ -1,0 +1,5 @@
+{
+  "PRODUCT_NAME": { "message": "McAfee® Suojattu haku" },
+  "SEARCH_SUGGEST_URL": { "message": "https://fi.search.yahoo.com/sugg/gossip/gossip-fi-partner?output=fxjson&appid=mca&source=yahoo_mcafee_searchassist&command={searchTerms}" }
+}
+  

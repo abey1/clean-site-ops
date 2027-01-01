@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "Sanat/Kültür/Miras"
+  },
+  "category_id_al_name": {
+    "message": "Alkol"
+  },
+  "category_id_an_name": {
+    "message": "İsimsizleştiriciler"
+  },
+  "category_id_103_name": {
+    "message": "Yetişkinler için İçerikler"
+  },
+  "category_id_au_name": {
+    "message": "İsimsizleştirme Yardımcı Programları"
+  },
+  "category_id_bu_name": {
+    "message": "İş"
+  },
+  "category_id_ch_name": {
+    "message": "Sohbet"
+  },
+  "category_id_cm_name": {
+    "message": "Kamuya Yönelik Genel Bilgiler"
+  },
+  "category_id_cs_name": {
+    "message": "Olası Suç Faaliyetleri"
+  },
+  "category_id_dr_name": {
+    "message": "Uyuşturucular"
+  },
+  "category_id_ed_name": {
+    "message": "Eğitim/Referans"
+  },
+  "category_id_et_name": {
+    "message": "Eğlence"
+  },
+  "category_id_ex_name": {
+    "message": "Aşırılık"
+  },
+  "category_id_fi_name": {
+    "message": "Finans/Bankacılık"
+  },
+  "category_id_gb_name": {
+    "message": "Kumar"
+  },
+  "category_id_gm_name": {
+    "message": "Oyunlar"
+  },
+  "category_id_gv_name": {
+    "message": "Hükümet/Ordu"
+  },
+  "category_id_hk_name": {
+    "message": "Olası Korsanlık/Bilgisayar Suçları"
+  },
+  "category_id_hl_name": {
+    "message": "Sağlık"
+  },
+  "category_id_hm_name": {
+    "message": "Mizah/Çizgi Roman"
+  },
+  "category_id_hs_name": {
+    "message": "Ayrımcılık"
+  },
+  "category_id_im_name": {
+    "message": "Anlık Mesajlaşma"
+  },
+  "category_id_in_name": {
+    "message": "Hisse Senedi Alım Satımı"
+  },
+  "category_id_ir_name": {
+    "message": "Internet Radyosu/Televizyonu"
+  },
+  "category_id_js_name": {
+    "message": "İş Arama"
+  },
+  "category_id_io_name": {
+    "message": "Bilgi Güvenliği"
+  },
+  "category_id_mm_name": {
+    "message": "Flört/Sosyal Ağlar"
+  },
+  "category_id_mo_name": {
+    "message": "Cep Telefonu"
+  },
+  "category_id_mp_name": {
+    "message": "Ortam İndirmeleri"
+  },
+  "category_id_ms_name": {
+    "message": "Kötü Amaçlı Siteler"
+  },
+  "category_id_na_name": {
+    "message": "Usenet Haberleri"
+  },
+  "category_id_nd_name": {
+    "message": "Çıplaklık"
+  },
+  "category_id_np_name": {
+    "message": "Kar Amacı Gütmeyen/Savunuculuk/STK"
+  },
+  "category_id_nw_name": {
+    "message": "Genel Haberler"
+  },
+  "category_id_os_name": {
+    "message": "Çevrimiçi Alışveriş"
+  },
+  "category_id_pa_name": {
+    "message": "Tahrik Edici Giyim"
+  },
+  "category_id_pn_name": {
+    "message": "P2P/Dosya Paylaşımı"
+  },
+  "category_id_po_name": {
+    "message": "Politika/Görüş"
+  },
+  "category_id_pp_name": {
+    "message": "Kişisel Sayfalar"
+  },
+  "category_id_ps_name": {
+    "message": "Portal Siteleri"
+  },
+  "category_id_ra_name": {
+    "message": "Uzaktan Erişim"
+  },
+  "category_id_rl_name": {
+    "message": "Din/İdeoloji"
+  },
+  "category_id_rs_name": {
+    "message": "Kaynak Paylaşımı"
+  },
+  "category_id_se_name": {
+    "message": "Arama Motorları"
+  },
+  "category_id_sp_name": {
+    "message": "Spor"
+  },
+  "category_id_st_name": {
+    "message": "Ortam Akışı"
+  },
+  "category_id_sw_name": {
+    "message": "Paylaşım Yazılımı/Ücretsiz Yazılım"
+  },
+  "category_id_sx_name": {
+    "message": "Pornografi"
+  },
+  "category_id_sy_name": {
+    "message": "Casus Yazılım/Reklam Yazılımı/Tuş Kaydediciler"
+  },
+  "category_id_tb_name": {
+    "message": "Tütün"
+  },
+  "category_id_tr_name": {
+    "message": "Seyahat"
+  },
+  "category_id_vi_name": {
+    "message": "Şiddet"
+  },
+  "category_id_wa_name": {
+    "message": "Web Reklamları"
+  },
+  "category_id_we_name": {
+    "message": "Silahlar"
+  },
+  "category_id_wm_name": {
+    "message": "Web Postası"
+  },
+  "category_id_wp_name": {
+    "message": "Web Telefonu"
+  },
+  "category_id_eb_name": {
+    "message": "Müzayedeler/İlanlar"
+  },
+  "category_id_mb_name": {
+    "message": "Forum/Duyuru Panoları"
+  },
+  "category_id_pr_name": {
+    "message": "Küfür Kullanımı"
+  },
+  "category_id_sc_name": {
+    "message": "Okulda Kopya Çekme Bilgileri"
+  },
+  "category_id_sm_name": {
+    "message": "Cinsel İçerikli Materyaller"
+  },
+  "category_id_tg_name": {
+    "message": "Ürkütücü İçerik"
+  },
+  "category_id_vs_name": {
+    "message": "Görsel Arama Motoru"
+  },
+  "category_id_tf_name": {
+    "message": "Teknik Konular/İş Forumları"
+  },
+  "category_id_gr_name": {
+    "message": "Kumarla İlgili"
+  },
+  "category_id_mg_name": {
+    "message": "Mesajlaşma"
+  },
+  "category_id_cv_name": {
+    "message": "Şiddet İçeren Oyun/Çizgi Film"
+  },
+  "category_id_ph_name": {
+    "message": "Kimlik Avı"
+  },
+  "category_id_ns_name": {
+    "message": "Ağ Üzerinde Kişisel Depolama"
+  },
+  "category_id_su_name": {
+    "message": "Spam URL'leri"
+  },
+  "category_id_ia_name": {
+    "message": "Etkileşimli Web Uygulamaları"
+  },
+  "category_id_fb_name": {
+    "message": "Moda/Güzellik"
+  },
+  "category_id_hw_name": {
+    "message": "Yazılım/Donanım"
+  },
+  "category_id_il_name": {
+    "message": "Olası Yasa Dışı Yazılım"
+  },
+  "category_id_is_name": {
+    "message": "İçerik Sunucusu"
+  },
+  "category_id_it_name": {
+    "message": "Internet Hizmetleri"
+  },
+  "category_id_md_name": {
+    "message": "Ortam Paylaşımı"
+  },
+  "category_id_mn_name": {
+    "message": "Rastlantısal Çıplaklık"
+  },
+  "category_id_mk_name": {
+    "message": "Pazarlama/Satış Geliştirme"
+  },
+  "category_id_pd_name": {
+    "message": "Park Edilmiş Etki Alanı"
+  },
+  "category_id_pm_name": {
+    "message": "Eczacılık"
+  },
+  "category_id_rb_name": {
+    "message": "Lokantalar"
+  },
+  "category_id_re_name": {
+    "message": "Gayrimenkul"
+  },
+  "category_id_rh_name": {
+    "message": "Dinlenme/Hobiler"
+  },
+  "category_id_bl_name": {
+    "message": "Bloglar/Wiki"
+  },
+  "category_id_dc_name": {
+    "message": "Dijital Kartpostallar"
+  },
+  "category_id_hr_name": {
+    "message": "Alternatif Tarih"
+  },
+  "category_id_ti_name": {
+    "message": "Teknik Bilgiler"
+  },
+  "category_id_dp_name": {
+    "message": "Flört/Arkadaşlık Siteleri"
+  },
+  "category_id_mv_name": {
+    "message": "Motorlu Taşıtlar"
+  },
+  "category_id_nt_name": {
+    "message": "İş Amaçlı Ağlar"
+  },
+  "category_id_sn_name": {
+    "message": "Sosyal Ağlar"
+  },
+  "category_id_tt_name": {
+    "message": "Metin Çeviriciler"
+  },
+  "category_id_wx_name": {
+    "message": "Web Toplantıları"
+  },
+  "category_id_co_name": {
+    "message": "Tartışmalı Görüşler"
+  },
+  "category_id_pc_name": {
+    "message": "Konutlara Ait IP Adresleri"
+  },
+  "category_id_be_name": {
+    "message": "Tarayıcı Açıklarından Faydalanan Programlar"
+  },
+  "category_id_cp_name": {
+    "message": "Tüketiciyi Koruma"
+  },
+  "category_id_uk_name": {
+    "message": "Birleşik Krallık'ta Yasa Dışı"
+  },
+  "category_id_rm_name": {
+    "message": "Büyük Dinler"
+  },
+  "category_id_dl_name": {
+    "message": "Kötü Amaçlı İndirmeler"
+  },
+  "category_id_pu_name": {
+    "message": "Olası İstenmeyen Programlar"
+  },
+  "category_id_fk_name": {
+    "message": "Çocuklar İçin"
+  },
+  "category_id_hi_name": {
+    "message": "Geçmiş"
+  },
+  "category_id_mr_name": {
+    "message": "Yönetilen"
+  },
+  "category_id_to_name": {
+    "message": "Yalnızca Metin/Ses"
+  }
+}

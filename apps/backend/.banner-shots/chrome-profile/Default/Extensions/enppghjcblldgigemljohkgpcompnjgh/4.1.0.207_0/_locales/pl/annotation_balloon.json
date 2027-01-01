@@ -1,0 +1,20 @@
+{
+  "annotation_balloon_color_green": {
+    "message": "To łącze jest bezpieczne"
+  },
+  "annotation_balloon_color_red": {
+    "message": "To łącze jest niebezpieczne"
+  },
+  "annotation_balloon_color_grey": {
+    "message": "Nieznany stan bezpieczeństwa"
+  },
+  "annotation_balloon_color_yellow": {
+    "message": "To łącze jest podejrzane"
+  },
+  "annotation_balloon_view_site_report": {
+    "message": "Wyświetl szczegóły"
+  },
+  "annotation_balloon_info_hint": {
+    "message": "Więcej informacji"
+  }
+}

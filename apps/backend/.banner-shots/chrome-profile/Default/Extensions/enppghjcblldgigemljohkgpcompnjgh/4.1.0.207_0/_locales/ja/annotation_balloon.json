@@ -1,0 +1,20 @@
+{
+  "annotation_balloon_color_green": {
+    "message": "これは安全なリンクです"
+  },
+  "annotation_balloon_color_red": {
+    "message": "これは危険なリンクです"
+  },
+  "annotation_balloon_color_grey": {
+    "message": "安全かどうか不明です"
+  },
+  "annotation_balloon_color_yellow": {
+    "message": "これは不審なリンクです"
+  },
+  "annotation_balloon_view_site_report": {
+    "message": "詳細を表示"
+  },
+  "annotation_balloon_info_hint": {
+    "message": "詳細"
+  }
+}

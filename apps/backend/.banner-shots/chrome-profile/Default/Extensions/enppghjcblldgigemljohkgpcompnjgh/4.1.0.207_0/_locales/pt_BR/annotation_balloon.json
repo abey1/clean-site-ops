@@ -1,0 +1,20 @@
+{
+  "annotation_balloon_color_green": {
+    "message": "Este link é seguro"
+  },
+  "annotation_balloon_color_red": {
+    "message": "Este link é perigoso"
+  },
+  "annotation_balloon_color_grey": {
+    "message": "Segurança desconhecida"
+  },
+  "annotation_balloon_color_yellow": {
+    "message": "Este link é suspeito"
+  },
+  "annotation_balloon_view_site_report": {
+    "message": "Ver detalhes"
+  },
+  "annotation_balloon_info_hint": {
+    "message": "Mais informações"
+  }
+}

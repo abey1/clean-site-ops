@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "Τέχνες/Πολιτισμός/Κληρονομιά"
+  },
+  "category_id_al_name": {
+    "message": "Αλκοόλ"
+  },
+  "category_id_an_name": {
+    "message": "Εργαλεία απόκρυψης ταυτότητας"
+  },
+  "category_id_103_name": {
+    "message": "Θέματα για ενήλικες"
+  },
+  "category_id_au_name": {
+    "message": "Βοηθητικά προγράμματα απόκρυψης ταυτότητας"
+  },
+  "category_id_bu_name": {
+    "message": "Επιχειρηματικά"
+  },
+  "category_id_ch_name": {
+    "message": "Συνομιλία"
+  },
+  "category_id_cm_name": {
+    "message": "Πληροφόρηση του κοινού"
+  },
+  "category_id_cs_name": {
+    "message": "Πιθανές εγκληματικές δραστηριότητες"
+  },
+  "category_id_dr_name": {
+    "message": "Φάρμακα"
+  },
+  "category_id_ed_name": {
+    "message": "Εκπαίδευση/Παραπομπές"
+  },
+  "category_id_et_name": {
+    "message": "Ψυχαγωγία"
+  },
+  "category_id_ex_name": {
+    "message": "Ακραία"
+  },
+  "category_id_fi_name": {
+    "message": "Οικονομία/Τραπεζικές συναλλαγές"
+  },
+  "category_id_gb_name": {
+    "message": "Τυχερά παιχνίδια"
+  },
+  "category_id_gm_name": {
+    "message": "Παιχνίδια"
+  },
+  "category_id_gv_name": {
+    "message": "Κυβερνητικά/Στρατιωτικά"
+  },
+  "category_id_hk_name": {
+    "message": "Πιθανό hacking/ηλεκτρονικό έγκλημα"
+  },
+  "category_id_hl_name": {
+    "message": "Υγεία"
+  },
+  "category_id_hm_name": {
+    "message": "Χιούμορ/Κόμικς"
+  },
+  "category_id_hs_name": {
+    "message": "Διακρίσεις"
+  },
+  "category_id_im_name": {
+    "message": "Ανταλλαγή άμεσων μηνυμάτων"
+  },
+  "category_id_in_name": {
+    "message": "Διαπραγμάτευση μετοχών"
+  },
+  "category_id_ir_name": {
+    "message": "Ραδιόφωνο/Τηλεόραση μέσω Internet"
+  },
+  "category_id_js_name": {
+    "message": "Αναζήτηση εργασίας"
+  },
+  "category_id_io_name": {
+    "message": "Ασφάλεια πληροφοριών"
+  },
+  "category_id_mm_name": {
+    "message": "Γνωριμίες/Κοινωνική δικτύωση"
+  },
+  "category_id_mo_name": {
+    "message": "Κινητό τηλέφωνο"
+  },
+  "category_id_mp_name": {
+    "message": "Λήψεις πολυμέσων"
+  },
+  "category_id_ms_name": {
+    "message": "Κακόβουλες τοποθεσίες"
+  },
+  "category_id_na_name": {
+    "message": "Ειδήσεις Usenet"
+  },
+  "category_id_nd_name": {
+    "message": "Γυμνό"
+  },
+  "category_id_np_name": {
+    "message": "Μη κερδοσκοπικοί οργανισμοί/Υπεράσπιση/ΜΚΟ"
+  },
+  "category_id_nw_name": {
+    "message": "Γενικές ειδήσεις"
+  },
+  "category_id_os_name": {
+    "message": "Ηλεκτρονικές αγορές"
+  },
+  "category_id_pa_name": {
+    "message": "Προκλητική ενδυμασία"
+  },
+  "category_id_pn_name": {
+    "message": "P2P/Κοινή χρήση αρχείων"
+  },
+  "category_id_po_name": {
+    "message": "Πολιτική/Απόψεις"
+  },
+  "category_id_pp_name": {
+    "message": "Προσωπικές σελίδες"
+  },
+  "category_id_ps_name": {
+    "message": "Τοποθεσίες πύλης"
+  },
+  "category_id_ra_name": {
+    "message": "Απομακρυσμένη πρόσβαση"
+  },
+  "category_id_rl_name": {
+    "message": "Θρησκεία/Ιδεολογίες"
+  },
+  "category_id_rs_name": {
+    "message": "Κοινή χρήση πόρων"
+  },
+  "category_id_se_name": {
+    "message": "Μηχανές αναζήτησης"
+  },
+  "category_id_sp_name": {
+    "message": "Αθλήματα"
+  },
+  "category_id_st_name": {
+    "message": "Πολυμέσα ροής"
+  },
+  "category_id_sw_name": {
+    "message": "Λογισμικό με άδεια δοκιμής/Δωρεάν λογισμικό"
+  },
+  "category_id_sx_name": {
+    "message": "Πορνογραφία"
+  },
+  "category_id_sy_name": {
+    "message": "Λογισμικό υποκλοπής/Λογισμικό ανεπιθύμητων διαφημίσεων (adware)/Προγράμματα καταγραφής ακολουθιών πληκτρολόγησης"
+  },
+  "category_id_tb_name": {
+    "message": "Προϊόντα καπνού"
+  },
+  "category_id_tr_name": {
+    "message": "Ταξίδια"
+  },
+  "category_id_vi_name": {
+    "message": "Βία"
+  },
+  "category_id_wa_name": {
+    "message": "Διαφημίσεις Web"
+  },
+  "category_id_we_name": {
+    "message": "Όπλα"
+  },
+  "category_id_wm_name": {
+    "message": "Αλληλογραφία Web"
+  },
+  "category_id_wp_name": {
+    "message": "Τηλέφωνο Web"
+  },
+  "category_id_eb_name": {
+    "message": "Δημοπρασίες/Αγγελίες"
+  },
+  "category_id_mb_name": {
+    "message": "Φόρουμ/Πίνακες ανακοινώσεων"
+  },
+  "category_id_pr_name": {
+    "message": "Αισχρολογία"
+  },
+  "category_id_sc_name": {
+    "message": "Πληροφορίες για αντιγραφή στο σχολείο"
+  },
+  "category_id_sm_name": {
+    "message": "Σεξουαλικό υλικό"
+  },
+  "category_id_tg_name": {
+    "message": "Αποτρόπαιο περιεχόμενο"
+  },
+  "category_id_vs_name": {
+    "message": "Οπτική μηχανή αναζήτησης"
+  },
+  "category_id_tf_name": {
+    "message": "Τεχνικά/Επιχειρηματικά φόρουμ"
+  },
+  "category_id_gr_name": {
+    "message": "Σχετικά με τυχερά παιχνίδια"
+  },
+  "category_id_mg_name": {
+    "message": "Ανταλλαγή μηνυμάτων"
+  },
+  "category_id_cv_name": {
+    "message": "Βία σε παιχνίδια/καρτούν"
+  },
+  "category_id_ph_name": {
+    "message": "Phishing"
+  },
+  "category_id_ns_name": {
+    "message": "Προσωπικός χώρος αποθήκευσης στο δίκτυο"
+  },
+  "category_id_su_name": {
+    "message": "Διευθύνσεις URL ανεπιθύμητης ηλεκτρονικής αλληλογραφίας"
+  },
+  "category_id_ia_name": {
+    "message": "Διαδραστικές εφαρμογές Web"
+  },
+  "category_id_fb_name": {
+    "message": "Μόδα/Ομορφιά"
+  },
+  "category_id_hw_name": {
+    "message": "Λογισμικό/Υλικό"
+  },
+  "category_id_il_name": {
+    "message": "Πιθανό παράνομο λογισμικό"
+  },
+  "category_id_is_name": {
+    "message": "Διακομιστής περιεχομένου"
+  },
+  "category_id_it_name": {
+    "message": "Υπηρεσίες Internet"
+  },
+  "category_id_md_name": {
+    "message": "Κοινή χρήση πολυμέσων"
+  },
+  "category_id_mn_name": {
+    "message": "Συμπτωματικό γυμνό"
+  },
+  "category_id_mk_name": {
+    "message": "Μάρκετινγκ/Εμπόριο"
+  },
+  "category_id_pd_name": {
+    "message": "Δεσμευμένος τομέας"
+  },
+  "category_id_pm_name": {
+    "message": "Φαρμακείο"
+  },
+  "category_id_rb_name": {
+    "message": "Εστιατόρια"
+  },
+  "category_id_re_name": {
+    "message": "Ακίνητα"
+  },
+  "category_id_rh_name": {
+    "message": "Ψυχαγωγία/Χόμπι"
+  },
+  "category_id_bl_name": {
+    "message": "Ιστολόγια/Wiki"
+  },
+  "category_id_dc_name": {
+    "message": "Ψηφιακά καρτ ποστάλ"
+  },
+  "category_id_hr_name": {
+    "message": "Ιστορικός αναθεωρητισμός"
+  },
+  "category_id_ti_name": {
+    "message": "Τεχνικές πληροφορίες"
+  },
+  "category_id_dp_name": {
+    "message": "Γνωριμίες/Προσωπικά"
+  },
+  "category_id_mv_name": {
+    "message": "Αυτοκινητοβιομηχανία"
+  },
+  "category_id_nt_name": {
+    "message": "Επαγγελματική δικτύωση"
+  },
+  "category_id_sn_name": {
+    "message": "Κοινωνική δικτύωση"
+  },
+  "category_id_tt_name": {
+    "message": "Εφαρμογές μετάφρασης κειμένου"
+  },
+  "category_id_wx_name": {
+    "message": "Συσκέψεις Web"
+  },
+  "category_id_co_name": {
+    "message": "Αμφιλεγόμενες απόψεις"
+  },
+  "category_id_pc_name": {
+    "message": "Οικιακές διευθύνσεις IP"
+  },
+  "category_id_be_name": {
+    "message": "Προγράμματα εκμετάλλευσης ευπαθειών προγραμμάτων περιήγησης"
+  },
+  "category_id_cp_name": {
+    "message": "Προστασία καταναλωτών"
+  },
+  "category_id_uk_name": {
+    "message": "Παράνομο στο ΗΒ"
+  },
+  "category_id_rm_name": {
+    "message": "Μεγάλες παγκόσμιες θρησκείες"
+  },
+  "category_id_dl_name": {
+    "message": "Κακόβουλες λήψεις"
+  },
+  "category_id_pu_name": {
+    "message": "Πιθανώς ανεπιθύμητα προγράμματα"
+  },
+  "category_id_fk_name": {
+    "message": "Για παιδιά"
+  },
+  "category_id_hi_name": {
+    "message": "Ιστορικό"
+  },
+  "category_id_mr_name": {
+    "message": "Με διαχειριστή"
+  },
+  "category_id_to_name": {
+    "message": "Μόνο κείμενο/ομιλία"
+  }
+}

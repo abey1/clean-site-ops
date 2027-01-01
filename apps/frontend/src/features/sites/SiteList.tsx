@@ -542,7 +542,7 @@ export function SiteList({
                       membershipId={membershipId}
                       site={selected}
                       triggerLabel="Edit site"
-                      buttonClassName="h-11 min-w-11 rounded-lg border-border bg-card px-3"
+                      buttonClassName="h-11 min-w-11 rounded-lg border-border bg-card px-3 text-foreground"
                       formHost={editHost}
                       onEditingChange={setEditingSite}
                       onSaved={(details) => {
@@ -556,7 +556,7 @@ export function SiteList({
                     <div className="relative" data-site-menu="">
                       <button
                         type="button"
-                        aria-label="More site actions"
+                        aria-label="Site actions"
                         aria-expanded={moreOpen}
                         aria-haspopup="menu"
                         className="inline-flex size-11 items-center justify-center rounded-[10px] border border-border bg-card text-foreground hover:bg-secondary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

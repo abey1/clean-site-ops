@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "艺术/文化/传承"
+  },
+  "category_id_al_name": {
+    "message": "酒类"
+  },
+  "category_id_an_name": {
+    "message": "匿名程序"
+  },
+  "category_id_103_name": {
+    "message": "成人主题"
+  },
+  "category_id_au_name": {
+    "message": "匿名实用工具"
+  },
+  "category_id_bu_name": {
+    "message": "企业"
+  },
+  "category_id_ch_name": {
+    "message": "聊天"
+  },
+  "category_id_cm_name": {
+    "message": "公共信息"
+  },
+  "category_id_cs_name": {
+    "message": "潜在犯罪活动"
+  },
+  "category_id_dr_name": {
+    "message": "禁药/毒品"
+  },
+  "category_id_ed_name": {
+    "message": "教育/参考资料和工具书"
+  },
+  "category_id_et_name": {
+    "message": "娱乐"
+  },
+  "category_id_ex_name": {
+    "message": "极端"
+  },
+  "category_id_fi_name": {
+    "message": "理财服务/金融/银行"
+  },
+  "category_id_gb_name": {
+    "message": "赌博"
+  },
+  "category_id_gm_name": {
+    "message": "游戏"
+  },
+  "category_id_gv_name": {
+    "message": "政府/军事"
+  },
+  "category_id_hk_name": {
+    "message": "潜在黑客入侵/计算机犯罪"
+  },
+  "category_id_hl_name": {
+    "message": "健康"
+  },
+  "category_id_hm_name": {
+    "message": "幽默/漫画"
+  },
+  "category_id_hs_name": {
+    "message": "歧视"
+  },
+  "category_id_im_name": {
+    "message": "即时消息"
+  },
+  "category_id_in_name": {
+    "message": "股票交易"
+  },
+  "category_id_ir_name": {
+    "message": "网络电台/电视"
+  },
+  "category_id_js_name": {
+    "message": "求职"
+  },
+  "category_id_io_name": {
+    "message": "信息安全"
+  },
+  "category_id_mm_name": {
+    "message": "约会/社交网络"
+  },
+  "category_id_mo_name": {
+    "message": "手机"
+  },
+  "category_id_mp_name": {
+    "message": "媒体下载"
+  },
+  "category_id_ms_name": {
+    "message": "恶意站点"
+  },
+  "category_id_na_name": {
+    "message": "新闻组/网络新闻"
+  },
+  "category_id_nd_name": {
+    "message": "裸露"
+  },
+  "category_id_np_name": {
+    "message": "非盈利组织/倡议组织/非政府组织"
+  },
+  "category_id_nw_name": {
+    "message": "综合新闻"
+  },
+  "category_id_os_name": {
+    "message": "在线购物"
+  },
+  "category_id_pa_name": {
+    "message": "暴露服装"
+  },
+  "category_id_pn_name": {
+    "message": "P2P/文件共享"
+  },
+  "category_id_po_name": {
+    "message": "政治/意见"
+  },
+  "category_id_pp_name": {
+    "message": "个人页面"
+  },
+  "category_id_ps_name": {
+    "message": "门户站点"
+  },
+  "category_id_ra_name": {
+    "message": "远程访问"
+  },
+  "category_id_rl_name": {
+    "message": "宗教/意识形态"
+  },
+  "category_id_rs_name": {
+    "message": "资源共享"
+  },
+  "category_id_se_name": {
+    "message": "搜索引擎"
+  },
+  "category_id_sp_name": {
+    "message": "体育"
+  },
+  "category_id_st_name": {
+    "message": "流媒体"
+  },
+  "category_id_sw_name": {
+    "message": "共享软件/免费软件"
+  },
+  "category_id_sx_name": {
+    "message": "色情内容"
+  },
+  "category_id_sy_name": {
+    "message": "间谍软件/广告软件/按键记录程序"
+  },
+  "category_id_tb_name": {
+    "message": "烟草"
+  },
+  "category_id_tr_name": {
+    "message": "旅行"
+  },
+  "category_id_vi_name": {
+    "message": "暴力"
+  },
+  "category_id_wa_name": {
+    "message": "网页广告"
+  },
+  "category_id_we_name": {
+    "message": "武器"
+  },
+  "category_id_wm_name": {
+    "message": "Web 邮件"
+  },
+  "category_id_wp_name": {
+    "message": "网络电话"
+  },
+  "category_id_eb_name": {
+    "message": "拍卖/分类信息"
+  },
+  "category_id_mb_name": {
+    "message": "论坛/公告栏"
+  },
+  "category_id_pr_name": {
+    "message": "猥亵语言"
+  },
+  "category_id_sc_name": {
+    "message": "学校作弊信息"
+  },
+  "category_id_sm_name": {
+    "message": "性内容"
+  },
+  "category_id_tg_name": {
+    "message": "恐怖内容"
+  },
+  "category_id_vs_name": {
+    "message": "可视搜索引擎"
+  },
+  "category_id_tf_name": {
+    "message": "技术/商业论坛"
+  },
+  "category_id_gr_name": {
+    "message": "赌博相关"
+  },
+  "category_id_mg_name": {
+    "message": "消息传递"
+  },
+  "category_id_cv_name": {
+    "message": "游戏/卡通暴力"
+  },
+  "category_id_ph_name": {
+    "message": "网络钓鱼"
+  },
+  "category_id_ns_name": {
+    "message": "个人网络存储"
+  },
+  "category_id_su_name": {
+    "message": "垃圾邮件 URL"
+  },
+  "category_id_ia_name": {
+    "message": "交互式网络应用程序"
+  },
+  "category_id_fb_name": {
+    "message": "时尚/美容"
+  },
+  "category_id_hw_name": {
+    "message": "软件/硬件"
+  },
+  "category_id_il_name": {
+    "message": "潜在非法软件"
+  },
+  "category_id_is_name": {
+    "message": "内容服务器"
+  },
+  "category_id_it_name": {
+    "message": "互联网服务"
+  },
+  "category_id_md_name": {
+    "message": "媒体共享"
+  },
+  "category_id_mn_name": {
+    "message": "非刻意裸露"
+  },
+  "category_id_mk_name": {
+    "message": "市场销售/商品推销"
+  },
+  "category_id_pd_name": {
+    "message": "绑定域"
+  },
+  "category_id_pm_name": {
+    "message": "药店"
+  },
+  "category_id_rb_name": {
+    "message": "餐馆"
+  },
+  "category_id_re_name": {
+    "message": "房地产"
+  },
+  "category_id_rh_name": {
+    "message": "休闲/爱好"
+  },
+  "category_id_bl_name": {
+    "message": "博客/维基百科"
+  },
+  "category_id_dc_name": {
+    "message": "电子贺卡"
+  },
+  "category_id_hr_name": {
+    "message": "历史修正主义"
+  },
+  "category_id_ti_name": {
+    "message": "技术信息"
+  },
+  "category_id_dp_name": {
+    "message": "约会/交友广告"
+  },
+  "category_id_mv_name": {
+    "message": "机动车辆"
+  },
+  "category_id_nt_name": {
+    "message": "职业社交网络"
+  },
+  "category_id_sn_name": {
+    "message": "社交网络"
+  },
+  "category_id_tt_name": {
+    "message": "文本翻译器"
+  },
+  "category_id_wx_name": {
+    "message": "网络会议"
+  },
+  "category_id_co_name": {
+    "message": "有争议的观点"
+  },
+  "category_id_pc_name": {
+    "message": "常驻 IP 地址"
+  },
+  "category_id_be_name": {
+    "message": "浏览器漏洞利用"
+  },
+  "category_id_cp_name": {
+    "message": "消费者保护"
+  },
+  "category_id_uk_name": {
+    "message": "非法英国网站"
+  },
+  "category_id_rm_name": {
+    "message": "世界主要宗教"
+  },
+  "category_id_dl_name": {
+    "message": "恶意下载内容"
+  },
+  "category_id_pu_name": {
+    "message": "PUP"
+  },
+  "category_id_fk_name": {
+    "message": "适用于儿童"
+  },
+  "category_id_hi_name": {
+    "message": "历史记录"
+  },
+  "category_id_mr_name": {
+    "message": "论坛管理员"
+  },
+  "category_id_to_name": {
+    "message": "仅文字/声音"
+  }
+}

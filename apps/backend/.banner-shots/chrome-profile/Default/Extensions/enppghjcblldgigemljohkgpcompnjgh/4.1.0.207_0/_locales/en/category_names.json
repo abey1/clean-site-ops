@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "Art/Culture/Heritage"
+  },
+  "category_id_al_name": {
+    "message": "Alcohol"
+  },
+  "category_id_an_name": {
+    "message": "Anonymizers"
+  },
+  "category_id_103_name": {
+    "message": "Adult Topics"
+  },
+  "category_id_au_name": {
+    "message": "Anonymizing Utilities"
+  },
+  "category_id_bu_name": {
+    "message": "Business"
+  },
+  "category_id_ch_name": {
+    "message": "Chat"
+  },
+  "category_id_cm_name": {
+    "message": "Public Information"
+  },
+  "category_id_cs_name": {
+    "message": "Potential Criminal Activities"
+  },
+  "category_id_dr_name": {
+    "message": "Drugs"
+  },
+  "category_id_ed_name": {
+    "message": "Education/Reference"
+  },
+  "category_id_et_name": {
+    "message": "Entertainment"
+  },
+  "category_id_ex_name": {
+    "message": "Extreme"
+  },
+  "category_id_fi_name": {
+    "message": "Finance/Banking"
+  },
+  "category_id_gb_name": {
+    "message": "Gambling"
+  },
+  "category_id_gm_name": {
+    "message": "Games"
+  },
+  "category_id_gv_name": {
+    "message": "Government/Military"
+  },
+  "category_id_hk_name": {
+    "message": "Potential Hacking/Computer Crime"
+  },
+  "category_id_hl_name": {
+    "message": "Health"
+  },
+  "category_id_hm_name": {
+    "message": "Humor/Comics"
+  },
+  "category_id_hs_name": {
+    "message": "Discrimination"
+  },
+  "category_id_im_name": {
+    "message": "Instant Messaging"
+  },
+  "category_id_in_name": {
+    "message": "Stock Trading"
+  },
+  "category_id_ir_name": {
+    "message": "Internet Radio/TV"
+  },
+  "category_id_js_name": {
+    "message": "Job Search"
+  },
+  "category_id_io_name": {
+    "message": "Information Security"
+  },
+  "category_id_mm_name": {
+    "message": "Dating/Social Networking"
+  },
+  "category_id_mo_name": {
+    "message": "Mobile Phone"
+  },
+  "category_id_mp_name": {
+    "message": "Media Downloads"
+  },
+  "category_id_ms_name": {
+    "message": "Malicious Sites"
+  },
+  "category_id_na_name": {
+    "message": "Usenet News"
+  },
+  "category_id_nd_name": {
+    "message": "Nudity"
+  },
+  "category_id_np_name": {
+    "message": "Non-Profit/Advocacy/NGO"
+  },
+  "category_id_nw_name": {
+    "message": "General News"
+  },
+  "category_id_os_name": {
+    "message": "Online Shopping"
+  },
+  "category_id_pa_name": {
+    "message": "Provocative Attire"
+  },
+  "category_id_pn_name": {
+    "message": "P2P/File Sharing"
+  },
+  "category_id_po_name": {
+    "message": "Politics/Opinion"
+  },
+  "category_id_pp_name": {
+    "message": "Personal Pages"
+  },
+  "category_id_ps_name": {
+    "message": "Portal Sites"
+  },
+  "category_id_ra_name": {
+    "message": "Remote Access"
+  },
+  "category_id_rl_name": {
+    "message": "Religion/Ideology"
+  },
+  "category_id_rs_name": {
+    "message": "Resource Sharing"
+  },
+  "category_id_se_name": {
+    "message": "Search Engines"
+  },
+  "category_id_sp_name": {
+    "message": "Sports"
+  },
+  "category_id_st_name": {
+    "message": "Streaming Media"
+  },
+  "category_id_sw_name": {
+    "message": "Shareware/Freeware"
+  },
+  "category_id_sx_name": {
+    "message": "Pornography"
+  },
+  "category_id_sy_name": {
+    "message": "Spyware/Adware/Keyloggers"
+  },
+  "category_id_tb_name": {
+    "message": "Tobacco"
+  },
+  "category_id_tr_name": {
+    "message": "Travel"
+  },
+  "category_id_vi_name": {
+    "message": "Violence"
+  },
+  "category_id_wa_name": {
+    "message": "Web Ads"
+  },
+  "category_id_we_name": {
+    "message": "Weapons"
+  },
+  "category_id_wm_name": {
+    "message": "Web Mail"
+  },
+  "category_id_wp_name": {
+    "message": "Web Phone"
+  },
+  "category_id_eb_name": {
+    "message": "Auctions/Classifieds"
+  },
+  "category_id_mb_name": {
+    "message": "Forum/Bulletin Boards"
+  },
+  "category_id_pr_name": {
+    "message": "Profanity"
+  },
+  "category_id_sc_name": {
+    "message": "School Cheating Information"
+  },
+  "category_id_sm_name": {
+    "message": "Sexual Materials"
+  },
+  "category_id_tg_name": {
+    "message": "Gruesome Content"
+  },
+  "category_id_vs_name": {
+    "message": "Visual Search Engine"
+  },
+  "category_id_tf_name": {
+    "message": "Technical/Business Forums"
+  },
+  "category_id_gr_name": {
+    "message": "Gambling Related"
+  },
+  "category_id_mg_name": {
+    "message": "Messaging"
+  },
+  "category_id_cv_name": {
+    "message": "Game/Cartoon Violence"
+  },
+  "category_id_ph_name": {
+    "message": "Phishing"
+  },
+  "category_id_ns_name": {
+    "message": "Personal Network Storage"
+  },
+  "category_id_su_name": {
+    "message": "Spam URLs"
+  },
+  "category_id_ia_name": {
+    "message": "Interactive Web Applications"
+  },
+  "category_id_fb_name": {
+    "message": "Fashion/Beauty"
+  },
+  "category_id_hw_name": {
+    "message": "Software/Hardware"
+  },
+  "category_id_il_name": {
+    "message": "Potential Illegal Software"
+  },
+  "category_id_is_name": {
+    "message": "Content Server"
+  },
+  "category_id_it_name": {
+    "message": "Internet Services"
+  },
+  "category_id_md_name": {
+    "message": "Media Sharing"
+  },
+  "category_id_mn_name": {
+    "message": "Incidental Nudity"
+  },
+  "category_id_mk_name": {
+    "message": "Marketing/Merchandising"
+  },
+  "category_id_pd_name": {
+    "message": "Parked Domain"
+  },
+  "category_id_pm_name": {
+    "message": "Pharmacy"
+  },
+  "category_id_rb_name": {
+    "message": "Restaurants"
+  },
+  "category_id_re_name": {
+    "message": "Real Estate"
+  },
+  "category_id_rh_name": {
+    "message": "Recreation/Hobbies"
+  },
+  "category_id_bl_name": {
+    "message": "Blogs/Wiki"
+  },
+  "category_id_dc_name": {
+    "message": "Digital Postcards"
+  },
+  "category_id_hr_name": {
+    "message": "Historical Revisionism"
+  },
+  "category_id_ti_name": {
+    "message": "Technical Information"
+  },
+  "category_id_dp_name": {
+    "message": "Dating/Personals"
+  },
+  "category_id_mv_name": {
+    "message": "Motor Vehicles"
+  },
+  "category_id_nt_name": {
+    "message": "Professional Networking"
+  },
+  "category_id_sn_name": {
+    "message": "Social Networking"
+  },
+  "category_id_tt_name": {
+    "message": "Text Translators"
+  },
+  "category_id_wx_name": {
+    "message": "Web Meetings"
+  },
+  "category_id_co_name": {
+    "message": "Controversial Opinions"
+  },
+  "category_id_pc_name": {
+    "message": "Residential IP Addresses"
+  },
+  "category_id_be_name": {
+    "message": "Browser Exploits"
+  },
+  "category_id_cp_name": {
+    "message": "Consumer Protection"
+  },
+  "category_id_uk_name": {
+    "message": "Illegal UK"
+  },
+  "category_id_rm_name": {
+    "message": "Major Global Religions"
+  },
+  "category_id_dl_name": {
+    "message": "Malicious Downloads"
+  },
+  "category_id_pu_name": {
+    "message": "PUPs"
+  },
+  "category_id_fk_name": {
+    "message": "For Kids"
+  },
+  "category_id_hi_name": {
+    "message": "History"
+  },
+  "category_id_mr_name": {
+    "message": "Moderated"
+  },
+  "category_id_to_name": {
+    "message": "Text/Spoken Only"
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "Taide/Kulttuuri/Perintö"
+  },
+  "category_id_al_name": {
+    "message": "Alkoholi"
+  },
+  "category_id_an_name": {
+    "message": "Anonyymi käyttö"
+  },
+  "category_id_103_name": {
+    "message": "Aikuisille suunnatut aiheet"
+  },
+  "category_id_au_name": {
+    "message": "Anonyymin käytön apuohjelmat"
+  },
+  "category_id_bu_name": {
+    "message": "Yritys"
+  },
+  "category_id_ch_name": {
+    "message": "Juttelu"
+  },
+  "category_id_cm_name": {
+    "message": "Julkiset tiedot"
+  },
+  "category_id_cs_name": {
+    "message": "Mahdollinen rikollinen toiminta"
+  },
+  "category_id_dr_name": {
+    "message": "Huumeet"
+  },
+  "category_id_ed_name": {
+    "message": "Koulutus/Hakuteokset"
+  },
+  "category_id_et_name": {
+    "message": "Viihde"
+  },
+  "category_id_ex_name": {
+    "message": "Rajoja koetteleva sisältö"
+  },
+  "category_id_fi_name": {
+    "message": "Talous/Pankkiasiat"
+  },
+  "category_id_gb_name": {
+    "message": "Uhkapelit"
+  },
+  "category_id_gm_name": {
+    "message": "Pelit"
+  },
+  "category_id_gv_name": {
+    "message": "Julkinen hallinto / Asevoimat"
+  },
+  "category_id_hk_name": {
+    "message": "Mahdollinen hakkerointi / Tietokonerikokset"
+  },
+  "category_id_hl_name": {
+    "message": "Terveys"
+  },
+  "category_id_hm_name": {
+    "message": "Huumori/Komiikka"
+  },
+  "category_id_hs_name": {
+    "message": "Syrjintä"
+  },
+  "category_id_im_name": {
+    "message": "Pikaviestintä"
+  },
+  "category_id_in_name": {
+    "message": "Osakekauppa"
+  },
+  "category_id_ir_name": {
+    "message": "Internet-radio ja -televisio"
+  },
+  "category_id_js_name": {
+    "message": "Työnhaku"
+  },
+  "category_id_io_name": {
+    "message": "Tietoturva"
+  },
+  "category_id_mm_name": {
+    "message": "Seurustelu / Yhteisöpalvelujen käyttäminen"
+  },
+  "category_id_mo_name": {
+    "message": "Matkapuhelin"
+  },
+  "category_id_mp_name": {
+    "message": "Medialataukset"
+  },
+  "category_id_ms_name": {
+    "message": "Haitalliset sivustot"
+  },
+  "category_id_na_name": {
+    "message": "Usenet-uutiset"
+  },
+  "category_id_nd_name": {
+    "message": "Alastomuus"
+  },
+  "category_id_np_name": {
+    "message": "Yleishyödylliset järjestöt / Kannatusjärjestöt / Kansalaisjärjestöt"
+  },
+  "category_id_nw_name": {
+    "message": "Yleiset uutiset"
+  },
+  "category_id_os_name": {
+    "message": "Online-ostokset"
+  },
+  "category_id_pa_name": {
+    "message": "Provosoiva pukeutuminen"
+  },
+  "category_id_pn_name": {
+    "message": "P2P / Tiedostojen jakaminen"
+  },
+  "category_id_po_name": {
+    "message": "Politiikka/Mielipide"
+  },
+  "category_id_pp_name": {
+    "message": "Henkilökohtaiset sivut"
+  },
+  "category_id_ps_name": {
+    "message": "Portaalisivustot"
+  },
+  "category_id_ra_name": {
+    "message": "Etäkäyttö"
+  },
+  "category_id_rl_name": {
+    "message": "Uskonto/Ideologia"
+  },
+  "category_id_rs_name": {
+    "message": "Resurssien jakaminen"
+  },
+  "category_id_se_name": {
+    "message": "Hakukoneet"
+  },
+  "category_id_sp_name": {
+    "message": "Urheilu"
+  },
+  "category_id_st_name": {
+    "message": "Suoratoistomedia"
+  },
+  "category_id_sw_name": {
+    "message": "Maksulliset julkisohjelmat / Ilmaisohjelmat"
+  },
+  "category_id_sx_name": {
+    "message": "Pornografia"
+  },
+  "category_id_sy_name": {
+    "message": "Vakoiluohjelmat / Mainosohjelmat / Näppäinpainalluksia tallentavat ohjelmat"
+  },
+  "category_id_tb_name": {
+    "message": "Tupakka"
+  },
+  "category_id_tr_name": {
+    "message": "Matkailu"
+  },
+  "category_id_vi_name": {
+    "message": "Väkivalta"
+  },
+  "category_id_wa_name": {
+    "message": "Verkkomainokset"
+  },
+  "category_id_we_name": {
+    "message": "Aseet"
+  },
+  "category_id_wm_name": {
+    "message": "Verkkosähköposti"
+  },
+  "category_id_wp_name": {
+    "message": "Verkkopuhelin"
+  },
+  "category_id_eb_name": {
+    "message": "Huutokaupat/Ilmoitukset"
+  },
+  "category_id_mb_name": {
+    "message": "Foorumit/Ilmoitustaulut"
+  },
+  "category_id_pr_name": {
+    "message": "Kiroilu"
+  },
+  "category_id_sc_name": {
+    "message": "Koulujen vilppitiedot"
+  },
+  "category_id_sm_name": {
+    "message": "Seksuaaliset aineistot"
+  },
+  "category_id_tg_name": {
+    "message": "Kammottava sisältö"
+  },
+  "category_id_vs_name": {
+    "message": "Visuaalinen hakukone"
+  },
+  "category_id_tf_name": {
+    "message": "Tekniset foorumit / Liiketoimintafoorumit"
+  },
+  "category_id_gr_name": {
+    "message": "Uhkapeleihin liittyvä sisältö"
+  },
+  "category_id_mg_name": {
+    "message": "Viestintä"
+  },
+  "category_id_cv_name": {
+    "message": "Peliväkivalta / Sarjakuva-aiheinen väkivalta"
+  },
+  "category_id_ph_name": {
+    "message": "Tietojen kalastelu"
+  },
+  "category_id_ns_name": {
+    "message": "Henkilökohtainen verkkotallennustila"
+  },
+  "category_id_su_name": {
+    "message": "Roskapostia lähettävät URL-osoitteet"
+  },
+  "category_id_ia_name": {
+    "message": "Vuorovaikutteiset verkkosovellukset"
+  },
+  "category_id_fb_name": {
+    "message": "Muoti/Kauneus"
+  },
+  "category_id_hw_name": {
+    "message": "Ohjelmistot/Laitteistot"
+  },
+  "category_id_il_name": {
+    "message": "Mahdolliset laittomat ohjelmistot"
+  },
+  "category_id_is_name": {
+    "message": "Sisältöpalvelin"
+  },
+  "category_id_it_name": {
+    "message": "Internet-palvelut"
+  },
+  "category_id_md_name": {
+    "message": "Median jakaminen"
+  },
+  "category_id_mn_name": {
+    "message": "Satunnainen alastomuus"
+  },
+  "category_id_mk_name": {
+    "message": "Markkinointi/Myynninedistäminen"
+  },
+  "category_id_pd_name": {
+    "message": "Rinnakkaistoimialue"
+  },
+  "category_id_pm_name": {
+    "message": "Apteekki"
+  },
+  "category_id_rb_name": {
+    "message": "Ravintolat"
+  },
+  "category_id_re_name": {
+    "message": "Kiinteistöala"
+  },
+  "category_id_rh_name": {
+    "message": "Virkistys/Harrastukset"
+  },
+  "category_id_bl_name": {
+    "message": "Blogit/Wiki"
+  },
+  "category_id_dc_name": {
+    "message": "Digitaaliset postikortit"
+  },
+  "category_id_hr_name": {
+    "message": "Historiallinen revisionismi"
+  },
+  "category_id_ti_name": {
+    "message": "Tekniset tiedot"
+  },
+  "category_id_dp_name": {
+    "message": "Seurustelu / Henkilökohtaiset ilmoitukset"
+  },
+  "category_id_mv_name": {
+    "message": "Moottoriajoneuvot"
+  },
+  "category_id_nt_name": {
+    "message": "Verkostoituminen"
+  },
+  "category_id_sn_name": {
+    "message": "Yhteisöpalvelujen käyttäminen"
+  },
+  "category_id_tt_name": {
+    "message": "Tekstinkääntäjät"
+  },
+  "category_id_wx_name": {
+    "message": "Verkkokokoukset"
+  },
+  "category_id_co_name": {
+    "message": "Kiistanalaiset mielipiteet"
+  },
+  "category_id_pc_name": {
+    "message": "Asukkaiden IP-osoitteet"
+  },
+  "category_id_be_name": {
+    "message": "Selaimen heikkoutta hyödyntävä ohjelma"
+  },
+  "category_id_cp_name": {
+    "message": "Kuluttajansuoja"
+  },
+  "category_id_uk_name": {
+    "message": "Laiton toiminta – Iso-Britannia"
+  },
+  "category_id_rm_name": {
+    "message": "Suurimmat maailmanuskonnot"
+  },
+  "category_id_dl_name": {
+    "message": "Haitalliset lataukset"
+  },
+  "category_id_pu_name": {
+    "message": "PUP"
+  },
+  "category_id_fk_name": {
+    "message": "Lapsille"
+  },
+  "category_id_hi_name": {
+    "message": "Historia"
+  },
+  "category_id_mr_name": {
+    "message": "Valvottu sisältö"
+  },
+  "category_id_to_name": {
+    "message": "Vain teksti/puhe"
+  }
+}

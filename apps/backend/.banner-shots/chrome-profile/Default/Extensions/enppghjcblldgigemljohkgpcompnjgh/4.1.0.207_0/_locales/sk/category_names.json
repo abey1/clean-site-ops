@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "Umenie, kultúra a dedičstvo"
+  },
+  "category_id_al_name": {
+    "message": "Alkohol"
+  },
+  "category_id_an_name": {
+    "message": "Anonymizačné stránky"
+  },
+  "category_id_103_name": {
+    "message": "Témy len pre dospelých"
+  },
+  "category_id_au_name": {
+    "message": "Anonymizačné pomôcky"
+  },
+  "category_id_bu_name": {
+    "message": "Obchod"
+  },
+  "category_id_ch_name": {
+    "message": "Chat"
+  },
+  "category_id_cm_name": {
+    "message": "Verejné informácie"
+  },
+  "category_id_cs_name": {
+    "message": "Potenciálna trestná činnosť"
+  },
+  "category_id_dr_name": {
+    "message": "Drogy"
+  },
+  "category_id_ed_name": {
+    "message": "Vzdelanie a referencie"
+  },
+  "category_id_et_name": {
+    "message": "Zábava"
+  },
+  "category_id_ex_name": {
+    "message": "Extrémy"
+  },
+  "category_id_fi_name": {
+    "message": "Financie a bankovníctvo"
+  },
+  "category_id_gb_name": {
+    "message": "Stávky a hazardné hry"
+  },
+  "category_id_gm_name": {
+    "message": "Hry"
+  },
+  "category_id_gv_name": {
+    "message": "Vláda a armáda"
+  },
+  "category_id_hk_name": {
+    "message": "Potenciálne hackerstvo a počítačový zločin"
+  },
+  "category_id_hl_name": {
+    "message": "Zdravie"
+  },
+  "category_id_hm_name": {
+    "message": "Humor a komika"
+  },
+  "category_id_hs_name": {
+    "message": "Diskriminácia"
+  },
+  "category_id_im_name": {
+    "message": "Odosielanie okamžitých správ"
+  },
+  "category_id_in_name": {
+    "message": "Obchodovanie na burze"
+  },
+  "category_id_ir_name": {
+    "message": "Internetové rádio a televízia"
+  },
+  "category_id_js_name": {
+    "message": "Hľadanie zamestnania"
+  },
+  "category_id_io_name": {
+    "message": "Zabezpečenie informácií"
+  },
+  "category_id_mm_name": {
+    "message": "Zoznamovacie služby a sociálne siete"
+  },
+  "category_id_mo_name": {
+    "message": "Mobilný telefón"
+  },
+  "category_id_mp_name": {
+    "message": "Sťahovanie mediálnych súborov"
+  },
+  "category_id_ms_name": {
+    "message": "Škodlivé lokality"
+  },
+  "category_id_na_name": {
+    "message": "Novinky Usenet"
+  },
+  "category_id_nd_name": {
+    "message": "Nahota"
+  },
+  "category_id_np_name": {
+    "message": "Neziskové organizácie, organizácie presadzujúce záujmy a mimovládne organizácie"
+  },
+  "category_id_nw_name": {
+    "message": "Všeobecné spravodajstvo"
+  },
+  "category_id_os_name": {
+    "message": "Nakupovanie online"
+  },
+  "category_id_pa_name": {
+    "message": "Provokatívne oblečenie"
+  },
+  "category_id_pn_name": {
+    "message": "P2P a zdieľanie súborov"
+  },
+  "category_id_po_name": {
+    "message": "Politika a názory"
+  },
+  "category_id_pp_name": {
+    "message": "Osobné stránky"
+  },
+  "category_id_ps_name": {
+    "message": "Portálové lokality"
+  },
+  "category_id_ra_name": {
+    "message": "Vzdialený prístup"
+  },
+  "category_id_rl_name": {
+    "message": "Náboženstvo a ideológia"
+  },
+  "category_id_rs_name": {
+    "message": "Zdieľanie zdrojov"
+  },
+  "category_id_se_name": {
+    "message": "Vyhľadávacie nástroje"
+  },
+  "category_id_sp_name": {
+    "message": "Šport"
+  },
+  "category_id_st_name": {
+    "message": "Streamovanie médií"
+  },
+  "category_id_sw_name": {
+    "message": "Shareware a freeware"
+  },
+  "category_id_sx_name": {
+    "message": "Pornografia"
+  },
+  "category_id_sy_name": {
+    "message": "Spyware, adware a programy na zaznamenávanie stlačení klávesov"
+  },
+  "category_id_tb_name": {
+    "message": "Tabakové výrobky"
+  },
+  "category_id_tr_name": {
+    "message": "Cestovanie"
+  },
+  "category_id_vi_name": {
+    "message": "Násilie"
+  },
+  "category_id_wa_name": {
+    "message": "Webová reklama"
+  },
+  "category_id_we_name": {
+    "message": "Zbrane"
+  },
+  "category_id_wm_name": {
+    "message": "Webové e-mailové služby"
+  },
+  "category_id_wp_name": {
+    "message": "Webový telefón"
+  },
+  "category_id_eb_name": {
+    "message": "Aukcie a inzeráty"
+  },
+  "category_id_mb_name": {
+    "message": "Fóra a vývesky"
+  },
+  "category_id_pr_name": {
+    "message": "Vulgárny obsah"
+  },
+  "category_id_sc_name": {
+    "message": "Informácie o podvádzaní v škole"
+  },
+  "category_id_sm_name": {
+    "message": "Sexuálne materiály"
+  },
+  "category_id_tg_name": {
+    "message": "Šokujúci obsah"
+  },
+  "category_id_vs_name": {
+    "message": "Vizuálny vyhľadávací nástroj"
+  },
+  "category_id_tf_name": {
+    "message": "Technické a obchodné fóra"
+  },
+  "category_id_gr_name": {
+    "message": "Stránky o stávkach a hazardných hrách"
+  },
+  "category_id_mg_name": {
+    "message": "Odosielanie správ"
+  },
+  "category_id_cv_name": {
+    "message": "Násilie v hrách a kreslených filmoch"
+  },
+  "category_id_ph_name": {
+    "message": "Neoprávnené získavanie údajov"
+  },
+  "category_id_ns_name": {
+    "message": "Osobné sieťové úložisko"
+  },
+  "category_id_su_name": {
+    "message": "Adresy URL v nevyžiadanej pošte"
+  },
+  "category_id_ia_name": {
+    "message": "Interaktívne webové aplikácie"
+  },
+  "category_id_fb_name": {
+    "message": "Móda a krása"
+  },
+  "category_id_hw_name": {
+    "message": "Softvér a hardvér"
+  },
+  "category_id_il_name": {
+    "message": "Potenciálne nezákonný softvér"
+  },
+  "category_id_is_name": {
+    "message": "Server s obsahom"
+  },
+  "category_id_it_name": {
+    "message": "Internetové služby"
+  },
+  "category_id_md_name": {
+    "message": "Zdieľanie mediálnych súborov"
+  },
+  "category_id_mn_name": {
+    "message": "Náhodná nahota"
+  },
+  "category_id_mk_name": {
+    "message": "Marketing a predaj"
+  },
+  "category_id_pd_name": {
+    "message": "Zaparkovaná doména"
+  },
+  "category_id_pm_name": {
+    "message": "Lieky a lekárne"
+  },
+  "category_id_rb_name": {
+    "message": "Reštaurácie"
+  },
+  "category_id_re_name": {
+    "message": "Nehnuteľnosti"
+  },
+  "category_id_rh_name": {
+    "message": "Odpočinok a záujmy"
+  },
+  "category_id_bl_name": {
+    "message": "Blogy a Wiki"
+  },
+  "category_id_dc_name": {
+    "message": "Digitálne pohľadnice"
+  },
+  "category_id_hr_name": {
+    "message": "Historický revizionizmus"
+  },
+  "category_id_ti_name": {
+    "message": "Technické informácie"
+  },
+  "category_id_dp_name": {
+    "message": "Zoznamovacie služby a osobné profily"
+  },
+  "category_id_mv_name": {
+    "message": "Motorové vozidlá"
+  },
+  "category_id_nt_name": {
+    "message": "Profesionálne sociálne siete"
+  },
+  "category_id_sn_name": {
+    "message": "Sociálne siete"
+  },
+  "category_id_tt_name": {
+    "message": "Prekladače textu"
+  },
+  "category_id_wx_name": {
+    "message": "Webové schôdze"
+  },
+  "category_id_co_name": {
+    "message": "Kontroverzné názory"
+  },
+  "category_id_pc_name": {
+    "message": "Domáce adresy IP"
+  },
+  "category_id_be_name": {
+    "message": "Zneužitie prehliadača"
+  },
+  "category_id_cp_name": {
+    "message": "Ochrana spotrebiteľov"
+  },
+  "category_id_uk_name": {
+    "message": "Obsah nezákonný v Spojenom kráľovstve"
+  },
+  "category_id_rm_name": {
+    "message": "Hlavné svetové náboženstvá"
+  },
+  "category_id_dl_name": {
+    "message": "Sťahovanie škodlivých súborov"
+  },
+  "category_id_pu_name": {
+    "message": "Programy PUP"
+  },
+  "category_id_fk_name": {
+    "message": "Pre deti"
+  },
+  "category_id_hi_name": {
+    "message": "História"
+  },
+  "category_id_mr_name": {
+    "message": "Moderované služby"
+  },
+  "category_id_to_name": {
+    "message": "Iba text alebo hovorené slovo"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "annotation_balloon_color_green": {
+    "message": "Dette link er sikkert"
+  },
+  "annotation_balloon_color_red": {
+    "message": "Dette link er farligt"
+  },
+  "annotation_balloon_color_grey": {
+    "message": "Sikkerhedsstatus ukendt"
+  },
+  "annotation_balloon_color_yellow": {
+    "message": "Dette link er mistænkeligt"
+  },
+  "annotation_balloon_view_site_report": {
+    "message": "Se flere oplysninger"
+  },
+  "annotation_balloon_info_hint": {
+    "message": "Flere oplysninger"
+  }
+}

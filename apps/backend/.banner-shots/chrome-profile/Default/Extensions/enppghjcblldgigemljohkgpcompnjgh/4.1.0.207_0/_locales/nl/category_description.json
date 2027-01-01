@@ -1,0 +1,317 @@
+{
+  "category_id_ac_description": {
+    "message": "Webpagina's die virtuele kunstgalerieën, kunstenaarsites (waaronder beeldhouwwerk en fotografie), musea, etnische gewoontes en folklore bevatten."
+  },
+  "category_id_al_description": {
+    "message": "Webpagina's die voornamelijk alcohol verkopen of het nuttigen van alcohol promoten of voorstaan, zoals bier, wijn en sterke drank. Deze categorie omvat ook cocktailrecepten en instructies voor zelf brouwen."
+  },
+  "category_id_an_description": {
+    "message": "Webpagina's die zijn ontworpen om het voor gebruikers mogelijk te maken te internetten door hun IP-adres of andere persoonlijke identificatiegegevens te verbergen, om zo lokaal filterbeleid te omzeilen en toegang te krijgen tot elke webpagina. Webpagina's voor anoniem surfen blokkeren ook trackingtechnologieën, zoals cookies of browsergeschiedenis. Sommige methoden voorkomen ook dat de versie van het besturingssysteem en de webpaginageschiedenis naar de webpagina worden doorgestuurd. Deze categorie omvat pagina's die gratis proxy-IP-adressen bieden of beschrijven hoe filters omzeild kunnen worden."
+  },
+  "category_id_au_description": {
+    "message": "Webpagina's die gebruikers anoniem laten internetten zonder de expliciete intentie om een dergelijke service te bieden. Deze categorie omvat URL-vertalers, webpagina-caching en andere hulpmiddelen voor anoniem surfen, maar zonder het uitdrukkelijke doel om filtersoftware te omzeilen."
+  },
+  "category_id_bu_description": {
+    "message": "Webpagina's die bedrijfsinformatie bieden, zoals bedrijfsoverzichten of bedrijfsplannen en -strategieën. Deze categorie kan ook informatie, services of producten omvatten die andere bedrijven helpen hun activiteiten te plannen, beheren en marketen. Deze categorie omvat marketingactiviteiten op meerdere niveaus waarbij de nadruk op bedrijfsactiviteiten ligt. Deze categorie omvat geen persoonlijke pagina's en webhosting-pagina's."
+  },
+  "category_id_ch_description": {
+    "message": "Webpagina's met online, realtime sociale berichtenservices in openbare en privéchatrooms. Deze categorie omvat IRC. Deze categorie omvat geen expresberichten. Risico's omvatten aanstootgevende inhoud, nadelige gevolgen voor de productiviteit en het lekken van vertrouwelijke informatie."
+  },
+  "category_id_cm_description": {
+    "message": "Webpagina's met algemene referentie-informatie zoals openbare serviceproviders, regionale informatie, vervoerschema's, kaarten of weerberichten."
+  },
+  "category_id_cs_description": {
+    "message": "Webpagina's die volgens McAfee instructies bieden om illegale of criminele activiteiten uit te voeren. Instructies omvatten (zelf)moord plegen, sabotage, bommen maken, lockpicken, servicediefstal, ordehandhaving omzeilen of drugstests vervalsen. Deze categorie kan ook informatie omvatten over de distributie van illegale inhoud, het begaan van fraude of consumentenscams."
+  },
+  "category_id_dr_description": {
+    "message": "Websites die informatie verstrekken over de aankoop, productie en het gebruik van illegale of recreatieve drugs. Deze categorie omvat het weergeven, verkopen of beschrijven van het gebruik van drugstoebehoren, en tips over legale highs, zoals lijm snuiven, misbruik van voorgeschreven medicijnen of misbruik van andere legale drugs."
+  },
+  "category_id_ed_description": {
+    "message": "Webpagina's die zijn gewijd aan academische inhoud, zoals academische onderwerpen (wiskunde, geschiedenis), school- of universiteitspagina's en pagina's voor schooladministratie (lesprogramma's voor studenten en leraren)."
+  },
+  "category_id_et_description": {
+    "message": "Webpagina's die informatie verstrekken over bioscoop, schouwburg, muziek, televisie, infotainment, roddels uit de entertainmentindustrie, en sites over beroemdheden zoals acteurs en artiesten. Deze categorie omvat ook sites waarbij de inhoud is gewijd aan online entertainment, zoals horoscopen of fanclubs."
+  },
+  "category_id_ex_description": {
+    "message": "Deze categorie wordt gebruikt in combinatie met de categorieën Schokkende inhoud, Discriminatie, Pornografie, Geweld of Geweld in games/tekenfilms, om URL's te identificeren die een extreme vorm in deze categorieën representeren. Een voorbeeld hiervan is illegale pornografie, die zich in de categorieën Pornografie, Mogelijk criminele activiteiten en Extreem bevindt."
+  },
+  "category_id_fi_description": {
+    "message": "Webpagina's die financiële informatie of toegang tot online financiële rekeningen bieden. Deze categorie omvat webpagina's die financiële informatie verstrekken, waaronder nieuws en services voor geldbeheer, maar die geen toegang bieden tot vertrouwelijke financiële gegevens, zoals financiële statistieken, of advies op het gebied van belastingen, hypotheken, verzekeringen, accreditatie of beleggen. Toegang tot online financiële rekeningen omvat persoonlijk of zakelijk bankieren, geldbeheer, belastingadvies, beleggingsfondsen, creditcards, kredietunies, verzekering, andere financiële publicaties en services. Deze categorie omvat informatie over aandelen (maar niet over aandelen verhandelen), persoonlijke financiën en financiële informatie van de overheid."
+  },
+  "category_id_gb_description": {
+    "message": "Webpagina's waarmee gebruikers online kunnen wedden of weddenschappen kunnen plaatsen, of die goksoftware bieden waarmee online gokken mogelijk is, zoals casinospellen, gokspellen, sportweddenschappen en loterijen. Deze categorie bestaat uit loterijen als u de tickets kunt kopen of online kunt spelen."
+  },
+  "category_id_gm_description": {
+    "message": "Webpagina's die online games en gerelateerde informatie bieden, zoals cheats, codes, demo's, emulators, online wedstrijden of RPG's, clans, sites van gamesfabrikanten, virtuele of fantasiesportliga's en andere gamingsites waar geen winst wordt gemaakt. Deze categorie omvat gamingconsoles, zoals Microsoft Xbox® en Sony PlayStation®."
+  },
+  "category_id_gv_description": {
+    "message": "Webpagina's die inhoud bevatten die wordt onderhouden door militaire of overheidsorganisaties, zoals overheidsafdelingen of -instanties, politieafdelingen, brandweerkorpsen, civiele defensie, organisaties voor terrorismebestrijding of supranationale organisaties, zoals de Verenigde Naties of de Europese Unie. Deze categorie omvat medische faciliteiten voor militairen en veteranen."
+  },
+  "category_id_hk_description": {
+    "message": "Webpagina's die volgens McAfee instructies bevatten, of anderszins fraude, misdaad of kwaadaardige computeractiviteiten aansporen. Deze categorie bestaat uit webpagina's met betrekking tot computermisdaad, waaronder schadelijke hackinginformatie of hulpmiddelen zodat personen niet-geautoriseerde toegang tot computers en netwerken krijgen (rootkits, scriptkiddies). Deze categorie bevat ook andere vormen van elektronische fraude, zoals dialerscams en illegale manipulatie van elektronische toestellen."
+  },
+  "category_id_hl_description": {
+    "message": "Webpagina's met uiteenlopende gezondheidsinformatie en gezondheidsdiensten. Gezondheidsinformatie bestaat uit onderwerpen om persoonlijk welzijn te verbeteren, zowel lichamelijk als geestelijk (dieet, voeding, fitness of opvoeding). Gezondheidsdiensten bestaan uit providers zoals gezondheidsverzekeringen, ziekenhuizen, klinieken en onafhankelijke artsen."
+  },
+  "category_id_hm_description": {
+    "message": "Webpagina's die grappige of komische inhoud bieden. Deze categorie bevat sites met grappen, schetsen, strips en satirepagina's. Deze categorie kan ook inhoud van beeldromans bevatten, vaak geassocieerd met stripverhalen."
+  },
+  "category_id_hs_description": {
+    "message": "Webpagina's die volgens McAfee informatie verstrekken waarmee de onderdrukking of discriminatie van een specifieke groep personen uitdrukkelijk wordt aangemoedigd. Deze categorie omvat promotie van een agenda tegen groepen op basis van ras, geloof, nationaliteit, geslacht, leeftijd, lichamelijke beperking of seksuele geaardheid. Deze categorie kan bestaan uit politieke partijen en organisaties met een specifieke haatdragende doelstelling, en extreme vormen van cyberpesten."
+  },
+  "category_id_im_description": {
+    "message": "Webpagina's die software bieden voor realtime communicatie via een netwerk, exclusief voor gebruikers die lid zijn geworden van de contactlijst van een lid of een sessie voor expresberichten. De meeste software voor expresberichten bevat functies zoals bestandsoverdracht en pc-naar-pc-telefoongesprekken, en kan bijhouden wanneer andere mensen zich aan- en afmelden. Deze sites kunnen ook vragen oproepen over het lekken van vertrouwelijke informatie, aanstootgevende inhoud of het delen van bestanden."
+  },
+  "category_id_in_description": {
+    "message": "Webpagina's die online aandelen kopen, verkopen of verhandelen. Deze categorie bevat ook tickertape-informatie die het mogelijk maakt om realtime aandelenkoersen en financiële spread-weddenschappen op de aandelenmarkt te bekijken. Andere weddenschappen vallen onder de categorie Gokken. Deze categorie omvat geen sites die informatie bieden over aandelen, maar geen aandelen kopen, verkopen of verhandelen."
+  },
+  "category_id_ir_description": {
+    "message": "Webpagina's met software of toegang tot continue audio- of video-uitzendingen, zoals internetradio, tv-programma's of podcasting."
+  },
+  "category_id_js_description": {
+    "message": "Webpagina's met betrekking tot het zoeken naar een baan, inclusief sites die zich bezighouden met het schrijven van CV's, sollicitatiegesprekken, carrièreswitch, rubrieksadvertenties en grote vacaturedatabanken. Deze categorie bevat ook bedrijfswebpagina's met vacatures, sites voor salarisvergelijking, tijdelijke dienstverbanden en vacaturesites voor bedrijven."
+  },
+  "category_id_io_description": {
+    "message": "Webpagina's die legitiem informatie verschaffen over gegevensbescherming. Deze categorie bevat gedetailleerde informatie voor het beveiligen van zakelijke of persoonlijke gegevens, intellectueel eigendom, privacy en infrastructuur op internet, particuliere netwerken of andere bandbreedtediensten zoals telecommunicatie. Mogelijke risico's zijn potentiële vormen van hacken/computercriminaliteit. Sites met inhoud met een hoog risico en geen duidelijke onderscheiding tussen 'black hat' en 'white hat' valt mogelijk ook in deze categorie, en de categorie Mogelijke vormen van hacken/computercriminaliteit. Sommige inhoud kan worden misbruikt om beveiliging te schenden of onwettige handelingen uit te voeren."
+  },
+  "category_id_mm_description": {
+    "message": "Webpagina's die zich richten op sociale interactie, zoals online dating, vriendschap, schoolreünies, penvrienden, escortdiensten of introducties tot potentiële echtgenoten. Deze categorie omvat veel sites waar leden sociale interacties kunnen voeren door in real time berichten te posten. Websites in deze categorie kunnen ook contact mogelijk maken met ongewenste partijen en ledenprofielen die aanstootgevende informatie bevatten."
+  },
+  "category_id_mo_description": {
+    "message": "Webpagina's die media, software of hulpprogramma's voor mobiele telefoons verkopen die op mobiele telefoons kunnen worden gedownload en geleverd. Voorbeelden hiervan zijn beltonen, logo's/skins, games, screensavers, op tekst gebaseerde melodieën en software voor sms-, mms-, WAP-protocollen en andere protocollen voor mobiele telefoons."
+  },
+  "category_id_mp_description": {
+    "message": "Webpagina's die audio- of videobestanden bevatten om te downloaden, zoals MP3-, WAV-, AVI- en MPEG-indelingen. De bestanden worden opgeslagen op en afgespeeld vanaf de computer van de gebruiker."
+  },
+  "category_id_ms_description": {
+    "message": "Webpagina's die code implementeren die specifiek is ontworpen om de instellingen of activiteit van uw computer te kapen. Deze categorie omvat zelfinstallatieprogramma's (genaamd 'drive-by'-downloads van uitvoerbare bestanden), Trojaanse paarden en virussen die beveiligingskwetsbaarheden misbruiken in browsers of andere toepassingen. Een webpagina kan later zijn schadelijke status verliezen en naar een andere categorie worden verplaatst. Schadelijke sites zijn bedoeld om actie te ondernemen op een andere computer om schade te veroorzaken."
+  },
+  "category_id_na_description": {
+    "message": "Webpagina's die toegang bieden (http://) tot Usenet-nieuwsgroepen en archieven van bestanden die naar nieuwsgroepen zijn geüpload. Deze categorie bevat ook online groepen die soortgelijke community-gerichte inhoud aanbieden. URL's in deze categorie kunnen aanstootgevende inhoud bevatten."
+  },
+  "category_id_nd_description": {
+    "message": "Webpagina's met niet-pornografische afbeeldingen van het naakte menselijke lichaam. Deze categorie omvat klassieke beeldhouwwerken en schilderijen, artistieke naaktfoto's, enkele naturistische afbeeldingen en gedetailleerde medische illustraties."
+  },
+  "category_id_np_description": {
+    "message": "Webpagina's van liefdadigheids- of onderwijsgroepen die een doelstelling vervullen, ten voordele van de grotere gemeenschap, zoals clubs, lobby's, gemeenschappen, non-profitorganisaties, vakbonden en belangenbehartigingsgroepen. Voorbeelden zijn vrijmetselaars, besloten sociëteiten, de padvinderij of Big Brother-instanties."
+  },
+  "category_id_nw_description": {
+    "message": "Webpagina's met online nieuwsmedia, zoals internationale of regionale nieuwsuitzendingen en publicaties. Deze categorie omvat portalsites met nieuwsinhoud."
+  },
+  "category_id_os_description": {
+    "message": "Webpagina's die online producten of services verkopen. Webpagina's die een breed scala aan producten verkopen, kunnen een risico vormen voor gebruikers door toegang te bieden tot items die normaal in andere categorieën vallen, zoals Pornografie, Wapens, Naaktheid of Geweld. Sommige sites bieden mogelijk toegang tot items in andere categorieën, zoals Pornografie en Wapens."
+  },
+  "category_id_pa_description": {
+    "message": "Webpagina's met afbeeldingen die verleidelijke of onthullende kleding, lingerie en zwemkleding bevatten, of collecties van fotomodellen of beroemdheden, maar geen naaktheid."
+  },
+  "category_id_pn_description": {
+    "message": "Webpagina's die het uitwisselen van bestanden tussen computers en gebruikers mogelijk maken voor zakelijk of persoonlijk gebruik, zoals downloadbare muziek. Met P2P-clients kunnen gebruikers bestanden zoeken en uitwisselen van een peer-user-netwerk. Ze bevatten vaak spyware of realtime chatmogelijkheden. Deze categorie bevat BitTorrent-webpagina's."
+  },
+  "category_id_po_description": {
+    "message": "Webpagina's over politieke partijen, individuen in het politieke leven en meningen over verschillende onderwerpen. Deze categorie kan ook betrekking hebben op de wetten en de politieke mening over drugs. Deze categorie bevat URL's voor politieke partijen, politieke campagnes en opinies over verschillende onderwerpen, waaronder politieke debatten."
+  },
+  "category_id_pp_description": {
+    "message": "Persoonlijke startpagina's met een gemeenschappelijk domein, zoals degene die worden gehost door ISP's, universitaire/onderwijsservers of gratis webpaginahosts. Deze categorie bevat ook unieke domeinen die persoonlijke informatie bevatten, zoals een persoonlijke startpagina. Persoonlijke startpagina's kunnen aanstootgevende inhoud bevatten."
+  },
+  "category_id_ps_description": {
+    "message": "Webpagina's die dienen als belangrijke gateways of directory's voor inhoud op internet. Veel portalsites bieden ook verschillende interne sitefuncties of -services, zoals zoekmachines, e-mail, nieuws en entertainment. Deze categorie bevat mailinglist-sites met een verscheidenheid aan inhoud."
+  },
+  "category_id_ra_description": {
+    "message": "Webpagina's die externe toegang tot een programma, online service of een volledig computersysteem bieden. Hoewel externe toegang vaak legitiem wordt gebruikt om een computer vanaf een externe locatie te gebruiken, creëert dit een beveiligingsrisico, zoals backdoor-toegang. Met backdoor-toegang, geschreven door de originele programmeur, kan het systeem door een andere partij worden beheerd zonder medeweten van de gebruiker."
+  },
+  "category_id_rl_description": {
+    "message": "Webpagina's met inhoud die betrekking heeft op religieuze onderwerpen en overtuigingen in menselijke spiritualiteit die niet binnen de populaire godsdiensten vallen. Deze categorie omvat religieuze discussies, overtuigingen, artikelen en informatie voor lokale gemeenten of groepen, zoals de startpagina van een kerk, tenzij de site zich al in de categorie Belangrijke wereldwijde religies bevindt. Deze categorie omvat ook vergelijkende religie, of sites met religies en ideologieën."
+  },
+  "category_id_rs_description": {
+    "message": "Webpagina's die niet-actieve of ongebruikte computerresources gebruiken om zich te concentreren op een gemeenschappelijke taak. De taak kan op internationale of bedrijfsbasis zijn. Bekende voorbeelden zijn het SETI-programma en het Human Genome Project, dat de niet-actieve tijd van duizenden vrijwillige computers gebruikt om gegevens te analyseren."
+  },
+  "category_id_se_description": {
+    "message": "Webpagina's met zoekresultaten die gebruikers in staat stellen informatie op internet te vinden op basis van trefwoorden."
+  },
+  "category_id_sp_description": {
+    "message": "Webpagina's met betrekking tot professionele of georganiseerde recreatieve sporten. Deze categorie bevat sportnieuws, evenementen en informatie, zoals speeltips, strategieën, gamescores of spelertransacties."
+  },
+  "category_id_st_description": {
+    "message": "Webpagina's die streamingmedia bieden, of software-invoegtoepassingen bevatten voor het weergeven van visuele en audiogegevens voordat het volledige bestand is verzonden."
+  },
+  "category_id_sw_description": {
+    "message": "Webpagina's die opslagplaatsen zijn van downloadbare exemplaren van shareware en freeware. Shareware wordt gedistribueerd via een vertrouwenssysteem waarbij de shareware gratis wordt geleverd, maar de auteur een kleine vergoeding vraagt als het programma geschikt is en regelmatig wordt gebruikt. Freeware is software die zonder enige kosten beschikbaar is."
+  },
+  "category_id_sx_description": {
+    "message": "Webpagina's waarvan McAfee meent dat ze materiaal bevatten dat bedoeld is om seksueel opwindend of erotisch te zijn. Deze categorie bevat fetishpagina's, animaties, cartoons, verhalen en illegale pornografie."
+  },
+  "category_id_sy_description": {
+    "message": "Webpagina's die persoonlijke of zakelijke privacy en veiligheid schenden. Deze categorie omvat:<br/><br/><ul><li>URL's die software downloaden of programma's uitvoeren waarmee gebruikersinformatie wordt verzameld en naar een derde partij wordt gestuurd zonder dat de gebruiker dit weet of hiervoor toestemming heeft gegeven.</li><li>Software die de activiteit op de computer van anderen bijhoudt of volgt door de toetsaanslagen vast te leggen (keyloggers).</li><li>Sites die software verspreiden waarvan bekend is dat deze spyware of adware bevat.</li></ul>Deze categorie verschilt van de categorie Kwaadwillende sites vanwege de bedoeling ervan. Spyware en keyloggers verzamelen heimelijk informatie en verzenden deze naar een andere partij. Een kwaadwillende site is ontworpen om software te installeren of actie te ondernemen zonder goedkeuring of kennis van de gebruiker."
+  },
+  "category_id_tb_description": {
+    "message": "Webpagina's die het gebruik van tabaksproducten, tabakstoebehoren, inclusief sigaretten, sigaren, pijpen, snuif- en pruimtabak verkopen, promoten of aanbevelen."
+  },
+  "category_id_tr_description": {
+    "message": "Webpagina's die persoonlijke of zakelijke reizen promoten, zoals hotels, resorts, luchtvaartmaatschappijen, vervoer over land, autoverhuur, reisbureaus en algemene toeristische en reisinformatie. Deze categorie bevat ook sites voor het kopen van tickets of accommodatie."
+  },
+  "category_id_vi_description": {
+    "message": "Webpagina's die echte of levensechte afbeeldingen of tekst bevatten die fysieke aanvallen op mensen, dieren of instellingen afbeelden, beschrijven of verdedigen, zoals afbeeldingen van oorlog, zelfmoord, verminking of amputatie."
+  },
+  "category_id_wa_description": {
+    "message": "Webpagina's die advertentiehosting aanbieden of programma's die advertenties maken. Voorbeelden hiervan zijn links, broncode of applets voor banners, pop-ups en andere soorten statische of dynamisch gegenereerde advertenties die op webpagina's worden weergegeven. Deze categorie is bedoeld om advertenties op webpagina's te blokkeren, niet de bedrijven die de advertenties of advertentieservices leveren."
+  },
+  "category_id_we_description": {
+    "message": "Webpagina's met informatie over het kopen, maken, wijzigen of gebruiken van wapens, zoals geweren, messen, zwaarden, paintball-wapens en munitie, explosieven en wapenaccessoires."
+  },
+  "category_id_wm_description": {
+    "message": "Webpagina's waarmee gebruikers e-mail kunnen verzenden of ontvangen via internet. Deze sites kunnen gebruikers blootstellen aan schadelijke inhoud via bestanden in e-mailbijlagen, of kunnen een beveiligingsrisico vormen zoals lekken of verlies van bedrijfseigen gegevens."
+  },
+  "category_id_wp_description": {
+    "message": "Webpagina's waarmee gebruikers via internet kunnen bellen of informatie of software voor dit doel kunnen verkrijgen. Webtelefoonservice wordt ook internettelefonie of VoIP genoemd. Webtelefoonservice omvat services voor pc-naar-pc, pc-naar-telefoon en telefoon-naar-telefoon die verbinding maken via TCP-/IP-netwerken."
+  },
+  "category_id_eb_description": {
+    "message": "Webpagina's die online veilingen en de verkoop van artikelen of services bieden. Deze categorie omvat webpagina's die zijn gericht op veilingen en verkopen. Online veilingen worden vrijwel nooit gecontroleerd. Deze sites kunnen gebruikers blootstellen aan materiaal dat ook onder de categorieën Pornografie, Wapens, Naaktheid of Geweld valt."
+  },
+  "category_id_mb_description": {
+    "message": "Webpagina's die toegang bieden (http://) tot Usenet-nieuwsgroepen of discussies organiseren en door gebruikers gegenereerde inhoud posten, zoals realtime berichten voor een belangenorganisatie. Deze categorie omvat ook archieven van bestanden die naar nieuwsgroepen zijn geüpload."
+  },
+  "category_id_pr_description": {
+    "message": "Webpagina's die grove, vulgaire of obscene taal of gebaren bevatten."
+  },
+  "category_id_sc_description": {
+    "message": "Webpagina's die plagiaat of fraude promoten door gratis of betaalde werkstukken, schriftelijke essays of examenantwoorden te bieden."
+  },
+  "category_id_sm_description": {
+    "message": "Webpagina's die seksuele handelingen beschrijven of weergeven, maar die niet opwindend of erotisch bedoeld zijn. Voorbeelden van seksueel materiaal zijn seksuele voorlichting, seksuele toespelingen, humor of seksgerelateerde producten."
+  },
+  "category_id_tg_description": {
+    "message": "Webpagina's met inhoud die als smakeloos, vies, schokkend of gruwelijk kan worden beschouwd. Deze categorie omvat smakeloze humor, lichamelijke uitscheidingsfuncties, grafische foto's van medische scenario's of ongevallen (met bloed of wonden), extreme vormen van lichaamswijziging (snijden, branding of genitale piercings) of schokkende voorstellingen van onmenselijke dierenbehandeling."
+  },
+  "category_id_vs_description": {
+    "message": "Webpagina's die afbeeldingsspecifieke zoekresultaten bieden, zoals miniatuurafbeeldingen."
+  },
+  "category_id_tf_description": {
+    "message": "Webpagina's met een technische of zakelijke focus die online berichten plaatsen of in real time chatten, zoals technische ondersteuning of interactieve zakelijke communicatie. Hoewel gebruikers elk type inhoud kunnen plaatsen, is er minder kans dat deze forums aanstootgevende inhoud bevatten. Sites die een verscheidenheid aan forums bieden met thema's, waaronder technische en zakelijke inhoud, bevinden zich alleen in de categorieën Forum/prikborden of Chat. Forums met een primaire technische of zakelijke focus bevinden zich alleen in de categorie Technische/zakelijke forums."
+  },
+  "category_id_gr_description": {
+    "message": "Webpagina's die informatie bieden over gokken, zonder dat er kan worden gegokt. Deze categorie bestaat uit casinowebpagina's waarop geen online weddenschappen kunnen worden afgesloten, koppelingen voor gokken, goktips, tips voor sportweddenschappen, loterijresultaten, en paardenrennen of auto- of bootraces."
+  },
+  "category_id_mg_description": {
+    "message": "Webpagina's die sms-berichtservices bieden. Voorbeelden hiervan zijn sms-berichten naar mobiele telefoons, PDA's, faxmachines en interne website-messaging voor gebruiker-naar-gebruiker of site-to-site-berichtenuitwisseling."
+  },
+  "category_id_cv_description": {
+    "message": "Webpagina's die fantasie of fictieve voorstellingen van geweld bieden in de context van games, stripverhalen, cartoons of beeldromans. Deze categorie bevat afbeeldingen en tekstbeschrijvingen van fysieke mishandeling of gevechten, en ernstige verwondingen en verwoesting veroorzaakt door wapens of explosieven."
+  },
+  "category_id_ph_description": {
+    "message": "Koppelingen naar webpagina's die meestal in frauduleuze e-mails aankomen, die zijn ontworpen om gebruikersaccountinformatie te stelen. Deze sites vertegenwoordigen zichzelf ten onrechte en verschijnen als legitieme bedrijfswebpagina's om gebruikersaccountinformatie te misleiden en verkrijgen met als doel fraude of diefstal te plegen."
+  },
+  "category_id_ns_description": {
+    "message": "Webpagina's waarmee gebruikers mappen en bestanden kunnen uploaden naar een online netwerkserver om bestanden of mappen te delen, bewerken of op te halen of er een back-up van te maken vanuit elke webbrowser."
+  },
+  "category_id_su_description": {
+    "message": "Links naar webpagina's die binnenkomen via ongewenste spammail. De inhoud van spam-URL varieert van productmarketing tot potentieel aanstootgevende of frauduleuze sites. Deze categorie omvat sites die alleen zijn ontworpen voor spamming, zoals spamblogs of reactiespam."
+  },
+  "category_id_ia_description": {
+    "message": "Webpagina's die toegang bieden tot live of interactieve webtoepassingen, zoals kantoorsuites voor gebruik in browsers en groupware. Deze categorie bevat sites met zakelijke, academische of individuele focus."
+  },
+  "category_id_fb_description": {
+    "message": "Webpagina's die kleding, cosmetica, sieraden en andere modeproducten, -accessoires of -services bieden. Deze categorie omvat ook productbeoordelingen, vergelijkingen en algemene consumenteninformatie, en services zoals kapsalons, zonnestudio's, tatoeage- en piercingstudio's."
+  },
+  "category_id_hw_description": {
+    "message": "Webpagina's met betrekking tot computersoftware en -hardware, waaronder leveranciers, productmarketing en recensies, implementatie en onderhoud van software en hardware. en software-updates en add-ons, zoals scripts, invoegtoepassingen of stuurprogramma's. Hardware omvat computeronderdelen, accessoires en elektronische apparatuur die wordt gebruikt met computers en netwerken. Deze categorie omvat de marketing van software en hardware en tijdschriften gericht op productrecensies van software of hardware of trends in de branche."
+  },
+  "category_id_il_description": {
+    "message": "Webpagina's waarvan McAfee gelooft dat ze informatie aanbieden om software of elektronische media op illegale wijze te distribueren, zoals auteursrechtelijk beschermde muziek of film, distributie van illegale licentiesleutelgenerators, softwarecracks en serienummers."
+  },
+  "category_id_is_description": {
+    "message": "URL's voor servers die afbeeldingen, mediabestanden of JavaScript voor een of meer sites hosten en zijn bedoeld om het ophalen van inhoud voor bestaande webservers, zoals Apache, te versnellen. Op inhoudsservers is over het algemeen geen inhoud gepost of is geen navigatie door de site mogelijk voor websurfers. Op inhoudsservers die afbeeldingen hosten, kunnen gebruikers niet door de foto's navigeren."
+  },
+  "category_id_it_description": {
+    "message": "Webpagina's met services voor publicatie en onderhoud van internetsites zoals webontwerp, domeinregistratie, internetserviceproviders en breedband- en telecommunicatiebedrijven die webservices leveren."
+  },
+  "category_id_md_description": {
+    "message": "Webpagina's waarmee gebruikers mediabestanden en foto's kunnen uploaden, zoeken en delen, zoals online fotoalbums. Deze categorie behandelt de algemene risico's van het delen van media, maar is niet gericht op specifieke inhoud. Sommige URL's bevatten mogelijk ook aanstootgevende inhoud."
+  },
+  "category_id_mn_description": {
+    "message": "Webpagina's met niet-pornografische afbeeldingen van het naakte menselijke lichaam, zoals in klassieke beeldhouwwerken en schilderijen, of medische afbeeldingen."
+  },
+  "category_id_mk_description": {
+    "message": "Webpagina's die individuele of zakelijke producten of services op internet promoten, maar die hun producten of services niet online verkopen. Deze categorie omvat websites die over het algemeen een bedrijfsoverzicht zijn en die services of producten beschrijven die niet rechtstreeks op deze sites kunnen worden gekocht. Voorbeelden hiervan zijn sites van autofabrikanten, services voor huwelijksreportages of grafisch ontwerp."
+  },
+  "category_id_pd_description": {
+    "message": "Webpagina's die ooit inhoud hebben geleverd, maar waarvan de domeinen zijn verkocht of opgegeven en niet meer zijn geregistreerd. Geparkeerde domeinen hosten hun eigen inhoud niet, maar leiden gebruikers meestal om naar een algemene pagina die aangeeft dat de domeinnaam te koop is, of leiden gebruikers om naar een algemene zoekmachine en portalpagina, waarvan sommige geldige zoekresultaten bieden."
+  },
+  "category_id_pm_description": {
+    "message": "Webpagina's die beoordelingen, beschrijvingen en geneesmiddelen op recept, zelfzorgmiddelen, anticonceptie of voedingssupplementen adverteren of verkopen."
+  },
+  "category_id_rb_description": {
+    "message": "Webpagina's met informatie over restaurants, bars, catering, afhaal- en bezorgmaaltijden, inclusief online bestellingen. Deze categorie bevat sites met informatie over locatie, openingstijden, prijzen, menu's en gerelateerde voedingsinformatie. Deze categorie omvat ook restaurantgidsen en -recensies, en cafés en koffiebars."
+  },
+  "category_id_re_description": {
+    "message": "Webpagina's die commerciële of residentiële vastgoeddiensten en informatie aanbieden. Service en informatie omvat verkoop en verhuur van woon- of winkelruimte en handleidingen voor appartementen, woningen en vastgoed, en informatie over beoordeling en bemiddeling. Deze categorie bevat sites waarmee u modelwoningen kunt bekijken."
+  },
+  "category_id_rh_description": {
+    "message": "Webpagina's voor recreatieve organisaties en faciliteiten die inhoud bevatten die is gewijd aan recreatieve activiteiten en hobby's. Deze categorie bevat informatie over openbare zwembaden, dierentuinen, beurzen, festivals, pretparken, recreatiegidsen, wandelen, vissen, vogelspotten of postzegels verzamelen."
+  },
+  "category_id_bl_description": {
+    "message": "Webpagina's met dynamische inhoud die vaak verandert omdat gebruikers op elk moment inhoud kunnen posten of bewerken. Deze categorie omvat de risico's met dynamische inhoud, die kan variëren van onschuldig tot aanstootgevend. Veel blogs en wiki's hebben een centraal thema of onderwerp. Deze categorie komt vaak voor in combinatie met andere, zoals Controversiële meningen, Onderwijs/referentiemateriaal, Sport, Politiek/opinie of Naaktheid, afhankelijk van de focus of het onderwerp van de site. Sommige inhoud is mogelijk aanstootgevend."
+  },
+  "category_id_dc_description": {
+    "message": "Webpagina's waarmee mensen digitale ansicht- en wenskaarten via het internet kunnen versturen en ontvangen. Digitale kaarten zijn bedoeld voor wensen of groeten, meestal bij speciale gelegenheden zoals verjaardagen en feestdagen. Sommige sites voor digitale kaarten hebben een specifieke categorie voor volwassen humor. Deze sites kunnen ook tot bezorgdheid leiden over het lekken van vertrouwelijke of eigendomsinformatie, aanstootgevende inhoud, malware of schadelijke bestandsbijlagen."
+  },
+  "category_id_hr_description": {
+    "message": "Webpagina's die belangrijke historische gebeurtenissen ontkennen of er een afwijkende interpretatie van bieden, zoals ontkenning van de Holocaust. Deze categorie omvat sites die een legitieme academische waarde kunnen hebben. Veel van deze sites bevatten echter illegale manipulatie van de geschiedenis voor politieke doeleinden. Sommige URL's in deze categorie bevatten mogelijk inhoud die in bepaalde landen illegaal of aanstootgevend kan zijn."
+  },
+  "category_id_ti_description": {
+    "message": "Webpagina's die computerinformatie bieden met een educatieve focus op gebieden zoals informatietechnologie, computerprogrammering en certificering. Voorbeelden hiervan zijn Linux-gebruikersgroepen, UNIX-opdrachten, softwaretutorials of woordenboeken met technische termen. De meeste sites in deze categorie kunnen submappen van grotere domeinen zijn."
+  },
+  "category_id_dp_description": {
+    "message": "Webpagina's met netwerken voor online dating, matchmaking, escortdiensten of introducties tot potentiële echtgenoten. Deze categorie omvat sites die persoonlijke of groepsprofielen bieden en hun leden in staat stellen om te communiceren door middel van realtime communicatie, het posten van berichten, openbare bulletins en het delen van media. Websites in deze categorie kunnen ook contact mogelijk maken met ongewenste partijen en ledenprofielen die aanstootgevende informatie bevatten."
+  },
+  "category_id_mv_description": {
+    "message": "Websites voor fabrikanten en dealers van voertuigen voor consumentenvervoer, zoals auto's, bestelwagens, vrachtwagens, SUV's, motorfietsen en scooters. Deze categorie omvat ook sites die productmarketing, beoordelingen, vergelijkingen, prijsinformatie, autobeurzen, auto-expo's en algemene consumenteninformatie over motorvoertuigen aanbieden."
+  },
+  "category_id_nt_description": {
+    "message": "Webpagina's die uitsluitend sociale netwerken bieden voor professionele of zakelijke doeleinden. Deze categorie omvat sites die persoonlijke of groepsprofielen bieden en hun leden in staat stellen om te communiceren door middel van realtime communicatie, het posten van berichten, openbare bulletins en het delen van media. Deze categorie bevat ook alumnisites die een netwerkfunctie hebben."
+  },
+  "category_id_sn_description": {
+    "message": "Webpagina's die sociale netwerken mogelijk maken voor verschillende doeleinden, zoals vriendschap, dating, werk of vrije tijd. Deze sites bieden persoonlijke of groepsprofielen en maken interactie tussen hun leden mogelijk via realtime communicatie, het plaatsen van berichten, openbare bulletins en het delen van media. Websites in deze categorie kunnen ook contact mogelijk maken met ongewenste partijen en ledenprofielen die aanstootgevende informatie bevatten."
+  },
+  "category_id_tt_description": {
+    "message": "Webpagina's waarmee gebruikers zinnen of een tekstblok kunnen typen om deze te vertalen. Deze categorie bevat ook webpagina's met taal-ID's."
+  },
+  "category_id_wx_description": {
+    "message": "Webpagina's met livevergaderingen, videoconferenties en interactieve presentaties, voornamelijk voor bedrijven. Webvergaderingen omvatten over het algemeen audio- en videostreaming, en staan gegevensoverdracht of het zakelijk delen van toepassingen toe, zoals online presentaties. URL's in deze categorie kunnen bandbreedte- en beveiligingsrisico's bevatten, zoals verlies of het lekken van bedrijfseigen gegevens."
+  },
+  "category_id_co_description": {
+    "message": "Webpagina's met opinies die politiek of sociaal aanstootgevend zijn en tot controverse aanzetten. Deze inhoud heeft betrekking op extreme publieke opinies. Voorbeelden hiervan zijn zelfmoordpacten, xenofobische, etnocentrische, fundamentalistische opinies, aanprijzing van anorexia, desinformatie of kritische beoordeling van een bepaalde groep mensen."
+  },
+  "category_id_pc_description": {
+    "message": "IP-adressen (en alle bijbehorende domeinen) die internettoegang hebben via DSL-modems of kabelmodems. Aangezien deze inhoud over het algemeen niet is bedoeld voor internettoegang via HTTP, kan toegang tot internet via deze IP-adressen op verdacht gedrag duiden. Dit gedrag kan te maken hebben met malware op de thuiscomputer of met eigen ontwikkelde gateways die zijn ingesteld om anonieme internettoegang mogelijk te maken."
+  },
+  "category_id_be_description": {
+    "message": "Een browserexploit is een stukje code dat een softwaredefect in een webbrowser gebruikt. Door deze code vertoont de browser onverwacht gedrag, zoals niet langer reageren, lokale bestanden lezen of schrijven, een virus doorvoeren of spyware installeren. Schadelijke code kan HTML, JavaScript, afbeeldingen, ActiveX, Java en andere webtechnologieën exploiteren. Exploits worden soms drive-by-downloads genoemd, en kunnen zichzelf vaak zonder medeweten van de gebruiker installeren op onbeschermde computers, waarbij de code keyloggers (om wachtwoorden te stelen) en Trojaanse paarden (om van een computer een 'bot' te maken) kan installeren. Deze categorie omvat URL's die browserexploits distribueren of uitvoeren."
+  },
+  "category_id_cp_description": {
+    "message": "Websites die consumenten proberen te beroven of bedriegen. Enkele voorbeelden van hun activiteiten zijn de verkoop van namaakproducten, de verkoop van producten die oorspronkelijk gratis werden aangeboden of verkeerd gebruik van het merk van een ander bedrijf. Deze categorie omvat websites die misbruik maken van vriendelijkheid of onwetendheid, zoals frauduleus geld inzamelen voor een goed doel of frauduleuze investeringsprogramma's uitvoeren. Deze categorie omvat ook sites waar veel consumenten hebben aangegeven dat ze bedrogen zijn of geen diensten hebben ontvangen."
+  },
+  "category_id_uk_description": {
+    "message": "Webpagina's met inhoud van seksueel misbruik van kinderen die overal ter wereld wordt gehost, illegaal obscene inhoud en inhoud die aanzet tot rassenhaat, gehost in het Verenigd Koninkrijk."
+  },
+  "category_id_rm_description": {
+    "message": "Webpagina's met inhoud over religieuze onderwerpen en informatie met betrekking tot populaire religies. Deze categorie bevat sites die betrekking hebben op religieuze inhoud, zoals discussie, overtuigingen, niet-controversiële commentaren, artikelen en informatie voor lokale gemeenten, zoals de startpagina van een kerk of synagoge. De religies in deze categorie zijn Baha'I, Boeddhisme, Traditioneel Chinees, Christendom, Hindoeïsme, Islam, Jaïnisme, Jodendom, Shinto, Sikhisme, Tenrikyo, Zoroastrianisme."
+  },
+  "category_id_dl_description": {
+    "message": "Webpagina's waarmee een gebruiker per ongeluk code kan downloaden die schadelijk of irritant is. Deze categorie bevat downloadbare bestanden zoals screensavers, werkbalken en programma's voor het delen van bestanden die adware, spyware, virussen en andere kwaadwillende computercode bevatten. Soms wordt de malware toegevoegd zonder medeweten van de gebruiker, zoals wanneer ze klikken op 'Ja' of 'Ik ga akkoord' zonder de volledige algemene voorwaarden te lezen. Mogelijke effecten zijn lagere computersnelheden, diefstal van wachtwoorden en verlies of beschadiging van waardevolle persoonlijke bestanden."
+  },
+  "category_id_pu_description": {
+    "message": "Webpagina's die Potentially Unwanted Programs (PUP's) bevatten. PUP's worden vaak gemaakt voor een nuttig doel, maar ze wijzigen de veiligheid van een computer of de privacy van de computergebruiker. Computergebruikers die zich zorgen maken over beveiliging of privacy, willen mogelijk worden geïnformeerd over deze software en in sommige gevallen willen ze deze software van hun computer verwijderen."
+  },
+  "category_id_fk_description": {
+    "message": "Webpagina's die gezinsvriendelijk zijn, met name voor kinderen van 10 jaar en jonger."
+  },
+  "category_id_hi_description": {
+    "message": "Webpagina's die inhoud over historische feiten bevatten. Deze categorie bevat inhoud die geschikt is voor voortgezet onderwijs, maar de categorie Onderwijs bevat inhoud voor basisonderwijs. Een site met Holocaustfoto's kan bijvoorbeeld aanstootgevend zijn, maar academische waarde hebben."
+  },
+  "category_id_mr_description": {
+    "message": "Bulletinboards, chatrooms, zoekmachines of webmailsites waarop toezicht wordt gehouden door een persoon of groep die de bevoegdheid heeft om berichten of inhoud te blokkeren die als ongepast worden beschouwd."
+  },
+  "category_id_to_description": {
+    "message": "Inhoud die alleen uit tekst of audio bestaat en geen afbeeldingen bevat. Deze categorie kan als uitzondering worden gebruikt om expliciete tekst en opgenomen materiaal toegankelijk te maken wanneer u afbeeldingen wilt blokkeren met de categorieën Pornografie, Geweld of Seksueel materiaal. Bibliotheken of universiteiten kunnen deze categorie gebruiken om te voorkomen dat aanstootgevende afbeeldingen in hun openbare faciliteiten worden weergegeven."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "annotation_balloon_color_green": {
+    "message": "Länken är säker"
+  },
+  "annotation_balloon_color_red": {
+    "message": "Länken är farlig"
+  },
+  "annotation_balloon_color_grey": {
+    "message": "Säkerhetsnivå okänd"
+  },
+  "annotation_balloon_color_yellow": {
+    "message": "Länken är misstänkt"
+  },
+  "annotation_balloon_view_site_report": {
+    "message": "Visa information"
+  },
+  "annotation_balloon_info_hint": {
+    "message": "Mer information"
+  }
+}

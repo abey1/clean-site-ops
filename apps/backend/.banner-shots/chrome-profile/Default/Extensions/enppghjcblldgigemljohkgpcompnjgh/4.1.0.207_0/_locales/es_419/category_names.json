@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "Arte/Cultura/Patrimonio"
+  },
+  "category_id_al_name": {
+    "message": "Alcohol"
+  },
+  "category_id_an_name": {
+    "message": "Anonimizadores"
+  },
+  "category_id_103_name": {
+    "message": "Temas adultos"
+  },
+  "category_id_au_name": {
+    "message": "Utilidades de anonimización"
+  },
+  "category_id_bu_name": {
+    "message": "Empresas"
+  },
+  "category_id_ch_name": {
+    "message": "Chat"
+  },
+  "category_id_cm_name": {
+    "message": "Información pública"
+  },
+  "category_id_cs_name": {
+    "message": "Actividades delictivas potenciales"
+  },
+  "category_id_dr_name": {
+    "message": "Drogas"
+  },
+  "category_id_ed_name": {
+    "message": "Educación/Referencias"
+  },
+  "category_id_et_name": {
+    "message": "Entretenimiento"
+  },
+  "category_id_ex_name": {
+    "message": "Extremo"
+  },
+  "category_id_fi_name": {
+    "message": "Finanzas/Bancos"
+  },
+  "category_id_gb_name": {
+    "message": "Apuestas"
+  },
+  "category_id_gm_name": {
+    "message": "Juegos"
+  },
+  "category_id_gv_name": {
+    "message": "Administración pública/Ejército"
+  },
+  "category_id_hk_name": {
+    "message": "Hacking/delitos informáticos potenciales"
+  },
+  "category_id_hl_name": {
+    "message": "Salud"
+  },
+  "category_id_hm_name": {
+    "message": "Humor/Cómics"
+  },
+  "category_id_hs_name": {
+    "message": "Discriminación"
+  },
+  "category_id_im_name": {
+    "message": "Mensajería instantánea"
+  },
+  "category_id_in_name": {
+    "message": "Transacciones bursátiles"
+  },
+  "category_id_ir_name": {
+    "message": "Radio/TV por Internet"
+  },
+  "category_id_js_name": {
+    "message": "Búsqueda de empleo"
+  },
+  "category_id_io_name": {
+    "message": "Protección de datos"
+  },
+  "category_id_mm_name": {
+    "message": "Redes sociales"
+  },
+  "category_id_mo_name": {
+    "message": "Teléfonos móviles"
+  },
+  "category_id_mp_name": {
+    "message": "Descargas multimedia"
+  },
+  "category_id_ms_name": {
+    "message": "Sitios maliciosos"
+  },
+  "category_id_na_name": {
+    "message": "Noticias de Usenet"
+  },
+  "category_id_nd_name": {
+    "message": "Desnudos"
+  },
+  "category_id_np_name": {
+    "message": "Organizaciones sin ánimo de lucro/Grupos de defensa/ONG"
+  },
+  "category_id_nw_name": {
+    "message": "Noticias generales"
+  },
+  "category_id_os_name": {
+    "message": "Compras online"
+  },
+  "category_id_pa_name": {
+    "message": "Atuendos provocativos"
+  },
+  "category_id_pn_name": {
+    "message": "P2P/Uso compartido de archivos"
+  },
+  "category_id_po_name": {
+    "message": "Politica/Opinión"
+  },
+  "category_id_pp_name": {
+    "message": "Páginas personales"
+  },
+  "category_id_ps_name": {
+    "message": "Portales"
+  },
+  "category_id_ra_name": {
+    "message": "Acceso remoto"
+  },
+  "category_id_rl_name": {
+    "message": "Religión/Ideología"
+  },
+  "category_id_rs_name": {
+    "message": "Uso compartido de recursos"
+  },
+  "category_id_se_name": {
+    "message": "Motores de búsqueda"
+  },
+  "category_id_sp_name": {
+    "message": "Deportes"
+  },
+  "category_id_st_name": {
+    "message": "Transmisión multimedia en tiempo real"
+  },
+  "category_id_sw_name": {
+    "message": "Shareware/Freeware"
+  },
+  "category_id_sx_name": {
+    "message": "Pornografía"
+  },
+  "category_id_sy_name": {
+    "message": "Spyware / Adware / Registradores de pulsaciones de teclado"
+  },
+  "category_id_tb_name": {
+    "message": "Tabaco"
+  },
+  "category_id_tr_name": {
+    "message": "Viajes"
+  },
+  "category_id_vi_name": {
+    "message": "Violencia"
+  },
+  "category_id_wa_name": {
+    "message": "Publicidad web"
+  },
+  "category_id_we_name": {
+    "message": "Armas"
+  },
+  "category_id_wm_name": {
+    "message": "Correo web"
+  },
+  "category_id_wp_name": {
+    "message": "Telefonía por Internet"
+  },
+  "category_id_eb_name": {
+    "message": "Subastas/Anuncios por palabras"
+  },
+  "category_id_mb_name": {
+    "message": "Foros/Tablones de anuncios"
+  },
+  "category_id_pr_name": {
+    "message": "Obscenidades"
+  },
+  "category_id_sc_name": {
+    "message": "Fraude académico"
+  },
+  "category_id_sm_name": {
+    "message": "Material sexual"
+  },
+  "category_id_tg_name": {
+    "message": "Contenido repulsivo"
+  },
+  "category_id_vs_name": {
+    "message": "Motor de búsqueda visual"
+  },
+  "category_id_tf_name": {
+    "message": "Foros técnicos/de negocios"
+  },
+  "category_id_gr_name": {
+    "message": "Relacionado con apuestas"
+  },
+  "category_id_mg_name": {
+    "message": "Mensajería"
+  },
+  "category_id_cv_name": {
+    "message": "Violencia en juegos/dibujos animados"
+  },
+  "category_id_ph_name": {
+    "message": "Phishing"
+  },
+  "category_id_ns_name": {
+    "message": "Almacenamiento en red personal"
+  },
+  "category_id_su_name": {
+    "message": "URL de spam"
+  },
+  "category_id_ia_name": {
+    "message": "Aplicaciones web interactivas"
+  },
+  "category_id_fb_name": {
+    "message": "Moda/Belleza"
+  },
+  "category_id_hw_name": {
+    "message": "Software/Hardware"
+  },
+  "category_id_il_name": {
+    "message": "Software ilegal potencial"
+  },
+  "category_id_is_name": {
+    "message": "Servidor de contenido"
+  },
+  "category_id_it_name": {
+    "message": "Servicios por Internet"
+  },
+  "category_id_md_name": {
+    "message": "Compartir contenido multimedia"
+  },
+  "category_id_mn_name": {
+    "message": "Desnudos coyunturales"
+  },
+  "category_id_mk_name": {
+    "message": "Marketing/Comercialización"
+  },
+  "category_id_pd_name": {
+    "message": "Dominio reservado"
+  },
+  "category_id_pm_name": {
+    "message": "Productos farmacéuticos"
+  },
+  "category_id_rb_name": {
+    "message": "Restaurantes"
+  },
+  "category_id_re_name": {
+    "message": "Inmobiliarias"
+  },
+  "category_id_rh_name": {
+    "message": "Tiempo libre/Hobbies"
+  },
+  "category_id_bl_name": {
+    "message": "Blogs/Wiki"
+  },
+  "category_id_dc_name": {
+    "message": "Postales digitales"
+  },
+  "category_id_hr_name": {
+    "message": "Revisionismo histórico"
+  },
+  "category_id_ti_name": {
+    "message": "Información técnica"
+  },
+  "category_id_dp_name": {
+    "message": "Citas/Contactos"
+  },
+  "category_id_mv_name": {
+    "message": "Vehículos a motor"
+  },
+  "category_id_nt_name": {
+    "message": "Redes profesionales"
+  },
+  "category_id_sn_name": {
+    "message": "Redes sociales"
+  },
+  "category_id_tt_name": {
+    "message": "Traductores de texto"
+  },
+  "category_id_wx_name": {
+    "message": "Ciberreunión"
+  },
+  "category_id_co_name": {
+    "message": "Opiniones controvertidas"
+  },
+  "category_id_pc_name": {
+    "message": "Direcciones IP residenciales"
+  },
+  "category_id_be_name": {
+    "message": "Exploits del navegador"
+  },
+  "category_id_cp_name": {
+    "message": "Protección del consumidor"
+  },
+  "category_id_uk_name": {
+    "message": "Ilegal en el Reino Unido"
+  },
+  "category_id_rm_name": {
+    "message": "Principales religiones del mundo"
+  },
+  "category_id_dl_name": {
+    "message": "Descargas maliciosas"
+  },
+  "category_id_pu_name": {
+    "message": "PUP"
+  },
+  "category_id_fk_name": {
+    "message": "Para niños"
+  },
+  "category_id_hi_name": {
+    "message": "Historial"
+  },
+  "category_id_mr_name": {
+    "message": "Contenido moderado"
+  },
+  "category_id_to_name": {
+    "message": "Texto/Sonido solamente"
+  }
+}

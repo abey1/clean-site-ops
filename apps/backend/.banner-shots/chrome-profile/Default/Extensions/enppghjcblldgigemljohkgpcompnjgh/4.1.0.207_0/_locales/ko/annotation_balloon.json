@@ -1,0 +1,20 @@
+{
+  "annotation_balloon_color_green": {
+    "message": "안전한 링크"
+  },
+  "annotation_balloon_color_red": {
+    "message": "위험한 링크"
+  },
+  "annotation_balloon_color_grey": {
+    "message": "안전 여부 알 수 없음"
+  },
+  "annotation_balloon_color_yellow": {
+    "message": "의심스러운 링크"
+  },
+  "annotation_balloon_view_site_report": {
+    "message": "세부 정보 보기"
+  },
+  "annotation_balloon_info_hint": {
+    "message": "자세한 정보"
+  }
+}

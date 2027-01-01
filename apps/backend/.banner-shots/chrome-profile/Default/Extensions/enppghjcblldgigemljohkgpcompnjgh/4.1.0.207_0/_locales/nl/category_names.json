@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "Kunst/cultuur/erfgoed"
+  },
+  "category_id_al_name": {
+    "message": "Alcohol"
+  },
+  "category_id_an_name": {
+    "message": "Anonymizers"
+  },
+  "category_id_103_name": {
+    "message": "Volwassen onderwerpen"
+  },
+  "category_id_au_name": {
+    "message": "Anonimisatieprogramma's"
+  },
+  "category_id_bu_name": {
+    "message": "Zakelijk"
+  },
+  "category_id_ch_name": {
+    "message": "Chat"
+  },
+  "category_id_cm_name": {
+    "message": "Openbare gegevens"
+  },
+  "category_id_cs_name": {
+    "message": "Mogelijk criminele activiteiten"
+  },
+  "category_id_dr_name": {
+    "message": "Drugs"
+  },
+  "category_id_ed_name": {
+    "message": "Onderwijs/referentiemateriaal"
+  },
+  "category_id_et_name": {
+    "message": "Entertainment"
+  },
+  "category_id_ex_name": {
+    "message": "Extreem"
+  },
+  "category_id_fi_name": {
+    "message": "Financieel/banken"
+  },
+  "category_id_gb_name": {
+    "message": "Gokken"
+  },
+  "category_id_gm_name": {
+    "message": "Games"
+  },
+  "category_id_gv_name": {
+    "message": "Overheid/leger"
+  },
+  "category_id_hk_name": {
+    "message": "Mogelijke vormen van hacken/computercriminaliteit"
+  },
+  "category_id_hl_name": {
+    "message": "Gezondheid"
+  },
+  "category_id_hm_name": {
+    "message": "Humor/strips"
+  },
+  "category_id_hs_name": {
+    "message": "Discriminatie"
+  },
+  "category_id_im_name": {
+    "message": "Expresberichten"
+  },
+  "category_id_in_name": {
+    "message": "Aandelenhandel"
+  },
+  "category_id_ir_name": {
+    "message": "Internetradio/-tv"
+  },
+  "category_id_js_name": {
+    "message": "Vacaturebanken"
+  },
+  "category_id_io_name": {
+    "message": "Informatiebeveiliging"
+  },
+  "category_id_mm_name": {
+    "message": "Dating/sociale netwerken"
+  },
+  "category_id_mo_name": {
+    "message": "Mobiele telefoon"
+  },
+  "category_id_mp_name": {
+    "message": "Mediadownloads"
+  },
+  "category_id_ms_name": {
+    "message": "Schadelijke sites"
+  },
+  "category_id_na_name": {
+    "message": "Usenet News"
+  },
+  "category_id_nd_name": {
+    "message": "Naaktheid"
+  },
+  "category_id_np_name": {
+    "message": "Non-profit/voorspraak/ngo's"
+  },
+  "category_id_nw_name": {
+    "message": "Algemeen nieuws"
+  },
+  "category_id_os_name": {
+    "message": "Online winkelen"
+  },
+  "category_id_pa_name": {
+    "message": "Uitdagende kleding"
+  },
+  "category_id_pn_name": {
+    "message": "P2P/bestanden delen"
+  },
+  "category_id_po_name": {
+    "message": "Politiek/opinie"
+  },
+  "category_id_pp_name": {
+    "message": "Persoonlijke pagina's"
+  },
+  "category_id_ps_name": {
+    "message": "Portalsites"
+  },
+  "category_id_ra_name": {
+    "message": "Externe toegang"
+  },
+  "category_id_rl_name": {
+    "message": "Religie/ideologie"
+  },
+  "category_id_rs_name": {
+    "message": "Bronnen delen"
+  },
+  "category_id_se_name": {
+    "message": "Zoekmachines"
+  },
+  "category_id_sp_name": {
+    "message": "Sport"
+  },
+  "category_id_st_name": {
+    "message": "Streaming media"
+  },
+  "category_id_sw_name": {
+    "message": "Shareware/freeware"
+  },
+  "category_id_sx_name": {
+    "message": "Pornografie"
+  },
+  "category_id_sy_name": {
+    "message": "Spyware/adware/keyloggers"
+  },
+  "category_id_tb_name": {
+    "message": "Tabak"
+  },
+  "category_id_tr_name": {
+    "message": "Reizen"
+  },
+  "category_id_vi_name": {
+    "message": "Geweld"
+  },
+  "category_id_wa_name": {
+    "message": "Webadvertenties"
+  },
+  "category_id_we_name": {
+    "message": "Wapens"
+  },
+  "category_id_wm_name": {
+    "message": "Webmail"
+  },
+  "category_id_wp_name": {
+    "message": "Webtelefoon"
+  },
+  "category_id_eb_name": {
+    "message": "Veilingen/advertenties"
+  },
+  "category_id_mb_name": {
+    "message": "Forum/prikborden"
+  },
+  "category_id_pr_name": {
+    "message": "Vloeken"
+  },
+  "category_id_sc_name": {
+    "message": "Informatie over spieken"
+  },
+  "category_id_sm_name": {
+    "message": "Seksueel materiaal"
+  },
+  "category_id_tg_name": {
+    "message": "Schokkende inhoud"
+  },
+  "category_id_vs_name": {
+    "message": "Visuele zoekmachine"
+  },
+  "category_id_tf_name": {
+    "message": "Technische/zakelijke forums"
+  },
+  "category_id_gr_name": {
+    "message": "Gerelateerd aan gokken"
+  },
+  "category_id_mg_name": {
+    "message": "Berichtendiensten"
+  },
+  "category_id_cv_name": {
+    "message": "Geweld in games/tekenfilms"
+  },
+  "category_id_ph_name": {
+    "message": "Phishing"
+  },
+  "category_id_ns_name": {
+    "message": "Persoonlijke netwerkopslag"
+  },
+  "category_id_su_name": {
+    "message": "Spam-URL's"
+  },
+  "category_id_ia_name": {
+    "message": "Interactieve webtoepassingen"
+  },
+  "category_id_fb_name": {
+    "message": "Mode/schoonheid"
+  },
+  "category_id_hw_name": {
+    "message": "Software/hardware"
+  },
+  "category_id_il_name": {
+    "message": "Mogelijk illegale software"
+  },
+  "category_id_is_name": {
+    "message": "Inhoudsserver"
+  },
+  "category_id_it_name": {
+    "message": "Internetservices"
+  },
+  "category_id_md_name": {
+    "message": "Media delen"
+  },
+  "category_id_mn_name": {
+    "message": "Incidentele naaktheid"
+  },
+  "category_id_mk_name": {
+    "message": "Marketing/merchandising"
+  },
+  "category_id_pd_name": {
+    "message": "Geparkeerd domein"
+  },
+  "category_id_pm_name": {
+    "message": "Apotheek"
+  },
+  "category_id_rb_name": {
+    "message": "Restaurants"
+  },
+  "category_id_re_name": {
+    "message": "Onroerend goed"
+  },
+  "category_id_rh_name": {
+    "message": "Vrije tijd/hobby's"
+  },
+  "category_id_bl_name": {
+    "message": "Blogs/wiki"
+  },
+  "category_id_dc_name": {
+    "message": "Digitale ansichtkaarten"
+  },
+  "category_id_hr_name": {
+    "message": "Historisch revisionisme"
+  },
+  "category_id_ti_name": {
+    "message": "Technische gegevens"
+  },
+  "category_id_dp_name": {
+    "message": "Dating/persoonlijke advertenties"
+  },
+  "category_id_mv_name": {
+    "message": "Motorvoertuigen"
+  },
+  "category_id_nt_name": {
+    "message": "Professionele netwerken"
+  },
+  "category_id_sn_name": {
+    "message": "Sociale netwerken"
+  },
+  "category_id_tt_name": {
+    "message": "Tekstvertalers"
+  },
+  "category_id_wx_name": {
+    "message": "Webvergaderingen"
+  },
+  "category_id_co_name": {
+    "message": "Controversiële meningen"
+  },
+  "category_id_pc_name": {
+    "message": "Particuliere IP-adressen"
+  },
+  "category_id_be_name": {
+    "message": "Browserexploits"
+  },
+  "category_id_cp_name": {
+    "message": "Consumentenbescherming"
+  },
+  "category_id_uk_name": {
+    "message": "Illegaal in het Verenigd Koninkrijk"
+  },
+  "category_id_rm_name": {
+    "message": "Belangrijke wereldwijde religies"
+  },
+  "category_id_dl_name": {
+    "message": "Schadelijke downloads"
+  },
+  "category_id_pu_name": {
+    "message": "PUP's"
+  },
+  "category_id_fk_name": {
+    "message": "Voor kinderen"
+  },
+  "category_id_hi_name": {
+    "message": "Geschiedenis"
+  },
+  "category_id_mr_name": {
+    "message": "Onder toezicht"
+  },
+  "category_id_to_name": {
+    "message": "Alleen tekst/gesproken woord"
+  }
+}

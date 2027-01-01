@@ -1,0 +1,20 @@
+{
+  "annotation_balloon_color_green": {
+    "message": "Bu bağlantı güvenli"
+  },
+  "annotation_balloon_color_red": {
+    "message": "Bu bağlantı tehlikeli"
+  },
+  "annotation_balloon_color_grey": {
+    "message": "Güvenlik bilinmiyor"
+  },
+  "annotation_balloon_color_yellow": {
+    "message": "Bu bağlantı şüpheli"
+  },
+  "annotation_balloon_view_site_report": {
+    "message": "Ayrıntıları görüntüle"
+  },
+  "annotation_balloon_info_hint": {
+    "message": "Daha fazla bilgi"
+  }
+}

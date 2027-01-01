@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "藝術/文化/傳承"
+  },
+  "category_id_al_name": {
+    "message": "酒"
+  },
+  "category_id_an_name": {
+    "message": "匿名者"
+  },
+  "category_id_103_name": {
+    "message": "成人主題"
+  },
+  "category_id_au_name": {
+    "message": "匿名化公用程式"
+  },
+  "category_id_bu_name": {
+    "message": "企業"
+  },
+  "category_id_ch_name": {
+    "message": "聊天"
+  },
+  "category_id_cm_name": {
+    "message": "公開資訊"
+  },
+  "category_id_cs_name": {
+    "message": "可能的犯罪活動"
+  },
+  "category_id_dr_name": {
+    "message": "禁藥/毒品"
+  },
+  "category_id_ed_name": {
+    "message": "教育/參考資料和工具書"
+  },
+  "category_id_et_name": {
+    "message": "娛樂"
+  },
+  "category_id_ex_name": {
+    "message": "極端"
+  },
+  "category_id_fi_name": {
+    "message": "理財/金融服務"
+  },
+  "category_id_gb_name": {
+    "message": "賭博"
+  },
+  "category_id_gm_name": {
+    "message": "遊戲"
+  },
+  "category_id_gv_name": {
+    "message": "政府/軍事"
+  },
+  "category_id_hk_name": {
+    "message": "潛在的駭客攻擊/電腦犯罪"
+  },
+  "category_id_hl_name": {
+    "message": "健康狀態"
+  },
+  "category_id_hm_name": {
+    "message": "幽默/漫畫"
+  },
+  "category_id_hs_name": {
+    "message": "歧視"
+  },
+  "category_id_im_name": {
+    "message": "即時訊息"
+  },
+  "category_id_in_name": {
+    "message": "股票交易"
+  },
+  "category_id_ir_name": {
+    "message": "網際網路廣播/電視"
+  },
+  "category_id_js_name": {
+    "message": "求職"
+  },
+  "category_id_io_name": {
+    "message": "資訊安全"
+  },
+  "category_id_mm_name": {
+    "message": "約會/社交網路"
+  },
+  "category_id_mo_name": {
+    "message": "行動電話"
+  },
+  "category_id_mp_name": {
+    "message": "媒體下載"
+  },
+  "category_id_ms_name": {
+    "message": "惡意網站"
+  },
+  "category_id_na_name": {
+    "message": "Usenet 新聞"
+  },
+  "category_id_nd_name": {
+    "message": "裸露"
+  },
+  "category_id_np_name": {
+    "message": "非營利/倡導/非政府組織"
+  },
+  "category_id_nw_name": {
+    "message": "一般新聞"
+  },
+  "category_id_os_name": {
+    "message": "線上購物"
+  },
+  "category_id_pa_name": {
+    "message": "挑逗性服飾"
+  },
+  "category_id_pn_name": {
+    "message": "P2P/檔案共用"
+  },
+  "category_id_po_name": {
+    "message": "政治/意見"
+  },
+  "category_id_pp_name": {
+    "message": "個人網頁"
+  },
+  "category_id_ps_name": {
+    "message": "入口網站"
+  },
+  "category_id_ra_name": {
+    "message": "遠端存取"
+  },
+  "category_id_rl_name": {
+    "message": "宗教/意識型態"
+  },
+  "category_id_rs_name": {
+    "message": "資源共用"
+  },
+  "category_id_se_name": {
+    "message": "搜尋引擎"
+  },
+  "category_id_sp_name": {
+    "message": "運動"
+  },
+  "category_id_st_name": {
+    "message": "串流媒體"
+  },
+  "category_id_sw_name": {
+    "message": "共享軟體/免費軟體"
+  },
+  "category_id_sx_name": {
+    "message": "色情"
+  },
+  "category_id_sy_name": {
+    "message": "間諜軟體/廣告軟體/鍵盤側錄程式"
+  },
+  "category_id_tb_name": {
+    "message": "菸草"
+  },
+  "category_id_tr_name": {
+    "message": "旅遊"
+  },
+  "category_id_vi_name": {
+    "message": "暴力"
+  },
+  "category_id_wa_name": {
+    "message": "網路廣告"
+  },
+  "category_id_we_name": {
+    "message": "武器和軍事裝備"
+  },
+  "category_id_wm_name": {
+    "message": "網頁郵件"
+  },
+  "category_id_wp_name": {
+    "message": "網路電話"
+  },
+  "category_id_eb_name": {
+    "message": "拍賣/精選商品"
+  },
+  "category_id_mb_name": {
+    "message": "論壇/電子佈告欄"
+  },
+  "category_id_pr_name": {
+    "message": "褻瀆言行"
+  },
+  "category_id_sc_name": {
+    "message": "校園作弊資訊"
+  },
+  "category_id_sm_name": {
+    "message": "性題材"
+  },
+  "category_id_tg_name": {
+    "message": "恐怖內容"
+  },
+  "category_id_vs_name": {
+    "message": "視覺化搜尋引擎"
+  },
+  "category_id_tf_name": {
+    "message": "技術/商業論壇"
+  },
+  "category_id_gr_name": {
+    "message": "賭博相關"
+  },
+  "category_id_mg_name": {
+    "message": "訊息"
+  },
+  "category_id_cv_name": {
+    "message": "遊戲/卡通暴力"
+  },
+  "category_id_ph_name": {
+    "message": "網路釣魚"
+  },
+  "category_id_ns_name": {
+    "message": "個人網路儲存區"
+  },
+  "category_id_su_name": {
+    "message": "垃圾郵件 URL"
+  },
+  "category_id_ia_name": {
+    "message": "互動式 Web 應用程式"
+  },
+  "category_id_fb_name": {
+    "message": "時尚/美容"
+  },
+  "category_id_hw_name": {
+    "message": "軟體/硬體"
+  },
+  "category_id_il_name": {
+    "message": "可能的非法軟體"
+  },
+  "category_id_is_name": {
+    "message": "內容伺服器"
+  },
+  "category_id_it_name": {
+    "message": "網際網路服務"
+  },
+  "category_id_md_name": {
+    "message": "媒體分享"
+  },
+  "category_id_mn_name": {
+    "message": "非刻意裸露影像"
+  },
+  "category_id_mk_name": {
+    "message": "行銷/商品介紹"
+  },
+  "category_id_pd_name": {
+    "message": "寄放網域"
+  },
+  "category_id_pm_name": {
+    "message": "藥品"
+  },
+  "category_id_rb_name": {
+    "message": "餐廳"
+  },
+  "category_id_re_name": {
+    "message": "房地產"
+  },
+  "category_id_rh_name": {
+    "message": "休閒/嗜好"
+  },
+  "category_id_bl_name": {
+    "message": "部落格/維基百科"
+  },
+  "category_id_dc_name": {
+    "message": "電子賀卡"
+  },
+  "category_id_hr_name": {
+    "message": "歷史修正主義"
+  },
+  "category_id_ti_name": {
+    "message": "技術資訊"
+  },
+  "category_id_dp_name": {
+    "message": "約會/個人"
+  },
+  "category_id_mv_name": {
+    "message": "機動車輛"
+  },
+  "category_id_nt_name": {
+    "message": "專業社交網路"
+  },
+  "category_id_sn_name": {
+    "message": "社交網路"
+  },
+  "category_id_tt_name": {
+    "message": "文字翻譯工具"
+  },
+  "category_id_wx_name": {
+    "message": "網路會議"
+  },
+  "category_id_co_name": {
+    "message": "有爭議的觀點"
+  },
+  "category_id_pc_name": {
+    "message": "常駐 IP 位址"
+  },
+  "category_id_be_name": {
+    "message": "瀏覽器入侵碼"
+  },
+  "category_id_cp_name": {
+    "message": "消費者保護"
+  },
+  "category_id_uk_name": {
+    "message": "非法英國網站"
+  },
+  "category_id_rm_name": {
+    "message": "全球主要宗教"
+  },
+  "category_id_dl_name": {
+    "message": "惡意下載"
+  },
+  "category_id_pu_name": {
+    "message": "PUP"
+  },
+  "category_id_fk_name": {
+    "message": "適合孩童"
+  },
+  "category_id_hi_name": {
+    "message": "歷程記錄"
+  },
+  "category_id_mr_name": {
+    "message": "受管制"
+  },
+  "category_id_to_name": {
+    "message": "文字/僅限口語"
+  }
+}

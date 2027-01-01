@@ -1,0 +1,317 @@
+{
+  "category_id_ac_description": {
+    "message": "Strony internetowe będące wirtualnymi galeriami sztuki, witryny artystów (w tym rzeźby i fotografii), muzea, strony przedstawiające zwyczaje etniczne i zwyczaje poszczególnych krajów."
+  },
+  "category_id_al_description": {
+    "message": "Strony internetowe, które służą głównie sprzedaży, reklamowaniu lub promocji spożycia alkoholu, takiego jak piwo, wino i napoje alkoholowe. Ta kategoria obejmuje również przepisy na koktajle i instrukcje dotyczące piwowarstwa domowego."
+  },
+  "category_id_an_description": {
+    "message": "Strony internetowe, które pozwalają użytkownikom przeglądać zasoby internetowe, ukrywając swój adres IP lub inne osobiste dane identyfikacyjne, w celu obejścia lokalnych zasad filtrowania i uzyskania dostępu do dowolnej strony internetowej. Witryny ukrywające tożsamość blokują również wszelkie technologie śledzenia, takie jak pliki cookie lub historia przeglądarki. Niektóre metody również uniemożliwiają przeniesienie wersji systemu operacyjnego i historii stron internetowych na stronę internetową. Ta kategoria obejmuje strony, które udostępniają darmowe adresy IP proxy lub opisują sposób obejścia filtrowania."
+  },
+  "category_id_au_description": {
+    "message": "Strony internetowe, które powodują anonimowe przeglądanie stron internetowych bez komunikowania wyraźnego zamiaru świadczenia takiej usługi. Ta kategoria obejmuje translatory adresów URL, buforowanie stron internetowych i inne narzędzia, które mogą działać jako usługi ukrywające tożsamość, ale bez wyraźnego celu obejścia oprogramowania filtrującego."
+  },
+  "category_id_bu_description": {
+    "message": "Strony internetowe zawierające informacje związane z biznesem, takie jak przeglądy korporacyjne lub strony poświęcone planowaniu i strategiom biznesowym. Ta kategoria obejmuje również informacje, usługi lub produkty, które pomagają innym firmom w planowaniu, zarządzaniu i promowaniu swoich przedsiębiorstw. Ta kategoria obejmuje wielopoziomowe przedsięwzięcia marketingowe, gdzie nacisk kładziony jest na prowadzenie biznesu. Ta kategoria nie obejmuje stron osobistych i stron internetowych służących do hostowania stron."
+  },
+  "category_id_ch_description": {
+    "message": "Strony internetowe zapewniające komunikację internetową w czasie rzeczywistym w publicznych i prywatnych czatach. Ta kategoria obejmuje usługę IRC. Ta kategoria nie obejmuje wiadomości błyskawicznych. Zagrożenia obejmują obraźliwe treści, szkodliwy wpływ na wydajność i wyciek poufnych informacji."
+  },
+  "category_id_cm_description": {
+    "message": "Strony internetowe zawierające ogólne treści referencyjne, takie jak informacje na temat dostawców usług publicznych, informacje regionalne, rozkłady jazdy, mapy lub prognozy pogody."
+  },
+  "category_id_cs_description": {
+    "message": "Strony internetowe, które zdaniem firmy McAfee zawierają instrukcje dotyczące nielegalnych lub przestępczych działań. Treści takie mogą obejmować instrukcje popełnienia zabójstwa lub samobójstwa, sabotażu, produkcji bomby, otwierania zamków, kradzieży usług, unikania egzekwowania prawa lub fałszowania testów narkotykowych. Ta kategoria może również zawierać informacje na temat sposobów rozpowszechniania nielegalnych treści, wyłudzeń lub oszustw konsumenckich."
+  },
+  "category_id_dr_description": {
+    "message": "Witryny sieci Web zawierające informacje na temat zakupu, produkcji i używania nielegalnych lub rekreacyjnych narkotyków. Ta kategoria obejmuje wyświetlanie, sprzedawanie lub opisywanie używania akcesoriów związanych z narkotykami oraz wskazówki dotyczące dopalaczy, takich jak wąchanie kleju, niewłaściwe używanie leków na receptę lub nadużywanie innych substancji prawnie dozwolonych."
+  },
+  "category_id_ed_description": {
+    "message": "Strony internetowe poświęcone treściom akademickim, takim jak przedmioty akademickie (matematyka, historia), szkolne lub uniwersyteckie strony internetowe i strony administracji oświaty (tablice szkolne, program nauczania)."
+  },
+  "category_id_et_description": {
+    "message": "Strony internetowe zawierające informacje o kinie, teatrze, muzyce, telewizji, rozrywce, przemyśle rozrywkowym, plotkach i wiadomości na temat celebrytów, takich jak aktorzy czy muzycy. Ta kategoria obejmuje także witryny, których treść poświęcona jest rozrywce w Internecie, takiej jak horoskopy czy fankluby."
+  },
+  "category_id_ex_description": {
+    "message": "Ta kategoria jest używana w przypadku kategorii Treści drastyczne, Dyskryminacja, Pornografia, Przemoc lub Przemoc w grach/kreskówkach w celu identyfikacji adresów URL znajdujących się w obszarach granicznych tych kategorii. Przykładem jest nielegalna pornografia, która należy do kategorii Pornografia, Potencjalna działalność przestępcza i Ekstremalne."
+  },
+  "category_id_fi_description": {
+    "message": "Strony internetowe zawierające informacje finansowe lub dostęp do internetowych kont finansowych. Ta kategoria obejmuje strony internetowe, które zawierają informacje finansowe, takie jak wiadomości lub usługi zarządzania pieniędzmi, ale nie zapewniają dostępu do poufnych informacji o koncie finansowym, takich jak statystyki finansowe lub konsultacji w takich dziedzinach jak podatki, hipoteki, ubezpieczenia, akredytacje lub inwestycje. Dostęp do internetowych kont finansowych obejmuje bankowość osobistą lub biznesową, zarządzanie pieniędzmi, doradztwo podatkowe, fundusze inwestycyjne, karty kredytowe, unie kredytowe, ubezpieczenia, inne publikacje i usługi finansowe. Ta kategoria obejmuje informacje o akcjach (ale nie handlu akcjami), finansowanie domu i informacje finansowe związane z rządem."
+  },
+  "category_id_gb_description": {
+    "message": "Strony internetowe umożliwiające użytkownikom obstawianie zakładów przez Internet lub oferowanie oprogramowania hazardowego umożliwiającego zakłady online, takie jak gry kasynowe, zakłady bukmacherskie, zakłady sportowe i loterie. Ta kategoria obejmuje loterie, jeśli można kupić bilety lub grać online."
+  },
+  "category_id_gm_description": {
+    "message": "Strony internetowe oferujące gry online i informacje powiązane, takie jak kody, cheaty, wersje demo, emulatory, konkursy online lub gry fabularne, klany gier, witryny producentów gier, fantastyczne lub wirtualne ligi sportowe i inne witryny z grami bez możliwości wygranych pieniężnych. Ta kategoria obejmuje konsole do gier, takie jak Microsoft Xbox® i Sony PlayStation®."
+  },
+  "category_id_gv_description": {
+    "message": "Strony internetowe zawierające treści przechowywane przez organizacje rządowe lub wojskowe, takie jak oddziały lub agencje rządowe, departamenty policji, straż pożarną, obronę cywilną, organizacje antyterrorystyczne lub organizacje ponadkrajowe, takie jak Organizacja Narodów Zjednoczonych lub Unia Europejska. Ta kategoria obejmuje obiekty medyczne dla armii oraz weteranów wojskowych."
+  },
+  "category_id_hk_description": {
+    "message": "Strony internetowe, które zdaniem firmy McAfee zawierają instrukcje lub w inny sposób umożliwiają oszustwo, przestępstwo lub złośliwą aktywność mającą na celu uszkodzenie komputera. Ta kategoria obejmuje strony internetowe powiązane z przestępczością komputerową, które zawierają informacje na temat hakowania lub narzędzia, które pomagają uzyskać nieautoryzowany dostęp do komputerów i sieci (zestawy root, skrypty kiddy). Ta kategoria obejmuje również inne dziedziny oszustw elektronicznych, takie jak oszustwa związane z programami wybierającymi numery telefoniczne oraz nielegalne manipulowanie urządzeniami elektronicznymi."
+  },
+  "category_id_hl_description": {
+    "message": "Strony internetowe, które obejmują informacje związane ze zdrowiem i usługi opieki zdrowotnej. Materiały na temat zdrowia obejmują tematy mające na celu poprawę samopoczucia jednostki, czy to w obszarze zdrowia fizycznego, czy psychicznego (dieta, odżywianie, fitness lub rodzicielstwo). Usługi opieki zdrowotnej obejmują np. informacje na temat ubezpieczenia zdrowotnego, szpitali, klinik i niezależnych specjalistów."
+  },
+  "category_id_hm_description": {
+    "message": "Strony internetowe o treści mającej na celu rozśmieszenie czytelnika. Ta kategoria obejmuje witryny zawierające dowcipy, rysunki, komiksy i strony satyryczne. Ta kategoria może również zawierać treści powieści graficznych, które często kojarzą się z komiksami."
+  },
+  "category_id_hs_description": {
+    "message": "Strony internetowe, które zdaniem McAfee zawierają treści, które wyraźnie zachęcają do ucisku lub dyskryminacji określonej grupy osób. Ta kategoria obejmuje promowanie treści nastawionych przeciwko różnym grupom ze względu na ich rasę, wyznanie, narodowość, płeć, wiek, niepełnosprawność lub orientację seksualną. Ta kategoria może obejmować partie polityczne i organizacje, których program jest oparty na nienawiści, a także cyberprzemoc, jeśli nabiera ona ekstremalnych form."
+  },
+  "category_id_im_description": {
+    "message": "Strony internetowe zapewniające oprogramowanie do komunikacji w czasie rzeczywistym przez sieć wyłącznie dla użytkowników, którzy dołączyli do członkowskiej listy kontaktów lub sesji wiadomości błyskawicznych. Większość komunikatorów internetowych obejmuje takie funkcje, jak przesyłanie plików, połączenia między komputerami PC i możliwość śledzenia, kiedy inni użytkownicy się logują i wyłączają. Witryny te mogą również wzbudzać obawy związane z wyciekiem poufnych informacji, kontrowersyjnych treści lub udostępnianiem plików."
+  },
+  "category_id_in_description": {
+    "message": "Strony internetowe, które umożliwiają kupowanie, sprzedawanie lub handel udziałami online. Ta kategoria obejmuje również informacje okalające, umożliwiające podgląd cen akcji w czasie rzeczywistym oraz obstawianie spreadów finansowych na giełdzie. Inne zakłady znajdują się w kategorii Hazard. Ta kategoria nie obejmuje witryn oferujących informacje o akcjach giełdowych, ale nie umożliwiających kupna, sprzedaży ani handlu akcjami."
+  },
+  "category_id_ir_description": {
+    "message": "Strony internetowe zapewniające oprogramowanie lub możliwość ciągłego nadawania audio lub wideo, takie jak radio internetowe, programy telewizyjne lub podcasty."
+  },
+  "category_id_js_description": {
+    "message": "Strony internetowe związane z poszukiwaniem pracy, w tym witryny poświęcone przygotowywaniu CV, rozmowom kwalifikacyjnym, zmianą ścieżki kariery, ogłoszeniom niejawnym i dużym bazom danych. Ta kategoria obejmuje również strony firmowe, które zawierają listy ofert pracy, porównujące wynagrodzenia, oferujące tymczasowe zatrudnienie oraz witryny z ofertami pracy."
+  },
+  "category_id_io_description": {
+    "message": "Strony internetowe, które w sposób legalny dostarczają informacji o ochronie danych. Ta kategoria obejmuje szczegółowe informacje dotyczące ochrony danych biznesowych lub osobistych, własności intelektualnej, prywatności i infrastruktury w Internecie, sieciach prywatnych lub w innych usługach związanych z przepustowością, takich jak telekomunikacja. Możliwe zagrożenia obejmują Potencjalne przestępstwa komputerowe/hacking. Witryny z treściami wysokiego ryzyka i bez wyraźnego rozróżnienia między technikami „black hat” a „white hat” mogą również należeć do tej kategorii oraz kategorii Potencjalne przestępstwa komputerowe/hacking. Niektóre treści mogą zostać wykorzystane w celu naruszenia bezpieczeństwa lub popełnienia aktów bezprawnych."
+  },
+  "category_id_mm_description": {
+    "message": "Strony internetowe, które koncentrują się na interakcjach społecznych, np. na randkach internetowych, nawiązywaniu nowych znajomości, spotkaniach absolwentów, korespondencji, usługach towarzyskich czy prezentacji potencjalnych małżonków. Ta kategoria obejmuje wiele witryn, które umożliwiają swoim członkom społeczną interakcję poprzez publikowanie wiadomości w czasie rzeczywistym. Witryny w tej kategorii mogą również umożliwiać kontakt z niepożądanymi stronami i profilami członków, które zawierają kontrowersyjne informacje."
+  },
+  "category_id_mo_description": {
+    "message": "Strony internetowe sprzedające media, oprogramowanie lub narzędzia do telefonów komórkowych, które można pobierać i wysyłać na telefony komórkowe. Przykładami mogą tu być dzwonki, logo/skórki, gry, wygaszacze ekranu, melodie tekstowe oraz oprogramowanie do obsługi wiadomości SMS, wiadomości MMS, WAP i innych protokołów telefonii komórkowej."
+  },
+  "category_id_mp_description": {
+    "message": "Strony internetowe zawierające pliki audio lub wideo do pobrania w formacie MP3, WAV, AVI i MPEG. Pliki są zapisywane i odtwarzane z komputera użytkownika."
+  },
+  "category_id_ms_description": {
+    "message": "Strony internetowe wdrażające kod zaprojektowany specjalnie w celu przejęcia ustawień lub działania komputera. Ta kategoria obejmuje aplikacje samoczynnie instalujące (pliki wykonywalne „drive-by”), konie trojańskie i wirusy wykorzystujące luki w zabezpieczeniach w przeglądarkach lub innych aplikacjach. Strona internetowa może później utracić swój złośliwy status i zostać przeniesiona do innej kategorii. Złośliwe witryny służą do podejmowania szkodliwych działań na innym komputerze."
+  },
+  "category_id_na_description": {
+    "message": "Strony internetowe zapewniające dostęp (http://) do grup dyskusyjnych i archiwów Usenet przesłanych do grup dyskusyjnych. Ta kategoria obejmuje również grupy internetowe, które oferują podobny rodzaj publikowania treści społecznościowych. Adresy URL w tej kategorii mogą zawierać obraźliwe treści."
+  },
+  "category_id_nd_description": {
+    "message": "Strony internetowe zawierające nie pornograficzne obrazy nagiego ciała ludzkiego. Ta kategoria obejmuje klasyczne rzeźby i obrazy, artystyczne nagie fotografie, niektóre zdjęcia naturystyczne i szczegółowe medyczne ilustracje."
+  },
+  "category_id_np_description": {
+    "message": "Strony internetowe grup charytatywnych lub edukacyjnych, które spełniają określoną misję z korzyścią dla większej społeczności, takiej jak kluby, lobby, społeczności, organizacje non-profit, związki zawodowe i grupy interesów. Przykładami są Masons, Elks, Boy and Girl Scouts lub Big Brothers."
+  },
+  "category_id_nw_description": {
+    "message": "Strony internetowe udostępniające internetowe media informacyjne, takie jak międzynarodowe lub regionalne wiadomości i publikacje. Ta kategoria obejmuje witryny podające wiadomości."
+  },
+  "category_id_os_description": {
+    "message": "Strony internetowe sprzedające produkty lub usługi online. Strony internetowe sprzedające szeroką gamę produktów mogą stanowić zagrożenie dla użytkowników, oferując dostęp do pozycji, które zwykle znajdują się w innych kategoriach, takich jak Pornografia, Broń, Nagość lub Przemoc. Niektóre witryny mogą oferować dostęp do elementów z innych kategorii, takich jak Pornografia i Broń."
+  },
+  "category_id_pa_description": {
+    "message": "Strony internetowe ze zdjęciami, które przedstawiają kuszące, skąpe stroje, bieliznę, stroje kąpielowe, zdjęcia modelek lub celebrytek bez elementów nagości."
+  },
+  "category_id_pn_description": {
+    "message": "Strony internetowe, które umożliwiają wymianę plików między komputerami i użytkownikami w celach biznesowych lub osobistych, takich jak muzyka do pobrania. Klienci P2P pozwalają użytkownikom wyszukiwać i wymieniać pliki w sieci typu „peer-user”. Często zawierają funkcje oprogramowanie szpiegujące lub czat w czasie rzeczywistym. Ta kategoria obejmuje strony internetowe BitTorrent."
+  },
+  "category_id_po_description": {
+    "message": "Strony internetowe dotyczące partii politycznych, jednostek w życiu politycznym i opinii na różne tematy. Ta kategoria może również obejmować prawa i opinie polityczne dotyczące narkotyków. Ta kategoria obejmuje adresy URL partii politycznych, kampanii politycznych i opinii na różne tematy, w tym debaty polityczne."
+  },
+  "category_id_pp_description": {
+    "message": "Osobiste strony główne, które mają wspólną domenę, na przykład hostowane przez ISP, serwery uniwersyteckie/edukacyjne lub bezpłatne hosty stron. Ta kategoria obejmuje także unikalne domeny zawierające dane osobowe, takie jak osobista strona główna. Prywatne strony główne mogą zawierać obraźliwe treści."
+  },
+  "category_id_ps_description": {
+    "message": "Strony internetowe, które służą jako główne kanały wymiany lub katalogi treści w Internecie. Wiele witryn portalu udostępnia również szereg wewnętrznych funkcji lub usług, takich jak wyszukiwarki, wiadomości e-mail, wiadomości i rozrywka. W tej kategorii znajdują się witryny list mailingowych zawierających różnorodne treści."
+  },
+  "category_id_ra_description": {
+    "message": "Strony internetowe zapewniające dostęp zdalny do programu, usługi online lub całego systemu komputerowego. Chociaż dostęp zdalny jest często wykorzystywany w celu uruchomienia komputera z lokalizacji zdalnej, stwarza on zagrożenie bezpieczeństwa. Tylne wejście do komputera, stworzone przez programistę, pozwala na kontrolowanie systemu przez strony trzecie bez wiedzy użytkownika."
+  },
+  "category_id_rl_description": {
+    "message": "Strony internetowe z treściami związanymi z zagadnieniami religijnymi i wierzeniami, które nie należą do głównych religii. Ta kategoria obejmuje dyskusje religijne, opinie, artykuły i informacje dla lokalnych zborów lub grup, takich jak strona główna kościoła, chyba że witryna znajduje się już w kategorii Wielkie religie świata. Ta kategoria obejmuje także tematykę religioznawstwa, witryny dotyczące religii i ideologii."
+  },
+  "category_id_rs_description": {
+    "message": "Strony internetowe wykorzystujące nieaktywne lub niewykorzystane zasoby komputera w celu skupienia się na typowym zadaniu. Zadanie może być wykonywane na poziomie firmy lub na poziomie międzynarodowym. Dobrze znanymi przykładami są program SETI i Human Genome Project, które wykorzystują czas nieaktywny tysięcy komputerów udostępnionych przez ochotników do analizy danych."
+  },
+  "category_id_se_description": {
+    "message": "Strony internetowe zawierające wyniki wyszukiwania, które umożliwiają użytkownikom wyszukiwanie informacji w Internecie na podstawie słów kluczowych."
+  },
+  "category_id_sp_description": {
+    "message": "Strony internetowe związane z zawodowymi lub zorganizowanymi sportami rekreacyjnymi. Ta kategoria obejmuje prezentację wiadomości sportowych, wydarzeń i informacji, takich jak wskazówki, strategie, wyniki gier lub transakcje gracza."
+  },
+  "category_id_st_description": {
+    "message": "Strony internetowe zawierające multimedia strumieniowe lub wtyczki oprogramowania do wyświetlania danych dźwiękowych i wizualnych zanim cały plik zostanie przesłany."
+  },
+  "category_id_sw_description": {
+    "message": "Strony internetowe będące repozytoriami dostępnych do pobrania kopii shareware i freeware. Oprogramowanie typu shareware jest dystrybuowane w systemie honorowym, dzięki któremu jest udostępniane bezpłatnie, ale autor żąda niewielkiej opłaty, jeśli program jest odpowiedni i jest regularnie używany. Freeware to oprogramowanie dostępne bez żadnych kosztów."
+  },
+  "category_id_sx_description": {
+    "message": "Strony internetowe, które zdaniem firmy McAfee zawierają materiały przeznaczone do wywoływania podniecenia seksualnego lub erotycznego. Ta kategoria obejmuje strony fetyszy, animacje, komiksy, opowiadania i nielegalną pornografię."
+  },
+  "category_id_sy_description": {
+    "message": "Strony internetowe, które naruszają prywatność i bezpieczeństwo osobiste lub firmowe. Ta kategoria obejmuje:<br/><br/><ul><li>Adresy URL, które pobierają oprogramowanie lub uruchamiają programy gromadzące informacje o użytkowniku i wysyłają je stronom trzecim bez wyraźnej wiedzy lub zgody użytkownika.</li><li>Oprogramowanie, które monitoruje lub śledzi aktywność na komputerze innych osób poprzez rejestrację naciśnięć klawiszy (programy do przechwytywania znaków wprowadzanych za pomocą klawiatury).</li><li>Witryny rozpowszechniające oprogramowanie szpiegujące lub oprogramowanie z reklamami.</li></ul>Kategoria ta różni się od kategorii Złośliwe witryny z powodu celu, do jakiego są przeznaczone. Oprogramowanie szpiegujące i programy do przechwytywania znaków wprowadzanych za pomocą klawiatury w ukryty sposób gromadzą i wysyłają informacje stronom trzecim. Złośliwa witryna zamierza zainstalować oprogramowanie lub podjąć działanie bez zgody lub wiedzy użytkownika."
+  },
+  "category_id_tb_description": {
+    "message": "Strony internetowe, które sprzedają, promują lub popierają używanie wyrobów tytoniowych, akcesoriów tytoniowych, w tym papierosów, cygar, fajek czy tytoniu do żucia."
+  },
+  "category_id_tr_description": {
+    "message": "Strony internetowe promujące podróże osobiste lub służbowe, udostępniające informacje na temat hoteli, kurortów, linii lotniczych, transportu naziemnego, wypożyczalni samochodów, biur podróży oraz ogólne informacje turystyczne. Ta kategoria obejmuje również witryny umożliwiające zakup biletów lub rezerwację zakwaterowania."
+  },
+  "category_id_vi_description": {
+    "message": "Strony internetowe zawierające rzeczywiste lub realistyczne obrazy lub tekst, które przedstawiają, opisują lub zalecają fizyczne napaści na ludzi, zwierzęta lub instytucje, np. obrazy wojny, samobójstwa, okaleczenia lub rozbicia."
+  },
+  "category_id_wa_description": {
+    "message": "Strony internetowe, które zapewniają hosting reklam lub programy tworzące reklamy. Przykłady obejmują łącza, kody źródłowe lub aplety do banerów, wyskakujących okienek i innych rodzajów statycznych lub dynamicznie generowanych reklam, które pojawiają się na stronach internetowych. Ta kategoria ma na celu blokowanie reklam na stronach internetowych, a nie firm oferujących reklamy lub usługi reklamowe."
+  },
+  "category_id_we_description": {
+    "message": "Strony internetowe zawierające informacje na temat kupowania, wytwarzania, modyfikowania lub używania broni, takiej jak broń palna, noże, miecze, pistolety do paintballa i amunicja, materiały wybuchowe oraz akcesoria do broni."
+  },
+  "category_id_wm_description": {
+    "message": "Strony internetowe, które umożliwiają użytkownikom wysyłanie lub odbieranie wiadomości e-mail przez Internet. Witryny te mogą narazić użytkowników na szkodliwe treści dostarczane w załącznikach plików wiadomości e-mail lub mogą stanowić ryzyko bezpieczeństwa, takie jak wyciek lub utrata zastrzeżonych danych."
+  },
+  "category_id_wp_description": {
+    "message": "Strony internetowe umożliwiające użytkownikom wykonywanie połączeń telefonicznych przez Internet lub uzyskiwanie w tym celu informacji lub oprogramowania. Usługa telefonii internetowej jest również nazywana Telefonią internetową lub VoIP. Usługa telefonii internetowej obejmuje między innymi usługi komputer-komputer, komputer-telefon i telefon-telefon za pośrednictwem sieci TCP/IP."
+  },
+  "category_id_eb_description": {
+    "message": "Strony internetowe umożliwiające licytowanie online i sprzedaż przedmiotów lub usług. Ta kategoria obejmuje strony internetowe, które opierają swoje funkcjonowanie na licytowaniu i sprzedaży. Aukcje internetowe są rzadko monitorowane. Witryny te mogą zawierać materiały, które są również w kategoriach takich jak Pornografia, Broń, Nagość lub Przemoc."
+  },
+  "category_id_mb_description": {
+    "message": "Strony internetowe zapewniające dostęp (http://) do grup dyskusyjnych Usenet lub prowadzą dyskusje i publikują treści tworzone przez użytkowników, takie jak wiadomości w czasie rzeczywistym dla grupy zainteresowań. Ta kategoria obejmuje również archiwa plików przesyłanych do grup dyskusyjnych."
+  },
+  "category_id_pr_description": {
+    "message": "Strony internetowe o treściach zawierających obsceniczny, wulgarny lub nieprzyzwoity język lub gesty."
+  },
+  "category_id_sc_description": {
+    "message": "Strony internetowe, które promują plagiat lub oszukiwanie poprzez udostępnianie bezpłatnych lub płatnych dokumentów, pisemnych esejów lub odpowiedzi egzaminacyjnych."
+  },
+  "category_id_sm_description": {
+    "message": "Strony internetowe, które opisują lub przedstawiają akty seksualne, ale nie mają na celu wywoływania podniecenia seksualnego. Przykłady materiałów o charakterze seksualnym obejmują treści związane z edukacją seksualną, podteksty erotyczne, humor erotyczny lub prezentację produktów związanych z seksem."
+  },
+  "category_id_tg_description": {
+    "message": "Strony internetowe z treściami, które można uznać za pozbawione smaku, obrzydliwe, szokujące lub makabryczne. Ta kategoria obejmuje humor najniższych lotów, treści dotyczące funkcji wydalania, zdjęcia medyczne lub z wypadków (ukazujące krew lub rany), ekstremalne formy deformacji ciała (cięcie, skaryfikacja lub kolczykowanie narządów płciowych) lub szokujące obrazy nieludzkiego traktowania zwierząt."
+  },
+  "category_id_vs_description": {
+    "message": "Strony internetowe, które udostępniają wyniki wyszukiwania związane z obrazem, takie jak miniatury zdjęć."
+  },
+  "category_id_tf_description": {
+    "message": "Strony internetowe o charakterze technicznym lub biznesowym, które umożliwiają publikowanie wiadomości w trybie online lub czat w czasie rzeczywistym, takie jak pomoc techniczna lub interaktywna komunikacja biznesowa. Chociaż użytkownicy mogą publikować dowolne treści, na tych forach występuje mniejsze ryzyko obraźliwych treści. Witryny oferujące różne fora tematyczne, w tym treści techniczne i biznesowe, znajdują się wyłącznie w kategoriach Fora/elektroniczne biuletyny informacyjne lub Czat. Fora o tematyce technicznej lub biznesowej znajdują się wyłącznie w kategorii Fora techniczne/biznesowe."
+  },
+  "category_id_gr_description": {
+    "message": "Strony internetowe, które publikują informacje na temat hazardu bez umożliwiania jego uprawiania. Ta kategoria obejmuje strony internetowe związane z kasynami, które nie oferują gier hazardowych online, łączy do gier hazardowych, wskazówek, najciekawszych sportów, wyników loterii oraz wyścigów konnych, samochodowych lub regat."
+  },
+  "category_id_mg_description": {
+    "message": "Strony internetowe umożliwiające wysyłanie wiadomości tekstowych. Przykłady obejmują wiadomości tekstowe wysyłane na telefony komórkowe, urządzenia PDA, faksy i wewnętrzną komunikację między użytkownikami witryny lub przesyłanie wiadomości między witrynami."
+  },
+  "category_id_cv_description": {
+    "message": "Strony internetowe zawierające fikcyjne lub fantastyczne akty przemocy w kontekście gier, komiksów, kreskówek lub powieści graficznych. Ta kategoria obejmuje obrazy i opisy tekstowe napaści fizycznych lub walki wręcz, a także poważnych obrażeń i zniszczeń spowodowanych bronią lub materiałami wybuchowymi."
+  },
+  "category_id_ph_description": {
+    "message": "Łącza do stron internetowych, które zazwyczaj pojawiają się w fałszywych wiadomościach e-mail, ustanowionych w celu kradzieży informacji o koncie użytkownika. Witryny te wyświetlają się fałszywie jako legalne strony firmowe, aby wprowadzić użytkownika w błąd i uzyskać informacje o koncie użytkownika w celu popełnienia oszustwa lub kradzieży."
+  },
+  "category_id_ns_description": {
+    "message": "Strony internetowe, które umożliwiają użytkownikom przesyłanie folderów i plików do serwera sieciowego online w celu tworzenia kopii zapasowych, udostępniania, edytowania lub pobierania plików lub folderów z dowolnej przeglądarki internetowej."
+  },
+  "category_id_su_description": {
+    "message": "Łącza do stron internetowych, które pojawiają się w niepożądanych wiadomościach spamowych. Treść spamu obejmuje zakres od marketingu produktu do stron o treściach potencjalnie obraźliwych lub oszukańczych. Ta kategoria obejmuje witryny zbudowane wyłącznie w celu spamowania, takie jak blogi spamowe lub spam w komentarzach."
+  },
+  "category_id_ia_description": {
+    "message": "Strony internetowe zapewniające dostęp do aktywnych lub interaktywnych aplikacji sieci Web, takich jak pakiety biurowe oparte na przeglądarce i oprogramowanie do pracy grupowej. Ta kategoria obejmuje witryny o tematyce biznesowej, akademickiej lub treści indywidualne."
+  },
+  "category_id_fb_description": {
+    "message": "Strony internetowe sprzedające odzież, kosmetyki, biżuterię i inne produkty, akcesoria lub usługi powiązane z modą. Kategoria ta obejmuje również przeglądy produktów, porównania i ogólne informacje dla konsumentów oraz informacje o usługach takich jak salony fryzjerskie, solaria, studia tatuażu i studia body-piercing."
+  },
+  "category_id_hw_description": {
+    "message": "Strony internetowe dotyczące oprogramowania komputerowego i sprzętu, w tym dostawców, marketingu produktów i recenzji, wdrażania i konserwacji oprogramowania i sprzętu oraz aktualizacji oprogramowania i dodatków takich jak skrypty, wtyczki lub sterowniki. Sprzęt obejmuje części komputerowe, akcesoria i sprzęt elektroniczny używany z komputerami i sieciami. Ta kategoria obejmuje marketing oprogramowania i sprzętu oraz czasopism koncentrujących się na przeglądach oprogramowania i sprzętu komputerowego lub trendach branżowych."
+  },
+  "category_id_il_description": {
+    "message": "Strony internetowe, które według firmy McAfee oferują informacje dotyczące działalności pirackiej lub nielegalnie rozpowszechniające oprogramowanie lub media elektroniczne, takie jak muzyka lub filmy chronione prawami autorskimi, nielegalne klucze licencyjne, numery seryjne lub instrukcje łamania zabezpieczeń w oprogramowaniu."
+  },
+  "category_id_is_description": {
+    "message": "Adresy URL serwerów obsługujących obrazy, pliki multimedialne lub JavaScript dla jednej lub wielu witryn i mające na celu przyspieszenie pobierania treści dla istniejących serwerów WWW, takich jak Apache. Serwery treści zazwyczaj nie mają opublikowanych treści ani nawigacji po witrynie dla internautów. Serwery zawierające obrazy nie pozwalają użytkownikom przeglądać zdjęć."
+  },
+  "category_id_it_description": {
+    "message": "Strony internetowe, które świadczą usługi publikowania i utrzymywania witryn internetowych, takich jak projektowanie stron internetowych, rejestracja domen, dostawcy usług internetowych oraz firmy świadczące usługi internetowe i telekomunikacyjne."
+  },
+  "category_id_md_description": {
+    "message": "Strony internetowe, które umożliwiają użytkownikom przesyłanie, wyszukiwanie i udostępnianie plików multimedialnych i zdjęć, takich jak albumy zdjęć online. Ta kategoria obejmuje ogólne ryzyko związane z udostępnianiem multimediów, ale nie dotyczy konkretnych treści. Niektóre adresy URL mogą również zawierać obraźliwe treści."
+  },
+  "category_id_mn_description": {
+    "message": "Strony internetowe zawierające niepornograficzne obrazy nagiego ciała ludzkiego, takie jak te w klasycznej rzeźbie i obrazach lub ilustracjach medycznych."
+  },
+  "category_id_mk_description": {
+    "message": "Strony internetowe, które promują produkty lub usługi indywidualne lub biznesowe w Internecie, ale nie sprzedają produktów lub usług online. Ta kategoria obejmuje witryny sieci Web, które zazwyczaj stanowią stronę internetową przedsiębiorstwa i przedstawiają usługi lub produkty, których nie można kupić bezpośrednio z tych witryn. Przykłady obejmują witryny producentów samochodów, usługi fotografii ślubnej lub usługi projektowania graficznego."
+  },
+  "category_id_pd_description": {
+    "message": "Strony internetowe, które kiedyś zawierały treści, ale ich domeny zostały sprzedane lub porzucone i nie są już rejestrowane. Zaparkowane domeny nie przechowują własnych treści, ale zwykle przekierowują użytkowników na ogólną stronę z nazwą domeny przeznaczoną do sprzedaży lub przekierowują użytkowników do ogólnej wyszukiwarki i strony portalu, z których niektóre zawierają prawidłowe wyniki wyszukiwania."
+  },
+  "category_id_pm_description": {
+    "message": "Strony internetowe zawierające opinie na temat leków i opisy ich działania, a także oferujące promocję i sprzedaż leków na receptę lub dostępnych bez recepty, środków antykoncepcyjnych lub suplementów diety."
+  },
+  "category_id_rb_description": {
+    "message": "Strony internetowe zawierające informacje na temat restauracji, barów, cateringu, jedzenia na wynos i z dowozem, a także możliwość zamawiania online. Ta kategoria obejmuje witryny zawierające informacje na temat lokalizacji, godzin otwarcia, cen, menu itp. Ta kategoria obejmuje również przewodniki i recenzje restauracji oraz informacje dotyczące kawiarni."
+  },
+  "category_id_re_description": {
+    "message": "Strony internetowe, które świadczą usługi w zakresie nieruchomości komercyjnych i mieszkaniowych oraz udostępniają powiązane z nimi informacje. Usługi i informacje obejmują sprzedaż i wynajem powierzchni mieszkalnej lub powierzchni handlowej oraz przewodniki po mieszkaniach i nieruchomościach oraz informacje na temat wyceny i pośrednictwa. Ta kategoria obejmuje witryny, które pozwalają przeglądać domy modelowe."
+  },
+  "category_id_rh_description": {
+    "message": "Strony internetowe organizacji i obiektów rekreacyjnych, które zawierają treści poświęcone zajęciom rekreacyjnym i hobby. Ta kategoria obejmuje informacje o publicznych basenach, ogrodach zoologicznych, targach, festiwalach, parkach rozrywki, przewodnikach rekreacyjnych, wędrówkach, wędkowaniu, obserwowaniu ptaków lub zbieraniu znaczków."
+  },
+  "category_id_bl_description": {
+    "message": "Strony internetowe zawierające treści dynamiczne, które często się zmieniają, ponieważ użytkownicy mogą publikować lub edytować treści w dowolnym momencie. Ta kategoria obejmuje zagrożenia związane z treściami dynamicznymi, które mogą obejmować zakres od nieszkodliwego do obraźliwego. Wiele blogów i witryn typu wiki koncentruje się jednym temacie lub przedmiocie. Ta kategoria jest często używana z innymi, takimi jak Kontrowersyjne opinie, Edukacja/Informatory, Sport, Polityka/Opinie lub Nagość, w zależności od przedmiotu lub tematyki witryny. Niektóre treści mogą być obraźliwe."
+  },
+  "category_id_dc_description": {
+    "message": "Strony internetowe, które umożliwiają użytkownikom wysyłanie i odbieranie kartek elektronicznych i kartek z pozdrowieniami przez Internet. Kartki elektroniczne to kartki z życzeniami, zwykle na specjalne okazje, takie jak urodziny i święta. Niektóre witryny z kartkami elektronicznymi mają określony katalog humorystyczny dla dorosłych. Witryny te mogą również wzbudzać obawy związane z wyciekiem poufnych lub zastrzeżonych informacji, treści budzących zastrzeżenia, złośliwego oprogramowania lub szkodliwych załączników do plików."
+  },
+  "category_id_hr_description": {
+    "message": "Strony internetowe, które potępiają lub proponują różne interpretacje istotnych faktów historycznych, np. negowanie Holokaustu. Ta kategoria obejmuje witryny, które mogą mieć uzasadnioną wartość akademicką, jednak wiele z nich zawiera nielegalną manipulację historią dla celów politycznych. Niektóre adresy URL w tej kategorii mogą zawierać treści uznane za nielegalne lub obraźliwe w niektórych krajach."
+  },
+  "category_id_ti_description": {
+    "message": "Strony internetowe, które dostarczają informacji o charakterze edukacyjnym w dziedzinach, takich jak informatyka, programowanie komputerowe i certyfikacja. Przykłady obejmują grupy użytkowników systemu Linux, polecenia systemu UNIX, samouczki oprogramowania lub słowniki terminów technicznych. Większość witryn w tej kategorii może być podkatalogami większych domen."
+  },
+  "category_id_dp_description": {
+    "message": "Strony internetowe, zapewniającej usługi sieciowe dla randek internetowych, kojarzenia par, usług towarzyskich lub przedstawiania potencjalnych małżonków. Ta kategoria obejmuje witryny, które udostępniają profile osobiste lub grupowe oraz umożliwiają swoim członkom interakcję za pośrednictwem komunikacji w czasie rzeczywistym, publikowanie wiadomości, publicznych biuletynów i udostępnianie multimediów. Witryny w tej kategorii mogą również umożliwiać kontakt z niepożądanymi stronami i profilami członków, które zawierają kontrowersyjne informacje."
+  },
+  "category_id_mv_description": {
+    "message": "Witryny sieci Web dla producentów i dealerów pojazdów transportu konsumenckiego, takich jak samochody osobowe, dostawcze, ciężarówki, samochody typu SUV, motocykle i skutery. Ta kategoria obejmuje również witryny oferujące marketing produktów, recenzje, porównania, informacje o cenach, targach samochodowych, ekspozycje samochodów i ogólne informacje konsumenckie na temat pojazdów mechanicznych."
+  },
+  "category_id_nt_description": {
+    "message": "Strony internetowe udostępniające serwisy społecznościowe wyłącznie do celów zawodowych lub biznesowych. Ta kategoria obejmuje witryny, które udostępniają profile osobiste lub grupowe oraz umożliwiają swoim członkom interakcję za pośrednictwem komunikacji w czasie rzeczywistym, publikowanie wiadomości, publicznych biuletynów i udostępnianie multimediów. Ta kategoria zawiera także witryny absolwentów z funkcją sieci społecznościowej."
+  },
+  "category_id_sn_description": {
+    "message": "Strony internetowe, które umożliwiają tworzenie serwisów społecznościowych dla różnych celów, takich jak nawiązywanie przyjaźni, randki, prezentacja tematyki zawodowej i inne. Witryny te umożliwiają tworzenie profili osobistych lub grupowych oraz interakcję między ich członkami poprzez komunikację w czasie rzeczywistym, publikowanie wiadomości, publiczne biuletyny i udostępnianie multimediów. Witryny w tej kategorii mogą również umożliwiać kontakt z niepożądanymi stronami i profilami członków, które zawierają kontrowersyjne informacje."
+  },
+  "category_id_tt_description": {
+    "message": "Strony internetowe, które pozwalają użytkownikom wpisać zdanie lub fragment tekstu, aby przetłumaczyć je z jednego języka na inny. Ta kategoria obejmuje także strony internetowe z identyfikatorem języka."
+  },
+  "category_id_wx_description": {
+    "message": "Strony internetowe hostujące spotkania na żywo, konferencje wideo i interaktywne prezentacje głównie dla firm. Spotkania w sieci Web zazwyczaj obejmują przesyłanie strumieniowe audio i wideo oraz umożliwiają przesyłanie danych lub udostępnianie aplikacji w biurze, np. prezentacji online. Adresy URL w tej kategorii mogą przedstawiać ryzyko związane z przepustowością oraz stanowić ryzyko dla bezpieczeństwa, takie jak utrata lub wyciek zastrzeżonych danych."
+  },
+  "category_id_co_description": {
+    "message": "Strony internetowe zawierające opinie, które mogą urazić poglądy polityczne lub społeczne i wzbudzić kontrowersje. Wiele z tych treści prezentuje skrajne poglądy. Przykłady obejmują pakty samobójcze, treści propagujące anoreksję, ksenofobię, etnocentryczne oraz fundamentalistyczne poglądy, dezinformację lub krytyczną ocenę jednej grupy ludzi."
+  },
+  "category_id_pc_description": {
+    "message": "Adresy IP (i wszelkie powiązane z nimi domeny), które uzyskują dostęp do Internetu za pomocą modemów DSL lub modemów kablowych. Ponieważ te treści zasadniczo nie są przeznaczone do dostępu do Internetu przez protokół HTTP, dostęp do Internetu za pośrednictwem tych adresów IP może wskazywać na podejrzane zachowanie. To zachowanie może być związane ze złośliwym oprogramowaniem zlokalizowanym na komputerze domowym lub w lokalnych bramkach skonfigurowanych w celu umożliwienia anonimowego dostępu do Internetu."
+  },
+  "category_id_be_description": {
+    "message": "Program wykorzystujący luki przeglądarki to fragment kodu, który wykorzystuje błąd oprogramowania w przeglądarce internetowej, dzięki czemu kod powoduje, że przeglądarka robi coś nieoczekiwanego, np. przestaje działać, odczytywać lub zapisywać lokalne pliki, rozpowszechnia wirusy lub instaluje oprogramowanie szpiegujące. Złośliwy kod może wykorzystywać protokół HTML, JavaScript, Obrazy, ActiveX, Java i inne technologie internetowe. Programy wykorzystujące luki w zabezpieczeniach, znane także jako ataki typu „drive-by-downloads”, mogą instalować się na niezabezpieczonych komputerach często bez wiedzy konsumenta, gdzie kod może instalować rejestratory klawiszy (w celu kradzieży haseł) i programy zawierające konie trojańskie (zamieniające komputer w „bota”). Ta kategoria obejmuje adresy URL rozpowszechniające lub wykonujące jakiekolwiek wykorzystywanie luk w zabezpieczeniach przeglądarki."
+  },
+  "category_id_cp_description": {
+    "message": "Witryny sieci Web, które próbują okraść lub oszukać konsumentów. Niektóre przykłady ich działalności obejmują sprzedaż podrobionych produktów, sprzedawanie produktów, które pierwotnie dostarczono bezpłatnie lub niewłaściwie używanie marki innej firmy. Ta kategoria obejmuje witryny sieci Web, które wykorzystują ludzką dobroć lub ignorancję, takie jak oszukańcze zbieranie pieniędzy na cele charytatywne lub prowadzenie nieuczciwych programów inwestycyjnych. Ta kategoria obejmuje również witryny, w których wielu konsumentów zgłosiło oszustwo lub nie otrzymało świadczenia usług."
+  },
+  "category_id_uk_description": {
+    "message": "Strony internetowe, które zawierają treści dotyczące wykorzystywania seksualnego dzieci w dowolnym miejscu na świecie, a także obsceniczne i podżegające do nienawiści na tle rasowym w Wielkiej Brytanii."
+  },
+  "category_id_rm_description": {
+    "message": "Strony internetowe zawierające treści dotyczące tematów religijnych i informacji związanych z głównymi religiami. Ta kategoria obejmuje witryny zawierające treści religijne, takie jak dyskusje, opinie, komentarze bez kontrowersji, artykuły i informacje dla lokalnych zborów, takie jak strona główna kościoła lub synagogi. Religie w tej kategorii to bahaizm, buddyzm, tradycyjne wierzenia chińskie, chrześcijaństwo, hinduizm, islam, dżinizm, judaizm, shinto, sikhizm, tenrikyo, zoroastrianizm."
+  },
+  "category_id_dl_description": {
+    "message": "Strony internetowe, które pozwalają użytkownikowi przypadkowo pobrać kod, który jest szkodliwy lub irytujący. Ta kategoria obejmuje pliki do pobrania, takie jak wygaszacze ekranu, paski narzędzi i programy do udostępniania plików, które zawierają oprogramowanie z reklamami, oprogramowanie szpiegujące, wirusy lub inny złośliwy kod komputerowy. Czasami złośliwe oprogramowanie dodawane jest bez wiedzy użytkownika, np. przy kliknięciu „Tak” lub „Zgadzam się” bez zapoznania się z pełnymi warunkami umowy. Efekty takiego działania mogą obejmować spowolnienie pracy komputera, kradzież haseł oraz utratę lub uszkodzenie cennych plików osobistych."
+  },
+  "category_id_pu_description": {
+    "message": "Strony internetowe zawierające potencjalnie niepożądane programy. Potencjalnie niepożądane programy są często użyteczne, ale wprowadzają zmiany w statusie bezpieczeństwa komputera lub prywatności użytkownika komputera. Użytkownicy komputerów, którzy obawiają się o bezpieczeństwo lub prywatność, mogą chcieć uzyskać informacje o tym oprogramowaniu, a w niektórych przypadkach mogą chcieć usunąć to oprogramowanie ze swoich komputerów."
+  },
+  "category_id_fk_description": {
+    "message": "Strony internetowe, które są bezpieczne dla całej rodziny, szczególnie dla dzieci w wieku około 10 lat i młodszych."
+  },
+  "category_id_hi_description": {
+    "message": "Strony internetowe zawierające treści dotyczące faktów historycznych. Ta kategoria obejmuje treści odpowiednie dla szkolnictwa wyższego, ale kategoria Edukacja obejmuje treści dla szkół podstawowych. Na przykład witryna ze zdjęciami Holokaustu może być uznana za obraźliwą, ale ma wartość akademicką."
+  },
+  "category_id_mr_description": {
+    "message": "Tablice ogłoszeń, czaty, wyszukiwarki lub witryny poczty internetowej monitorowane przez osobę lub grupę, która ma uprawnienia do blokowania wiadomości lub treści uznanych za nieodpowiednie."
+  },
+  "category_id_to_description": {
+    "message": "Treści, które zawierają wyłącznie tekst lub dźwięk i nie zawierają zdjęć. Ta kategoria może być używana jako wyjątek, aby umożliwić dostęp do tekstu i nagranego materiału gdy użytkownik chce, aby zdjęcia były blokowane przy użyciu kategorii Pornografia, Przemoc lub Materiały o charakterze seksualnym. Biblioteki i uniwersytety mogą używać tej kategorii, aby zapobiec wyświetlaniu obraźliwej grafiki w obiektach użyteczności publicznej."
+  }
+}

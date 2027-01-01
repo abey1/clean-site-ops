@@ -1,0 +1,317 @@
+{
+  "category_id_ac_description": {
+    "message": "Pagine Web che contengono gallerie d'arte virtuali, siti di artisti (tra cui sculture e fotografie), musei, usi e costumi etnici e folcloristici."
+  },
+  "category_id_al_description": {
+    "message": "Pagine Web che principalmente vendono, promuovono o sostengono l'uso di alcolici, come birra, vino e liquori. Questa categoria include anche ricette per cocktail e istruzioni per la produzione casalinga."
+  },
+  "category_id_an_description": {
+    "message": "Pagine Web che consentono intenzionalmente agli utenti di navigare sul Web nascondendo il proprio indirizzo IP o altre informazioni di identificazione personale, al fine di aggirare le politiche di filtraggio locali e accedere a qualsiasi pagina Web. Le pagine Web anonimizzatrici bloccano inoltre qualsiasi tecnologia di tracciamento, come i cookie e la cronologia del browser. Alcuni metodi impediscono anche l'inoltro della versione del sistema operativo e della cronologia delle pagine Web alla pagina Web. Questa categoria include pagine che forniscono indirizzi IP proxy gratuiti o descrivono come ignorare il filtraggio."
+  },
+  "category_id_au_description": {
+    "message": "Pagine Web che consentono una navigazione Web anonima senza l'esplicito intento di fornire tale servizio. Questa categoria include i traduttori di URL, la memorizzazione nella cache di pagine Web e altre utilità che potrebbero funzionare come anonimizzatori, ma senza lo scopo esplicito di ignorare il software di filtraggio."
+  },
+  "category_id_bu_description": {
+    "message": "Pagine Web che forniscono informazioni relative al business, come panoramiche aziendali o pianificazione e strategie commerciali. Questa categoria include anche informazioni, servizi e prodotti che aiutano altre aziende a pianificare, gestire e commercializzare le loro imprese. Questa categoria comprende iniziative di marketing multilivello quando si dedicano principalmente alla gestione del business. Questa categoria non include pagine personali e pagine Web di hosting."
+  },
+  "category_id_ch_description": {
+    "message": "Pagine Web che forniscono messaggi social in tempo reale basati sul Web in chat pubbliche e private. Questa categoria include IRC. Questa categoria non include la messaggistica immediata. I rischi includono contenuti offensivi, effetti dannosi sulla produttività e fuga di informazioni riservate."
+  },
+  "category_id_cm_description": {
+    "message": "Pagine Web che forniscono informazioni di riferimento generale come fornitori di servizi pubblici, informazioni regionali, orari dei mezzi di trasporto, mappe e bollettini meteorologici."
+  },
+  "category_id_cs_description": {
+    "message": "Pagine Web che McAfee ritiene forniscano istruzioni per l'esecuzione di attività illegali o criminali. Tali istruzioni possono includere l'omicidio o il suicidio, il sabotaggio, la fabbricazione di bombe, lo scassinamento, il furto di servizi, l'elusione della legge e l'aggiramento dei test antidroga. Questa categoria potrebbe anche includere informazioni su come distribuire contenuti illegali, commettere frodi o truffare i consumatori."
+  },
+  "category_id_dr_description": {
+    "message": "Siti Web che forniscono informazioni sull'acquisto, la produzione e l'uso di droghe illegali o ricreative. Questa categoria include la visualizzazione, la vendita o la descrizione dell'utilizzo di accessori per stupefacenti e suggerimenti sullo sballo legale, come l'inalazione di colla, l'uso improprio di farmaci con obbligo di ricetta medica e l'abuso di altre sostanze legali."
+  },
+  "category_id_ed_description": {
+    "message": "Pagine Web dedicate a contenuti accademici come materie scolastiche (matematica, storia), pagine Web di scuole o università e pagine di amministrazione didattica (consigli scolastici, curriculum per insegnanti)."
+  },
+  "category_id_et_description": {
+    "message": "Pagine Web che forniscono informazioni su cinema, teatro, musica, televisione, infotainment, gossip sull'industria dello spettacolo e siti su personaggi famosi come attori e musicisti. Questa categoria comprende anche siti il cui contenuto è dedicato alla fornitura di intrattenimento sul Web, come oroscopi e fan club."
+  },
+  "category_id_ex_description": {
+    "message": "Questa categoria viene utilizzata con le categorie Contenuto raccapricciante, Discriminazione, Pornografia, Violenza o Violenza in giochi/fumetti per identificare gli URL che si trovano agli estremi di queste categorie. Un esempio è la pornografia illegale, che si trova nelle categorie Pornografia, Potenziali attività criminali e Contenuti cruenti."
+  },
+  "category_id_fi_description": {
+    "message": "Pagine Web che forniscono informazioni finanziarie o accesso a conti finanziari online. Questa categoria comprende le pagine Web che forniscono informazioni finanziarie come notizie o servizi per la gestione del denaro, ma non forniscono accesso a informazioni riservate sui conti finanziari, come statistiche finanziarie o consulenze in ambiti quali imposte, mutui, assicurazioni, credito e investimento. L'accesso ai conti finanziari online comprende attività bancarie personali o aziendali, gestione del denaro, consulenza fiscale, fondi comuni di investimento, carte di credito, cooperative di credito, assicurazioni, altre pubblicazioni e servizi finanziari. Questa categoria include le informazioni azionarie (ma non gli scambi di borsa), le finanze domestiche e le informazioni finanziarie relative al governo."
+  },
+  "category_id_gb_description": {
+    "message": "Pagine Web che consentono agli utenti di puntare o scommettere online o forniscono software di gioco che consente le scommesse online, come giochi da casinò, scommesse a totalizzatore, scommesse sportive e lotterie. Questa categoria include le lotterie se è possibile acquistare biglietti o giocare online."
+  },
+  "category_id_gm_description": {
+    "message": "Pagine Web che offrono giochi online e informazioni correlate come trucchi, codici, demo, emulatori, concorsi online e giochi di ruolo, clan di giochi, siti di produttori di giochi, leghe di sport di fantasia o virtuali e altri siti di giochi senza possibilità di profitto. Questa categoria include console di gioco, come Microsoft Xbox® e Sony PlayStation®."
+  },
+  "category_id_gv_description": {
+    "message": "Pagine Web con contenuti gestiti da organizzazioni governative o militari, quali agenzie o dipartimenti governativi, reparti di polizia, vigili del fuoco, protezione civile, organizzazioni antiterrorismo o organizzazioni sovranazionali, come le Nazioni Unite e l'Unione Europea. Questa categoria include strutture mediche per militari e veterani."
+  },
+  "category_id_hk_description": {
+    "message": "Pagine Web che McAfee ritiene forniscano istruzioni o agevolino in altro modo frodi, reati e altre attività informatiche dannose. Questa categoria comprende le pagine Web relative alla criminalità informatica contenenti informazioni o strumenti di pirateria informatica che consentono di ottenere l'accesso non autorizzato a computer e reti (rootkit, script kiddy). Questa categoria comprende anche altri tipi di frodi elettroniche come le truffe telefoniche e la manipolazione illegale di dispositivi elettronici."
+  },
+  "category_id_hl_description": {
+    "message": "Pagine Web con tutti i tipi di informazioni sanitarie e servizi di assistenza sanitaria. Le informazioni sanitarie comprendono argomenti per migliorare il benessere della persona, in termini di salute fisica e mentale (dieta, nutrizione, fitness o genitorialità). I servizi di assistenza sanitaria includono fornitori come assicurazioni sanitarie, ospedali, cliniche e medici indipendenti."
+  },
+  "category_id_hm_description": {
+    "message": "Pagine Web che forniscono contenuti comici o divertenti. Questa categoria include siti con barzellette, vignette, fumetti e pagine satiriche. Questa categoria potrebbe anche includere contenuti di graphic novel, che sono spesso associati ai fumetti."
+  },
+  "category_id_hs_description": {
+    "message": "Pagine Web che McAfee ritiene forniscano informazioni che incoraggiano esplicitamente l'oppressione o la discriminazione di un gruppo specifico di individui. Questa categoria include la promozione di attività contro gruppi a seconda di razza, religione, nazionalità, sesso, età, disabilità o orientamento sessuale. Questa categoria potrebbe includere partiti politici e organizzazioni con un programma specifico basato sull'odio, nonché il cyberbullismo se estremo."
+  },
+  "category_id_im_description": {
+    "message": "Pagine Web che forniscono software per la comunicazione in tempo reale su una rete dedicata esclusivamente agli utenti che si sono iscritti nell'elenco dei contatti o in una sessione di messaggistica immediata di un membro. La maggior parte del software di messaggistica immediata include funzionalità come il trasferimento di file e le chiamate da PC a PC e può indicare quando gli altri utenti accedono e si disconnettono. Questi siti potrebbero anche destare preoccupazioni per la perdita di informazioni sensibili, contenuti discutibili e condivisione di file."
+  },
+  "category_id_in_description": {
+    "message": "Pagine Web che offrono acquisti, vendite o scambi di azioni online. Questa categoria include anche informazioni sui valori di borsa che consentono di visualizzare i prezzi delle azioni in tempo reale e le scommesse sul differenziale finanziario nel mercato azionario. Altre scommesse sono nella categoria Gioco d'azzardo. Questa categoria non include i siti che offrono informazioni sulle azioni ma non offrono l'acquisto, la vendita o lo scambio di azioni."
+  },
+  "category_id_ir_description": {
+    "message": "Pagine Web che forniscono software o accesso a trasmissioni audio o video continue, quali radio su Internet, programmazione TV e podcast."
+  },
+  "category_id_js_description": {
+    "message": "Pagine Web relative alla ricerca di lavoro, compresi siti relativi alla scrittura di curriculum, colloqui, cambiamento di carriera, pubblicità classificata e grandi database di lavori. Questa categoria comprende anche le pagine Web aziendali che elencano le offerte di lavoro, i siti di confronto salariale, di lavoro temporaneo e di annunci di lavoro aziendali."
+  },
+  "category_id_io_description": {
+    "message": "Pagine Web che forniscono legittimamente informazioni sulla protezione dei dati. Questa categoria include informazioni dettagliate per la protezione di dati aziendali o personali, proprietà intellettuale, privacy e infrastrutture su Internet, in reti private o in altri servizi a banda larga come le telecomunicazioni. I possibili rischi includono Potenziale hacking/crimine informatico. In questa categoria e nella categoria Potenziale hacking/crimine informatico potrebbero essere inclusi anche siti con contenuti ad alto rischio e senza una chiara distinzione tra \"hack immorale\" e \"hack etico\". Alcuni contenuti potrebbero essere sfruttati per violare la sicurezza o commettere atti illeciti."
+  },
+  "category_id_mm_description": {
+    "message": "Pagine Web dedicate principalmente alle interazioni sociali come incontri online, amicizia, rimpatriate scolastiche, scambio di corrispondenza, servizi di escort e presentazioni a potenziali coniugi. Questa categoria include molti siti che consentono ai propri membri di interagire socialmente tramite la pubblicazione di messaggi in tempo reale. I siti in questa categoria potrebbero anche consentire di venire a contatto con individui indesiderati e profili di membri contenenti informazioni discutibili."
+  },
+  "category_id_mo_description": {
+    "message": "Pagine Web che vendono contenuti multimediali, software o utilità per telefoni cellulari che possono essere scaricati e consegnati ai telefoni cellulari. Alcuni esempi sono le suonerie, i loghi/skin, i giochi, i salvaschermo, le melodie basate su testo e software per SMS, MMS, WAP e altri protocolli di telefonia mobile."
+  },
+  "category_id_mp_description": {
+    "message": "Pagine Web che forniscono file audio o video per il download, ad esempio in formato MP3, WAV, AVI e MPEG. I file vengono salvati e riprodotti nel computer dell'utente."
+  },
+  "category_id_ms_description": {
+    "message": "Pagine Web che distribuiscono codice progettato specificamente per alterare le impostazioni o l'attività del computer. Questa categoria include app autoinstallanti (dette download inconsapevoli di file eseguibili), trojan e virus che sfruttano le vulnerabilità della sicurezza nei browser o in altre applicazioni. Una pagina Web può successivamente perdere lo stato dannoso ed essere spostata in un'altra categoria. I siti dannosi mirano ad agire su un altro computer per causare danni."
+  },
+  "category_id_na_description": {
+    "message": "Pagine Web che forniscono accesso (http://) a newsgroup e archivi di file caricati nei newsgroup Usenet. Questa categoria include anche gruppi online che offrono la pubblicazione di contenuti simili per la community. Gli URL in questa categoria potrebbero avere contenuti offensivi."
+  },
+  "category_id_nd_description": {
+    "message": "Pagine Web che contengono immagini non pornografiche del corpo umano nudo. Questa categoria comprende sculture e dipinti classici, fotografie di nudo artistico, alcune immagini di naturismo e illustrazioni mediche dettagliate."
+  },
+  "category_id_np_description": {
+    "message": "Pagine Web di gruppi di beneficenza o educativi che svolgono una missione dichiarata, a beneficio della comunità, come club, lobby, comunità, organizzazioni senza scopo di lucro, sindacati e gruppi di sensibilizzazione. Alcuni esempi sono i massoni, i boy scout e le girl scout."
+  },
+  "category_id_nw_description": {
+    "message": "Pagine Web che forniscono mezzi di informazione online, ad esempio trasmissione e pubblicazione di notizie internazionali o regionali. Questa categoria include i siti portale che forniscono notizie."
+  },
+  "category_id_os_description": {
+    "message": "Pagine Web che vendono prodotti o servizi online. Le pagine Web che vendono una vasta gamma di prodotti possono rappresentare un rischio per gli utenti, offrendo accesso ad articoli che normalmente si trovano in altre categorie come Pornografia, Armi, Immagini di nudo o Violenza. Alcuni siti potrebbero offrire accesso ad articoli di altre categorie come Pornografia e Armi."
+  },
+  "category_id_pa_description": {
+    "message": "Pagine Web con immagini che includono abbigliamento seducente o succinto, lingerie e costumi da bagno, o collezioni di fotografie di top model o celebrità, ma non contemplano la nudità."
+  },
+  "category_id_pn_description": {
+    "message": "Pagine Web che consentono lo scambio di file tra computer e utenti per uso commerciale o personale, ad esempio musica scaricabile. I client P2P consentono agli utenti di cercare e scambiare file in una rete di utenti peer. Spesso includono spyware o funzionalità di chat in tempo reale. Questa categoria include le pagine Web di BitTorrent."
+  },
+  "category_id_po_description": {
+    "message": "Pagine Web relative a partiti politici, personaggi della vita politica e opinioni su vari argomenti. Questa categoria potrebbe anche riguardare le leggi e le opinioni politiche sulle droghe. Questa categoria include gli URL di partiti politici, campagne politiche e opinioni su vari argomenti, compresi i dibattiti politici."
+  },
+  "category_id_pp_description": {
+    "message": "Home page personali che condividono un dominio comune come quelle ospitate da fornitori di servizi Internet, server universitari/scolastici e host gratuiti di pagine Web. Questa categoria include anche domini unici che contengono dati personali, come ad esempio una home page personale. Le home page personali potrebbero contenere contenuti offensivi."
+  },
+  "category_id_ps_description": {
+    "message": "Pagine Web che fungono da portali principali o directory per i contenuti sul Web. Molti portali offrono anche una serie di funzionalità o servizi del sito interno come motori di ricerca, email, notizie e intrattenimento. I siti di mailing list con contenuti diversi si trovano in questa categoria."
+  },
+  "category_id_ra_description": {
+    "message": "Pagine Web che forniscono accesso remoto a un programma, un servizio online o un intero sistema informatico. Sebbene sia spesso usato legittimamente per utilizzare un computer da una posizione remota, l'accesso remoto crea un rischio per la sicurezza, come l'accesso backdoor. L'accesso backdoor, scritto dal programmatore originale, consente di controllare il sistema da un altro luogo senza che l'utente ne sia a conoscenza."
+  },
+  "category_id_rl_description": {
+    "message": "Pagine Web con contenuti relativi a temi religiosi e credenze nella spiritualità umana che esulano dalle religioni principali. Questa categoria include discussioni, credenze, articoli e informazioni religiose per congregazioni o gruppi locali come il sito di una chiesa, a meno che non si trovi già nella categoria Principali religioni mondiali. Questa categoria include anche religioni comparative e siti che includono religioni e ideologie."
+  },
+  "category_id_rs_description": {
+    "message": "Pagine Web che sfruttano le risorse del computer inattive o inutilizzate per eseguire un'attività comune. L'attività può essere su base aziendale o internazionale. Alcuni esempi noti sono il programma SETI e il Progetto genoma umano, che utilizzano il tempo di inattività di migliaia di computer volontari per analizzare i dati."
+  },
+  "category_id_se_description": {
+    "message": "Pagine Web che forniscono risultati di ricerca che consentono agli utenti di trovare informazioni su Internet in base a parole chiave."
+  },
+  "category_id_sp_description": {
+    "message": "Pagine Web relative a sport ricreativi professionali o organizzati. Questa categoria include notizie sportive, eventi e informazioni come consigli di gioco, strategie, punteggi delle partite e scambi di giocatori."
+  },
+  "category_id_st_description": {
+    "message": "Pagine Web che forniscono streaming multimediale o contengono plug-in software per la visualizzazione di dati audio e video prima della trasmissione dell'intero file."
+  },
+  "category_id_sw_description": {
+    "message": "Pagine Web che sono archivi di copie scaricabili di software shareware e freeware. Il software shareware è distribuito con un impegno di onore, in base al quale viene consegnato gratuitamente, ma l'autore richiede una piccola tariffa se il programma è adatto e viene utilizzato regolarmente. Il software freeware è disponibile senza alcun costo."
+  },
+  "category_id_sx_description": {
+    "message": "Pagine Web che McAfee ritiene contengano materiali destinati a essere sessualmente eccitanti o erotici. Questa categoria include pagine fetish, animazioni, vignette, storie e pornografia illegale."
+  },
+  "category_id_sy_description": {
+    "message": "Pagine Web che violano la privacy e la sicurezza personali o aziendali. Questa categoria include:<br/><br/><ul><li>URL che scaricano software o eseguono programmi che raccolgono informazioni dell'utente e le inviano a una terza parte senza che l'utente ne sia a conoscenza o abbia acconsentito esplicitamente.</li><li>Software che monitora o tiene traccia delle attività svolte sui computer di altri registrando le battute dei tasti (keylogger).</li><li>Siti che distribuiscono software noto per contenere spyware o adware.</li></ul>Questa categoria si differenzia dalla categoria Siti dannosi per via del suo intento. Spyware e keylogger raccolgono e inviano segretamente informazioni ad altri. Un sito dannoso mira a installare software o eseguire un'azione senza l'approvazione o la conoscenza dell'utente."
+  },
+  "category_id_tb_description": {
+    "message": "Pagine Web che vendono, promuovono o sostengono l'uso di prodotti a base di tabacco, accessori per fumatori, tra cui sigarette, sigari e pipe, tabacco da fiuto e tabacco da masticare."
+  },
+  "category_id_tr_description": {
+    "message": "Pagine Web che promuovono viaggi personali o di lavoro, come hotel, resort, compagnie aeree, trasporti terrestri, autonoleggi, agenzie di viaggio e informazioni turistiche e di viaggio generali. Questa categoria include anche i siti per l'acquisto di biglietti o alloggi."
+  },
+  "category_id_vi_description": {
+    "message": "Pagine Web che contengono immagini o testo reali o realistici che illustrano, descrivono o promuovono attacchi fisici contro persone, animali o istituzioni, come raffigurazioni di guerra, suicidio, mutilazione e smembramento."
+  },
+  "category_id_wa_description": {
+    "message": "Pagine Web che forniscono l'hosting di pubblicità o programmi per la creazione di annunci. Alcuni esempi includono collegamenti, codice sorgente o applet per banner, popup e altri tipi di annunci statici o generati dinamicamente che compaiono sulle pagine Web. Questa categoria ha lo scopo di bloccare la pubblicità su pagine Web, non le società che forniscono annunci o servizi pubblicitari."
+  },
+  "category_id_we_description": {
+    "message": "Pagine Web che forniscono informazioni sull'acquisto, la fabbricazione, la modifica o l'uso di armi, come pistole, coltelli, spade, pistole da paintball e munizioni, esplosivi e accessori per armi."
+  },
+  "category_id_wm_description": {
+    "message": "Pagine Web che consentono agli utenti di inviare o ricevere email tramite Internet. Questi siti possono esporre gli utenti a contenuti dannosi consegnati in allegati di file email o possono presentare un rischio per la sicurezza come fuga o perdita di dati proprietari."
+  },
+  "category_id_wp_description": {
+    "message": "Pagine Web che consentono agli utenti di effettuare chiamate telefoniche tramite Internet o di ottenere informazioni o software per questo scopo. Il servizio di telefonia via Web è anche chiamato telefonia Internet o VoIP. Il servizio di telefonia Web include servizi da PC a PC, da PC a telefono e da telefono a telefono che si collegano tramite reti TCP/IP."
+  },
+  "category_id_eb_description": {
+    "message": "Pagine Web che offrono la compravendita online di articoli o servizi. Questa categoria include pagine Web che si concentrano sulla compravendita. Le aste online sono raramente monitorate. Questi siti potrebbero esporre gli utenti a materiale che si trova anche in categorie quali Pornografia, Armi, Immagini di nudo e Violenza."
+  },
+  "category_id_mb_description": {
+    "message": "Pagine Web che forniscono accesso (http://) ai newsgroup di Usenet o contengono discussioni e pubblicano contenuti generati dagli utenti, come la pubblicazione di messaggi in tempo reale per un gruppo di interesse. Questa categoria include anche archivi di file caricati nei newsgroup."
+  },
+  "category_id_pr_description": {
+    "message": "Pagine Web che contengono linguaggio o gesti grezzi, volgari o osceni."
+  },
+  "category_id_sc_description": {
+    "message": "Pagine Web che promuovono il plagio o l'imbroglio fornendo tesine, saggi scritti o risposte d'esame gratuitamente o a pagamento."
+  },
+  "category_id_sm_description": {
+    "message": "Pagine Web che descrivono o illustrano atti sessuali, ma senza l'intenzione di essere eccitanti o erotiche. Alcuni esempi di materiali sessuali includono educazione sessuale, insinuazioni sessuali, umorismo e articoli relativi al sesso."
+  },
+  "category_id_tg_description": {
+    "message": "Pagine Web con contenuti che possono essere considerati di cattivo gusto, indecenti, traumatizzanti o raccapriccianti. Questa categoria include umorismo di cattivo gusto, funzioni escretorie corporee, fotografie esplicite mediche o di incidenti (contenenti sangue o ferite), forme estreme di modificazione del corpo (tagli, bruciature o piercing genitali) o raffigurazioni scioccanti di trattamento disumano degli animali."
+  },
+  "category_id_vs_description": {
+    "message": "Pagine Web che forniscono risultati di ricerca per immagini come miniature."
+  },
+  "category_id_tf_description": {
+    "message": "Pagine Web di tenore tecnico o aziendale che permettono la pubblicazione di messaggi online o la chat in tempo reale, quali il supporto tecnico e la comunicazione aziendale interattiva. Sebbene gli utenti possano pubblicare qualsiasi tipo di contenuto, questi forum tendono ad avere un rischio minore di ospitare contenuti offensivi. I siti che offrono una varietà di forum tematici, inclusi contenuti tecnici e commerciali, sono solo nella categoria Forum/BBS o Chat. I forum ad argomento tecnico o aziendale si trovano solo nella categoria Forum tecnici/professionali."
+  },
+  "category_id_gr_description": {
+    "message": "Pagine Web che offrono informazioni sul gioco d'azzardo, senza fornire i mezzi per scommettere. Questa categoria include le pagine Web relative ai casinò che non offrono scommesse online, collegamenti a scommesse, consigli, selezioni sportive, risultati della lotteria e corse di cavalli, auto o barche."
+  },
+  "category_id_mg_description": {
+    "message": "Pagine Web che consentono l'invio di messaggi di testo. Alcuni esempi sono i messaggi di testo su telefoni cellulari, palmari, fax e messaggistica tra utenti all'interno di un sito Web o messaggistica tra siti."
+  },
+  "category_id_cv_description": {
+    "message": "Pagine Web che forniscono rappresentazioni fantasiose o fittizie di violenza all'interno di giochi, fumetti, cartoni animati o graphic novel. Questa categoria include immagini e descrizioni testuali di aggressioni fisiche o combattimenti corpo a corpo e gravi lesioni e distruzione causate da armi o esplosivi."
+  },
+  "category_id_ph_description": {
+    "message": "Collegamenti a pagine Web che in genere arrivano tramite email fasulle, note per rubare informazioni degli account utente. Questi siti si spacciano per altri e hanno l'aspetto di pagine Web di società legittime al fine di ingannare gli utenti e ottenere informazioni sui loro account per commettere frodi o furti."
+  },
+  "category_id_ns_description": {
+    "message": "Pagine Web che consentono agli utenti di caricare cartelle e file su un server di rete online per eseguire il backup, condividere, modificare o recuperare file o cartelle da qualsiasi browser Web."
+  },
+  "category_id_su_description": {
+    "message": "Collegamenti a pagine Web inviati tramite email di spam indesiderate. Il contenuto degli URL di spam spazia dal marketing dei prodotti a siti potenzialmente offensivi o fraudolenti. Questa categoria include siti creati solo per scopi di spam come blog di spam e spam di commenti."
+  },
+  "category_id_ia_description": {
+    "message": "Pagine Web che forniscono accesso ad applicazioni Web live o interattive, ad esempio suite per ufficio basate su browser e groupware. Questa categoria include siti dedicati ad aziende, accademia o persone."
+  },
+  "category_id_fb_description": {
+    "message": "Pagine Web che commercializzano abbigliamento, cosmetici, gioielli e altri prodotti, accessori o servizi relativi alla moda. Questa categoria comprende anche recensioni di prodotti, confronti e informazioni generali per i consumatori, nonché servizi come parrucchieri, saloni di abbronzatura, tatuatori e negozi di piercing."
+  },
+  "category_id_hw_description": {
+    "message": "Pagine Web relative al software e all'hardware informatico, inclusi fornitori, marketing e recensioni di prodotti, distribuzione e manutenzione di software e hardware, aggiornamenti software e componenti aggiuntivi quali script, plug-in e driver. L'hardware include parti di computer, accessori e apparecchiature elettroniche utilizzati con computer e reti. Questa categoria comprende la commercializzazione di software e hardware e le riviste dedicate alle recensioni di prodotti software e hardware o alle tendenze del settore."
+  },
+  "category_id_il_description": {
+    "message": "Pagine Web che McAfee ritiene possano offrire informazioni potenzialmente \"piratate\" o distribuire illegalmente software o supporti elettronici, come musica o film protetti da copyright, distribuzione di generatori di chiavi di licenza illegali, crack software e numeri seriali."
+  },
+  "category_id_is_description": {
+    "message": "URL di server che ospitano immagini, file multimediali o JavaScript per uno o più siti e hanno lo scopo di accelerare il recupero di contenuti per server Web esistenti, come Apache. I server di contenuti in genere non prevedono la pubblicazione di contenuti o la navigazione del sito per chi naviga il Web. I server di contenuti che ospitano immagini non consentono agli utenti di sfogliare le fotografie."
+  },
+  "category_id_it_description": {
+    "message": "Pagine Web che forniscono servizi per la pubblicazione e la manutenzione di siti Internet come Web design, registrazione di domini, fornitori di servizi Internet e società di banda larga e telecomunicazioni che forniscono servizi Web."
+  },
+  "category_id_md_description": {
+    "message": "Pagine Web che consentono agli utenti di caricare, cercare e condividere file multimediali e fotografie, come gli album fotografici online. Questa categoria riguarda i rischi generali della condivisione di file multimediali, ma non è dedicata a contenuti specifici. Alcuni URL potrebbero contenere anche contenuti offensivi."
+  },
+  "category_id_mn_description": {
+    "message": "Pagine Web che contengono immagini non pornografiche del corpo umano nudo come quelle di sculture e dipinti classici o immagini mediche."
+  },
+  "category_id_mk_description": {
+    "message": "Pagine Web che promuovono prodotti o servizi individuali o aziendali sul Web, ma non vendono i loro prodotti o servizi online. Questa categoria include i siti Web che in genere offrono una panoramica dell'azienda, descrivendo servizi o prodotti che non possono essere acquistati direttamente da questi siti. Alcuni esempi sono i siti di produttori di automobili, i servizi di fotografia di matrimonio e i servizi di progettazione grafica."
+  },
+  "category_id_pd_description": {
+    "message": "Pagine Web che in precedenza offrivano contenuti, ma i cui domini sono stati venduti o abbandonati e non sono più registrati. I domini parcheggiati non ospitano contenuti propri, ma in genere reindirizzano gli utenti a una pagina generica che indica che il nome del dominio è in vendita o rimandano a una pagina di portale e a un motore di ricerca generico, che potrebbe fornire risultati validi."
+  },
+  "category_id_pm_description": {
+    "message": "Pagine Web che forniscono recensioni e descrizioni e promuovono o vendono farmaci con obbligo di ricetta, farmaci da banco, anticoncezionali o integratori alimentari."
+  },
+  "category_id_rb_description": {
+    "message": "Pagine Web che forniscono informazioni su ristoranti, bar, catering, ristorazione da asporto e a domicilio, inclusa l'ordinazione online. Questa categoria comprende siti che forniscono informazioni su posizione, orari, prezzi, menu e informazioni alimentari correlate. Questa categoria comprende anche guide e recensioni di ristoranti, bar e caffetterie."
+  },
+  "category_id_re_description": {
+    "message": "Pagine Web che forniscono servizi e informazioni immobiliari commerciali o residenziali. I servizi e le informazioni comprendono la vendita e l'affitto di spazi abitativi o commerciali e guide per appartamenti, abitazioni e proprietà, nonché informazioni su valutazione e intermediazione. Questa categoria include siti che consentono di visitare modelli di case."
+  },
+  "category_id_rh_description": {
+    "message": "Pagine Web per organizzazioni e strutture ricreative che includono contenuti dedicati alle attività ricreative e ai passatempi. Questa categoria include informazioni su piscine pubbliche, giardini zoologici, fiere, sagre, parchi di divertimenti, guide ricreative, escursioni, pesca, birdwatching e filatelia."
+  },
+  "category_id_bl_description": {
+    "message": "Pagine Web con contenuti dinamici, che cambiano spesso perché gli utenti possono pubblicare o modificare i contenuti in qualsiasi momento. Questa categoria riguarda i rischi del contenuto dinamico, che possono andare da innocuo a offensivo. Molti blog e wiki sono dedicati a un tema o a un argomento. Questa categoria viene spesso utilizzata insieme ad altre, come Opinioni controverse, Formazione/Materiali di riferimento, Sport, Politica/Opinioni o Immagini di nudo, a seconda dell'argomento del sito. Alcuni contenuti potrebbero essere offensivi."
+  },
+  "category_id_dc_description": {
+    "message": "Pagine Web che consentono alle persone di inviare e ricevere cartoline digitali e biglietti di auguri tramite Internet. Le cartoline digitali contengono messaggi di saluto o sentimentali, di solito per occasioni speciali come compleanni e vacanze. Alcuni siti di cartoline digitali hanno una categoria specifica dedicata all'umorismo per soli adulti. Questi siti potrebbero anche destare preoccupazioni per la fuga di informazioni riservate o proprietarie, contenuti discutibili, malware o allegati di file dannosi."
+  },
+  "category_id_hr_description": {
+    "message": "Pagine Web che confutano o offrono interpretazioni diverse di fatti storici significativi, come la negazione dell'olocausto. Questa categoria include siti che potrebbero avere un valore accademico legittimo, tuttavia molti di questi siti includono la manipolazione illegittima della storia per scopi politici. Alcuni URL in questa categoria potrebbero avere contenuti considerati illegali o offensivi in alcuni Paesi."
+  },
+  "category_id_ti_description": {
+    "message": "Pagine Web che forniscono informazioni di calcolo a scopo educativo in ambiti quali informatica, programmazione di computer e certificazione. Alcuni esempi includono gruppi di utenti di Linux, comandi UNIX, esercitazioni software e dizionari di termini tecnici. La maggior parte dei siti in questa categoria potrebbero essere sottodirectory di domini più grandi."
+  },
+  "category_id_dp_description": {
+    "message": "Pagine Web che forniscono opportunità di contatto per incontri online, appuntamenti, servizi di escort o presentazioni a potenziali coniugi. Questa categoria include siti che forniscono profili personali o di gruppo e consentono ai membri di interagire tramite comunicazione in tempo reale, pubblicazione di messaggi, bollettini pubblici e condivisione multimediale. I siti in questa categoria potrebbero anche consentire di venire a contatto con individui indesiderati e profili di membri contenenti informazioni discutibili."
+  },
+  "category_id_mv_description": {
+    "message": "Siti Web di produttori e concessionari di veicoli per il trasporto di persone, come automobili, furgoni, camion, SUV, motocicli e ciclomotori. Questa categoria include anche i siti che forniscono marketing di prodotti, recensioni, confronti, informazioni sui prezzi, fiere automobilistiche, esposizioni di auto e informazioni generali per i consumatori relative ai veicoli a motore."
+  },
+  "category_id_nt_description": {
+    "message": "Pagine Web che forniscono social network esclusivamente per scopi professionali o aziendali. Questa categoria include siti che forniscono profili personali o di gruppo e consentono ai membri di interagire tramite comunicazione in tempo reale, pubblicazione di messaggi, bollettini pubblici e condivisione multimediale. Questa categoria contiene anche siti di ex alunni che desiderano rimanere in contatto."
+  },
+  "category_id_sn_description": {
+    "message": "Pagine Web che promuovono le relazioni per una varietà di scopi, come amicizia, appuntamenti, reti professionali e argomenti di interesse. Questi siti forniscono profili personali o di gruppo e consentono l'interazione tra i membri tramite comunicazione in tempo reale, pubblicazione di messaggi, bollettini pubblici e condivisione multimediale. I siti in questa categoria potrebbero anche consentire di venire a contatto con individui indesiderati e profili di membri contenenti informazioni discutibili."
+  },
+  "category_id_tt_description": {
+    "message": "Pagine Web che consentono agli utenti di digitare frasi o blocchi di testo per tradurli da una lingua all'altra. Questa categoria include anche le pagine Web di identificazione linguistica."
+  },
+  "category_id_wx_description": {
+    "message": "Pagine Web che ospitano riunioni in diretta, videoconferenze e presentazioni interattive principalmente per le aziende. Le riunioni Web includono generalmente streaming audio e video e consentono il trasferimento di dati o la condivisione di app per ufficio, come le presentazioni online. Gli URL in questa categoria possono presentare rischi per la larghezza di banda e rischi per la sicurezza come la fuga o la perdita di dati proprietari."
+  },
+  "category_id_co_description": {
+    "message": "Pagine Web contenenti opinioni che potrebbero offendere sensibilità politiche o sociali e suscitare polemiche. Questi contenuti sono in maggior parte estremisti rispetto all'opinione pubblica. Alcuni esempi includono patti suicidi, punti di vista pro-anoressia, xenofobia, etnocentrismo o fondamentalismo, disinformazione o critiche rispetto a un gruppo di persone."
+  },
+  "category_id_pc_description": {
+    "message": "Indirizzi IP (e qualsiasi dominio ad essi associato) che accedono a Internet tramite modem DSL o modem via cavo. Poiché questo contenuto non è generalmente destinato all'accesso a Internet via HTTP, l'accesso a Internet tramite questi indirizzi IP può indicare un comportamento sospetto. Questo comportamento potrebbe essere dovuto alla presenza di malware sul computer di casa o a gateway domestici configurati per consentire l'accesso anonimo a Internet."
+  },
+  "category_id_be_description": {
+    "message": "Un exploit del browser è una porzione di codice che sfrutta un bug del software per far eseguire al browser un'azione inaspettata, come arrestare l'esecuzione, leggere o scrivere file locali, propagare un virus o installare spyware. Il codice dannoso può sfruttare HTML, JavaScript, immagini, ActiveX, Java e altre tecnologie Web. Gli exploit, detti anche download inconsapevoli, possono installarsi sui computer non protetti, spesso senza che l'utente se ne accorga, installando keylogger (per carpire le password) e programmi trojan (per trasformare un computer in un bot). Questa categoria include gli URL che distribuiscono o eseguono un exploit del browser."
+  },
+  "category_id_cp_description": {
+    "message": "Siti Web che cercano di derubare o ingannare i consumatori. Alcuni esempi delle loro attività includono la vendita di prodotti contraffatti, la vendita di prodotti originariamente forniti gratuitamente o l'utilizzo improprio del marchio di un'altra società. Questa categoria include siti Web che sfruttano la bontà o l'ignoranza delle persone, ad esempio tramite la raccolta fraudolenta di denaro per beneficenza o la gestione di programmi di investimento fraudolenti. Questa categoria include anche i siti per i quali molti utenti hanno segnalato di essere stati truffati o di non aver ricevuto servizi."
+  },
+  "category_id_uk_description": {
+    "message": "Pagine Web con contenuti di abusi sessuali su minori ospitati in qualsiasi parte del mondo, oppure contenuti penalmente osceni e di incitamento all'odio razziale ospitati nel Regno Unito."
+  },
+  "category_id_rm_description": {
+    "message": "Pagine Web con contenuti su argomenti religiosi e informazioni relative alle principali religioni. Questa categoria include siti che trattano contenuti religiosi come discussioni, credenze, commenti non controversi, articoli e informazioni per le congregazioni locali come il sito di una chiesa o sinagoga. Le religioni in questa categoria sono Baha'i, buddismo, religione tradizionale cinese, cristianesimo, induismo, islam, giainismo, ebraismo, shintoismo, sikhismo, Tenrikyo e zoroastrismo."
+  },
+  "category_id_dl_description": {
+    "message": "Pagine Web da cui gli utenti possono scaricano inavvertitamente codice dannoso o fastidioso. Questa categoria include file scaricabili come salvaschermo, barre degli strumenti e programmi per la condivisione di file che contengono adware, spyware, virus e altri codici informatici dannosi. A volte, il malware viene aggiunto all'insaputa dell'utente, ad esempio facendo clic su \"Sì\" o \"Accetto\" senza leggere i termini e le condizioni completi. Gli effetti possono includere velocità ridotta del computer, furto di password e perdita o danneggiamento di file personali di valore."
+  },
+  "category_id_pu_description": {
+    "message": "Pagine Web contenenti programmi potenzialmente indesiderati. I programmi potenzialmente indesiderati sono spesso realizzati per scopi utili ma alterano la sicurezza del computer o la privacy dell'utente del computer. Gli utenti di computer che sono preoccupati per la sicurezza o la privacy potrebbero voler essere informati su questo software e, in alcuni casi, potrebbero volerlo rimuovere dai propri computer."
+  },
+  "category_id_fk_description": {
+    "message": "Pagine Web sicure per la famiglia, in particolare per bambini fino a dieci anni di età."
+  },
+  "category_id_hi_description": {
+    "message": "Pagine Web che forniscono contenuti su fatti storici. Questa categoria include contenuti adatti per l'istruzione superiore, ma la categoria Formazione include contenuti per l'istruzione primaria. Ad esempio, un sito con fotografie dell'olocausto potrebbe essere offensivo, ma avere un valore accademico."
+  },
+  "category_id_mr_description": {
+    "message": "Bacheche, chat room, motori di ricerca o siti Web di posta elettronica monitorati da un individuo o da un gruppo che ha l'autorità di bloccare messaggi o contenuti considerati inappropriati."
+  },
+  "category_id_to_description": {
+    "message": "Contenuto solo testuale o audio che non contiene immagini. Questa categoria può essere utilizzata come eccezione per consentire l'accesso a testo e materiale registrato esplicito quando si desidera bloccare le immagini utilizzando le categorie Pornografia, Violenza o Materiale a sfondo sessuale. Le biblioteche e le università possono utilizzare questa categoria per impedire la visualizzazione di elementi grafici offensivi nelle loro strutture pubbliche."
+  }
+}

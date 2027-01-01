@@ -70,6 +70,7 @@
   --info-soft-border: light-dark(#bfdbfe, #1e3a5f);
   --overview-mint: light-dark(#ecfdf5, #10302f);
   --overview-mint-border: light-dark(#a7f3d0, #1d5450);
+  --overview-banner: linear-gradient(135deg, light-dark(#f3fdf8, #0d2826) 0%, light-dark(#e7f8ef, #123833) 58%, light-dark(#d8f3e6, #16443e) 100%);
   --overview-blue: light-dark(#eff6ff, #102033);
   --overview-blue-border: light-dark(#bfdbfe, #1e3a5f);
   --overview-blue-icon: light-dark(#2563eb, #93c5fd);
@@ -144,6 +145,7 @@
   --color-info-soft-border: var(--info-soft-border);
   --color-overview-mint: var(--overview-mint);
   --color-overview-mint-border: var(--overview-mint-border);
+  --background-image-overview-banner: var(--overview-banner);
   --color-overview-blue: var(--overview-blue);
   --color-overview-blue-border: var(--overview-blue-border);
   --color-overview-blue-icon: var(--overview-blue-icon);
@@ -195,19 +197,24 @@
     z-index: 10;
   }
 
+  .bg-overview-banner {
+    background-color: var(--overview-mint);
+    background-image: var(--overview-banner);
+  }
+
   .entity-header-illustration {
-    mask-image: linear-gradient(to right, transparent 0%, black 14%);
+    mask-image: linear-gradient(to right, transparent 0%, black 18%);
   }
 
   .scheme-dark .entity-header-illustration {
-    opacity: 0.88;
-    filter: saturate(0.92);
+    opacity: 0.9;
+    filter: saturate(0.9) brightness(0.82);
   }
 
   @media (prefers-color-scheme: dark) {
     .entity-header-illustration {
-      opacity: 0.88;
-      filter: saturate(0.92);
+      opacity: 0.9;
+      filter: saturate(0.9) brightness(0.82);
     }
 
     .scheme-light .entity-header-illustration {

@@ -1,5 +1,11 @@
 # Development progress
 
+## Site header banner redesign
+
+Status: implemented locally on 1 January 2027. Not committed.
+
+The shared site header now uses the approved pale-mint banner, larger building icon, vertical separator, status beside the site name, address, and a code badge underneath. The supplied commercial-building illustration is stored as `site-banner-building.webp` and sits at the bottom-right of the banner for Owner, Supervisor, Receptionist, and Cleaner. Edit site and the site actions menu stay above the illustration. Cleaners still see Assigned site and no management buttons. No API, permission, or database change was added.
+
 ## Management Sites redesign
 
 Status: implemented locally on 1 January 2027. Not committed.

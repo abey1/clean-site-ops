@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "예술/문화/전통"
+  },
+  "category_id_al_name": {
+    "message": "주류"
+  },
+  "category_id_an_name": {
+    "message": "익명 서비스"
+  },
+  "category_id_103_name": {
+    "message": "성인물"
+  },
+  "category_id_au_name": {
+    "message": "익명 유틸리티"
+  },
+  "category_id_bu_name": {
+    "message": "비즈니스"
+  },
+  "category_id_ch_name": {
+    "message": "채팅"
+  },
+  "category_id_cm_name": {
+    "message": "공개 정보"
+  },
+  "category_id_cs_name": {
+    "message": "잠재적인 범죄 행위"
+  },
+  "category_id_dr_name": {
+    "message": "마약"
+  },
+  "category_id_ed_name": {
+    "message": "교육/참조"
+  },
+  "category_id_et_name": {
+    "message": "엔터테인먼트"
+  },
+  "category_id_ex_name": {
+    "message": "잔혹"
+  },
+  "category_id_fi_name": {
+    "message": "금융/은행"
+  },
+  "category_id_gb_name": {
+    "message": "도박"
+  },
+  "category_id_gm_name": {
+    "message": "게임"
+  },
+  "category_id_gv_name": {
+    "message": "정부/군대"
+  },
+  "category_id_hk_name": {
+    "message": "잠재적인 해킹/컴퓨터 범죄"
+  },
+  "category_id_hl_name": {
+    "message": "건강"
+  },
+  "category_id_hm_name": {
+    "message": "유머/만화"
+  },
+  "category_id_hs_name": {
+    "message": "차별"
+  },
+  "category_id_im_name": {
+    "message": "인스턴트 메시징"
+  },
+  "category_id_in_name": {
+    "message": "주식 거래"
+  },
+  "category_id_ir_name": {
+    "message": "인터넷 라디오/TV"
+  },
+  "category_id_js_name": {
+    "message": "구직"
+  },
+  "category_id_io_name": {
+    "message": "정보 보안"
+  },
+  "category_id_mm_name": {
+    "message": "데이팅/소셜 네트워킹"
+  },
+  "category_id_mo_name": {
+    "message": "휴대폰"
+  },
+  "category_id_mp_name": {
+    "message": "미디어 다운로드"
+  },
+  "category_id_ms_name": {
+    "message": "악성 사이트"
+  },
+  "category_id_na_name": {
+    "message": "유즈넷 뉴스"
+  },
+  "category_id_nd_name": {
+    "message": "노출"
+  },
+  "category_id_np_name": {
+    "message": "비영리 단체/지지 단체/NGO"
+  },
+  "category_id_nw_name": {
+    "message": "일반 뉴스"
+  },
+  "category_id_os_name": {
+    "message": "온라인 쇼핑"
+  },
+  "category_id_pa_name": {
+    "message": "노출 의상"
+  },
+  "category_id_pn_name": {
+    "message": "P2P/파일 공유"
+  },
+  "category_id_po_name": {
+    "message": "정치/사설"
+  },
+  "category_id_pp_name": {
+    "message": "개인 페이지"
+  },
+  "category_id_ps_name": {
+    "message": "포털 사이트"
+  },
+  "category_id_ra_name": {
+    "message": "원격 액세스"
+  },
+  "category_id_rl_name": {
+    "message": "종교/이데올로기"
+  },
+  "category_id_rs_name": {
+    "message": "리소스 공유"
+  },
+  "category_id_se_name": {
+    "message": "검색 엔진"
+  },
+  "category_id_sp_name": {
+    "message": "스포츠"
+  },
+  "category_id_st_name": {
+    "message": "스트리밍 미디어"
+  },
+  "category_id_sw_name": {
+    "message": "쉐어웨어/프리웨어"
+  },
+  "category_id_sx_name": {
+    "message": "음란물"
+  },
+  "category_id_sy_name": {
+    "message": "스파이웨어/애드웨어/키 로거"
+  },
+  "category_id_tb_name": {
+    "message": "담배"
+  },
+  "category_id_tr_name": {
+    "message": "여행"
+  },
+  "category_id_vi_name": {
+    "message": "폭력"
+  },
+  "category_id_wa_name": {
+    "message": "웹 광고"
+  },
+  "category_id_we_name": {
+    "message": "무기"
+  },
+  "category_id_wm_name": {
+    "message": "웹메일"
+  },
+  "category_id_wp_name": {
+    "message": "인터넷전화"
+  },
+  "category_id_eb_name": {
+    "message": "경매/생활광고"
+  },
+  "category_id_mb_name": {
+    "message": "포럼/게시판"
+  },
+  "category_id_pr_name": {
+    "message": "비속어"
+  },
+  "category_id_sc_name": {
+    "message": "학교 부정 행위 정보"
+  },
+  "category_id_sm_name": {
+    "message": "성인물"
+  },
+  "category_id_tg_name": {
+    "message": "혐오물"
+  },
+  "category_id_vs_name": {
+    "message": "시각적 검색 엔진"
+  },
+  "category_id_tf_name": {
+    "message": "기술/비즈니스 포럼"
+  },
+  "category_id_gr_name": {
+    "message": "도박 관련"
+  },
+  "category_id_mg_name": {
+    "message": "메시징"
+  },
+  "category_id_cv_name": {
+    "message": "게임/만화 폭력성"
+  },
+  "category_id_ph_name": {
+    "message": "피싱"
+  },
+  "category_id_ns_name": {
+    "message": "개인 네트워크 저장소"
+  },
+  "category_id_su_name": {
+    "message": "스팸 URL"
+  },
+  "category_id_ia_name": {
+    "message": "대화형 웹 애플리케이션"
+  },
+  "category_id_fb_name": {
+    "message": "패션/미용"
+  },
+  "category_id_hw_name": {
+    "message": "소프트웨어/하드웨어"
+  },
+  "category_id_il_name": {
+    "message": "잠재적인 불법 소프트웨어"
+  },
+  "category_id_is_name": {
+    "message": "콘텐츠 서버"
+  },
+  "category_id_it_name": {
+    "message": "인터넷 서비스"
+  },
+  "category_id_md_name": {
+    "message": "미디어 공유"
+  },
+  "category_id_mn_name": {
+    "message": "우발적인 노출"
+  },
+  "category_id_mk_name": {
+    "message": "마케팅/판촉"
+  },
+  "category_id_pd_name": {
+    "message": "파킹된 도메인"
+  },
+  "category_id_pm_name": {
+    "message": "의약품"
+  },
+  "category_id_rb_name": {
+    "message": "레스토랑"
+  },
+  "category_id_re_name": {
+    "message": "부동산"
+  },
+  "category_id_rh_name": {
+    "message": "레크리에이션/취미"
+  },
+  "category_id_bl_name": {
+    "message": "블로그/위키"
+  },
+  "category_id_dc_name": {
+    "message": "온라인 카드"
+  },
+  "category_id_hr_name": {
+    "message": "역사적 수정주의"
+  },
+  "category_id_ti_name": {
+    "message": "기술 정보"
+  },
+  "category_id_dp_name": {
+    "message": "데이트/개인"
+  },
+  "category_id_mv_name": {
+    "message": "자동차, 오토바이"
+  },
+  "category_id_nt_name": {
+    "message": "전문 네트워킹"
+  },
+  "category_id_sn_name": {
+    "message": "소셜 네트워킹"
+  },
+  "category_id_tt_name": {
+    "message": "텍스트 번역기"
+  },
+  "category_id_wx_name": {
+    "message": "웹 미팅"
+  },
+  "category_id_co_name": {
+    "message": "논쟁적인 의견"
+  },
+  "category_id_pc_name": {
+    "message": "거주지 IP 주소"
+  },
+  "category_id_be_name": {
+    "message": "브라우저 익스플로잇"
+  },
+  "category_id_cp_name": {
+    "message": "소비자 보호"
+  },
+  "category_id_uk_name": {
+    "message": "불법 영국 사이트"
+  },
+  "category_id_rm_name": {
+    "message": "주요 세계 종교"
+  },
+  "category_id_dl_name": {
+    "message": "악성 다운로드"
+  },
+  "category_id_pu_name": {
+    "message": "잠재적으로 원하지 않는 프로그램"
+  },
+  "category_id_fk_name": {
+    "message": "자녀용"
+  },
+  "category_id_hi_name": {
+    "message": "역사"
+  },
+  "category_id_mr_name": {
+    "message": "건전 사이트"
+  },
+  "category_id_to_name": {
+    "message": "텍스트/음성 전용"
+  }
+}

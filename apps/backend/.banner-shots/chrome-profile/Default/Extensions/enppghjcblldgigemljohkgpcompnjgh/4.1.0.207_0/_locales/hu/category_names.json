@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "Művészet, kultúra, örökség"
+  },
+  "category_id_al_name": {
+    "message": "Alkohol"
+  },
+  "category_id_an_name": {
+    "message": "Névtelenítők"
+  },
+  "category_id_103_name": {
+    "message": "Felnőtt tartalom"
+  },
+  "category_id_au_name": {
+    "message": "Névtelenítő segédprogramok"
+  },
+  "category_id_bu_name": {
+    "message": "Üzlet"
+  },
+  "category_id_ch_name": {
+    "message": "Csevegés"
+  },
+  "category_id_cm_name": {
+    "message": "Nyilvános adatok"
+  },
+  "category_id_cs_name": {
+    "message": "Potenciális bűncselekmények"
+  },
+  "category_id_dr_name": {
+    "message": "Kábítószerek"
+  },
+  "category_id_ed_name": {
+    "message": "Oktatás, tájékoztatás"
+  },
+  "category_id_et_name": {
+    "message": "Szórakozás"
+  },
+  "category_id_ex_name": {
+    "message": "Extrém"
+  },
+  "category_id_fi_name": {
+    "message": "Pénzügyek, banki tevékenység"
+  },
+  "category_id_gb_name": {
+    "message": "Szerencsejáték"
+  },
+  "category_id_gm_name": {
+    "message": "Játékok"
+  },
+  "category_id_gv_name": {
+    "message": "Kormányzat, hadsereg"
+  },
+  "category_id_hk_name": {
+    "message": "Potenciális kódfeltörés, számítógépes bűnözés"
+  },
+  "category_id_hl_name": {
+    "message": "Egészség"
+  },
+  "category_id_hm_name": {
+    "message": "Humor, képregények"
+  },
+  "category_id_hs_name": {
+    "message": "Diszkrimináció"
+  },
+  "category_id_im_name": {
+    "message": "Azonnali üzenetküldés"
+  },
+  "category_id_in_name": {
+    "message": "Részvénykereskedelem"
+  },
+  "category_id_ir_name": {
+    "message": "Internetes rádió, tv"
+  },
+  "category_id_js_name": {
+    "message": "Munkakeresés"
+  },
+  "category_id_io_name": {
+    "message": "Adatbiztonság"
+  },
+  "category_id_mm_name": {
+    "message": "Társkeresés, közösségi hálózat"
+  },
+  "category_id_mo_name": {
+    "message": "Mobiltelefon"
+  },
+  "category_id_mp_name": {
+    "message": "Médialetöltések"
+  },
+  "category_id_ms_name": {
+    "message": "Kártevő webhelyek"
+  },
+  "category_id_na_name": {
+    "message": "Usenet-hírek"
+  },
+  "category_id_nd_name": {
+    "message": "Meztelenség"
+  },
+  "category_id_np_name": {
+    "message": "Nonprofit, érdekképviselet, civil szervezetek"
+  },
+  "category_id_nw_name": {
+    "message": "Általános hírek"
+  },
+  "category_id_os_name": {
+    "message": "Online vásárlás"
+  },
+  "category_id_pa_name": {
+    "message": "Provokatív öltözködés"
+  },
+  "category_id_pn_name": {
+    "message": "P2P, fájlmegosztás"
+  },
+  "category_id_po_name": {
+    "message": "Politika, vélemény"
+  },
+  "category_id_pp_name": {
+    "message": "Személyes oldalak"
+  },
+  "category_id_ps_name": {
+    "message": "Portálwebhelyek"
+  },
+  "category_id_ra_name": {
+    "message": "Távoli hozzáférés"
+  },
+  "category_id_rl_name": {
+    "message": "Vallás, ideológia"
+  },
+  "category_id_rs_name": {
+    "message": "Erőforrás-megosztás"
+  },
+  "category_id_se_name": {
+    "message": "Keresőmotorok"
+  },
+  "category_id_sp_name": {
+    "message": "Sport"
+  },
+  "category_id_st_name": {
+    "message": "Médiafolyam"
+  },
+  "category_id_sw_name": {
+    "message": "Shareware, szabadszoftver"
+  },
+  "category_id_sx_name": {
+    "message": "Pornográfia"
+  },
+  "category_id_sy_name": {
+    "message": "Kémprogram, reklámszoftver, billentyűzetfigyelők"
+  },
+  "category_id_tb_name": {
+    "message": "Dohány"
+  },
+  "category_id_tr_name": {
+    "message": "Utazás"
+  },
+  "category_id_vi_name": {
+    "message": "Erőszak"
+  },
+  "category_id_wa_name": {
+    "message": "Webes reklámok"
+  },
+  "category_id_we_name": {
+    "message": "Fegyverek"
+  },
+  "category_id_wm_name": {
+    "message": "Webes levelezés"
+  },
+  "category_id_wp_name": {
+    "message": "Webes telefon"
+  },
+  "category_id_eb_name": {
+    "message": "Aukciók, apróhirdetések"
+  },
+  "category_id_mb_name": {
+    "message": "Fórumok, hirdetőtáblák"
+  },
+  "category_id_pr_name": {
+    "message": "Profanitás"
+  },
+  "category_id_sc_name": {
+    "message": "Segítség iskolai csaláshoz"
+  },
+  "category_id_sm_name": {
+    "message": "Szexuális anyagok"
+  },
+  "category_id_tg_name": {
+    "message": "Ijesztő tartalom"
+  },
+  "category_id_vs_name": {
+    "message": "Vizuális keresőmotor"
+  },
+  "category_id_tf_name": {
+    "message": "Technikai, üzleti fórumok"
+  },
+  "category_id_gr_name": {
+    "message": "Szerencsejátékkal kapcsolatos"
+  },
+  "category_id_mg_name": {
+    "message": "Üzenetküldés"
+  },
+  "category_id_cv_name": {
+    "message": "Erőszak játékokban, rajzfilmekben"
+  },
+  "category_id_ph_name": {
+    "message": "Adathalászat"
+  },
+  "category_id_ns_name": {
+    "message": "Személyes hálózati tárolóhely"
+  },
+  "category_id_su_name": {
+    "message": "Kéretlen szolgáltatások URL-címei"
+  },
+  "category_id_ia_name": {
+    "message": "Interaktív webalkalmazások"
+  },
+  "category_id_fb_name": {
+    "message": "Divat, szépség"
+  },
+  "category_id_hw_name": {
+    "message": "Szoftver, hardver"
+  },
+  "category_id_il_name": {
+    "message": "Potenciálisan törvénytelen szoftverek"
+  },
+  "category_id_is_name": {
+    "message": "Tartalomkiszolgáló"
+  },
+  "category_id_it_name": {
+    "message": "Internetszolgáltatások"
+  },
+  "category_id_md_name": {
+    "message": "Médiamegosztás"
+  },
+  "category_id_mn_name": {
+    "message": "Járulékos meztelenség"
+  },
+  "category_id_mk_name": {
+    "message": "Marketing, eladáshelyi szolgáltatás"
+  },
+  "category_id_pd_name": {
+    "message": "Parkolt tartományok"
+  },
+  "category_id_pm_name": {
+    "message": "Gyógyszerek"
+  },
+  "category_id_rb_name": {
+    "message": "Éttermek"
+  },
+  "category_id_re_name": {
+    "message": "Ingatlan"
+  },
+  "category_id_rh_name": {
+    "message": "Kikapcsolódás, hobbi"
+  },
+  "category_id_bl_name": {
+    "message": "Blogok, wiki"
+  },
+  "category_id_dc_name": {
+    "message": "Digitális képeslapok"
+  },
+  "category_id_hr_name": {
+    "message": "Történelmi revizionizmus"
+  },
+  "category_id_ti_name": {
+    "message": "Technikai adatok"
+  },
+  "category_id_dp_name": {
+    "message": "Társkeresés, személyes hirdetések"
+  },
+  "category_id_mv_name": {
+    "message": "Gépjárművek"
+  },
+  "category_id_nt_name": {
+    "message": "Szakmai hálózat"
+  },
+  "category_id_sn_name": {
+    "message": "Közösségi hálózatok"
+  },
+  "category_id_tt_name": {
+    "message": "Szövegfordítók"
+  },
+  "category_id_wx_name": {
+    "message": "Webes értekezletek"
+  },
+  "category_id_co_name": {
+    "message": "Vitatott nézetek"
+  },
+  "category_id_pc_name": {
+    "message": "Helyi IP-cím"
+  },
+  "category_id_be_name": {
+    "message": "Böngésző biztonsági rését kihasználó programok"
+  },
+  "category_id_cp_name": {
+    "message": "Fogyasztóvédelem"
+  },
+  "category_id_uk_name": {
+    "message": "Törvénytelen az Egyesült Királyságban"
+  },
+  "category_id_rm_name": {
+    "message": "Fő világvallások"
+  },
+  "category_id_dl_name": {
+    "message": "Kártevő letöltések"
+  },
+  "category_id_pu_name": {
+    "message": "PUP-ok"
+  },
+  "category_id_fk_name": {
+    "message": "Gyermekeknek"
+  },
+  "category_id_hi_name": {
+    "message": "Történelem"
+  },
+  "category_id_mr_name": {
+    "message": "Moderált"
+  },
+  "category_id_to_name": {
+    "message": "Csak szöveg vagy hang"
+  }
+}

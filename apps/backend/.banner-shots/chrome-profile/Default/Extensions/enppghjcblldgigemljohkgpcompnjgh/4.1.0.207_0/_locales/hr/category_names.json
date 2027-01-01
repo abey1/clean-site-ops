@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "Umjetnost/kultura/baština"
+  },
+  "category_id_al_name": {
+    "message": "Alkohol"
+  },
+  "category_id_an_name": {
+    "message": "Anonimizatori"
+  },
+  "category_id_103_name": {
+    "message": "Teme za odrasle"
+  },
+  "category_id_au_name": {
+    "message": "Uslužni programi za anonimnost"
+  },
+  "category_id_bu_name": {
+    "message": "Posao"
+  },
+  "category_id_ch_name": {
+    "message": "Čavrljanje"
+  },
+  "category_id_cm_name": {
+    "message": "Javni podaci"
+  },
+  "category_id_cs_name": {
+    "message": "Potencijalne kriminalne aktivnosti"
+  },
+  "category_id_dr_name": {
+    "message": "Opojne droge"
+  },
+  "category_id_ed_name": {
+    "message": "Obrazovanje/reference"
+  },
+  "category_id_et_name": {
+    "message": "Zabava"
+  },
+  "category_id_ex_name": {
+    "message": "Ekstremno"
+  },
+  "category_id_fi_name": {
+    "message": "Financije/bankarstvo"
+  },
+  "category_id_gb_name": {
+    "message": "Kockanje"
+  },
+  "category_id_gm_name": {
+    "message": "Igre"
+  },
+  "category_id_gv_name": {
+    "message": "Vlada/vojska"
+  },
+  "category_id_hk_name": {
+    "message": "Potencijalno hakiranje/računalni kriminal"
+  },
+  "category_id_hl_name": {
+    "message": "Zdravlje"
+  },
+  "category_id_hm_name": {
+    "message": "Humor/stripovi"
+  },
+  "category_id_hs_name": {
+    "message": "Diskriminacija"
+  },
+  "category_id_im_name": {
+    "message": "Razmjena izravnih poruka"
+  },
+  "category_id_in_name": {
+    "message": "Trgovina dionicama"
+  },
+  "category_id_ir_name": {
+    "message": "Internetski radio/TV"
+  },
+  "category_id_js_name": {
+    "message": "Pretraživanje poslova"
+  },
+  "category_id_io_name": {
+    "message": "Sigurnost podataka"
+  },
+  "category_id_mm_name": {
+    "message": "Izlasci/društveno umrežavanje"
+  },
+  "category_id_mo_name": {
+    "message": "Mobitel"
+  },
+  "category_id_mp_name": {
+    "message": "Preuzimanje medijskih sadržaja"
+  },
+  "category_id_ms_name": {
+    "message": "Zlonamjerna web-mjesta"
+  },
+  "category_id_na_name": {
+    "message": "Novosti na podmreži Usenet"
+  },
+  "category_id_nd_name": {
+    "message": "Golotinja"
+  },
+  "category_id_np_name": {
+    "message": "Neprofitne/zastupničke/nevladine organizacije"
+  },
+  "category_id_nw_name": {
+    "message": "Općenite vijesti"
+  },
+  "category_id_os_name": {
+    "message": "Internetska kupnja"
+  },
+  "category_id_pa_name": {
+    "message": "Provokativno odijevanje"
+  },
+  "category_id_pn_name": {
+    "message": "P2P/dijeljenje datoteka"
+  },
+  "category_id_po_name": {
+    "message": "Politika/stavovi"
+  },
+  "category_id_pp_name": {
+    "message": "Osobne stranice"
+  },
+  "category_id_ps_name": {
+    "message": "Stranice portala"
+  },
+  "category_id_ra_name": {
+    "message": "Udaljeni pristup"
+  },
+  "category_id_rl_name": {
+    "message": "Religija/ideologija"
+  },
+  "category_id_rs_name": {
+    "message": "Dijeljenje resursa"
+  },
+  "category_id_se_name": {
+    "message": "Tražilice"
+  },
+  "category_id_sp_name": {
+    "message": "Sport"
+  },
+  "category_id_st_name": {
+    "message": "Strujeći multimedijski sadržaji"
+  },
+  "category_id_sw_name": {
+    "message": "Javno dostupni softver/softver za besplatno korištenje"
+  },
+  "category_id_sx_name": {
+    "message": "Pornografija"
+  },
+  "category_id_sy_name": {
+    "message": "Špijunski softver/program s neželjenim oglasima/programi koji bilježe šifre"
+  },
+  "category_id_tb_name": {
+    "message": "Duhan"
+  },
+  "category_id_tr_name": {
+    "message": "Putovanja"
+  },
+  "category_id_vi_name": {
+    "message": "Nasilje"
+  },
+  "category_id_wa_name": {
+    "message": "Web-oglasi"
+  },
+  "category_id_we_name": {
+    "message": "Oružje"
+  },
+  "category_id_wm_name": {
+    "message": "Web-pošta"
+  },
+  "category_id_wp_name": {
+    "message": "Web-telefon"
+  },
+  "category_id_eb_name": {
+    "message": "Dražbe/mali oglasi"
+  },
+  "category_id_mb_name": {
+    "message": "Forumi/oglasne ploče"
+  },
+  "category_id_pr_name": {
+    "message": "Vulgarno"
+  },
+  "category_id_sc_name": {
+    "message": "Podaci o varanju u školi"
+  },
+  "category_id_sm_name": {
+    "message": "Seksualni materijali"
+  },
+  "category_id_tg_name": {
+    "message": "Uznemirujući sadržaj"
+  },
+  "category_id_vs_name": {
+    "message": "Vizualna tražilica"
+  },
+  "category_id_tf_name": {
+    "message": "Tehnički/poslovni forumi"
+  },
+  "category_id_gr_name": {
+    "message": "Kockarski sadržaji"
+  },
+  "category_id_mg_name": {
+    "message": "Razmjena poruka"
+  },
+  "category_id_cv_name": {
+    "message": "Nasilje u igrama/crtanim filmovima"
+  },
+  "category_id_ph_name": {
+    "message": "Phishing"
+  },
+  "category_id_ns_name": {
+    "message": "Osobno mjesto za pohranu na mreži"
+  },
+  "category_id_su_name": {
+    "message": "Neželjeni URL-ovi"
+  },
+  "category_id_ia_name": {
+    "message": "Interaktivne web-aplikacije"
+  },
+  "category_id_fb_name": {
+    "message": "Moda/ljepota"
+  },
+  "category_id_hw_name": {
+    "message": "Softver/hardver"
+  },
+  "category_id_il_name": {
+    "message": "Potencijalni ilegalni softver"
+  },
+  "category_id_is_name": {
+    "message": "Poslužitelj sadržaja"
+  },
+  "category_id_it_name": {
+    "message": "Internetske usluge"
+  },
+  "category_id_md_name": {
+    "message": "Dijeljenje medijskih sadržaja"
+  },
+  "category_id_mn_name": {
+    "message": "Nepornografska golotinja"
+  },
+  "category_id_mk_name": {
+    "message": "Marketing/trgovanje"
+  },
+  "category_id_pd_name": {
+    "message": "Parkirana domena"
+  },
+  "category_id_pm_name": {
+    "message": "Farmacija"
+  },
+  "category_id_rb_name": {
+    "message": "Restorani"
+  },
+  "category_id_re_name": {
+    "message": "Nekretnine"
+  },
+  "category_id_rh_name": {
+    "message": "Rekreacija/hobiji"
+  },
+  "category_id_bl_name": {
+    "message": "Blogovi/Wiki"
+  },
+  "category_id_dc_name": {
+    "message": "Digitalne razglednice"
+  },
+  "category_id_hr_name": {
+    "message": "Povijesni revizionizam"
+  },
+  "category_id_ti_name": {
+    "message": "Tehnički podaci"
+  },
+  "category_id_dp_name": {
+    "message": "Izlasci/osobni oglasi"
+  },
+  "category_id_mv_name": {
+    "message": "Motorna vozila"
+  },
+  "category_id_nt_name": {
+    "message": "Profesionalno umrežavanje"
+  },
+  "category_id_sn_name": {
+    "message": "Društveno umrežavanje"
+  },
+  "category_id_tt_name": {
+    "message": "Prevoditelji teksta"
+  },
+  "category_id_wx_name": {
+    "message": "Web-sastanci"
+  },
+  "category_id_co_name": {
+    "message": "Kontroverzna mišljenja"
+  },
+  "category_id_pc_name": {
+    "message": "Korisničke IP adrese"
+  },
+  "category_id_be_name": {
+    "message": "Zloupotrebe preglednika"
+  },
+  "category_id_cp_name": {
+    "message": "Zaštita potrošača"
+  },
+  "category_id_uk_name": {
+    "message": "Protuzakonito u Velikoj Britaniji"
+  },
+  "category_id_rm_name": {
+    "message": "Velike globalne religije"
+  },
+  "category_id_dl_name": {
+    "message": "Zlonamjerna preuzimanja"
+  },
+  "category_id_pu_name": {
+    "message": "Potencijalno neželjeni programi"
+  },
+  "category_id_fk_name": {
+    "message": "Za djecu"
+  },
+  "category_id_hi_name": {
+    "message": "Povijest"
+  },
+  "category_id_mr_name": {
+    "message": "Moderirano"
+  },
+  "category_id_to_name": {
+    "message": "Samo tekst/glas"
+  }
+}

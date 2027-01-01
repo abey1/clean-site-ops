@@ -1,0 +1,20 @@
+{
+  "annotation_balloon_color_green": {
+    "message": "Ova poveznica je sigurna"
+  },
+  "annotation_balloon_color_red": {
+    "message": "Ova poveznica je opasna"
+  },
+  "annotation_balloon_color_grey": {
+    "message": "Sigurnost nepoznata"
+  },
+  "annotation_balloon_color_yellow": {
+    "message": "Ova poveznica je sumnjiva"
+  },
+  "annotation_balloon_view_site_report": {
+    "message": "Pogledaj pojedinosti"
+  },
+  "annotation_balloon_info_hint": {
+    "message": "Dodatne informacije"
+  }
+}

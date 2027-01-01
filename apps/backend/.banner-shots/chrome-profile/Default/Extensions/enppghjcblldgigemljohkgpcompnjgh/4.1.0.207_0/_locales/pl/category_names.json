@@ -1,0 +1,320 @@
+{
+  "category_id_ac_name": {
+    "message": "Sztuka/kultura/dziedzictwo"
+  },
+  "category_id_al_name": {
+    "message": "Alkohol"
+  },
+  "category_id_an_name": {
+    "message": "Usługa ukrywająca tożsamość"
+  },
+  "category_id_103_name": {
+    "message": "Tematy dla dorosłych"
+  },
+  "category_id_au_name": {
+    "message": "Narzędzia do ukrywania tożsamości"
+  },
+  "category_id_bu_name": {
+    "message": "Biznes"
+  },
+  "category_id_ch_name": {
+    "message": "Czat"
+  },
+  "category_id_cm_name": {
+    "message": "Informacje publiczne"
+  },
+  "category_id_cs_name": {
+    "message": "Potencjalna działalność przestępcza"
+  },
+  "category_id_dr_name": {
+    "message": "Narkotyki"
+  },
+  "category_id_ed_name": {
+    "message": "Edukacja/informatory"
+  },
+  "category_id_et_name": {
+    "message": "Rozrywka"
+  },
+  "category_id_ex_name": {
+    "message": "Ekstremalne"
+  },
+  "category_id_fi_name": {
+    "message": "Finanse/bankowość"
+  },
+  "category_id_gb_name": {
+    "message": "Hazard"
+  },
+  "category_id_gm_name": {
+    "message": "Gry"
+  },
+  "category_id_gv_name": {
+    "message": "Rząd/Wojsko"
+  },
+  "category_id_hk_name": {
+    "message": "Potencjalne przestępstwa komputerowe/hakerstwo"
+  },
+  "category_id_hl_name": {
+    "message": "Zdrowie"
+  },
+  "category_id_hm_name": {
+    "message": "Humor/komiksy"
+  },
+  "category_id_hs_name": {
+    "message": "Dyskryminacja"
+  },
+  "category_id_im_name": {
+    "message": "Wiadomości błyskawiczne"
+  },
+  "category_id_in_name": {
+    "message": "Transakcje giełdowe"
+  },
+  "category_id_ir_name": {
+    "message": "Radio internetowe/telewizja internetowa"
+  },
+  "category_id_js_name": {
+    "message": "Poszukiwanie pracy"
+  },
+  "category_id_io_name": {
+    "message": "Bezpieczeństwo informacji"
+  },
+  "category_id_mm_name": {
+    "message": "Serwisy randkowe/społecznościowe"
+  },
+  "category_id_mo_name": {
+    "message": "Telefony komórkowe"
+  },
+  "category_id_mp_name": {
+    "message": "Multimedia do pobrania"
+  },
+  "category_id_ms_name": {
+    "message": "Złośliwe witryny"
+  },
+  "category_id_na_name": {
+    "message": "Wiadomości grup dyskusyjnych"
+  },
+  "category_id_nd_name": {
+    "message": "Nagość"
+  },
+  "category_id_np_name": {
+    "message": "Organizacje non profit/grupy poparcia/organizacje pozarządowe"
+  },
+  "category_id_nw_name": {
+    "message": "Wiadomości ogólne"
+  },
+  "category_id_os_name": {
+    "message": "Zakupy online"
+  },
+  "category_id_pa_name": {
+    "message": "Prowokujący strój"
+  },
+  "category_id_pn_name": {
+    "message": "Sieci P2P/wymiana plików"
+  },
+  "category_id_po_name": {
+    "message": "Polityka/opinie"
+  },
+  "category_id_pp_name": {
+    "message": "Strony osobiste"
+  },
+  "category_id_ps_name": {
+    "message": "Portale"
+  },
+  "category_id_ra_name": {
+    "message": "Dostęp zdalny"
+  },
+  "category_id_rl_name": {
+    "message": "Religia/ideologie"
+  },
+  "category_id_rs_name": {
+    "message": "Współużytkowanie zasobów"
+  },
+  "category_id_se_name": {
+    "message": "Wyszukiwarki"
+  },
+  "category_id_sp_name": {
+    "message": "Sport"
+  },
+  "category_id_st_name": {
+    "message": "Multimedia strumieniowe"
+  },
+  "category_id_sw_name": {
+    "message": "Shareware/freeware"
+  },
+  "category_id_sx_name": {
+    "message": "Pornografia"
+  },
+  "category_id_sy_name": {
+    "message": "Oprogramowanie szpiegujące/z reklamami/do przechwytywania znaków wprowadzanych za pomocą klawiatury"
+  },
+  "category_id_tb_name": {
+    "message": "Wyroby tytoniowe"
+  },
+  "category_id_tr_name": {
+    "message": "Podróże"
+  },
+  "category_id_vi_name": {
+    "message": "Przemoc"
+  },
+  "category_id_wa_name": {
+    "message": "Reklamy internetowe"
+  },
+  "category_id_we_name": {
+    "message": "Broń"
+  },
+  "category_id_wm_name": {
+    "message": "Poczta internetowa"
+  },
+  "category_id_wp_name": {
+    "message": "Telefonia internetowa"
+  },
+  "category_id_eb_name": {
+    "message": "Aukcje/ogłoszenia drobne"
+  },
+  "category_id_mb_name": {
+    "message": "Fora/elektroniczne biuletyny informacyjne"
+  },
+  "category_id_pr_name": {
+    "message": "Wulgaryzmy"
+  },
+  "category_id_sc_name": {
+    "message": "Materiały ułatwiające ściąganie"
+  },
+  "category_id_sm_name": {
+    "message": "Materiały o charakterze seksualnym"
+  },
+  "category_id_tg_name": {
+    "message": "Treści drastyczne"
+  },
+  "category_id_vs_name": {
+    "message": "Wyszukiwarka wizualna"
+  },
+  "category_id_tf_name": {
+    "message": "Fora techniczne/biznesowe"
+  },
+  "category_id_gr_name": {
+    "message": "Powiązane z hazardem"
+  },
+  "category_id_mg_name": {
+    "message": "Przesyłanie wiadomości"
+  },
+  "category_id_cv_name": {
+    "message": "Przemoc w grach/kreskówkach"
+  },
+  "category_id_ph_name": {
+    "message": "Wyłudzanie informacji"
+  },
+  "category_id_ns_name": {
+    "message": "Osobisty magazyn sieciowy"
+  },
+  "category_id_su_name": {
+    "message": "Adresy URL stron rozsyłających spam"
+  },
+  "category_id_ia_name": {
+    "message": "Interaktywne aplikacje sieci Web"
+  },
+  "category_id_fb_name": {
+    "message": "Moda/uroda"
+  },
+  "category_id_hw_name": {
+    "message": "Oprogramowanie/sprzęt"
+  },
+  "category_id_il_name": {
+    "message": "Potencjalnie nielegalne oprogramowanie"
+  },
+  "category_id_is_name": {
+    "message": "Serwer zawartości"
+  },
+  "category_id_it_name": {
+    "message": "Usługi internetowe"
+  },
+  "category_id_md_name": {
+    "message": "Udostępnianie multimediów"
+  },
+  "category_id_mn_name": {
+    "message": "Nagość (nie pornografia)"
+  },
+  "category_id_mk_name": {
+    "message": "Marketing/merchandising"
+  },
+  "category_id_pd_name": {
+    "message": "Zaparkowana domena"
+  },
+  "category_id_pm_name": {
+    "message": "Farmacja"
+  },
+  "category_id_rb_name": {
+    "message": "Restauracje"
+  },
+  "category_id_re_name": {
+    "message": "Nieruchomości"
+  },
+  "category_id_rh_name": {
+    "message": "Czas wolny/hobby"
+  },
+  "category_id_bl_name": {
+    "message": "Blogi/strony Wiki"
+  },
+  "category_id_dc_name": {
+    "message": "Kartki elektroniczne"
+  },
+  "category_id_hr_name": {
+    "message": "Rewizjonizm historyczny"
+  },
+  "category_id_ti_name": {
+    "message": "Informacje techniczne"
+  },
+  "category_id_dp_name": {
+    "message": "Randki/ogłoszenia towarzyskie"
+  },
+  "category_id_mv_name": {
+    "message": "Pojazdy mechaniczne"
+  },
+  "category_id_nt_name": {
+    "message": "Serwisy branżowe"
+  },
+  "category_id_sn_name": {
+    "message": "Serwisy społecznościowe"
+  },
+  "category_id_tt_name": {
+    "message": "Translatory tekstu"
+  },
+  "category_id_wx_name": {
+    "message": "Spotkania w sieci Web"
+  },
+  "category_id_co_name": {
+    "message": "Kontrowersyjne opinie"
+  },
+  "category_id_pc_name": {
+    "message": "Lokalne adresy IP"
+  },
+  "category_id_be_name": {
+    "message": "Programy wykorzystujące luki w zabezpieczeniach przeglądarek"
+  },
+  "category_id_cp_name": {
+    "message": "Ochrona konsumenta"
+  },
+  "category_id_uk_name": {
+    "message": "Nielegalne — Wielka Brytania"
+  },
+  "category_id_rm_name": {
+    "message": "Wielkie religie świata"
+  },
+  "category_id_dl_name": {
+    "message": "Złośliwe pliki do pobrania"
+  },
+  "category_id_pu_name": {
+    "message": "Potencjalnie niepożądane programy"
+  },
+  "category_id_fk_name": {
+    "message": "Dla dzieci"
+  },
+  "category_id_hi_name": {
+    "message": "Historia"
+  },
+  "category_id_mr_name": {
+    "message": "Moderowane"
+  },
+  "category_id_to_name": {
+    "message": "Tylko tekst/dźwięk"
+  }
+}
