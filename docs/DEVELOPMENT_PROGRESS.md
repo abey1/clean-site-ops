@@ -1,5 +1,11 @@
 # Development progress
 
+## Preserve the selected Sites tab when switching sites
+
+Status: implemented locally on 1 January 2027. Not committed.
+
+Selecting another site on Sites or My sites keeps the current tab. The detail panel then shows that tab's data for the newly selected site. Overview remains the default when the page opens without a tab. A supervisor who cannot open Supervisors falls back to Overview. No API or database change was added.
+
 ## Receptionist site QR replacement restriction
 
 Status: implemented locally on 1 January 2027. Not committed.

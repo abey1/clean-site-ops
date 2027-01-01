@@ -166,7 +166,7 @@ export function SiteList({
     function syncFromHistory() {
       const next = readSiteNavigation(canManageSupervisors);
       setSelectedId(next.siteId);
-      setTab(next.tab);
+      if (next.siteId !== null) setTab(next.tab);
       setDetailsOpen(next.siteId !== null);
       setMoreOpen(false);
       detailsFromList.current = next.siteId !== null;
@@ -289,25 +289,28 @@ export function SiteList({
     else window.history.replaceState(state, "", url);
   }
 
-  function chooseSite(siteId: string, nextTab: BoardTab = "overview") {
+  function chooseSite(siteId: string, nextTab?: BoardTab) {
     if (listRef.current) listScroll.current = listRef.current.scrollTop;
     pageScroll.current = window.scrollY;
     const openingFromList = compactBoard && !detailsOpen;
+    const resolvedTab = availableTab(nextTab ?? tab, canManageSupervisors);
     setSelectedId(siteId);
-    setTab(nextTab);
+    setTab(resolvedTab);
     setMoreOpen(false);
     setDetailsOpen(true);
     setSiteDetailsOpen(false);
     setShiftSummaryOpen(false);
+    setEditingSite(false);
     if (openingFromList) detailsFromList.current = true;
-    writeNavigation(siteId, nextTab, openingFromList ? "push" : "replace");
+    writeNavigation(siteId, resolvedTab, openingFromList ? "push" : "replace");
     if (openingFromList) window.scrollTo(0, 0);
   }
 
   function chooseTab(nextTab: BoardTab) {
-    setTab(nextTab);
+    const resolvedTab = availableTab(nextTab, canManageSupervisors);
+    setTab(resolvedTab);
     const siteId = selectedId ?? selected?.id ?? null;
-    if (siteId !== null) writeNavigation(siteId, nextTab, "replace");
+    if (siteId !== null) writeNavigation(siteId, resolvedTab, "replace");
   }
 
   function closeDetails() {
@@ -317,7 +320,7 @@ export function SiteList({
       detailsFromList.current = false;
       window.history.back();
     } else {
-      writeNavigation(null, "overview", "replace");
+      writeNavigation(null, tab, "replace");
     }
     window.requestAnimationFrame(() => {
       if (listRef.current) listRef.current.scrollTop = listScroll.current;
@@ -1021,6 +1024,10 @@ function QuickAction({
   );
 }
 
+function availableTab(tab: BoardTab, canManageSupervisors: boolean): BoardTab {
+  return tab === "supervisors" && !canManageSupervisors ? "overview" : tab;
+}
+
 function readSiteNavigation(canManageSupervisors: boolean): { siteId: string | null; tab: BoardTab } {
   const params = new URLSearchParams(window.location.search);
   const siteId = params.get("site")?.trim() ?? "";
@@ -1028,7 +1035,7 @@ function readSiteNavigation(canManageSupervisors: boolean): { siteId: string | n
   const allowed = TAB_IDS.includes(tab as BoardTab) ? (tab as BoardTab) : "overview";
   return {
     siteId: siteId === "" ? null : siteId,
-    tab: allowed === "supervisors" && !canManageSupervisors ? "overview" : allowed,
+    tab: availableTab(allowed, canManageSupervisors),
   };
 }
 
