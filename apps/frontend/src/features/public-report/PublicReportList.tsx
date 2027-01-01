@@ -51,7 +51,7 @@ export function PublicReportList({
 }: {
   sessionId: string;
   membershipId: string;
-  role: "Owner" | "Supervisor";
+  role: "Owner" | "Supervisor" | "Receptionist";
   assignedCleanerId?: string;
 }) {
   const [rows, setRows] = useState<ReportRow[] | null>(null);

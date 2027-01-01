@@ -3,7 +3,7 @@ import { appendAuditEvent } from "./audit-event.js";
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
-const siteRoles = ["BUSINESS_OWNER", "SUPERVISOR"] as const;
+const siteRoles = ["BUSINESS_OWNER", "SUPERVISOR", "RECEPTIONIST"] as const;
 const siteStatuses = ["DRAFT", "ACTIVE"] as const;
 
 type SiteStatus = (typeof siteStatuses)[number];

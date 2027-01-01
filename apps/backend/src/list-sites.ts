@@ -6,7 +6,7 @@ import {
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
-const siteRoles = ["BUSINESS_OWNER", "SUPERVISOR"] as const;
+const siteRoles = ["BUSINESS_OWNER", "SUPERVISOR", "RECEPTIONIST"] as const;
 
 const siteStatuses = ["DRAFT", "ACTIVE", "INACTIVE"] as const;
 
@@ -59,7 +59,7 @@ export async function listSites(input: {
       return null;
     }
     return tx.site.findMany({
-      where: opened.role === "BUSINESS_OWNER"
+      where: opened.role === "BUSINESS_OWNER" || opened.role === "RECEPTIONIST"
         ? { businessId: opened.businessId }
         : { businessId: opened.businessId, supervisorId: opened.userId },
       orderBy: [{ siteName: "asc" }, { siteCode: "asc" }],

@@ -17,7 +17,7 @@ import { readWholeNumber } from "./settings.js";
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const ownerRole = ["BUSINESS_OWNER"] as const;
+const ownerRole = ["BUSINESS_OWNER", "RECEPTIONIST"] as const;
 const invitationRoles = ["CLEANER", "SUPERVISOR", "RECEPTIONIST"] as const;
 
 type InvitationRole = (typeof invitationRoles)[number];

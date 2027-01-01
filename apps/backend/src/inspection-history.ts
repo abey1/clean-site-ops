@@ -2,7 +2,7 @@ import { verifiedBusinessId, withBusinessContext, type Prisma } from "@cleaning-
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
-const historyRoles = ["BUSINESS_OWNER", "SUPERVISOR"] as const;
+const historyRoles = ["BUSINESS_OWNER", "SUPERVISOR", "RECEPTIONIST"] as const;
 
 export type InspectionHistoryResponse = {
   responseText: string;

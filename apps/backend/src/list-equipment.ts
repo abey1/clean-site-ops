@@ -2,7 +2,7 @@ import { verifiedBusinessId, withBusinessContext, type Prisma } from "@cleaning-
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
-const equipmentRoles = ["BUSINESS_OWNER", "SUPERVISOR"] as const;
+const equipmentRoles = ["BUSINESS_OWNER", "SUPERVISOR", "RECEPTIONIST"] as const;
 
 export type EquipmentRecord = {
   id: string;
@@ -43,7 +43,7 @@ export async function listEquipment(input: {
       return null;
     }
     return tx.equipment.findMany({
-      where: opened.role === "BUSINESS_OWNER"
+      where: opened.role === "BUSINESS_OWNER" || opened.role === "RECEPTIONIST"
         ? { businessId: opened.businessId }
         : { businessId: opened.businessId, site: { supervisorId: opened.userId } },
       orderBy: [{ equipmentName: "asc" }, { id: "asc" }],

@@ -6,7 +6,7 @@ import {
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
-const employeeRoles = ["BUSINESS_OWNER", "SUPERVISOR"] as const;
+const employeeRoles = ["BUSINESS_OWNER", "SUPERVISOR", "RECEPTIONIST"] as const;
 
 const roleLabels = {
   BUSINESS_OWNER: "Owner",
@@ -90,7 +90,7 @@ export async function listEmployees(input: {
       blocked = { error: gate };
       return null;
     }
-    const memberships = opened.role === "BUSINESS_OWNER"
+    const memberships = opened.role === "BUSINESS_OWNER" || opened.role === "RECEPTIONIST"
       ? await tx.userRole.findMany({
           where: { businessId: opened.businessId },
           select: { id: true, userId: true, role: true, deactivatedAt: true },
@@ -191,18 +191,18 @@ async function presentEmployees(
       role: roleLabels[membership.role],
       deactivated: membership.deactivatedAt !== null,
       canDeactivate:
-        viewerRole === "BUSINESS_OWNER" &&
+        (viewerRole === "BUSINESS_OWNER" || viewerRole === "RECEPTIONIST") &&
         membership.userId !== viewerUserId &&
         membership.deactivatedAt === null,
       canRestore:
-        viewerRole === "BUSINESS_OWNER" &&
+        (viewerRole === "BUSINESS_OWNER" || viewerRole === "RECEPTIONIST") &&
         membership.userId !== viewerUserId &&
         membership.deactivatedAt !== null &&
         membership.role !== "BUSINESS_OWNER",
       canEditEmergencyContact:
-        viewerRole === "BUSINESS_OWNER" && membership.role === "CLEANER",
+        (viewerRole === "BUSINESS_OWNER" || viewerRole === "RECEPTIONIST") && membership.role === "CLEANER",
       canChangeRole:
-        viewerRole === "BUSINESS_OWNER" &&
+        (viewerRole === "BUSINESS_OWNER" || viewerRole === "RECEPTIONIST") &&
         membership.userId !== viewerUserId &&
         membership.deactivatedAt === null &&
         membership.role !== "BUSINESS_OWNER",

@@ -84,12 +84,16 @@ export function EmployeeList({
   sessionId,
   membershipId,
   role,
+  onlyRole,
+  heading,
   onRestored,
   onRoleInvited,
 }: {
   sessionId: string;
   membershipId: string;
   role: StaffRole;
+  onlyRole?: StaffRole;
+  heading?: string;
   onRestored?: () => void;
   onRoleInvited?: () => void;
 }) {
@@ -110,12 +114,12 @@ export function EmployeeList({
         return;
       }
       setError(null);
-      setEmployees(result.employees);
+      setEmployees(onlyRole === undefined ? result.employees : result.employees.filter((employee) => employee.role === onlyRole));
     });
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId]);
+  }, [sessionId, membershipId, onlyRole]);
 
   async function deactivate(roleId: string) {
     if (action !== null) return;
@@ -238,7 +242,7 @@ export function EmployeeList({
     });
   }
 
-  const heading = role === "Supervisor" ? "Cleaners" : "Employees";
+  const listHeading = heading ?? (role === "Supervisor" ? "Cleaners" : "Employees");
   const errorMessage = error === null ? null : LIST_ERRORS[error];
   const actionMessage = actionError === null
     ? null
@@ -258,7 +262,7 @@ export function EmployeeList({
     <section className="flex flex-col gap-2" aria-busy={employees === null && error === null}>
       <p className="flex items-center gap-2 text-sm font-medium text-foreground">
         <Users aria-hidden="true" className="size-4 shrink-0" />
-        <span>{heading}</span>
+        <span>{listHeading}</span>
       </p>
       {employees === null && error === null ? (
         <p role="status" className="text-sm text-muted-foreground">
@@ -287,7 +291,11 @@ export function EmployeeList({
         <p role="status" className="text-sm text-muted-foreground">
           {role === "Supervisor"
             ? "No cleaners are assigned to your sites."
-            : "No employees are in this business."}
+            : onlyRole === "Supervisor"
+              ? "No supervisors are in this business."
+              : onlyRole === "Cleaner"
+                ? "No cleaners are in this business."
+                : "No employees are in this business."}
         </p>
       ) : null}
       {employees !== null && employees.length > 0 ? (

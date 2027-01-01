@@ -76,6 +76,8 @@ export function WorkspaceBody(input: SectionInput) {
   if (section === "scan") return <ScanSection {...input} />;
   if (section === "sites") return <SitesSection {...input} />;
   if (section === "employees") return <EmployeesSection {...input} />;
+  if (section === "supervisors") return <SupervisorsSection {...input} />;
+  if (section === "cleaners") return <CleanersSection {...input} />;
   if (section === "attendance") return <AttendanceSection {...input} />;
   if (section === "reports") return <ReportsSection {...input} />;
   if (section === "supplies") return <SuppliesSection {...input} />;
@@ -223,9 +225,6 @@ function SitesSection({ role, sessionId, membershipId, loggingOut, sitesKey, set
       </section>
     );
   }
-  if (role === "Receptionist") {
-    return <p className="text-sm text-slate-600">Site records stay with the owner and the assigned supervisor.</p>;
-  }
   return (
     <SiteList
       sessionId={sessionId}
@@ -277,6 +276,48 @@ function EmployeesSection({ role, sessionId, membershipId, loggingOut, setRestor
   );
 }
 
+function SupervisorsSection({ role, sessionId, membershipId, loggingOut, setRestorationKey, restorationKey }: SectionInput) {
+  if (role !== "Receptionist") {
+    return <p className="text-sm text-slate-600">Supervisor records stay with the business owner.</p>;
+  }
+  return (
+    <section className="flex flex-col gap-4">
+      <PageHeading title="Supervisors" detail="Supervisory staff in this business." />
+      <EmployeeList
+        sessionId={sessionId}
+        membershipId={membershipId}
+        role="Receptionist"
+        onlyRole="Supervisor"
+        heading="Supervisors"
+        onRestored={() => setRestorationKey((value) => value + 1)}
+        onRoleInvited={() => setRestorationKey((value) => value + 1)}
+      />
+      <InviteSupervisor sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} onInvited={() => setRestorationKey((value) => value + 1)} />
+    </section>
+  );
+}
+
+function CleanersSection({ role, sessionId, membershipId, loggingOut, setRestorationKey, restorationKey }: SectionInput) {
+  if (role !== "Receptionist") {
+    return <p className="text-sm text-slate-600">Cleaner records stay with the owner and the assigned supervisor.</p>;
+  }
+  return (
+    <section className="flex flex-col gap-4">
+      <PageHeading title="Cleaners" detail="Cleaning staff in this business." />
+      <EmployeeList
+        sessionId={sessionId}
+        membershipId={membershipId}
+        role="Receptionist"
+        onlyRole="Cleaner"
+        heading="Cleaners"
+        onRestored={() => setRestorationKey((value) => value + 1)}
+        onRoleInvited={() => setRestorationKey((value) => value + 1)}
+      />
+      <InviteCleaner sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} refreshKey={restorationKey} />
+    </section>
+  );
+}
+
 function AttendanceSection({ role, sessionId, membershipId }: SectionInput) {
   return (
     <section className="flex flex-col gap-4">
@@ -297,7 +338,7 @@ function ReportsSection({ role, sessionId, membershipId }: SectionInput) {
   return (
     <section className="flex flex-col gap-4">
       <PageHeading title="Cleaning reports" detail="Public reports for this business." />
-      {role === "Owner" || role === "Supervisor" ? (
+      {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? (
         <PublicReportList sessionId={sessionId} membershipId={membershipId} role={role} />
       ) : role === "Cleaner" ? (
         <CleanerReports sessionId={sessionId} membershipId={membershipId} />
@@ -347,12 +388,11 @@ function EquipmentSection({ role, sessionId, membershipId, setSitesKey, sitesKey
     <section className="flex flex-col gap-4">
       <PageHeading title={role === "Cleaner" || role === "Receptionist" ? "Equipment faults" : "Equipment"} detail="Assets and reported faults." />
       {role === "Cleaner" ? <ReportFault sessionId={sessionId} membershipId={membershipId} /> : null}
-      {role === "Owner" || role === "Supervisor" ? (
+      {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? (
         <RegisterEquipment sessionId={sessionId} membershipId={membershipId} onRegistered={() => setSitesKey((value) => value + 1)} />
       ) : null}
-      {role === "Owner" || role === "Supervisor" ? <EquipmentList sessionId={sessionId} membershipId={membershipId} revision={sitesKey} /> : null}
-      {role === "Owner" || role === "Supervisor" ? <EquipmentFaults sessionId={sessionId} membershipId={membershipId} /> : null}
-      {role === "Receptionist" ? <p className="text-sm opacity-80">Equipment faults are completed by the owner and supervisor.</p> : null}
+      {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? <EquipmentList sessionId={sessionId} membershipId={membershipId} revision={sitesKey} /> : null}
+      {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? <EquipmentFaults sessionId={sessionId} membershipId={membershipId} /> : null}
     </section>
   );
 }
@@ -363,14 +403,14 @@ function InspectionsSection({ role, sessionId, membershipId }: SectionInput) {
       <PageHeading title="Inspections" detail="Templates, visits, and responses." />
       {role === "Cleaner" ? <SubmitInspectionResponse sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Cleaner" ? <CleanerReports sessionId={sessionId} membershipId={membershipId} /> : null}
-      {role === "Owner" || role === "Supervisor" ? <CreateInspectionTemplate sessionId={sessionId} membershipId={membershipId} /> : null}
-      {role === "Owner" || role === "Supervisor" ? <IssueInspectionTemplate sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? <CreateInspectionTemplate sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? <IssueInspectionTemplate sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Supervisor" ? <StartInspection sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Supervisor" ? <RecordInspection sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Supervisor" ? <InspectionPhotographs sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Supervisor" ? <AssignCorrectiveCleaner sessionId={sessionId} membershipId={membershipId} /> : null}
-      {role === "Owner" || role === "Supervisor" ? <ReviewInspectionResponse sessionId={sessionId} membershipId={membershipId} /> : null}
-      {role === "Owner" || role === "Supervisor" ? <InspectionHistory sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? <ReviewInspectionResponse sessionId={sessionId} membershipId={membershipId} /> : null}
+      {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? <InspectionHistory sessionId={sessionId} membershipId={membershipId} /> : null}
     </section>
   );
 }
@@ -492,7 +532,20 @@ export function CleanerMobileHome({
 }
 
 function receptionistSectionAllowed(section: WorkspaceSection): boolean {
-  return section === "home" || section === "supplies" || section === "catalogue" || section === "employees" || section === "messages" || section === "account";
+  return section === "home"
+    || section === "sites"
+    || section === "supervisors"
+    || section === "cleaners"
+    || section === "employees"
+    || section === "attendance"
+    || section === "supplies"
+    || section === "catalogue"
+    || section === "reports"
+    || section === "equipment"
+    || section === "inspections"
+    || section === "audit"
+    || section === "messages"
+    || section === "account";
 }
 
 function PageHeading({ title, detail }: { title: string; detail: string }) {

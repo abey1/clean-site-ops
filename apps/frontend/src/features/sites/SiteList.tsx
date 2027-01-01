@@ -190,7 +190,7 @@ export function SiteList({
       setError(null);
       setSites(result.sites);
     });
-    if (role === "Owner" || role === "Supervisor") {
+    if (role === "Owner" || role === "Supervisor" || role === "Receptionist") {
       void requestQrLabels(sessionId, membershipId).then((result) => {
         if (cancelled) return;
         if ("error" in result) {
@@ -241,7 +241,7 @@ export function SiteList({
       setShifts(null);
       setShiftListError(false);
     }
-    if (role !== "Owner") {
+    if (role !== "Owner" && role !== "Receptionist") {
       setSupervisors(null);
       setSupervisorListError(false);
       return () => {
@@ -451,7 +451,7 @@ export function SiteList({
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       ) : null}
-      {role === "Owner" && supervisorListError ? (
+      {(role === "Owner" || role === "Receptionist") && supervisorListError ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
           <AlertDescription>Supervisors could not be loaded. Try again.</AlertDescription>
@@ -735,7 +735,7 @@ export function SiteList({
                         <div className="flex justify-between gap-3"><dt>Time zone</dt><dd className="text-right text-slate-900">{selected.timezone}</dd></div>
                         {compactBoard ? <div className="flex justify-between gap-3"><dt>Access instructions</dt><dd className="min-w-0 break-words text-right text-slate-900">{selected.accessInstructions || "—"}</dd></div> : null}
                       </dl>
-                      {role === "Owner" && supervisors !== null && supervisors.length > 0 ? (
+                      {(role === "Owner" || role === "Receptionist") && supervisors !== null && supervisors.length > 0 ? (
                         <AssignSupervisor
                           sessionId={sessionId}
                           membershipId={membershipId}
@@ -752,7 +752,7 @@ export function SiteList({
                           }}
                         />
                       ) : null}
-                      {role === "Owner" && supervisors !== null && supervisors.length === 0 ? (
+                      {(role === "Owner" || role === "Receptionist") && supervisors !== null && supervisors.length === 0 ? (
                         <p className="mt-3 text-sm text-slate-500">No active supervisors are in this business.</p>
                       ) : null}
                       {supervisorView ? (
@@ -805,7 +805,7 @@ export function SiteList({
                       membershipId={membershipId}
                       siteId={selected.id}
                       description="Shifts cannot be changed while this site is inactive."
-                      canActivate={role === "Owner" || role === "Supervisor"}
+                      canActivate={role === "Owner" || role === "Supervisor" || role === "Receptionist"}
                       onReactivated={(status) => {
                         setSites((current) =>
                           current === null
@@ -843,7 +843,7 @@ export function SiteList({
                     siteId={selected.id}
                     cleaners={cleaners ?? []}
                     siteInactive={selected.status === "INACTIVE"}
-                    canActivate={role === "Owner" || role === "Supervisor"}
+                    canActivate={role === "Owner" || role === "Supervisor" || role === "Receptionist"}
                     onChanged={reloadShifts}
                     onSiteReactivated={(status) => {
                       setSites((current) =>
@@ -866,7 +866,7 @@ export function SiteList({
                         membershipId={membershipId}
                         siteId={selected.id}
                         description="QR codes stay with the site, and a new code is not issued while it is inactive."
-                        canActivate={role === "Owner" || role === "Supervisor"}
+                        canActivate={role === "Owner" || role === "Supervisor" || role === "Receptionist"}
                         onReactivated={(status) => {
                           setSites((current) =>
                             current === null

@@ -3,7 +3,7 @@ import { cleanersAssignedToSites, type SiteCleaner } from "./assign-public-repor
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
-const listRoles = ["BUSINESS_OWNER", "SUPERVISOR"] as const;
+const listRoles = ["BUSINESS_OWNER", "SUPERVISOR", "RECEPTIONIST"] as const;
 
 export type PublicReportRow = {
   id: string;
@@ -49,7 +49,7 @@ export async function listPublicReports(input: {
     }
     await routeReportSupervisors(tx, opened);
     const found = await tx.publicReport.findMany({
-      where: opened.role === "BUSINESS_OWNER"
+      where: opened.role === "BUSINESS_OWNER" || opened.role === "RECEPTIONIST"
         ? { businessId: opened.businessId }
         : { businessId: opened.businessId, site: { supervisorId: opened.userId } },
       orderBy: [{ submittedAt: "desc" }, { id: "asc" }],
@@ -106,7 +106,7 @@ async function routeReportSupervisors(
   tx: Prisma.TransactionClient,
   opened: { businessId: string; userId: string; role: string },
 ): Promise<void> {
-  if (opened.role === "BUSINESS_OWNER") {
+  if (opened.role === "BUSINESS_OWNER" || opened.role === "RECEPTIONIST") {
     await tx.$executeRaw`
       UPDATE "PublicReport" AS report
       SET "supervisorId" = site."supervisorId",

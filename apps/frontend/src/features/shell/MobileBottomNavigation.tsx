@@ -182,7 +182,7 @@ export function MobileMoreSheet({
           }}
         >
           <ACCOUNT_NAV_ITEM.icon aria-hidden="true" className="size-5 shrink-0" />
-          {ACCOUNT_NAV_ITEM.label}
+          {role === "Receptionist" ? "Settings" : ACCOUNT_NAV_ITEM.label}
         </button>
         <button
           type="button"

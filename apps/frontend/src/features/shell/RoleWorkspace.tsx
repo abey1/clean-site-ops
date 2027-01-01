@@ -20,6 +20,8 @@ export type WorkspaceSection =
   | "scan"
   | "sites"
   | "employees"
+  | "supervisors"
+  | "cleaners"
   | "attendance"
   | "reports"
   | "supplies"
@@ -84,6 +86,7 @@ export function RoleWorkspace({
   const compactCleaner = usePhoneLayout(role === "Cleaner");
   const narrowNav = useNarrowNav();
   const items = workspaceItemsFor(role).filter((item) => !(role === "Cleaner" && item.id === "scan" && !compactCleaner));
+  const settingsItem = role === "Receptionist" ? { ...ACCOUNT_NAV_ITEM, label: "Settings" } : ACCOUNT_NAV_ITEM;
   const bottomNav = usesMobileBottomNavigation(role);
   const scanAvailable = scanPanel !== null;
 
@@ -171,7 +174,7 @@ export function RoleWorkspace({
         />
       ) : null}
       <aside
-        className={`${menuOpen ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-[#0b2348] text-white transition-transform lg:static lg:w-16 lg:translate-x-0 xl:w-64`}
+        className={`${menuOpen ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-[#0b2348] text-white transition-transform lg:sticky lg:top-0 lg:h-dvh lg:w-16 lg:translate-x-0 xl:w-64`}
         aria-hidden={narrowNav && !menuOpen ? true : undefined}
         inert={narrowNav && !menuOpen ? true : undefined}
       >
@@ -192,13 +195,13 @@ export function RoleWorkspace({
             <X aria-hidden="true" />
           </button>
         </div>
-        <nav aria-label="Workspace" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3">
+        <nav aria-label="Workspace" className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3">
           {items.map((item) => (
             <NavButton key={item.id} item={item} current={section === item.id} onChoose={choose} />
           ))}
         </nav>
         <div className="px-3 py-4">
-          <NavButton item={ACCOUNT_NAV_ITEM} current={section === "account"} onChoose={choose} />
+          <NavButton item={settingsItem} current={section === "account"} onChoose={choose} />
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -519,6 +522,7 @@ function NavButton({
       type="button"
       aria-current={current ? "page" : undefined}
       aria-label={item.label}
+      title={item.label}
       className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm lg:justify-center xl:justify-start ${current ? "bg-[#16386b] font-medium text-white" : "text-slate-200 hover:bg-white/10"}`}
       onClick={() => onChoose(item.id)}
     >

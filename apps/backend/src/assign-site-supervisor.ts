@@ -3,7 +3,7 @@ import { appendAuditEvent } from "./audit-event.js";
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
-const ownerRoles = ["BUSINESS_OWNER"] as const;
+const ownerRoles = ["BUSINESS_OWNER", "RECEPTIONIST"] as const;
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

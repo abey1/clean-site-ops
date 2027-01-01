@@ -6,7 +6,7 @@ import {
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
-const siteRoles = ["BUSINESS_OWNER", "SUPERVISOR"] as const;
+const siteRoles = ["BUSINESS_OWNER", "SUPERVISOR", "RECEPTIONIST"] as const;
 const weekdays = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] as const;
 const scheduleStatuses = ["ACTIVE", "PAUSED", "CANCELLED"] as const;
 const assignmentStatuses = ["ACTIVE", "PAUSED", "ENDED"] as const;
@@ -67,7 +67,7 @@ export async function listSiteShifts(input: {
     return tx.shiftSchedule.findMany({
       where: {
         site:
-          opened.role === "BUSINESS_OWNER"
+          opened.role === "BUSINESS_OWNER" || opened.role === "RECEPTIONIST"
             ? { businessId: opened.businessId }
             : { businessId: opened.businessId, supervisorId: opened.userId },
       },
