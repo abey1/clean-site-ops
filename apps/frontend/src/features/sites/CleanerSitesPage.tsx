@@ -324,7 +324,7 @@ export function CleanerSitesPage({
                 badge={<AssignmentBadge label={siteIsCurrent(selected) ? "Assigned site" : "Previous site"} />}
                 metadata={(
                   <>
-                    <span className="flex min-w-0 max-w-full items-start gap-1 break-words sm:flex-1">
+                    <span className="flex min-w-0 max-w-full items-start gap-1 break-words">
                       <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                       {fullAddress(selected)}
                     </span>

@@ -71,32 +71,32 @@ export function EntityHeader({
   const showIllustration = illustration && illustrationSrc !== undefined && illustrationSrc !== "";
   const hasActions = actions !== undefined && actions !== null;
   return (
-    <header data-entity-theme={theme} className={`@container relative max-w-full overflow-visible rounded-2xl border border-overview-mint-border bg-overview-mint px-3 py-2.5 sm:px-4 sm:py-3 ${showIllustration ? (hasActions ? "md:min-h-[9.25rem]" : "md:min-h-[5.5rem] lg:min-h-[6rem]") : ""}`}>
-      <div className="relative min-w-0 overflow-hidden rounded-2xl">
-        <div className={`relative z-10 flex min-w-0 items-start gap-2.5 sm:gap-3 ${showIllustration || hasActions ? (hasActions ? "md:pr-[clamp(16.5rem,42cqw,19.5rem)]" : illustrationReserve[illustrationVariant]) : ""}`}>
-          <EntityIcon icon={icon} />
-          <div className="min-w-0 flex-1">
-            <div className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1">
-              <h2 className="min-w-0 max-w-full break-words text-lg leading-snug font-semibold text-foreground sm:flex-1 sm:text-xl">{title}</h2>
-              {badge ? <div className="shrink-0 pt-1">{badge}</div> : null}
-            </div>
-            {metadata ? (
-              <div className={`mt-1.5 flex flex-col items-start gap-1.5 text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1 ${showIllustration ? metadataReserve[illustrationVariant] : ""}`}>
-                {metadata}
-              </div>
-            ) : null}
-            {extra}
-          </div>
-        </div>
-        {showIllustration ? (
+    <header data-entity-theme={theme} className={`@container relative max-w-full overflow-visible rounded-2xl border border-overview-mint-border bg-overview-mint px-3 py-2.5 sm:px-4 sm:py-3 ${showIllustration ? (hasActions ? "md:min-h-[8.5rem]" : "md:min-h-[5.5rem] lg:min-h-[6rem]") : ""}`}>
+      {showIllustration ? (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
           <img
             src={illustrationSrc}
             alt=""
             aria-hidden="true"
             draggable={false}
-            className={`entity-header-illustration pointer-events-none absolute bottom-0 h-auto object-contain object-right-bottom select-none ${hasActions ? "right-0 w-[clamp(6.5rem,28cqw,7.5rem)] md:right-[10rem] md:w-[clamp(7rem,15cqw,9rem)]" : `right-0 ${illustrationSize[illustrationVariant]}`}`}
+            className={`entity-header-illustration pointer-events-none absolute right-0 h-auto object-contain object-right-bottom select-none ${hasActions ? "bottom-0 w-[clamp(6.5rem,28cqw,7.5rem)] md:top-1/2 md:bottom-auto md:w-[clamp(12rem,30cqw,16.5rem)] md:-translate-y-1/2" : `bottom-0 ${illustrationSize[illustrationVariant]}`}`}
           />
-        ) : null}
+        </div>
+      ) : null}
+      <div className={`relative z-10 flex min-w-0 items-start gap-2.5 sm:gap-3 ${showIllustration || hasActions ? (hasActions ? "md:pr-[10.75rem]" : illustrationReserve[illustrationVariant]) : ""}`}>
+        <EntityIcon icon={icon} />
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <h2 className="min-w-0 max-w-full break-words text-lg leading-snug font-semibold text-foreground sm:text-xl">{title}</h2>
+            {badge ? <div className="shrink-0">{badge}</div> : null}
+          </div>
+          {metadata ? (
+            <div className={`mt-1.5 flex flex-col items-start gap-1.5 text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1 ${showIllustration ? metadataReserve[illustrationVariant] : ""}`}>
+              {metadata}
+            </div>
+          ) : null}
+          {extra}
+        </div>
       </div>
       {hasActions ? (
         <div className="relative z-20 mt-3 flex max-w-full flex-wrap items-center justify-end gap-1.5 md:absolute md:top-3 md:right-3 md:mt-0">
