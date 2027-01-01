@@ -1,5 +1,11 @@
 # Development progress
 
+## Supervisor dashboard redesign
+
+Status: implemented locally on 2 January 2027. Not committed.
+
+The Supervisor Home page now uses the illustrated welcome banner, tinted quick-action cards, and bordered My sites, Cleaners, Quick stats, and Recent activity sections. The supplied supervisor illustration is stored as `supervisor-dashboard-banner.png` and is passed into a shared welcome banner. Greeting text stays dynamic, including the existing morning, afternoon, and evening wording. Dashboard counts, site and cleaner lists, recent activity, QR, supplies, faults, and inspections still use the existing APIs and navigation. Owner, Receptionist, and Cleaner dashboards were not redesigned. No API, permission, or database change was added.
+
 ## Site header banner redesign
 
 Status: implemented locally on 1 January 2027. Not committed.

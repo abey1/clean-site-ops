@@ -206,6 +206,12 @@
     mask-image: linear-gradient(to right, transparent 0%, black 18%);
   }
 
+  @media (min-width: 768px) {
+    .dashboard-welcome-illustration {
+      mask-image: linear-gradient(to right, transparent 0%, black 16%);
+    }
+  }
+
   .scheme-dark .entity-header-illustration {
     opacity: 0.9;
     filter: saturate(0.9) brightness(0.82);

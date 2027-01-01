@@ -242,6 +242,7 @@ export function SignedInSummary({
       membershipId={membershipId}
       onSwitched={onSwitched}
       firstName={firstName}
+      email={email}
       setSection={setSection}
       attendanceKey={attendanceKey}
       completedAttendance={completedAttendance}

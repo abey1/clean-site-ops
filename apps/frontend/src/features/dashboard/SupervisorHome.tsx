@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  AlertTriangle,
-  BarChart3,
-  Building2,
   CalendarCheck,
+  ChartNoAxesColumn,
   ChevronRight,
   CircleCheck,
   CircleMinus,
@@ -12,18 +10,31 @@ import {
   MapPin,
   Package,
   ScanQrCode,
+  TriangleAlert,
   Users,
   Wrench,
+  Building2,
 } from "lucide-react";
 
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
+import { DASHBOARD_ILLUSTRATIONS } from "../../assets/illustrations";
 import { PageNotificationHost } from "../shell/page-notification";
 import { shell } from "../../shell";
 import type { WorkspaceSection } from "../shell/RoleWorkspace";
-import { requestShifts, requestSites, SiteStatusPill } from "../sites/SiteList";
+import { requestShifts, requestSites } from "../sites/SiteList";
 import { type SiteShift } from "../sites/ShiftAssignmentCard";
 import { CleanerAvatar } from "../sites/shift-display";
 import { requestEmployees, type Employee } from "../staff/EmployeeList";
+import {
+  DashboardEmptyState,
+  DashboardSection,
+  DashboardSectionHeader,
+  DashboardSiteCard,
+  DashboardSkeleton,
+  DashboardStatCard,
+  IllustratedWelcomeBanner,
+  QuickActionCard,
+} from "./dashboard-ui";
 
 type SiteRow = {
   id: string;
@@ -80,11 +91,13 @@ export function SupervisorHome({
   sessionId,
   membershipId,
   firstName,
+  email,
   onSection,
 }: {
   sessionId: string;
   membershipId: string;
   firstName: string;
+  email: string;
   onSection: (section: WorkspaceSection) => void;
 }) {
   const [reloadKey, setReloadKey] = useState(0);
@@ -157,7 +170,7 @@ export function SupervisorHome({
     };
   }, [sessionId, membershipId, reloadKey]);
 
-  const greetingName = firstName.trim() === "" || firstName === "Supervisor" ? "Supervisor" : firstName.trim();
+  const greetingName = dashboardGreetingName(firstName, email);
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const supplyOpen = dashboard.status === "ready" ? dashboard.data.supplyOpen : null;
@@ -205,16 +218,16 @@ export function SupervisorHome({
   }
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-5">
-      <header>
-        <h1 className="text-[22px] font-semibold tracking-tight text-[#0F172A] md:text-2xl">
-          {hello}, {greetingName}!
-        </h1>
-        <p className="mt-1 text-sm text-[#64748B]">Here’s what’s happening today.</p>
-      </header>
+    <div className="flex w-full min-w-0 flex-col gap-3 md:gap-4">
+      <IllustratedWelcomeBanner
+        greeting={hello}
+        name={greetingName}
+        description="Here’s what’s happening today."
+        illustrationSrc={DASHBOARD_ILLUSTRATIONS.supervisor}
+      />
       <PageNotificationHost />
 
-      <section aria-label="Quick actions" className="grid min-w-0 grid-cols-2 gap-2.5 lg:grid-cols-4">
+      <section aria-label="Quick actions" className="grid min-w-0 grid-cols-2 gap-2.5 md:grid-cols-4">
         <QuickActionCard
           title="Scan QR"
           description="Inspect & verify"
@@ -233,70 +246,52 @@ export function SupervisorHome({
           title="Faults"
           description={faultsOpen === null ? "View issues" : `${faultsOpen} open ${faultsOpen === 1 ? "issue" : "issues"}`}
           icon={Wrench}
-          tone="orange"
+          tone="cream"
           onClick={() => onSection("equipment")}
         />
         <QuickActionCard
           title="Inspections"
           description={inspectionIssues === null ? "Manage inspections" : `${inspectionIssues} to review`}
           icon={ClipboardCheck}
-          tone="purple"
+          tone="lavender"
           onClick={() => onSection("inspections")}
         />
       </section>
 
-      <div className="grid min-w-0 gap-5 lg:grid-cols-2">
-        <section className="min-w-0">
-          <SectionHeader icon={Building2} title="My sites" actionLabel="View all" onAction={() => openSites()} />
-          {sites.status === "loading" ? <PreviewSkeleton /> : null}
+      <div className="grid min-w-0 items-stretch gap-3 md:gap-4 lg:grid-cols-2">
+        <DashboardSection className="h-full">
+          <DashboardSectionHeader icon={Building2} title="My sites" actionLabel="View all" onAction={() => openSites()} />
+          {sites.status === "loading" ? <DashboardSkeleton /> : null}
           {sites.status === "error" ? (
             <AnnouncementBanner variant="error" title="Sites could not be loaded" description={sites.message} action={{ label: "Try again", onClick: () => setReloadKey((value) => value + 1) }} />
           ) : null}
           {sites.status === "ready" && sites.data.length === 0 ? (
-            <EmptyState text="No sites are assigned to you yet." />
+            <DashboardEmptyState text="No sites are assigned to you yet." />
           ) : null}
           {sites.status === "ready" && sites.data.length > 0 ? (
             <ul className="flex min-w-0 flex-col gap-2">
               {sites.data.slice(0, 3).map((site) => (
                 <li key={site.id}>
-                  <button
-                    type="button"
-                    className={`flex min-h-11 w-full min-w-0 items-center gap-3 rounded-2xl border px-3 py-3 text-left focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none ${
-                      site.status === "ACTIVE"
-                        ? "border-[#A7F3D0] bg-[#ECFDF5]"
-                        : site.status === "INACTIVE"
-                          ? "border-[#FECACA] bg-[#FEF2F2]"
-                          : "border-[#E2E8F0] bg-white"
-                    }`}
+                  <DashboardSiteCard
+                    name={site.siteName}
+                    address={`${site.addressLine1}, ${site.suburb} ${site.state} ${site.postcode}`}
+                    status={site.status}
                     onClick={() => openSites(site.id)}
-                  >
-                    <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${site.status === "INACTIVE" ? "bg-[#FEE2E2] text-[#B91C1C]" : "bg-[#D1FAE5] text-[#009E60]"}`}>
-                      <Building2 aria-hidden="true" className="size-5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-[#0F172A]">{site.siteName}</span>
-                      <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-[#64748B]">
-                        <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
-                        {site.addressLine1}, {site.suburb} {site.state} {site.postcode}
-                      </span>
-                    </span>
-                    <span className="shrink-0"><SiteStatusPill status={site.status} compact /></span>
-                    <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-[#64748B]" />
-                  </button>
+                  />
                 </li>
               ))}
             </ul>
           ) : null}
-        </section>
+        </DashboardSection>
 
-        <section className="min-w-0">
-          <SectionHeader icon={Users} title="Cleaners" actionLabel="View all" onAction={() => openCleaners()} />
-          {cleaners.status === "loading" ? <PreviewSkeleton /> : null}
+        <DashboardSection className="h-full">
+          <DashboardSectionHeader icon={Users} title="Cleaners" actionLabel="View all" onAction={() => openCleaners()} />
+          {cleaners.status === "loading" ? <DashboardSkeleton /> : null}
           {cleaners.status === "error" ? (
             <AnnouncementBanner variant="error" title="Cleaners could not be loaded" description={cleaners.message} action={{ label: "Try again", onClick: () => setReloadKey((value) => value + 1) }} />
           ) : null}
           {cleaners.status === "ready" && cleaners.data.length === 0 ? (
-            <EmptyState text="No cleaners are assigned to your sites yet." />
+            <DashboardEmptyState text="No cleaners are assigned to your sites yet." />
           ) : null}
           {cleaners.status === "ready" && cleaners.data.length > 0 ? (
             <ul className="flex min-w-0 flex-col gap-2">
@@ -307,73 +302,73 @@ export function SupervisorHome({
                   <li key={cleaner.membershipId}>
                     <button
                       type="button"
-                      className="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-3 py-3 text-left focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
+                      className="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-[14px] border border-border bg-card px-3 py-2.5 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover:bg-surface-subtle"
                       onClick={() => openCleaners(cleaner.membershipId)}
                     >
                       <CleanerAvatar name={cleaner.name} email={cleaner.email} size={40} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-[#0F172A]">{title}</span>
-                        <span className="block truncate text-xs text-[#64748B]">
+                        <span className="block text-sm font-semibold break-words text-foreground">{title}</span>
+                        <span className="mt-0.5 block text-xs break-words text-muted-foreground">
                           Cleaner · {siteCount === undefined ? "Assigned sites" : assignedSiteLabel(siteCount)}
                         </span>
                       </span>
-                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${cleaner.deactivated ? "bg-[#FEE2E2] text-[#B91C1C]" : "bg-[#D1FAE5] text-[#047857]"}`}>
+                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${cleaner.deactivated ? "bg-destructive-soft text-destructive" : "bg-overview-assigned text-overview-assigned-foreground"}`}>
                         {cleaner.deactivated ? <CircleMinus aria-hidden="true" className="size-3.5" /> : <CircleCheck aria-hidden="true" className="size-3.5" />}
                         {cleaner.deactivated ? "Inactive" : "Active"}
                       </span>
-                      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-[#64748B]" />
+                      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                     </button>
                   </li>
                 );
               })}
             </ul>
           ) : null}
-        </section>
+        </DashboardSection>
       </div>
 
-      <section className="min-w-0">
-        <SectionHeader icon={BarChart3} title="Quick stats" />
+      <DashboardSection>
+        <DashboardSectionHeader icon={ChartNoAxesColumn} title="Quick stats" />
         <div className="grid min-w-0 grid-cols-2 gap-2.5 md:grid-cols-4">
-          <StatCard
+          <DashboardStatCard
             label="Sites"
             icon={MapPin}
             value={sites.status === "ready" ? sites.data.length : null}
             error={sites.status === "error"}
             onClick={() => openSites()}
           />
-          <StatCard
+          <DashboardStatCard
             label="Cleaners"
             icon={Users}
             value={cleaners.status === "ready" ? cleaners.data.length : null}
             error={cleaners.status === "error"}
             onClick={() => openCleaners()}
           />
-          <StatCard
+          <DashboardStatCard
             label="Active shifts"
             icon={CalendarCheck}
             value={shifts.status === "ready" ? shifts.data.filter((shift) => shift.status === "ACTIVE").length : null}
             error={shifts.status === "error"}
             onClick={() => openSites()}
           />
-          <StatCard
+          <DashboardStatCard
             label="Open reports"
-            icon={AlertTriangle}
+            icon={TriangleAlert}
             tone="orange"
             value={openReports}
             error={dashboard.status === "error"}
             onClick={() => onSection("reports")}
           />
         </div>
-      </section>
+      </DashboardSection>
 
-      <section className="min-w-0">
-        <SectionHeader icon={Clock3} title="Recent activity" />
-        {activity.status === "loading" ? <PreviewSkeleton rows={3} /> : null}
+      <DashboardSection>
+        <DashboardSectionHeader icon={Clock3} title="Recent activity" />
+        {activity.status === "loading" ? <DashboardSkeleton rows={3} /> : null}
         {activity.status === "error" ? (
           <AnnouncementBanner variant="error" title="Recent activity could not be loaded" description={activity.message} action={{ label: "Try again", onClick: () => setReloadKey((value) => value + 1) }} />
         ) : null}
         {activity.status === "ready" && activity.data.length === 0 ? (
-          <EmptyState text="No recent activity is available for your sites." />
+          <DashboardEmptyState text="No recent activity is available for your sites." />
         ) : null}
         {activity.status === "ready" && activity.data.length > 0 ? (
           <ul className="flex min-w-0 flex-col gap-2">
@@ -381,130 +376,34 @@ export function SupervisorHome({
               <li key={item.id}>
                 <button
                   type="button"
-                  className="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-3 py-3 text-left focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
+                  className="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-[14px] border border-border bg-card px-3 py-2.5 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover:bg-surface-subtle"
                   onClick={() => onSection(item.section)}
                 >
                   <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
-                    item.tone === "success" ? "bg-[#D1FAE5] text-[#047857]" : item.tone === "warning" ? "bg-[#FFEDD5] text-[#EA580C]" : "bg-[#DBEAFE] text-[#0284C7]"
+                    item.tone === "success" ? "bg-overview-assigned text-overview-assigned-foreground" : item.tone === "warning" ? "bg-warning-soft text-warning" : "bg-info-soft text-info"
                   }`}>
-                    {item.tone === "success" ? <CircleCheck aria-hidden="true" className="size-5" /> : item.tone === "warning" ? <AlertTriangle aria-hidden="true" className="size-5" /> : <Clock3 aria-hidden="true" className="size-5" />}
+                    {item.tone === "success" ? <CircleCheck aria-hidden="true" className="size-5" /> : item.tone === "warning" ? <TriangleAlert aria-hidden="true" className="size-5" /> : <Clock3 aria-hidden="true" className="size-5" />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-[#0F172A]">{item.title}</span>
-                    <span className="block truncate text-xs text-[#64748B]">{item.detail} · {relativeTime(item.at)}</span>
+                    <span className="block text-sm font-semibold break-words text-foreground">{item.title}</span>
+                    <span className="mt-0.5 block text-xs break-words text-muted-foreground">{item.detail} · {relativeTime(item.at)}</span>
                   </span>
-                  <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-[#64748B]" />
+                  <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                 </button>
               </li>
             ))}
           </ul>
         ) : null}
-      </section>
+      </DashboardSection>
     </div>
   );
 }
 
-function QuickActionCard({
-  title,
-  description,
-  icon: Icon,
-  tone,
-  onClick,
-}: {
-  title: string;
-  description: string;
-  icon: typeof ScanQrCode;
-  tone: "mint" | "blue" | "orange" | "purple";
-  onClick: () => void;
-}) {
-  const styles = {
-    mint: "bg-[#ECFDF5] text-[#047857]",
-    blue: "bg-[#EFF6FF] text-[#0284C7]",
-    orange: "bg-[#FFF7ED] text-[#EA580C]",
-    purple: "bg-[#F5F3FF] text-[#7C3AED]",
-  }[tone];
-  return (
-    <button
-      type="button"
-      className={`flex min-h-[72px] items-center gap-3 rounded-2xl px-3 py-3 text-left focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none ${styles}`}
-      onClick={onClick}
-    >
-      <Icon aria-hidden="true" className="size-6 shrink-0" />
-      <span className="min-w-0">
-        <span className="block text-sm font-semibold text-[#0F172A]">{title}</span>
-        <span className="block truncate text-xs text-[#64748B]">{description}</span>
-      </span>
-    </button>
-  );
-}
-
-function SectionHeader({
-  icon: Icon,
-  title,
-  actionLabel,
-  onAction,
-}: {
-  icon: typeof Building2;
-  title: string;
-  actionLabel?: string;
-  onAction?: () => void;
-}) {
-  return (
-    <div className="mb-2.5 flex items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2 text-base font-semibold text-[#0F172A]">
-        <Icon aria-hidden="true" className="size-4 text-[#0F172A]" />
-        {title}
-      </h2>
-      {actionLabel !== undefined && onAction !== undefined ? (
-        <button type="button" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-[#009E60] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none" onClick={onAction}>
-          {actionLabel}
-          <ChevronRight aria-hidden="true" className="size-4" />
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
-function StatCard({
-  label,
-  icon: Icon,
-  value,
-  error,
-  tone = "green",
-  onClick,
-}: {
-  label: string;
-  icon: typeof MapPin;
-  value: number | null;
-  error: boolean;
-  tone?: "green" | "orange";
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className="flex min-h-[88px] flex-col items-start rounded-2xl border border-[#E2E8F0] bg-white px-3 py-3 text-left shadow-sm focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
-      onClick={onClick}
-    >
-      <Icon aria-hidden="true" className={`size-4 ${tone === "orange" ? "text-[#EA580C]" : "text-[#009E60]"}`} />
-      <span className="mt-2 text-xl font-semibold text-[#0F172A]">{error ? "—" : value === null ? "…" : value}</span>
-      <span className="text-xs text-[#64748B]">{label}</span>
-    </button>
-  );
-}
-
-function PreviewSkeleton({ rows = 3 }: { rows?: number }) {
-  return (
-    <div className="flex flex-col gap-2" aria-hidden="true">
-      {Array.from({ length: rows }, (_, index) => (
-        <div key={index} className="h-[68px] animate-pulse rounded-2xl bg-slate-200/70" />
-      ))}
-    </div>
-  );
-}
-
-function EmptyState({ text }: { text: string }) {
-  return <p className="rounded-2xl border border-dashed border-[#E2E8F0] bg-white px-4 py-5 text-sm text-[#64748B]">{text}</p>;
+function dashboardGreetingName(firstName: string, email: string): string {
+  const name = firstName.trim();
+  if (name !== "" && name !== "Supervisor") return name;
+  const mail = email.trim();
+  return mail === "" ? "Supervisor" : mail;
 }
 
 function cleanerTitle(cleaner: Employee): string {

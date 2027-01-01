@@ -143,6 +143,7 @@ type SectionInput = {
   membershipId: string;
   onSwitched: SignedInSummaryProps["onSwitched"];
   firstName: string;
+  email: string;
   setSection: (section: WorkspaceSection) => void;
   attendanceKey: number;
   completedAttendance: CompletedAttendance | null;
@@ -204,7 +205,7 @@ function HomeSection(input: SectionInput) {
     return <ReceptionistHome sessionId={sessionId} membershipId={membershipId} firstName={firstName} onSection={setSection} />;
   }
   if (role === "Supervisor") {
-    return <SupervisorHome sessionId={sessionId} membershipId={membershipId} firstName={firstName} onSection={setSection} />;
+    return <SupervisorHome sessionId={sessionId} membershipId={membershipId} firstName={firstName} email={input.email} onSection={setSection} />;
   }
   return (
     <section className="flex flex-col gap-5">
