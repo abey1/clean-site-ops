@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type OpenItem = {
@@ -40,7 +41,7 @@ export function RecordInspection({
   const [outcomes, setOutcomes] = useState<Record<string, string>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [error, setError] = useState<"result" | "closed" | "missing" | "failed" | null>(null);
   const selected = inspections.find((inspection) => inspection.inspectionId === inspectionId) ?? null;
   const ready = selected !== null && selected.items.every((item) => outcomes[item.templateItemId] !== undefined && outcomes[item.templateItemId] !== "");
@@ -64,7 +65,6 @@ export function RecordInspection({
         event.preventDefault();
         if (saving || !ready || selected === null) return;
         setSaving(true);
-        setNotice(null);
         setError(null);
         void saveResults({
           sessionId,
@@ -81,7 +81,11 @@ export function RecordInspection({
             setError(result);
             return;
           }
-          setNotice("The inspection result is saved.");
+          notify({
+            variant: "success",
+            title: "Inspection submitted successfully",
+            description: "The inspection result has been saved.",
+          });
           setInspections((current) => current.filter((inspection) => inspection.inspectionId !== selected.inspectionId));
           setInspectionId("");
           setOutcomes({});
@@ -121,12 +125,6 @@ export function RecordInspection({
           <Input id={`notes-${item.templateItemId}`} value={notes[item.templateItemId] ?? ""} disabled={saving} onChange={(event) => setNotes((current) => ({ ...current, [item.templateItemId]: event.target.value }))} />
         </div>
       ))}
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
       {error !== null ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
@@ -169,3 +167,4 @@ async function saveResults(input: {
   if (payload.error === "result" || payload.error === "closed" || payload.error === "missing") return payload.error;
   return "failed";
 }
+

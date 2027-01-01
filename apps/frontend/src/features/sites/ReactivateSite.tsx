@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CircleMinus, Play } from "lucide-react";
 
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type ReactivateError = "site" | "active" | "session" | "closed" | "unavailable";
@@ -32,6 +33,7 @@ export function InactiveSiteBanner({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<ReactivateError | null>(null);
   const errorMessage = error === null ? null : REACTIVATE_ERRORS[error];
+  const { notify } = usePageNotification();
 
   async function activate() {
     if (submitting || !canActivate) return;
@@ -41,8 +43,18 @@ export function InactiveSiteBanner({
     setSubmitting(false);
     if ("error" in result) {
       setError(result.error);
+      notify({
+        variant: "error",
+        title: "Unable to activate site",
+        description: REACTIVATE_ERRORS[result.error],
+      });
       return;
     }
+    notify({
+      variant: "success",
+      title: "Site activated successfully",
+      description: "This site is active again.",
+    });
     onReactivated(result.status);
   }
 

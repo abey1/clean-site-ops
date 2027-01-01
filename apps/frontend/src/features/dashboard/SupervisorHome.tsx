@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
+import { PageNotificationHost } from "../shell/page-notification";
 import { shell } from "../../shell";
 import type { WorkspaceSection } from "../shell/RoleWorkspace";
 import { requestShifts, requestSites, SiteStatusPill } from "../sites/SiteList";
@@ -211,6 +212,7 @@ export function SupervisorHome({
         </h1>
         <p className="mt-1 text-sm text-[#64748B]">Here’s what’s happening today.</p>
       </header>
+      <PageNotificationHost />
 
       <section aria-label="Quick actions" className="grid min-w-0 grid-cols-2 gap-2.5 lg:grid-cols-4">
         <QuickActionCard

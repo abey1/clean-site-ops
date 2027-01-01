@@ -1,10 +1,11 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { AlertCircle, CheckCircle2, Users } from "lucide-react";
+import { AlertCircle, Users } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type StaffRole = "Owner" | "Supervisor" | "Receptionist" | "Cleaner";
@@ -101,7 +102,7 @@ export function EmployeeList({
   const [error, setError] = useState<ListError | null>(null);
   const [action, setAction] = useState<{ id: string; kind: ActionKind } | null>(null);
   const [actionError, setActionError] = useState<{ kind: ActionKind; error: ActionError } | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [pendingRoles, setPendingRoles] = useState<Record<string, StaffRole[]>>({});
 
   useEffect(() => {
@@ -125,7 +126,6 @@ export function EmployeeList({
     if (action !== null) return;
     setAction({ id: roleId, kind: "deactivate" });
     setActionError(null);
-    setNote(null);
     const result = await requestDeactivate(sessionId, membershipId, roleId);
     setAction(null);
     if ("error" in result) {
@@ -141,25 +141,30 @@ export function EmployeeList({
               : employee,
           ),
     );
-    setNote("The role was deactivated.");
+    notify({
+      variant: "success",
+      title: "Employee role updated",
+      description: "The role was deactivated.",
+    });
   }
 
   async function restore(roleId: string) {
     if (action !== null) return;
     setAction({ id: roleId, kind: "restore" });
     setActionError(null);
-    setNote(null);
     const result = await requestRestore(sessionId, membershipId, roleId);
     setAction(null);
     if ("error" in result) {
       setActionError({ kind: "restore", error: result.error });
       return;
     }
-    setNote(
-      result.mail === "unsent"
-        ? "The invitation was saved. The message could not be sent."
+    notify({
+      variant: result.mail === "unsent" ? "warning" : "success",
+      title: result.mail === "unsent" ? "Invitation saved" : "Invitation sent successfully",
+      description: result.mail === "unsent"
+        ? "The restoration invitation was saved. The message could not be sent."
         : "The restoration invitation was sent.",
-    );
+    });
     onRestored?.();
   }
 
@@ -172,7 +177,6 @@ export function EmployeeList({
     if (action !== null) return;
     setAction({ id: roleId, kind: "change" });
     setActionError(null);
-    setNote(null);
     void requestRoleInvitation(sessionId, membershipId, roleId, invitedRole, deactivateCurrent).then((result) => {
       setAction(null);
       if ("error" in result) {
@@ -200,13 +204,15 @@ export function EmployeeList({
               ),
         );
       }
-      setNote(
-        result.mail === "unsent"
+      notify({
+        variant: result.mail === "unsent" ? "warning" : "success",
+        title: result.mail === "unsent" ? "Invitation saved" : "Employee role updated",
+        description: result.mail === "unsent"
           ? "The invitation was saved. The message could not be sent."
           : deactivateCurrent
             ? "This role was deactivated and the new role invitation was sent."
             : "The additional role invitation was sent.",
-      );
+      });
       onRoleInvited?.();
     });
   }
@@ -215,7 +221,6 @@ export function EmployeeList({
     if (action !== null) return;
     setAction({ id: roleId, kind: "contact" });
     setActionError(null);
-    setNote(null);
     void requestEmergencyContact(sessionId, membershipId, roleId, name, phone).then((result) => {
       setAction(null);
       if ("error" in result) {
@@ -238,7 +243,11 @@ export function EmployeeList({
                 : employee,
             ),
       );
-      setNote("The emergency contact was saved.");
+      notify({
+        variant: "success",
+        title: "Employee information updated",
+        description: "The emergency contact was saved.",
+      });
     });
   }
 
@@ -268,12 +277,6 @@ export function EmployeeList({
         <p role="status" className="text-sm text-muted-foreground">
           Loading employees…
         </p>
-      ) : null}
-      {note !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{note}</AlertDescription>
-        </Alert>
       ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" role="alert">

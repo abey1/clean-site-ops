@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type RequestLine = {
@@ -44,8 +45,9 @@ export function SupplyRequests({
   requestedByUserId?: string;
 }) {
   const [requests, setRequests] = useState<SupplyRequestRow[] | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
+  const { notify } = usePageNotification();
 
   useEffect(() => {
     let cancelled = false;
@@ -55,19 +57,13 @@ export function SupplyRequests({
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId, notice]);
+  }, [sessionId, membershipId, reloadKey]);
 
   const visible = (requests ?? []).filter((request) => requestedByUserId === undefined || request.requestedByUserId === requestedByUserId);
 
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold text-foreground">Supply requests</h2>
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
       {problem !== null ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
@@ -99,7 +95,12 @@ export function SupplyRequests({
                   request={request}
                   onDecided={(message) => {
                     setProblem(null);
-                    setNotice(message);
+                    notify({
+                      variant: "success",
+                      title: "Supply request processed",
+                      description: message,
+                    });
+                    setReloadKey((value) => value + 1);
                   }}
                   onFailed={(message) => setProblem(message)}
                 />

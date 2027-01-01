@@ -48,6 +48,7 @@ import { RegisterSupply } from "../supplies/RegisterSupply";
 import { RequestSupplies } from "../supplies/RequestSupplies";
 import { SupplyCatalogue } from "../supplies/SupplyCatalogue";
 import { SupplyRequests } from "../supplies/SupplyRequests";
+import { PageNotificationHost } from "../shell/page-notification";
 import type { WorkspaceSection } from "../shell/RoleWorkspace";
 import type { SignedInSummaryProps } from "./types";
 
@@ -85,11 +86,20 @@ export function WorkspaceBody(input: SectionInput) {
   if (section === "equipment") return <EquipmentSection {...input} />;
   if (section === "inspections") return <InspectionsSection {...input} />;
   if (section === "messages") return <MessagesSection {...input} />;
-  if (section === "audit") return <AuditHistory sessionId={sessionId} membershipId={membershipId} />;
+  if (section === "audit") {
+    return (
+      <section className="flex flex-col gap-4">
+        <PageHeading title="Audit history" detail="Recorded actions for this business." />
+        <PageNotificationHost />
+        <AuditHistory sessionId={sessionId} membershipId={membershipId} />
+      </section>
+    );
+  }
   if (section === "billing") {
     return (
       <section className="flex max-w-3xl flex-col gap-4">
         <PageHeading title="Billing" detail="Plan, invoices, and payment method." />
+        <PageNotificationHost />
         <SubscriptionSummary sessionId={sessionId} membershipId={membershipId} />
         <UpdateBillingButton sessionId={sessionId} membershipId={membershipId} />
         <ViewInvoicesButton sessionId={sessionId} membershipId={membershipId} />
@@ -101,6 +111,7 @@ export function WorkspaceBody(input: SectionInput) {
     return (
       <section className="flex max-w-3xl flex-col gap-4">
         <PageHeading title="Business settings" detail="Profile and business status." />
+        <PageNotificationHost />
         <BusinessProfile sessionId={sessionId} membershipId={membershipId} />
         <DeactivateBusiness
           sessionId={sessionId}
@@ -200,6 +211,7 @@ function HomeSection(input: SectionInput) {
         title={`Welcome back, ${firstName}!`}
         detail="Here's what's happening with your business today."
       />
+      <PageNotificationHost />
       <RoleHome sessionId={sessionId} membershipId={membershipId} audience="owner" />
     </section>
   );
@@ -221,6 +233,7 @@ function SitesSection({ role, sessionId, membershipId, loggingOut, sitesKey, set
     return (
       <section className="flex flex-col gap-4">
         <PageHeading title="My sites" detail="Shifts assigned to you." />
+        <PageNotificationHost />
         <AssignedShifts sessionId={sessionId} membershipId={membershipId} />
       </section>
     );
@@ -262,6 +275,7 @@ function EmployeesSection({ role, sessionId, membershipId, loggingOut, setRestor
   return (
     <section className="flex flex-col gap-4">
       <PageHeading title="Employees" detail="People in this business." />
+      <PageNotificationHost />
       <EmployeeList
         sessionId={sessionId}
         membershipId={membershipId}
@@ -283,6 +297,7 @@ function SupervisorsSection({ role, sessionId, membershipId, loggingOut, setRest
   return (
     <section className="flex flex-col gap-4">
       <PageHeading title="Supervisors" detail="Supervisory staff in this business." />
+      <PageNotificationHost />
       <EmployeeList
         sessionId={sessionId}
         membershipId={membershipId}
@@ -304,6 +319,7 @@ function CleanersSection({ role, sessionId, membershipId, loggingOut, setRestora
   return (
     <section className="flex flex-col gap-4">
       <PageHeading title="Cleaners" detail="Cleaning staff in this business." />
+      <PageNotificationHost />
       <EmployeeList
         sessionId={sessionId}
         membershipId={membershipId}
@@ -322,6 +338,7 @@ function AttendanceSection({ role, sessionId, membershipId }: SectionInput) {
   return (
     <section className="flex flex-col gap-4">
       <PageHeading title={role === "Cleaner" ? "My attendance" : "Attendance"} detail="Check-in and recorded shifts." />
+      <PageNotificationHost />
       {role === "Cleaner" ? (
         <>
           <AssignedShifts sessionId={sessionId} membershipId={membershipId} />
@@ -338,6 +355,7 @@ function ReportsSection({ role, sessionId, membershipId }: SectionInput) {
   return (
     <section className="flex flex-col gap-4">
       <PageHeading title="Cleaning reports" detail="Public reports for this business." />
+      <PageNotificationHost />
       {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? (
         <PublicReportList sessionId={sessionId} membershipId={membershipId} role={role} />
       ) : role === "Cleaner" ? (
@@ -357,6 +375,7 @@ function SuppliesSection(input: SectionInput) {
         title={role === "Cleaner" ? "Request supplies" : role === "Receptionist" ? "Approved supply requests" : "Supplies"}
         detail={role === "Receptionist" ? "Approved requests for this business." : "Catalogue and requests."}
       />
+      <PageNotificationHost />
       {role === "Cleaner" ? <RequestSupplies sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Receptionist" ? <ApprovedSupplyRequests sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Owner" || role === "Supervisor" ? <SupplyRequests sessionId={sessionId} membershipId={membershipId} /> : null}
@@ -377,6 +396,7 @@ function CatalogueSection({ role, sessionId, membershipId, supplyKey, setSupplyK
   return (
     <section className="flex flex-col gap-4">
       <PageHeading title="Supply catalogue" detail="Business-wide items used for supply requests." />
+      <PageNotificationHost />
       <RegisterSupply sessionId={sessionId} membershipId={membershipId} onRegistered={() => setSupplyKey((value) => value + 1)} />
       <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit revision={supplyKey} layout="board" />
     </section>
@@ -387,6 +407,7 @@ function EquipmentSection({ role, sessionId, membershipId, setSitesKey, sitesKey
   return (
     <section className="flex flex-col gap-4">
       <PageHeading title={role === "Cleaner" || role === "Receptionist" ? "Equipment faults" : "Equipment"} detail="Assets and reported faults." />
+      <PageNotificationHost />
       {role === "Cleaner" ? <ReportFault sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? (
         <RegisterEquipment sessionId={sessionId} membershipId={membershipId} onRegistered={() => setSitesKey((value) => value + 1)} />
@@ -401,6 +422,7 @@ function InspectionsSection({ role, sessionId, membershipId }: SectionInput) {
   return (
     <section className="flex flex-col gap-4">
       <PageHeading title="Inspections" detail="Templates, visits, and responses." />
+      <PageNotificationHost />
       {role === "Cleaner" ? <SubmitInspectionResponse sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Cleaner" ? <CleanerReports sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Owner" || role === "Supervisor" || role === "Receptionist" ? <CreateInspectionTemplate sessionId={sessionId} membershipId={membershipId} /> : null}
@@ -419,6 +441,7 @@ function MessagesSection({ sessionId, membershipId }: SectionInput) {
   return (
     <section className="flex flex-col gap-4">
       <PageHeading title="Messages" detail="Conversations with your team." />
+      <PageNotificationHost />
       <StartConversation sessionId={sessionId} membershipId={membershipId} />
       <StartGroupConversation sessionId={sessionId} membershipId={membershipId} />
       <SendMessage sessionId={sessionId} membershipId={membershipId} />
@@ -453,6 +476,7 @@ function LimitedAccess({
   return (
     <section className="flex max-w-3xl flex-col gap-4">
       <PageHeading title="Billing" detail="Operations stay closed until this business is active." />
+      <PageNotificationHost />
       <Alert variant="warning" role="status">
         <AlertCircle aria-hidden="true" />
         <AlertDescription>

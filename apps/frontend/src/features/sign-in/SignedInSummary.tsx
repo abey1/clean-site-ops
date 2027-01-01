@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   AlertCircle,
-  CheckCircle2,
   CreditCard,
   KeyRound,
   Loader2,
@@ -73,6 +72,7 @@ import {
   UpdateBillingButton,
   ViewInvoicesButton,
 } from "../billing/ConfirmPlan";
+import { PageNotificationHost, PageNotificationProvider, usePageNotification } from "../shell/page-notification";
 import { RoleWorkspace, type WorkspaceSection } from "../shell/RoleWorkspace";
 import { CleanerMobileHome, WorkspaceBody } from "./workspace-sections";
 import type { SignedInSummaryProps } from "./types";
@@ -205,6 +205,7 @@ export function SignedInSummary({
     <section className="flex max-w-3xl flex-col gap-4">
       <h1 className="text-2xl font-semibold tracking-tight">Account settings</h1>
       <p className="text-sm opacity-70">Your name, password, and alerts.</p>
+      <PageNotificationHost />
       <MembershipSwitch sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} onSwitched={onSwitched} />
       <NotificationPreferences sessionId={sessionId} membershipId={membershipId} />
       <ProfileForm
@@ -286,6 +287,7 @@ export function SignedInSummary({
   );
 
   return (
+    <PageNotificationProvider resetKey={`${membershipId}:${section}`}>
     <RoleWorkspace
       role={role}
       personName={profileName}
@@ -332,6 +334,7 @@ export function SignedInSummary({
     >
       {role === "Cleaner" && !entryReady ? <p role="status" className="text-sm text-[#64748B]">Loading your shift…</p> : page}
     </RoleWorkspace>
+    </PageNotificationProvider>
   );
 }
 
@@ -374,6 +377,19 @@ function ProfileForm({
   const errorId = `${id}-profile-error`;
   const errorMessage = error ? PROFILE_ERRORS[error] : null;
   const busy = saving || status === "loading" || disabled;
+  const { notify } = usePageNotification();
+  const wasSaved = useRef(false);
+
+  useEffect(() => {
+    if (saved && !wasSaved.current) {
+      notify({
+        variant: "success",
+        title: "Account settings saved",
+        description: "Your details have been saved.",
+      });
+    }
+    wasSaved.current = saved;
+  }, [saved, notify]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -422,12 +438,6 @@ function ProfileForm({
           <AlertDescription>Your details could not be loaded. Try again.</AlertDescription>
         </Alert>
       ) : null}
-      {saved ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>Your details have been saved.</AlertDescription>
-        </Alert>
-      ) : null}
       {errorMessage ? (
         <Alert variant="destructive" id={errorId}>
           <AlertCircle aria-hidden="true" />
@@ -462,14 +472,25 @@ function PasswordChangeForm({
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const errorMessage = error ? PASSWORD_CHANGE_ERRORS[error] : null;
+  const { notify } = usePageNotification();
   const wasChanged = useRef(false);
 
   useEffect(() => {
     if (changed && !wasChanged.current) {
+      notify({
+        variant: "success",
+        title: "Account settings saved",
+        description: "Your password has been changed.",
+      });
+    }
+    wasChanged.current = changed;
+  }, [changed, notify]);
+
+  useEffect(() => {
+    if (changed) {
       setCurrentPassword("");
       setNewPassword("");
     }
-    wasChanged.current = changed;
   }, [changed]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -515,12 +536,6 @@ function PasswordChangeForm({
           onChange={(event) => setNewPassword(event.target.value)}
         />
       </div>
-      {changed ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>Your password has been changed.</AlertDescription>
-        </Alert>
-      ) : null}
       {errorMessage ? (
         <Alert variant="destructive" id={errorId}>
           <AlertCircle aria-hidden="true" />

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertCircle, CheckCircle2, ChevronRight, Loader2, Package, Search } from "lucide-react";
+import { AlertCircle, ChevronRight, Loader2, Package, Search } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type CatalogueItem = {
@@ -32,8 +33,8 @@ export function SupplyCatalogue({
 }) {
   const [items, setItems] = useState<CatalogueItem[] | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
@@ -41,6 +42,7 @@ export function SupplyCatalogue({
   const [sort, setSort] = useState<"name" | "nameDesc">("name");
   const [confirmToggle, setConfirmToggle] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [localRevision, setLocalRevision] = useState(0);
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1280px)").matches);
 
   useEffect(() => {
@@ -66,7 +68,7 @@ export function SupplyCatalogue({
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId, canEdit, revision, notice]);
+  }, [sessionId, membershipId, canEdit, revision, localRevision]);
 
   const categories = useMemo(() => [...new Set((items ?? []).map((item) => item.category).filter((value): value is string => value !== null && value !== ""))].sort(), [items]);
   const visible = (items ?? []).filter((item) => {
@@ -102,12 +104,6 @@ export function SupplyCatalogue({
             <option value="nameDesc">Name Z to A</option>
           </select>
         </div>
-      ) : null}
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
       ) : null}
       {problem !== null ? (
         <Alert variant="destructive" role="alert">
@@ -147,13 +143,18 @@ export function SupplyCatalogue({
                   onSaved={() => {
                     setEditingId(null);
                     setProblem(null);
-                    setNotice("The catalogue item is updated.");
+                    notify({
+                      variant: "success",
+                      title: "Supply item updated successfully",
+                      description: "The catalogue item has been updated.",
+                    });
+                    setLocalRevision((value) => value + 1);
                   }}
                   onFailed={(message) => setProblem(message)}
                 />
               ) : null}
               {layout === "list" && canEdit && editingId !== item.id ? (
-                <Button type="button" variant="outline" className="mt-2" onClick={() => { setNotice(null); setProblem(null); setEditingId(item.id); }}>
+                <Button type="button" variant="outline" className="mt-2" onClick={() => { setProblem(null); setEditingId(item.id); }}>
                   Edit {item.itemName}
                 </Button>
               ) : null}
@@ -188,8 +189,14 @@ export function SupplyCatalogue({
                         isActive: !selected.isActive,
                       }).then((result) => {
                         setConfirmToggle(false);
-                        if (result === "updated") setNotice(selected.isActive ? "The catalogue item is inactive." : "The catalogue item is active.");
-                        else setProblem("The catalogue item could not be updated.");
+                        if (result === "updated") {
+                          notify({
+                            variant: "success",
+                            title: selected.isActive ? "Supply item deactivated successfully" : "Supply item activated successfully",
+                            description: selected.isActive ? `${selected.itemName} is now inactive.` : `${selected.itemName} is now active.`,
+                          });
+                          setLocalRevision((value) => value + 1);
+                        } else setProblem("The catalogue item could not be updated.");
                       });
                     }}>{selected.isActive ? "Confirm deactivate" : "Confirm activate"}</Button>
                     <Button type="button" variant="outline" onClick={() => setConfirmToggle(false)}>Cancel</Button>
@@ -208,7 +215,12 @@ export function SupplyCatalogue({
                 onSaved={() => {
                   setEditingId(null);
                   setProblem(null);
-                  setNotice("The catalogue item is updated.");
+                  notify({
+                    variant: "success",
+                    title: "Supply item updated successfully",
+                    description: "The catalogue item has been updated.",
+                  });
+                  setLocalRevision((value) => value + 1);
                 }}
                 onFailed={(message) => setProblem(message)}
               />

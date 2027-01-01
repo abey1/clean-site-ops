@@ -3,6 +3,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "@/shell";
 
 const planCodes = ["BASIC", "BUSINESS", "PROFESSIONAL"] as const;
@@ -40,8 +41,7 @@ export function ConfirmPlan({
   const [selected, setSelected] = useState<PlanCode | null>(null);
   const [saving, setSaving] = useState(false);
   const [startingCheckout, setStartingCheckout] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const { notify } = usePageNotification();
 
   useEffect(() => {
     let cancelled = false;
@@ -60,30 +60,39 @@ export function ConfirmPlan({
   async function confirm() {
     if (selected === null || saving || state.status !== "ready") return;
     setSaving(true);
-    setMessage(null);
     const result = await requestPlanConfirm(sessionId, membershipId, selected);
     setSaving(false);
     if ("error" in result) {
-      setMessage(
+      const description =
         result.error === "plan"
           ? "Choose Basic, Business, or Professional."
-          : "The plan could not be saved. Try again.",
-      );
+          : "The plan could not be saved. Try again.";
+      notify({
+        variant: "error",
+        title: "Unable to save billing plan",
+        description,
+      });
       return;
     }
     setState({ ...state, current: result.plan });
-    setMessage("Your plan is confirmed.");
-    setCheckoutError(null);
+    notify({
+      variant: "success",
+      title: "Billing plan confirmed",
+      description: "Your plan is confirmed.",
+    });
   }
 
   async function openCheckout() {
     if (state.status !== "ready" || selected !== state.current || startingCheckout) return;
     setStartingCheckout(true);
-    setCheckoutError(null);
     const result = await requestCheckout(sessionId, membershipId);
     if ("error" in result) {
       setStartingCheckout(false);
-      setCheckoutError("Checkout could not be started. Try again.");
+      notify({
+        variant: "error",
+        title: "Unable to start checkout",
+        description: "Checkout could not be started. Try again.",
+      });
       return;
     }
     window.location.assign(result.url);
@@ -138,7 +147,6 @@ export function ConfirmPlan({
                 }
                 onClick={() => {
                   setSelected(plan.plan);
-                  setMessage(null);
                 }}
               >
                 <span className="text-sm font-semibold">{plan.plan}</span>
@@ -151,11 +159,6 @@ export function ConfirmPlan({
               </button>
             );
           })}
-          {message !== null ? (
-            <p role="status" className="text-sm text-muted-foreground">
-              {message}
-            </p>
-          ) : null}
           <Button type="button" disabled={saving || startingCheckout || selected === null} onClick={() => void confirm()}>
             {saving ? "Saving…" : "Confirm plan"}
           </Button>
@@ -168,11 +171,6 @@ export function ConfirmPlan({
             >
               {startingCheckout ? "Opening checkout…" : "Continue to checkout"}
             </Button>
-          ) : null}
-          {checkoutError !== null ? (
-            <p role="alert" className="text-sm text-destructive">
-              {checkoutError}
-            </p>
           ) : null}
           <UpdateBillingButton
             sessionId={sessionId}
@@ -460,20 +458,21 @@ export function UpdateBillingButton({
   disabled?: boolean;
 }) {
   const [opening, setOpening] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const { notify } = usePageNotification();
 
   async function openPortal() {
     if (opening) return;
     setOpening(true);
-    setMessage(null);
     const result = await requestPortal(sessionId, membershipId);
     if ("error" in result) {
       setOpening(false);
-      setMessage(
-        result.error === "subscription"
+      notify({
+        variant: "error",
+        title: "Unable to update billing",
+        description: result.error === "subscription"
           ? "Continue to checkout before updating billing details."
           : "Billing details could not be opened. Try again.",
-      );
+      });
       return;
     }
     window.location.assign(result.url);
@@ -490,11 +489,6 @@ export function UpdateBillingButton({
       >
         {opening ? "Opening billing…" : "Update billing"}
       </Button>
-      {message !== null ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {message}
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -509,20 +503,21 @@ export function ViewInvoicesButton({
   disabled?: boolean;
 }) {
   const [opening, setOpening] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const { notify } = usePageNotification();
 
   async function openInvoices() {
     if (opening) return;
     setOpening(true);
-    setMessage(null);
     const result = await requestPortal(sessionId, membershipId);
     if ("error" in result) {
       setOpening(false);
-      setMessage(
-        result.error === "subscription"
+      notify({
+        variant: "error",
+        title: "Unable to open invoices",
+        description: result.error === "subscription"
           ? "Invoices are available after checkout."
           : "Invoices could not be opened. Try again.",
-      );
+      });
       return;
     }
     window.location.assign(result.url);
@@ -540,11 +535,6 @@ export function ViewInvoicesButton({
         {opening ? "Opening invoices…" : "View invoices"}
       </Button>
       <p className="text-sm text-muted-foreground">Invoice history stays in Stripe.</p>
-      {message !== null ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {message}
-        </p>
-      ) : null}
     </div>
   );
 }

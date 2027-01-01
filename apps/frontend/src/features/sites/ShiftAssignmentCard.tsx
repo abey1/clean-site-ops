@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 import { type CleanerChoice } from "./AssignCleaner";
 import { InactiveSiteBanner } from "./ReactivateSite";
@@ -221,7 +222,7 @@ function ShiftAssignmentCard({
   const [endDate, setEndDate] = useState(onlyAssignment?.endDate ?? "");
   const [busy, setBusy] = useState<"assign" | "status" | "delete" | "cancel" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const submitting = busy !== null;
   const alreadyAssigned = openAssignments.some((assignment) => assignment.cleanerUserId === choice);
   const canEdit = !siteInactive && shift.status !== "CANCELLED";
@@ -236,21 +237,28 @@ function ShiftAssignmentCard({
     setStartDate(onlyAssignment?.startDate ?? "");
     setEndDate(onlyAssignment?.endDate ?? "");
     setError(null);
-    setNote(null);
   }, [expanded, onlyAssignment?.startDate, onlyAssignment?.endDate, onlyAssignment?.id, focusCleanerUserId]);
 
   async function assign() {
     if (!canAssign) return;
     setBusy("assign");
     setError(null);
-    setNote(null);
     const assignedResult = await requestAssignCleaner(sessionId, membershipId, shift.id, choice, startDate, endDate);
     setBusy(null);
     if (!assignedResult.ok) {
       setError(assignedResult.error);
+      notify({
+        variant: "error",
+        title: "Unable to assign cleaner",
+        description: assignedResult.error,
+      });
       return;
     }
-    setNote("The cleaner was assigned.");
+    notify({
+      variant: "success",
+      title: "Cleaner assigned successfully",
+      description: "The cleaner has been assigned to this shift.",
+    });
     onCollapse();
     onChanged();
   }
@@ -265,8 +273,18 @@ function ShiftAssignmentCard({
     onCloseMenu();
     if (!updated.ok) {
       setError(updated.error);
+      notify({
+        variant: "error",
+        title: "Unable to update assignment",
+        description: updated.error,
+      });
       return;
     }
+    notify({
+      variant: "success",
+      title: nextStatus === "PAUSED" ? "Assignment paused successfully" : "Assignment activated successfully",
+      description: `${assignment.cleanerName} is now ${nextStatus === "PAUSED" ? "paused" : "active"} on this shift.`,
+    });
     onChanged();
   }
 
@@ -279,8 +297,18 @@ function ShiftAssignmentCard({
     onCloseMenu();
     if (!ended.ok) {
       setError(ended.error);
+      notify({
+        variant: "error",
+        title: "Unable to delete assignment",
+        description: ended.error,
+      });
       return;
     }
+    notify({
+      variant: "success",
+      title: "Assignment deleted successfully",
+      description: `${assignment.cleanerName} is no longer assigned to this shift.`,
+    });
     onChanged();
   }
 
@@ -293,8 +321,18 @@ function ShiftAssignmentCard({
     onCloseMenu();
     if (!cancelled.ok) {
       setError(cancelled.error);
+      notify({
+        variant: "error",
+        title: "Unable to cancel shift",
+        description: cancelled.error,
+      });
       return;
     }
+    notify({
+      variant: "success",
+      title: "Shift cancelled successfully",
+      description: `${shift.shiftName} has been cancelled.`,
+    });
     onChanged();
   }
 
@@ -431,7 +469,6 @@ function ShiftAssignmentCard({
         </p>
       ) : null}
       {error !== null ? <p role="alert" className="mt-3 text-sm text-red-600">{error}</p> : null}
-      {note !== null && !expanded ? <p role="status" className="mt-3 text-sm text-emerald-700">{note}</p> : null}
       {expanded && canEdit ? (
         <form
           className="mt-4 rounded-[10px] border border-[#E2E8F0] bg-white p-4"
@@ -449,7 +486,6 @@ function ShiftAssignmentCard({
               onChange={(userId) => {
                 setChoice(userId);
                 setError(null);
-                setNote(null);
               }}
             />
           ) : (

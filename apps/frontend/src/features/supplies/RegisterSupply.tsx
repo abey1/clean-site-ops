@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 export function RegisterSupply({
@@ -22,7 +23,7 @@ export function RegisterSupply({
   const [unitOfMeasure, setUnitOfMeasure] = useState("");
   const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [error, setError] = useState<"item" | "code" | "failed" | null>(null);
 
   return (
@@ -32,7 +33,6 @@ export function RegisterSupply({
         event.preventDefault();
         if (saving || itemName.trim() === "" || unitOfMeasure.trim() === "") return;
         setSaving(true);
-        setNotice(null);
         setError(null);
         void register({ sessionId, membershipId, itemName, itemCode, category, unitOfMeasure, description }).then((result) => {
           setSaving(false);
@@ -40,7 +40,11 @@ export function RegisterSupply({
             setError(result);
             return;
           }
-          setNotice("The catalogue item is registered.");
+          notify({
+            variant: "success",
+            title: "Supply item created successfully",
+            description: "The catalogue item has been registered.",
+          });
           setItemName("");
           setItemCode("");
           setCategory("");
@@ -61,12 +65,6 @@ export function RegisterSupply({
       <Input id="supply-unit" value={unitOfMeasure} disabled={saving} onChange={(event) => setUnitOfMeasure(event.target.value)} />
       <Label htmlFor="supply-description">Description</Label>
       <Input id="supply-description" value={description} disabled={saving} onChange={(event) => setDescription(event.target.value)} />
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
       {error !== null ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
@@ -102,3 +100,4 @@ async function register(input: {
   if (payload.error === "item" || payload.error === "code") return payload.error;
   return "failed";
 }
+

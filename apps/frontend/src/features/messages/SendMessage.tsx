@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type OpenConversation = { conversationId: string; colleagueName: string };
@@ -21,7 +22,7 @@ export function SendMessage({
   const [conversationId, setConversationId] = useState("");
   const [messageText, setMessageText] = useState("");
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [error, setError] = useState<"conversation" | "text" | "failed" | null>(null);
 
   useEffect(() => {
@@ -49,7 +50,6 @@ export function SendMessage({
         event.preventDefault();
         if (saving || conversationId === "" || messageText.trim() === "") return;
         setSaving(true);
-        setNotice(null);
         setError(null);
         void send({ sessionId, membershipId, conversationId, messageText }).then(async (result) => {
           setSaving(false);
@@ -57,7 +57,11 @@ export function SendMessage({
             setError(result);
             return;
           }
-          setNotice("The message is sent.");
+          notify({
+            variant: "success",
+            title: "Message sent successfully",
+            description: "The message has been sent.",
+          });
           window.dispatchEvent(new Event("message-sent"));
           setMessageText("");
           setConversations(await loadConversations(sessionId, membershipId));
@@ -75,12 +79,6 @@ export function SendMessage({
           <Label htmlFor="message-text">Message</Label>
           <Input id="message-text" value={messageText} disabled={saving} onChange={(event) => setMessageText(event.target.value)} />
         </>
-      ) : null}
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
       ) : null}
       {error !== null ? (
         <Alert variant="destructive" role="alert">
@@ -122,3 +120,4 @@ async function send(input: {
   if (payload.error === "conversation" || payload.error === "text") return payload.error;
   return "failed";
 }
+

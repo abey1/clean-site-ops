@@ -5,7 +5,6 @@ import {
   Building,
   Building2,
   Check,
-  CheckCircle2,
   CircleCheck,
   CircleMinus,
   Clock,
@@ -24,6 +23,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type SiteStatus = "DRAFT" | "ACTIVE" | "INACTIVE";
@@ -104,7 +104,7 @@ export function UpdateSite({
   const [accessInstructions, setAccessInstructions] = useState(site.accessInstructions ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<UpdateError | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
 
   function fillFromSite() {
     setSiteName(site.siteName);
@@ -122,7 +122,6 @@ export function UpdateSite({
     setPhone(site.phone ?? "");
     setAccessInstructions(site.accessInstructions ?? "");
     setError(null);
-    setNote(null);
   }
 
   function setEditing(next: boolean) {
@@ -142,7 +141,6 @@ export function UpdateSite({
     event.preventDefault();
     if (submitting) return;
     setError(null);
-    setNote(null);
     setSubmitting(true);
     const result = await requestUpdate(sessionId, membershipId, site.id, {
       siteName,
@@ -182,7 +180,11 @@ export function UpdateSite({
       accessInstructions,
     });
     onSaved(saved);
-    setNote("The site was saved.");
+    notify({
+      variant: "success",
+      title: "Site saved successfully",
+      description: `The site details for ${saved.siteName} have been updated.`,
+    });
     setEditing(false);
   }
 
@@ -191,12 +193,6 @@ export function UpdateSite({
   if (!open) {
     return (
       <div className={`flex flex-col gap-2 ${buttonClassName === undefined ? "mt-2" : ""}`}>
-        {note !== null ? (
-          <Alert variant="success" role="status">
-            <CheckCircle2 aria-hidden="true" />
-            <AlertDescription>{note}</AlertDescription>
-          </Alert>
-        ) : null}
         <Button
           type="button"
           variant="outline"

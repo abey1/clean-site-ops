@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, OctagonMinus } from "lucide-react";
+import { AlertCircle, Loader2, OctagonMinus } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type DeactivateError = "site" | "inactive" | "session" | "closed" | "unavailable";
@@ -32,21 +33,29 @@ export function DeactivateSite({
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<DeactivateError | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const errorMessage = error === null ? null : DEACTIVATE_ERRORS[error];
 
   async function deactivate() {
     if (submitting) return;
     setSubmitting(true);
     setError(null);
-    setNote(null);
     const result = await requestDeactivate(sessionId, membershipId, siteId);
     setSubmitting(false);
     if ("error" in result) {
       setError(result.error);
+      notify({
+        variant: "error",
+        title: "Unable to deactivate site",
+        description: DEACTIVATE_ERRORS[result.error],
+      });
       return;
     }
-    setNote("The site was deactivated.");
+    notify({
+      variant: "success",
+      title: "Site deactivated successfully",
+      description: `${siteName} is now inactive.`,
+    });
     onDeactivated();
   }
 
@@ -76,12 +85,6 @@ export function DeactivateSite({
 
   return (
     <div className="mt-2 flex flex-col gap-2">
-      {note !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{note}</AlertDescription>
-        </Alert>
-      ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />

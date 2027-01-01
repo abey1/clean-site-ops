@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, ClipboardCheck, Loader2 } from "lucide-react";
+import { AlertCircle, ClipboardCheck, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type StartError = "label" | "site" | "template" | "failed";
@@ -18,7 +19,7 @@ export function StartInspection({
 }) {
   const [token, setToken] = useState("");
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [error, setError] = useState<StartError | null>(null);
 
   return (
@@ -28,7 +29,6 @@ export function StartInspection({
         event.preventDefault();
         if (saving || token.trim() === "") return;
         setSaving(true);
-        setNotice(null);
         setError(null);
         void start({ sessionId, membershipId, token: token.trim() }).then((result) => {
           setSaving(false);
@@ -37,19 +37,17 @@ export function StartInspection({
             return;
           }
           setToken("");
-          setNotice(`The inspection has started at ${result.siteName} using ${result.templateName}.`);
+          notify({
+            variant: "success",
+            title: "Inspection started successfully",
+            description: `The inspection has started at ${result.siteName} using ${result.templateName}.`,
+          });
         });
       }}
     >
       <h2 className="text-lg font-semibold text-foreground">Start an inspection</h2>
       <Label htmlFor="inspection-site-code">Site code</Label>
       <Input id="inspection-site-code" name="inspectionSiteCode" autoComplete="off" spellCheck={false} value={token} disabled={saving} onChange={(event) => setToken(event.target.value)} />
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
       {error !== null ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
@@ -83,3 +81,4 @@ async function start(input: {
   if (payload.error === "label" || payload.error === "site" || payload.error === "template") return { error: payload.error };
   return { error: "failed" };
 }
+

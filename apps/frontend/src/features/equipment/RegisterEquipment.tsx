@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type SiteChoice = { id: string; siteName: string; status: string };
@@ -25,6 +26,7 @@ export function RegisterEquipment({
   const [saving, setSaving] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<"equipment" | "site" | "failed" | null>(null);
+  const { notify } = usePageNotification();
 
   useEffect(() => {
     let cancelled = false;
@@ -57,6 +59,11 @@ export function RegisterEquipment({
           setToken(result);
           setEquipmentName("");
           setAssetTag("");
+          notify({
+            variant: "success",
+            title: "Equipment registered successfully",
+            description: "Print the permanent code now. It is shown once below.",
+          });
           onRegistered?.();
         });
       }}

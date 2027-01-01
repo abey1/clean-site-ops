@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { browserStorageUrl, shell } from "../../shell";
 import { preparePhotograph } from "../photographs/prepare-photograph";
 
@@ -21,7 +22,7 @@ export function InspectionPhotographs({
   const [inspectionId, setInspectionId] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [error, setError] = useState<"limit" | "inspection" | "photograph" | "failed" | null>(null);
 
   useEffect(() => {
@@ -43,7 +44,6 @@ export function InspectionPhotographs({
         event.preventDefault();
         if (saving || inspectionId === "" || files.length === 0 || files.length > 3) return;
         setSaving(true);
-        setNotice(null);
         setError(null);
         void uploadPhotographs({ sessionId, membershipId, inspectionId, files }).then((result) => {
           setSaving(false);
@@ -52,7 +52,11 @@ export function InspectionPhotographs({
             return;
           }
           setFiles([]);
-          setNotice("The inspection photographs are saved.");
+          notify({
+            variant: "success",
+            title: "Inspection updated successfully",
+            description: "The inspection photographs have been saved.",
+          });
         });
       }}
     >
@@ -69,12 +73,6 @@ export function InspectionPhotographs({
           <Label htmlFor="inspection-photographs">Photographs</Label>
           <Input id="inspection-photographs" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={saving} onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, 4))} />
         </>
-      ) : null}
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
       ) : null}
       {error !== null || files.length > 3 ? (
         <Alert variant="destructive" role="alert">
@@ -141,3 +139,4 @@ async function uploadPhotographs(input: {
   }
   return "saved";
 }
+

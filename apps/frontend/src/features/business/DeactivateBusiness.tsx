@@ -3,6 +3,7 @@ import { Building2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 export function DeactivateBusiness({
@@ -18,20 +19,21 @@ export function DeactivateBusiness({
 }) {
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const { notify } = usePageNotification();
 
   async function submit() {
     if (submitting) return;
     setSubmitting(true);
-    setMessage(null);
     const result = await requestDeactivation(sessionId, membershipId);
     if ("error" in result) {
       setSubmitting(false);
-      setMessage(
-        result.error === "session"
+      notify({
+        variant: "error",
+        title: "Unable to deactivate business",
+        description: result.error === "session"
           ? "This session cannot deactivate the business. Sign in again."
           : "The business could not be deactivated. Try again.",
-      );
+      });
       return;
     }
     onDeactivated();
@@ -46,18 +48,12 @@ export function DeactivateBusiness({
           className="w-full"
           disabled={disabled || submitting}
           onClick={() => {
-            setMessage(null);
             setConfirming(true);
           }}
         >
           <Building2 aria-hidden="true" />
           <span>Deactivate business</span>
         </Button>
-        {message !== null ? (
-          <p role="alert" className="text-sm text-muted-foreground">
-            {message}
-          </p>
-        ) : null}
       </div>
     );
   }
@@ -79,7 +75,6 @@ export function DeactivateBusiness({
           disabled={disabled || submitting}
           onClick={() => {
             setConfirming(false);
-            setMessage(null);
           }}
         >
           Keep the business
@@ -93,11 +88,6 @@ export function DeactivateBusiness({
           {submitting ? "Deactivating…" : "Confirm deactivation"}
         </Button>
       </div>
-      {message !== null ? (
-        <p role="alert" className="text-sm text-muted-foreground">
-          {message}
-        </p>
-      ) : null}
     </div>
   );
 }

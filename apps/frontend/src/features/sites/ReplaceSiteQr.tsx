@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Loader2, Replace, X } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 import { SiteCodeLabel } from "./SiteCodeLabel";
 
@@ -52,16 +53,15 @@ export function ReplaceSiteQr({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<ReplaceError | null>(null);
   const [token, setToken] = useState<string | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const errorMessage = error === null ? null : REPLACE_ERRORS[error];
   const shownToken = token ?? pending?.token ?? null;
-  const waiting = pending !== null && note === null;
+  const waiting = pending !== null;
 
   async function start() {
     if (submitting || !registered || pending !== null) return;
     setSubmitting(true);
     setError(null);
-    setNote(null);
     const result = await requestStart(sessionId, membershipId, siteId);
     setSubmitting(false);
     if ("error" in result) {
@@ -69,6 +69,11 @@ export function ReplaceSiteQr({
       return;
     }
     setToken(result.token);
+    notify({
+      variant: "success",
+      title: "QR code generated successfully",
+      description: `A replacement code for ${siteName} is waiting for confirmation.`,
+    });
     onStarted({ id: result.replacementId, labelNumber: result.labelNumber, token: result.token });
   }
 
@@ -83,7 +88,11 @@ export function ReplaceSiteQr({
       return;
     }
     setToken(null);
-    setNote(`The replacement code is now the active code for ${siteName}.`);
+    notify({
+      variant: "success",
+      title: "QR code replaced successfully",
+      description: `The replacement code is now the active code for ${siteName}.`,
+    });
     onFinished(shownToken);
   }
 
@@ -98,11 +107,15 @@ export function ReplaceSiteQr({
       return;
     }
     setToken(null);
-    setNote(`The replacement was cancelled. The current code for ${siteName} stays active.`);
+    notify({
+      variant: "success",
+      title: "QR replacement cancelled",
+      description: `The current code for ${siteName} stays active.`,
+    });
     onFinished();
   }
 
-  if (!registered && pending === null && note === null) {
+  if (!registered && pending === null) {
     return null;
   }
 
@@ -121,12 +134,6 @@ export function ReplaceSiteQr({
         <p role="status" className="text-sm text-[#64748B]">
           A replacement code for {siteName} is waiting for confirmation. That code was saved before codes stayed visible.
         </p>
-      ) : null}
-      {note !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{note}</AlertDescription>
-        </Alert>
       ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" role="alert">

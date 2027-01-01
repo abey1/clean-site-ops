@@ -3,6 +3,7 @@ import { Ban, ChevronRight, RefreshCw } from "lucide-react";
 
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
 import { Button } from "@/components/ui/button";
+import { PageNotificationHost, usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 import { InviteCleaner } from "./InviteCleaner";
 import { InviteSupervisor } from "./InviteSupervisor";
@@ -28,8 +29,8 @@ export function StaffInvitations({
 }) {
   const [invitations, setInvitations] = useState<Invitation[] | null>(null);
   const [error, setError] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const { notify } = usePageNotification();
 
   useEffect(() => {
     let cancelled = false;
@@ -54,7 +55,7 @@ export function StaffInvitations({
         <h1 className="text-2xl font-semibold tracking-tight text-[#0F172A]">Staff invitations</h1>
         <p className="text-sm text-[#64748B]">Invite a cleaner or a supervisor. They set their own password from the invitation.</p>
       </header>
-      {notice !== null ? <AnnouncementBanner variant="success" title="Invitation updated" description={notice} /> : null}
+      <PageNotificationHost />
       {error ? <AnnouncementBanner variant="error" title="Invitations could not be loaded" description="Try again in a moment." /> : null}
       <div className="grid gap-4 lg:grid-cols-2">
         <article className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
@@ -82,11 +83,11 @@ export function StaffInvitations({
               </span>
               {invitation.status === "PENDING" ? (
                 <span className="flex gap-2">
-                  <Button type="button" variant="outline" disabled={disabled} onClick={() => void changeInvitation(sessionId, membershipId, invitation, "resend").then((message) => { setNotice(message); setReloadKey((value) => value + 1); })}>
+                  <Button type="button" variant="outline" disabled={disabled} onClick={() => void changeInvitation(sessionId, membershipId, invitation, "resend").then((message) => { notify({ variant: message.includes("could not") ? "error" : "success", title: message.includes("could not") ? "Unable to update invitation" : "Invitation sent successfully", description: message }); setReloadKey((value) => value + 1); })}>
                     <RefreshCw aria-hidden="true" className="size-4" />
                     Resend
                   </Button>
-                  <Button type="button" variant="outline" disabled={disabled} onClick={() => void changeInvitation(sessionId, membershipId, invitation, "revoke").then((message) => { setNotice(message); setReloadKey((value) => value + 1); })}>
+                  <Button type="button" variant="outline" disabled={disabled} onClick={() => void changeInvitation(sessionId, membershipId, invitation, "revoke").then((message) => { notify({ variant: message.includes("could not") ? "error" : "success", title: message.includes("could not") ? "Unable to cancel invitation" : "Invitation cancelled successfully", description: message }); setReloadKey((value) => value + 1); })}>
                     <Ban aria-hidden="true" className="size-4" />
                     Cancel
                   </Button>

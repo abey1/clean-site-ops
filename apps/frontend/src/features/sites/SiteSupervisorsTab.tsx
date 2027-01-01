@@ -14,6 +14,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 import { CleanerAvatar } from "./shift-display";
 
@@ -68,7 +69,7 @@ export function SiteSupervisorsTab({
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<AssignError | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -77,7 +78,6 @@ export function SiteSupervisorsTab({
     setChoice("");
     setConfirming(false);
     setError(null);
-    setNote(null);
   }, [siteId]);
 
   useEffect(() => {
@@ -109,7 +109,6 @@ export function SiteSupervisorsTab({
     setChoice("");
     setQuery("");
     setError(null);
-    setNote(null);
   }
 
   function cancelSelection() {
@@ -143,7 +142,13 @@ export function SiteSupervisorsTab({
     setSelecting(false);
     setChoice("");
     setQuery("");
-    setNote(result.replaced ? "Site supervisor updated successfully." : "Supervisor assigned successfully.");
+    notify({
+      variant: "success",
+      title: result.replaced ? "Supervisor updated successfully" : "Supervisor assigned successfully",
+      description: result.replaced
+        ? `${result.supervisorName} is now the supervisor for this site.`
+        : `${result.supervisorName} is now assigned to this site.`,
+    });
     setAssigned({
       userId: selected.userId,
       name: result.supervisorName,
@@ -174,12 +179,6 @@ export function SiteSupervisorsTab({
 
   return (
     <div className="flex flex-col gap-4">
-      {note !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{note}</AlertDescription>
-        </Alert>
-      ) : null}
       {error !== null && !confirming ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />

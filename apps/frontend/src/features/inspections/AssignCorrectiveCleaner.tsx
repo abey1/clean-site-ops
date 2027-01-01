@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type CorrectiveItem = { resultId: string; siteName: string; itemLabel: string; responsibleCleanerId: string | null };
@@ -21,7 +22,7 @@ export function AssignCorrectiveCleaner({
   const [resultId, setResultId] = useState("");
   const [cleanerUserId, setCleanerUserId] = useState("");
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [error, setError] = useState<"item" | "cleaner" | "failed" | null>(null);
 
   useEffect(() => {
@@ -45,7 +46,6 @@ export function AssignCorrectiveCleaner({
         event.preventDefault();
         if (saving || resultId === "" || cleanerUserId === "") return;
         setSaving(true);
-        setNotice(null);
         setError(null);
         void assign({ sessionId, membershipId, resultId, cleanerUserId }).then((result) => {
           setSaving(false);
@@ -53,7 +53,11 @@ export function AssignCorrectiveCleaner({
             setError(result);
             return;
           }
-          setNotice("The cleaner is assigned.");
+          notify({
+            variant: "success",
+            title: "Cleaner assigned successfully",
+            description: "The cleaner has been assigned to the checklist item.",
+          });
           setItems((current) => current.map((item) => item.resultId === resultId ? { ...item, responsibleCleanerId: cleanerUserId } : item));
         });
       }}
@@ -72,12 +76,6 @@ export function AssignCorrectiveCleaner({
             {cleaners.map((cleaner) => <option key={cleaner.userId} value={cleaner.userId}>{cleaner.name}</option>)}
           </select>
         </>
-      ) : null}
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
       ) : null}
       {error !== null ? (
         <Alert variant="destructive" role="alert">
@@ -124,3 +122,4 @@ async function assign(input: {
   if (payload.error === "item" || payload.error === "cleaner") return payload.error;
   return "failed";
 }
+

@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ContextualAlert } from "../notifications/NotificationCentre";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type ReportRow = {
@@ -57,6 +58,7 @@ export function PublicReportList({
   const [rows, setRows] = useState<ReportRow[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const { notify } = usePageNotification();
 
   useEffect(() => {
     let cancelled = false;
@@ -109,7 +111,14 @@ export function PublicReportList({
                   sessionId={sessionId}
                   membershipId={membershipId}
                   report={row}
-                  onAssigned={() => setRefreshKey((value) => value + 1)}
+                  onAssigned={() => {
+                    notify({
+                      variant: "success",
+                      title: "Cleaner assigned successfully",
+                      description: "The cleaner has been assigned to this report.",
+                    });
+                    setRefreshKey((value) => value + 1);
+                  }}
                 />
               ) : null}
               {row.status !== "RESOLVED" && row.status !== "DISMISSED_INVALID" ? (
@@ -117,7 +126,14 @@ export function PublicReportList({
                   sessionId={sessionId}
                   membershipId={membershipId}
                   reportId={row.id}
-                  onDecided={() => setRefreshKey((value) => value + 1)}
+                  onDecided={() => {
+                    notify({
+                      variant: "success",
+                      title: "Report updated successfully",
+                      description: "The cleaning report has been updated.",
+                    });
+                    setRefreshKey((value) => value + 1);
+                  }}
                 />
               ) : null}
             </li>

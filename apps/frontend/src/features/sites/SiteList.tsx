@@ -30,6 +30,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PageNotificationHost } from "../shell/page-notification";
 import { shell } from "../../shell";
 import { type CleanerChoice } from "./AssignCleaner";
 import { CreateSite } from "./CreateSite";
@@ -127,7 +128,6 @@ export function SiteList({
   const [tab, setTab] = useState<BoardTab>(initialNav.tab);
   const [detailsOpen, setDetailsOpen] = useState(initialNav.siteId !== null);
   const [addingSite, setAddingSite] = useState(false);
-  const [createdNote, setCreatedNote] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [siteDetailsOpen, setSiteDetailsOpen] = useState(false);
   const [shiftSummaryOpen, setShiftSummaryOpen] = useState(false);
@@ -411,9 +411,7 @@ export function SiteList({
         </div>
       </div>
       )}
-      {createdNote !== null ? (
-        <p role="status" className="text-sm text-slate-600">{createdNote}</p>
-      ) : null}
+      <PageNotificationHost />
       {addingSite && !(compactBoard && detailsOpen) ? (
         <CreateSite
           sessionId={sessionId}
@@ -421,7 +419,6 @@ export function SiteList({
           disabled={disabled}
           onCancel={() => setAddingSite(false)}
           onCreated={() => {
-            setCreatedNote("The site was created.");
             setAddingSite(false);
             onSiteCreated?.();
           }}

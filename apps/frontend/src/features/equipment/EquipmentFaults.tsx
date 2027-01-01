@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type FaultRow = {
@@ -29,7 +29,8 @@ export function EquipmentFaults({
   reportedByUserId?: string;
 }) {
   const [faults, setFaults] = useState<FaultRow[] | null>(null);
-  const [notice, setNotice] = useState<"completed" | "failed" | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const { notify } = usePageNotification();
 
   useEffect(() => {
     let cancelled = false;
@@ -39,7 +40,7 @@ export function EquipmentFaults({
     return () => {
       cancelled = true;
     };
-  }, [sessionId, membershipId, notice]);
+  }, [sessionId, membershipId, reloadKey]);
 
   const visible = (faults ?? []).filter((fault) => reportedByUserId === undefined || fault.reportedByUserId === reportedByUserId);
 
@@ -50,20 +51,29 @@ export function EquipmentFaults({
       {faults !== null && visible.length === 0 ? (
         <p role="status">{reportedByUserId === undefined ? "No equipment faults have been reported." : "No equipment faults from this cleaner."}</p>
       ) : null}
-      {notice === "completed" ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>The fault is done.</AlertDescription>
-        </Alert>
-      ) : null}
-      {notice === "failed" ? (
-        <Alert variant="destructive" role="alert">
-          <AlertCircle aria-hidden="true" />
-          <AlertDescription>The fault could not be completed.</AlertDescription>
-        </Alert>
-      ) : null}
       {visible.map((fault) => (
-        <FaultItem key={fault.id} fault={fault} sessionId={sessionId} membershipId={membershipId} onDone={(result) => setNotice(result)} />
+        <FaultItem
+          key={fault.id}
+          fault={fault}
+          sessionId={sessionId}
+          membershipId={membershipId}
+          onDone={(result) => {
+            if (result === "completed") {
+              notify({
+                variant: "success",
+                title: "Fault status updated",
+                description: "The equipment fault has been completed.",
+              });
+              setReloadKey((value) => value + 1);
+              return;
+            }
+            notify({
+              variant: "error",
+              title: "Unable to update fault",
+              description: "The fault could not be completed.",
+            });
+          }}
+        />
       ))}
     </section>
   );

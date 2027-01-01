@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
+import { PageNotificationHost } from "../shell/page-notification";
 import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
 import { EquipmentFaults } from "../equipment/EquipmentFaults";
@@ -318,6 +319,7 @@ export function SupervisorCleanersPage({
           </button>
         </div>
       )}
+      {compactBoard && detailsOpen ? null : <PageNotificationHost />}
 
       {inviteOpen ? (
         <InviteCleaner
@@ -457,6 +459,7 @@ export function SupervisorCleanersPage({
                   Back to cleaners
                 </button>
               ) : null}
+              {compactBoard ? <PageNotificationHost /> : null}
               <div className={compactBoard ? `rounded-[12px] border p-3 ${selected.deactivated ? "border-[#FECACA] bg-[#FEF2F2]" : "border-[#A7F3D0] bg-[#ECFDF5]"}` : ""}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 items-start gap-2.5">

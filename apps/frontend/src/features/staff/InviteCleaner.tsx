@@ -1,11 +1,12 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { AlertCircle, Ban, CheckCircle2, Clock, Loader2, Mail, RefreshCw, UserPlus } from "lucide-react";
+import { AlertCircle, Ban, Clock, Loader2, Mail, RefreshCw, UserPlus } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type InviteError = "email" | "invitation" | "session" | "closed" | "unavailable";
@@ -57,7 +58,7 @@ export function InviteCleaner({
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<InviteError | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [waiting, setWaiting] = useState<PendingInvitation[]>([]);
   const [listError, setListError] = useState<InviteError | null>(null);
   const [action, setAction] = useState<{ id: string; kind: "resend" | "revoke" } | null>(null);
@@ -95,7 +96,6 @@ export function InviteCleaner({
     if (submitting || disabled || action !== null) return;
     setSubmitting(true);
     setError(null);
-    setNote(null);
     setActionError(null);
     const result = await requestCleanerInvitation(sessionId, membershipId, email);
     setSubmitting(false);
@@ -105,13 +105,13 @@ export function InviteCleaner({
     }
     setEmail("");
     onInvited?.();
-    setNote(
-      result.mail === "unsent"
+    notify({
+      variant: result.mail === "unsent" ? "warning" : "success",
+      title: result.mail === "unsent" ? "Invitation saved" : "Invitation sent successfully",
+      description: result.mail === "unsent"
         ? "The invitation was saved. The message could not be sent."
-        : appearance === "site"
-          ? "Invitation sent successfully."
-          : "The cleaner invitation was sent.",
-    );
+        : "The cleaner invitation was sent.",
+    });
     await refreshWaiting();
   }
 
@@ -119,7 +119,6 @@ export function InviteCleaner({
     if (submitting || disabled || action !== null) return;
     setAction({ id: invitationId, kind: "resend" });
     setActionError(null);
-    setNote(null);
     const result = await requestInvitationAction("/invitation/cleaner/resend", sessionId, membershipId, invitationId);
     setAction(null);
     if ("error" in result) {
@@ -127,13 +126,13 @@ export function InviteCleaner({
       await refreshWaiting();
       return;
     }
-    setNote(
-      result.mail === "unsent"
+    notify({
+      variant: result.mail === "unsent" ? "warning" : "success",
+      title: result.mail === "unsent" ? "Invitation saved" : "Invitation sent successfully",
+      description: result.mail === "unsent"
         ? "The invitation was saved. The message could not be sent."
-        : appearance === "site"
-          ? "Invitation resent successfully."
-          : "The cleaner invitation was sent again.",
-    );
+        : "The cleaner invitation was sent again.",
+    });
     await refreshWaiting();
   }
 
@@ -141,7 +140,6 @@ export function InviteCleaner({
     if (submitting || disabled || action !== null) return;
     setAction({ id: invitationId, kind: "revoke" });
     setActionError(null);
-    setNote(null);
     const result = await requestInvitationAction("/invitation/cleaner/revoke", sessionId, membershipId, invitationId);
     setAction(null);
     if ("error" in result) {
@@ -151,7 +149,11 @@ export function InviteCleaner({
     }
     setWaiting((current) => current.filter((item) => item.id !== invitationId));
     setRevokeId(null);
-    setNote(appearance === "site" ? "Invitation revoked successfully." : "The invitation was revoked.");
+    notify({
+      variant: "success",
+      title: "Invitation cancelled successfully",
+      description: "The cleaner invitation was cancelled.",
+    });
     await refreshWaiting();
   }
 
@@ -191,7 +193,6 @@ export function InviteCleaner({
                 onChange={(event) => {
                   setEmail(event.target.value);
                   setError(null);
-                  setNote(null);
                 }}
               />
             </div>
@@ -205,12 +206,6 @@ export function InviteCleaner({
             </button>
           </div>
         </section>
-        {note !== null ? (
-          <Alert variant="success" role="status">
-            <CheckCircle2 aria-hidden="true" />
-            <AlertDescription>{note}</AlertDescription>
-          </Alert>
-        ) : null}
         {errorMessage !== null ? (
           <Alert variant="destructive" id={errorId} role="alert">
             <AlertCircle aria-hidden="true" />
@@ -357,7 +352,6 @@ export function InviteCleaner({
                   onChange={(event) => {
                     setEmail(event.target.value);
                     setError(null);
-                    setNote(null);
                   }}
                 />
               </div>
@@ -372,9 +366,6 @@ export function InviteCleaner({
             </div>
           </div>
         </section>
-        {note !== null ? (
-          <AnnouncementBanner variant="success" title="Invitation updated" description={note} />
-        ) : null}
         {errorMessage !== null ? (
           <div id={errorId}>
             <AnnouncementBanner variant="error" title="Invitation could not be sent" description={errorMessage} />
@@ -484,16 +475,9 @@ export function InviteCleaner({
           onChange={(event) => {
             setEmail(event.target.value);
             setError(null);
-            setNote(null);
           }}
         />
       </div>
-      {note !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{note}</AlertDescription>
-        </Alert>
-      ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" id={errorId} role="alert">
           <AlertCircle aria-hidden="true" />

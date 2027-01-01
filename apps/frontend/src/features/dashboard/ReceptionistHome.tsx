@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
+import { PageNotificationHost } from "../shell/page-notification";
 import { shell } from "../../shell";
 import type { WorkspaceSection } from "../shell/RoleWorkspace";
 
@@ -103,6 +104,7 @@ export function ReceptionistHome({
         <h1 className="text-[22px] font-semibold tracking-tight text-[#0F172A] md:text-2xl">{hello}, {name}!</h1>
         <p className="mt-1 text-sm text-[#64748B]">Here's what's happening today.</p>
       </header>
+      <PageNotificationHost />
 
       <section aria-label="Quick actions" className="grid min-w-0 grid-cols-2 gap-2.5 lg:grid-cols-4">
         <QuickActionCard title="Approved requests" description={countLabel(data?.approvedToday, "approved today", "approved today", "Approved today")} icon={PackageCheck} tone="mint" onClick={() => onSection("supplies")} />

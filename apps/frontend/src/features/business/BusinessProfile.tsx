@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, Building2, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Building2, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { preparePhotograph } from "../photographs/prepare-photograph";
+import { usePageNotification } from "../shell/page-notification";
 import { browserStorageUrl, shell } from "../../shell";
 
 type ProfileFields = {
@@ -37,7 +38,7 @@ export function BusinessProfile({ sessionId, membershipId }: { sessionId: string
   const [logo, setLogo] = useState<"none" | "pending" | "ready">("none");
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [error, setError] = useState(false);
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +61,6 @@ export function BusinessProfile({ sessionId, membershipId }: { sessionId: string
     if (saving) return;
     setSaving(true);
     setError(false);
-    setNotice(null);
     void saveProfile({ sessionId, membershipId, ...fields }).then((saved) => {
       setSaving(false);
       if (saved === null) {
@@ -69,7 +69,11 @@ export function BusinessProfile({ sessionId, membershipId }: { sessionId: string
       }
       setFields(saved.fields);
       setLogo(saved.logo);
-      setNotice("The business profile is saved.");
+      notify({
+        variant: "success",
+        title: "Business settings saved",
+        description: "The business profile has been saved.",
+      });
     });
   }
   return (
@@ -78,12 +82,6 @@ export function BusinessProfile({ sessionId, membershipId }: { sessionId: string
         <Building2 aria-hidden="true" className="size-4 shrink-0" />
         <span>Business profile</span>
       </h2>
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
       {error ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
@@ -111,14 +109,17 @@ export function BusinessProfile({ sessionId, membershipId }: { sessionId: string
             if (saving) return;
             setSaving(true);
             setError(false);
-            setNotice(null);
             void updateDetails({ sessionId, membershipId, ...fields }).then((updated) => {
               setSaving(false);
               if (!updated) {
                 setError(true);
                 return;
               }
-              setNotice("The business details are updated.");
+              notify({
+                variant: "success",
+                title: "Business settings saved",
+                description: "The business details have been updated.",
+              });
             });
           }}
         >
@@ -131,7 +132,11 @@ export function BusinessProfile({ sessionId, membershipId }: { sessionId: string
         logo={logo}
         onSaved={() => {
           setLogo("pending");
-          setNotice("The logo is saved.");
+          notify({
+            variant: "success",
+            title: "Business settings saved",
+            description: "The business logo has been saved.",
+          });
           setError(false);
         }}
       />

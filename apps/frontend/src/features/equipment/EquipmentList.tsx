@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type EquipmentRow = {
@@ -41,7 +42,7 @@ export function EquipmentList({
   const [sites, setSites] = useState<Array<{ id: string; siteName: string; status: string }>>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [reprintingId, setReprintingId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
@@ -62,12 +63,6 @@ export function EquipmentList({
       <h2 className="text-lg font-semibold text-foreground">Equipment</h2>
       {rows === null ? <p>Loading equipment…</p> : null}
       {rows !== null && rows.length === 0 ? <p role="status">No equipment is registered for your sites.</p> : null}
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
       {problem !== null ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
@@ -91,7 +86,11 @@ export function EquipmentList({
                   onSaved={(saved) => {
                     setRows((current) => current?.map((item) => item.id === saved.id ? { ...item, ...saved } : item) ?? null);
                     setEditingId(null);
-                    setNotice("Equipment updated. The permanent code is unchanged.");
+                    notify({
+                      variant: "success",
+                      title: "Equipment information updated",
+                      description: "Equipment updated. The permanent code is unchanged.",
+                    });
                   }}
                 />
               ) : reprintingId === row.id ? (
@@ -102,15 +101,19 @@ export function EquipmentList({
                   onCancel={() => setReprintingId(null)}
                   onReprinted={() => {
                     setReprintingId(null);
-                    setNotice("The permanent code was not replaced. Reprint recorded.");
+                    notify({
+                      variant: "success",
+                      title: "Equipment information updated",
+                      description: "The permanent code was not replaced. Reprint recorded.",
+                    });
                   }}
                 />
               ) : (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Button type="button" variant="outline" onClick={() => { setNotice(null); setReprintingId(null); setEditingId(row.id); }}>
+                  <Button type="button" variant="outline" onClick={() => { setReprintingId(null); setEditingId(row.id); }}>
                     Edit {row.equipmentName}
                   </Button>
-                  <Button type="button" variant="outline" onClick={() => { setNotice(null); setEditingId(null); setReprintingId(row.id); }}>
+                  <Button type="button" variant="outline" onClick={() => { setEditingId(null); setReprintingId(row.id); }}>
                     Reprint {row.equipmentName}
                   </Button>
                   <MoveEquipment
@@ -121,7 +124,11 @@ export function EquipmentList({
                     onMoved={(site) => {
                       setProblem(null);
                       setRows((current) => current?.map((item) => item.id === row.id ? { ...item, siteId: site.id, siteName: site.siteName } : item) ?? null);
-                      setNotice("The equipment moved. The permanent code is unchanged.");
+                      notify({
+                        variant: "success",
+                        title: "Equipment information updated",
+                        description: "The equipment moved. The permanent code is unchanged.",
+                      });
                     }}
                     onFailed={() => setProblem("The equipment could not be moved.")}
                   />
@@ -130,7 +137,6 @@ export function EquipmentList({
                       type="button"
                       variant="outline"
                       onClick={() => {
-                        setNotice(null);
                         setProblem(null);
                         void retireItem({ sessionId, membershipId, equipmentId: row.id }).then((result) => {
                           if (result !== "retired") {
@@ -138,7 +144,11 @@ export function EquipmentList({
                             return;
                           }
                           setRows((current) => current?.map((item) => item.id === row.id ? { ...item, conditionStatus: "RETIRED" } : item) ?? null);
-                          setNotice("The equipment is retired. Its fault history remains.");
+                          notify({
+                            variant: "success",
+                            title: "Equipment information updated",
+                            description: "The equipment is retired. Its fault history remains.",
+                          });
                         });
                       }}
                     >

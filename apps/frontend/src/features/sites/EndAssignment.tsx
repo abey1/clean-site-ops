@@ -3,6 +3,7 @@ import { AlertCircle, Loader2, OctagonMinus } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type EndError = "assignment" | "ended" | "session" | "closed" | "unavailable";
@@ -31,6 +32,7 @@ export function EndAssignment({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<EndError | null>(null);
   const errorMessage = error === null ? null : END_ERRORS[error];
+  const { notify } = usePageNotification();
 
   async function end() {
     if (submitting) return;
@@ -42,6 +44,11 @@ export function EndAssignment({
       setError(result.error);
       return;
     }
+    notify({
+      variant: "success",
+      title: "Assignment deleted successfully",
+      description: `${cleanerName} is no longer assigned to this shift.`,
+    });
     onEnded();
   }
 

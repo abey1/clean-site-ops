@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type PendingResponse = {
@@ -30,7 +31,7 @@ export function ReviewInspectionResponse({
   const [decision, setDecision] = useState("APPROVED");
   const [reviewNotes, setReviewNotes] = useState("");
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [error, setError] = useState<"response" | "decision" | "closed" | "failed" | null>(null);
   const visible = cleanerUserId === undefined ? responses : responses.filter((response) => response.cleanerUserId === cleanerUserId);
   const selected = visible.find((response) => response.responseId === responseId) ?? null;
@@ -55,7 +56,6 @@ export function ReviewInspectionResponse({
         event.preventDefault();
         if (saving || responseId === "") return;
         setSaving(true);
-        setNotice(null);
         setError(null);
         void review({ sessionId, membershipId, responseId, decision, reviewNotes }).then((result) => {
           setSaving(false);
@@ -63,7 +63,11 @@ export function ReviewInspectionResponse({
             setError(result);
             return;
           }
-          setNotice("The inspection response is reviewed.");
+          notify({
+            variant: "success",
+            title: "Inspection submitted successfully",
+            description: "The inspection response has been reviewed.",
+          });
           setReviewNotes("");
           setResponses((current) => current.filter((response) => response.responseId !== responseId));
           setResponseId("");
@@ -87,12 +91,6 @@ export function ReviewInspectionResponse({
           <Label htmlFor="review-notes">Notes</Label>
           <Input id="review-notes" value={reviewNotes} disabled={saving} onChange={(event) => setReviewNotes(event.target.value)} />
         </>
-      ) : null}
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
       ) : null}
       {error !== null ? (
         <Alert variant="destructive" role="alert">
@@ -137,3 +135,4 @@ async function review(input: {
   if (payload.error === "response" || payload.error === "decision" || payload.error === "closed") return payload.error;
   return "failed";
 }
+

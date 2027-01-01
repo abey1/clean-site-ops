@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { AlertCircle, CheckCircle2, Loader2, UserRound } from "lucide-react";
+import { AlertCircle, Loader2, UserRound } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type AssignError = "schedule" | "cancelled" | "cleaner" | "assigned" | "details" | "session" | "closed" | "unavailable";
@@ -50,7 +51,7 @@ export function AssignCleaner({
   const [endDate, setEndDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<AssignError | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const errorMessage = error === null ? null : ASSIGN_ERRORS[error];
 
   async function save(event: FormEvent) {
@@ -58,14 +59,17 @@ export function AssignCleaner({
     if (submitting || choice === "" || startDate === "") return;
     setSubmitting(true);
     setError(null);
-    setNote(null);
     const result = await requestAssign(sessionId, membershipId, scheduleId, choice, startDate, endDate);
     setSubmitting(false);
     if ("error" in result) {
       setError(result.error);
       return;
     }
-    setNote(`${result.assignment.cleanerName} is assigned from ${result.assignment.startDate}.`);
+    notify({
+      variant: "success",
+      title: "Cleaner assigned successfully",
+      description: `${result.assignment.cleanerName} is assigned from ${result.assignment.startDate}.`,
+    });
     setChoice(lockedCleanerUserId ?? "");
     setStartDate("");
     setEndDate("");
@@ -78,12 +82,6 @@ export function AssignCleaner({
 
   return (
     <form className="flex flex-col gap-2" onSubmit={(event) => void save(event)}>
-      {note !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{note}</AlertDescription>
-        </Alert>
-      ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
@@ -98,7 +96,6 @@ export function AssignCleaner({
           disabled={submitting}
           onChange={(event) => {
             setChoice(event.target.value);
-            setNote(null);
             setError(null);
           }}
         >

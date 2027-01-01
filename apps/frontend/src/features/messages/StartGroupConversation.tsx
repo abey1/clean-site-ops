@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type Colleague = { userId: string; name: string };
@@ -18,7 +19,7 @@ export function StartGroupConversation({
   const [colleagues, setColleagues] = useState<Colleague[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [error, setError] = useState<"group" | "colleague" | "failed" | null>(null);
 
   useEffect(() => {
@@ -38,7 +39,6 @@ export function StartGroupConversation({
         event.preventDefault();
         if (saving || selected.length < 2) return;
         setSaving(true);
-        setNotice(null);
         setError(null);
         void openGroup({ sessionId, membershipId, colleagueUserIds: selected }).then((result) => {
           setSaving(false);
@@ -46,7 +46,11 @@ export function StartGroupConversation({
             setError(result);
             return;
           }
-          setNotice("The group conversation is open.");
+          notify({
+            variant: "success",
+            title: "Conversation opened",
+            description: "The group conversation is open.",
+          });
           window.dispatchEvent(new Event("conversation-opened"));
         });
       }}
@@ -73,12 +77,6 @@ export function StartGroupConversation({
             </Label>
           ))}
         </fieldset>
-      ) : null}
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
       ) : null}
       {error !== null ? (
         <Alert variant="destructive" role="alert">
@@ -119,3 +117,4 @@ async function openGroup(input: {
   if (payload.error === "group" || payload.error === "colleague") return payload.error;
   return "failed";
 }
+

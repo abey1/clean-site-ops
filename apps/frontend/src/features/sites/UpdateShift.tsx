@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { CheckCircle2, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 import { ShiftForm, type ShiftFormValues } from "./ShiftForm";
 import { type ShiftDay } from "./shift-display";
@@ -49,7 +49,7 @@ export function UpdateShift({
   const [open, setOpen] = useState(startOpen);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<UpdateError | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const errorMessage = error === null ? null : UPDATE_ERRORS[error];
 
   function closeEditor() {
@@ -63,7 +63,6 @@ export function UpdateShift({
     if (submitting) return;
     setSubmitting(true);
     setError(null);
-    setNote(null);
     const result = await requestUpdate({
       sessionId,
       membershipId,
@@ -80,28 +79,21 @@ export function UpdateShift({
       setError(result.error);
       return;
     }
-    setNote("Shift updated successfully.");
+    notify({
+      variant: "success",
+      title: "Shift updated successfully",
+      description: `${result.shift.shiftName} has been updated.`,
+    });
     setOpen(false);
     onUpdated(result.shift);
   }
 
   if (!open) {
     if (startOpen) {
-      return note !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{note}</AlertDescription>
-        </Alert>
-      ) : null;
+      return null;
     }
     return (
       <div className="flex flex-col gap-2">
-        {note !== null ? (
-          <Alert variant="success" role="status">
-            <CheckCircle2 aria-hidden="true" />
-            <AlertDescription>{note}</AlertDescription>
-          </Alert>
-        ) : null}
         <Button
           type="button"
           variant="outline"

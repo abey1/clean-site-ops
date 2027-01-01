@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type Colleague = { userId: string; name: string; role: string };
@@ -18,7 +19,7 @@ export function StartConversation({
   const [colleagues, setColleagues] = useState<Colleague[]>([]);
   const [colleagueUserId, setColleagueUserId] = useState("");
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [error, setError] = useState<"self" | "colleague" | "failed" | null>(null);
 
   useEffect(() => {
@@ -40,7 +41,6 @@ export function StartConversation({
         event.preventDefault();
         if (saving || colleagueUserId === "") return;
         setSaving(true);
-        setNotice(null);
         setError(null);
         void openConversation({ sessionId, membershipId, colleagueUserId }).then((result) => {
           setSaving(false);
@@ -48,7 +48,11 @@ export function StartConversation({
             setError(result);
             return;
           }
-          setNotice("The conversation is open.");
+          notify({
+            variant: "success",
+            title: "Conversation opened",
+            description: "The conversation is open.",
+          });
           window.dispatchEvent(new Event("conversation-opened"));
         });
       }}
@@ -62,12 +66,6 @@ export function StartConversation({
             {colleagues.map((colleague) => <option key={colleague.userId} value={colleague.userId}>{colleague.name}</option>)}
           </select>
         </>
-      ) : null}
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
       ) : null}
       {error !== null ? (
         <Alert variant="destructive" role="alert">
@@ -108,3 +106,4 @@ async function openConversation(input: {
   if (payload.error === "self" || payload.error === "colleague") return payload.error;
   return "failed";
 }
+

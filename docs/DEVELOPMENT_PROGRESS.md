@@ -1,5 +1,11 @@
 # Development progress
 
+## Page-level operation notifications
+
+Status: implemented locally on 1 January 2027. Frontend typecheck passed. Desktop, tablet, and phone layouts were checked in a local browser, including a signed-in Sites save. Not committed.
+
+Owner, Supervisor, and Receptionist operation feedback now uses one page-level banner. It sits below the page heading and page actions, and above the main content. The Sites save message no longer sits in the selected site header. Success, error, warning, and information share `AnnouncementBanner` with `appearance="page"`, and `PageNotificationHost` places the current message. Success dismisses after about five seconds and pauses while hovered or focused. Errors stay until dismissed or replaced. Contextual inactive-site announcements, form validation, confirmation dialogs, and the notification centre stay where they were. No API, permission, or database change was added. The standard is recorded in `docs/UI_PAGE_NOTIFICATIONS.md`.
+
 ## Site supervisor assignment
 
 Status: implemented locally on 1 January 2027. Not committed.

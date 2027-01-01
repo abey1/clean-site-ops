@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { AlertCircle, Ban, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Ban, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type CancelError = "schedule" | "cancelled" | "session" | "closed" | "unavailable";
@@ -32,21 +33,29 @@ export function CancelShift({
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<CancelError | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const errorMessage = error === null ? null : CANCEL_ERRORS[error];
 
   async function cancel() {
     if (submitting) return;
     setSubmitting(true);
     setError(null);
-    setNote(null);
     const result = await requestCancel(sessionId, membershipId, scheduleId);
     setSubmitting(false);
     if ("error" in result) {
       setError(result.error);
+      notify({
+        variant: "error",
+        title: "Unable to cancel shift",
+        description: CANCEL_ERRORS[result.error],
+      });
       return;
     }
-    setNote("The shift was cancelled.");
+    notify({
+      variant: "success",
+      title: "Shift cancelled successfully",
+      description: `${shiftName} has been cancelled.`,
+    });
     onCancelled();
   }
 
@@ -72,12 +81,6 @@ export function CancelShift({
 
   return (
     <div className="flex flex-col gap-2">
-      {note !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{note}</AlertDescription>
-        </Alert>
-      ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />

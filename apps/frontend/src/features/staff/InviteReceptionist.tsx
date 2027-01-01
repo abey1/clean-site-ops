@@ -1,10 +1,11 @@
 import { useId, useState, type FormEvent } from "react";
-import { AlertCircle, CheckCircle2, Loader2, UserPlus } from "lucide-react";
+import { AlertCircle, Loader2, UserPlus } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type InviteError = "email" | "invitation" | "session" | "closed" | "unavailable";
@@ -32,14 +33,13 @@ export function InviteReceptionist({
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<InviteError | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting || disabled) return;
     setSubmitting(true);
     setError(null);
-    setNote(null);
     const result = await requestReceptionistInvitation(sessionId, membershipId, email);
     setSubmitting(false);
     if ("error" in result) {
@@ -47,11 +47,13 @@ export function InviteReceptionist({
       return;
     }
     setEmail("");
-    setNote(
-      result.mail === "unsent"
-        ? "The invitation was saved. The message could not be sent."
+    notify({
+      variant: result.mail === "unsent" ? "warning" : "success",
+      title: result.mail === "unsent" ? "Invitation saved" : "Invitation sent successfully",
+      description: result.mail === "unsent"
+        ? "The receptionist invitation was saved. The message could not be sent."
         : "The receptionist invitation was sent.",
-    );
+    });
   }
 
   const errorMessage = error === null ? null : INVITE_ERRORS[error];
@@ -72,16 +74,9 @@ export function InviteReceptionist({
           onChange={(event) => {
             setEmail(event.target.value);
             setError(null);
-            setNote(null);
           }}
         />
       </div>
-      {note !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{note}</AlertDescription>
-        </Alert>
-      ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" id={errorId} role="alert">
           <AlertCircle aria-hidden="true" />

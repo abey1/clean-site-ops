@@ -4,7 +4,6 @@ import {
   AlertCircle,
   Building2,
   Check,
-  CheckCircle2,
   Clock,
   Globe,
   Loader2,
@@ -16,6 +15,7 @@ import {
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type SiteError = "site" | "code" | "session" | "closed" | "unavailable";
@@ -59,13 +59,12 @@ export function CreateSite({
   const [status, setStatus] = useState<SiteStatus>("ACTIVE");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<SiteError | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const { notify } = usePageNotification();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting || disabled) return;
     setError(null);
-    setNote(null);
     if (!complete({ siteName, siteCode, addressLine1, suburb, state, postcode, country, timezone })) {
       setError("site");
       return;
@@ -98,13 +97,16 @@ export function CreateSite({
     setCountry("Australia");
     setTimezone("Australia/Adelaide");
     setStatus("ACTIVE");
-    setNote("The site was created.");
+    notify({
+      variant: "success",
+      title: "Site created successfully",
+      description: `${siteName.trim()} has been added.`,
+    });
     onCreated?.();
   }
 
   function clearFeedback() {
     setError(null);
-    setNote(null);
   }
 
   const errorMessage = error === null ? null : SITE_ERRORS[error];
@@ -378,12 +380,6 @@ export function CreateSite({
           </div>
         </div>
       </div>
-      {note !== null ? (
-        <Alert variant="success" role="status" className="mt-4">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{note}</AlertDescription>
-        </Alert>
-      ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" id={errorId} role="alert" className="mt-4">
           <AlertCircle aria-hidden="true" />

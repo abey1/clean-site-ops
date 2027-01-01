@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, SlidersHorizontal } from "lucide-react";
+import { AlertCircle, Loader2, SlidersHorizontal } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type ListedPreference = {
@@ -15,7 +16,7 @@ type ListedPreference = {
 export function NotificationPreferences({ sessionId, membershipId }: { sessionId: string; membershipId: string }) {
   const [push, setPush] = useState(false);
   const [preferences, setPreferences] = useState<ListedPreference[] | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   useEffect(() => {
     let cancelled = false;
     void loadPreferences(sessionId, membershipId).then((result) => {
@@ -34,12 +35,6 @@ export function NotificationPreferences({ sessionId, membershipId }: { sessionId
         <SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" />
         <span>Notification preferences</span>
       </h2>
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
       <ul className="flex flex-col gap-3">
         {preferences.map((preference) => (
           <PreferenceRow
@@ -49,7 +44,11 @@ export function NotificationPreferences({ sessionId, membershipId }: { sessionId
             preference={preference}
             pushAvailable={push}
             onSaved={(next) => {
-              setNotice("The preference is saved.");
+              notify({
+                variant: "success",
+                title: "Account settings saved",
+                description: "The notification preference has been saved.",
+              });
               setPreferences((current) => current?.map((row) => row.code === next.code ? next : row) ?? null);
             }}
           />

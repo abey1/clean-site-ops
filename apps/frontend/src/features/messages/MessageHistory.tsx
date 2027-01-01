@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type VisibleMessage = { messageId: string; messageText: string; senderName: string; mine: boolean; canEdit: boolean; deleted: boolean };
@@ -18,7 +19,7 @@ export function MessageHistory({
 }) {
   const [conversations, setConversations] = useState<VisibleConversation[]>([]);
   const [opened, setOpened] = useState<string[]>([]);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
 
   useEffect(() => {
     let cancelled = false;
@@ -77,12 +78,6 @@ export function MessageHistory({
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold text-foreground">Messages</h2>
       <SearchMessages sessionId={sessionId} membershipId={membershipId} />
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
       {conversations.length === 0 ? <p className="text-sm text-muted-foreground">No conversation is open.</p> : null}
       {conversations.map((conversation) => (
         <article key={conversation.conversationId} className="rounded-md border border-border p-3">
@@ -93,7 +88,11 @@ export function MessageHistory({
             sessionId={sessionId}
             membershipId={membershipId}
             conversationId={conversation.conversationId}
-            onHidden={() => setNotice("The conversation is hidden.")}
+            onHidden={() => notify({
+              variant: "success",
+              title: "Conversation hidden",
+              description: "The conversation is hidden.",
+            })}
           />
           {conversation.messages.length === 0 ? <p className="text-sm text-muted-foreground">No messages yet.</p> : null}
           <ul className="mt-2 flex flex-col gap-1">
@@ -250,8 +249,8 @@ function EditMessage({
 }) {
   const [draft, setDraft] = useState(messageText);
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<"text" | "closed" | "failed" | null>(null);
+  const { notify } = usePageNotification();
   return (
     <form
       className="mt-2 flex flex-col gap-2"
@@ -259,7 +258,6 @@ function EditMessage({
         event.preventDefault();
         if (saving || draft.trim() === "") return;
         setSaving(true);
-        setNotice(null);
         setError(null);
         void saveEdit({ sessionId, membershipId, messageId, messageText: draft }).then((result) => {
           setSaving(false);
@@ -267,18 +265,16 @@ function EditMessage({
             setError(result);
             return;
           }
-          setNotice("The message is updated.");
+          notify({
+            variant: "success",
+            title: "Message updated successfully",
+            description: "The message has been updated.",
+          });
           window.dispatchEvent(new Event("message-sent"));
         });
       }}
     >
       <Input aria-label="Edit message" value={draft} disabled={saving} onChange={(event) => setDraft(event.target.value)} />
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
       {error !== null ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />

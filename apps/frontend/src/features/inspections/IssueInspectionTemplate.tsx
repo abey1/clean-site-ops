@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePageNotification } from "../shell/page-notification";
 import { shell } from "../../shell";
 
 type SiteChoice = { id: string; siteName: string; status: string };
@@ -23,7 +24,7 @@ export function IssueInspectionTemplate({
   const [description, setDescription] = useState("");
   const [items, setItems] = useState<ChecklistItem[]>([{ itemLabel: "", expectedStandard: "" }]);
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [error, setError] = useState<"template" | "site" | "missing" | "active" | "failed" | null>(null);
   const ready = templateName.trim() !== "" && siteId !== "" && items.some((item) => item.itemLabel.trim() !== "");
 
@@ -47,7 +48,6 @@ export function IssueInspectionTemplate({
         event.preventDefault();
         if (saving || !ready) return;
         setSaving(true);
-        setNotice(null);
         setError(null);
         void issueVersion({
           sessionId,
@@ -62,7 +62,11 @@ export function IssueInspectionTemplate({
             setError(result);
             return;
           }
-          setNotice("The new inspection template version is saved.");
+          notify({
+            variant: "success",
+            title: "Inspection template updated",
+            description: "The new inspection template version has been saved.",
+          });
           setTemplateName("");
           setDescription("");
           setItems([{ itemLabel: "", expectedStandard: "" }]);
@@ -90,12 +94,6 @@ export function IssueInspectionTemplate({
       <Button type="button" variant="outline" disabled={saving || items.length >= 40} onClick={() => setItems((current) => [...current, { itemLabel: "", expectedStandard: "" }])}>
         Add checklist item
       </Button>
-      {notice !== null ? (
-        <Alert variant="success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
       {error !== null ? (
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
@@ -140,3 +138,4 @@ async function issueVersion(input: {
   if (payload.error === "template" || payload.error === "site" || payload.error === "missing" || payload.error === "active") return payload.error;
   return "failed";
 }
+

@@ -17,6 +17,7 @@ import {
   todayInTimeZone,
   UnassignedAvatar,
 } from "./shift-display";
+import { usePageNotification } from "../shell/page-notification";
 import { UpdateShift } from "./UpdateShift";
 
 export function ShiftCardList({
@@ -44,7 +45,7 @@ export function ShiftCardList({
   const [creating, setCreating] = useState(false);
   const [editingShiftId, setEditingShiftId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = usePageNotification();
   const [focusEditId, setFocusEditId] = useState<string | null>(null);
   const [focusAdd, setFocusAdd] = useState(false);
   const editButtons = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -111,7 +112,6 @@ export function ShiftCardList({
               className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#009E60] px-5 text-[15px] font-semibold text-white hover:bg-[#008552] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
               onClick={() => {
                 setOpenMenuId(null);
-                setNotice(null);
                 setCreating(true);
               }}
             >
@@ -121,9 +121,6 @@ export function ShiftCardList({
           ) : null}
         </div>
       )}
-      {notice !== null ? (
-        <p role="status" className="text-sm text-[#008A45]">{notice}</p>
-      ) : null}
       {creating ? (
         <CreateShift
           sessionId={sessionId}
@@ -140,7 +137,11 @@ export function ShiftCardList({
           }}
           onCreated={() => {
             setCreating(false);
-            setNotice("Shift created successfully.");
+            notify({
+              variant: "success",
+              title: "Shift created successfully",
+              description: `A new shift has been added to ${siteName}.`,
+            });
             onChanged();
           }}
         />
@@ -154,7 +155,6 @@ export function ShiftCardList({
               type="button"
               className="mt-4 inline-flex h-12 items-center justify-center gap-2 rounded-[10px] bg-[#009E60] px-5 text-[15px] font-semibold text-white hover:bg-[#008552]"
               onClick={() => {
-                setNotice(null);
                 setCreating(true);
               }}
             >
@@ -184,7 +184,6 @@ export function ShiftCardList({
             }}
             onEdit={() => {
               setOpenMenuId(null);
-              setNotice(null);
               setEditingShiftId(shift.id);
             }}
             onCancelEdit={() => closeEditor(shift.id)}
@@ -198,14 +197,17 @@ export function ShiftCardList({
             onUpdated={() => {
               setEditingShiftId(null);
               setOpenMenuId(null);
-              setNotice("Shift updated successfully.");
               setFocusEditId(shift.id);
               onChanged();
             }}
             onActivated={(shiftName) => {
               setEditingShiftId(null);
               setOpenMenuId(null);
-              setNotice(`${shiftName} shift activated successfully.`);
+              notify({
+                variant: "success",
+                title: "Shift activated successfully",
+                description: `${shiftName} is active again.`,
+              });
               onChanged();
             }}
           />
