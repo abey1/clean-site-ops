@@ -122,12 +122,3 @@ export function OverviewSkeleton() {
     </div>
   );
 }
-
-export function SiteHeaderArt() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 160 72" className="pointer-events-none hidden h-16 w-36 shrink-0 text-primary/25 lg:block">
-      <path fill="currentColor" d="M18 58V28l16-10 16 10v30H18Zm8-8h8v8h-8v-8Zm28 8V22l22-12 22 12v36H54Zm10-10h10v10H64V48Zm36 10V34l14-8 14 8v24H100Zm8-8h8v8h-8v-8Z" />
-      <path fill="currentColor" d="M8 60h144v4H8z" opacity="0.7" />
-    </svg>
-  );
-}

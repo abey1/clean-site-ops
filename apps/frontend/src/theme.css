@@ -78,6 +78,11 @@
   --overview-lavender: light-dark(#f5f3ff, #1e1633);
   --overview-lavender-border: light-dark(#ddd6fe, #4c3d7a);
   --overview-lavender-icon: light-dark(#6d28d9, #c4b5fd);
+  --overview-icon: light-dark(#d1fae5, #1d5450);
+  --overview-assigned: light-dark(#d1fae5, #164e3f);
+  --overview-assigned-foreground: light-dark(#047857, #bbf7d0);
+  --overview-code: light-dark(#f1f5f9, #172b31);
+  --overview-code-foreground: light-dark(#0f172a, #e4eef0);
 
   /* Elevation and shape */
   --shadow-card: light-dark(
@@ -147,6 +152,11 @@
   --color-overview-lavender: var(--overview-lavender);
   --color-overview-lavender-border: var(--overview-lavender-border);
   --color-overview-lavender-icon: var(--overview-lavender-icon);
+  --color-overview-icon: var(--overview-icon);
+  --color-overview-assigned: var(--overview-assigned);
+  --color-overview-assigned-foreground: var(--overview-assigned-foreground);
+  --color-overview-code: var(--overview-code);
+  --color-overview-code-foreground: var(--overview-code-foreground);
 
   --shadow-card: var(--shadow-card);
   --radius-md: var(--radius);
@@ -183,6 +193,27 @@
     position: sticky;
     top: var(--app-header-height);
     z-index: 10;
+  }
+
+  .entity-header-illustration {
+    mask-image: linear-gradient(to right, transparent 0%, black 14%);
+  }
+
+  .scheme-dark .entity-header-illustration {
+    opacity: 0.88;
+    filter: saturate(0.92);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .entity-header-illustration {
+      opacity: 0.88;
+      filter: saturate(0.92);
+    }
+
+    .scheme-light .entity-header-illustration {
+      opacity: 1;
+      filter: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

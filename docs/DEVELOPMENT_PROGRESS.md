@@ -1,5 +1,11 @@
 # Development progress
 
+## Cleaner My sites header illustration
+
+Status: implemented locally on 1 January 2027. Not committed.
+
+The cleaner My sites detail header now uses the supplied mint building illustration instead of the earlier geometric buildings. The shared `EntityHeader` accepts an optional decorative illustration, keeps the artwork visible on phone, tablet, and desktop layouts, and reserves space so the site name, address, status, and site code stay readable. The production asset is a transparent WebP stored under `apps/frontend/src/assets/illustrations/`. Light and dark header treatments use the existing theme tokens. No API, permission, or database change was added. QR-only check-in is unchanged.
+
 ## Cleaner My sites Overview redesign
 
 Status: implemented locally on 1 January 2027. Not committed.

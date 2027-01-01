@@ -5,7 +5,6 @@ import {
   Calendar,
   CalendarDays,
   ChevronRight,
-  CircleCheck,
   ClipboardCheck,
   Clock,
   Ellipsis,
@@ -22,6 +21,8 @@ import {
   Wrench,
 } from "lucide-react";
 
+import { AssignmentBadge, EntityHeader, SiteCodeBadge } from "@/components/entity-header";
+import { ENTITY_ILLUSTRATIONS } from "@/assets/illustrations";
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
 import { Input } from "@/components/ui/input";
 import { PageNotificationHost } from "../shell/page-notification";
@@ -40,7 +41,6 @@ import {
   OverviewSummaryCard,
   SiteActionButton,
   SiteActionsPanel,
-  SiteHeaderArt,
   SiteInfoPanel,
 } from "./site-overview";
 import { shell } from "../../shell";
@@ -333,33 +333,24 @@ export function CleanerSitesPage({
           </div>
           {selected === null ? null : (
             <div className={`flex flex-col ${compactBoard ? "gap-3" : "gap-4"} ${compactBoard ? "" : "rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"} ${compactBoard && !detailsOpen ? "hidden" : ""}`}>
-              <div className="rounded-2xl border border-overview-mint-border bg-overview-mint p-3 sm:p-4">
-                <div className="flex items-start gap-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-card text-primary">
-                    <Building2 aria-hidden="true" className="size-6" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <h2 className="min-w-0 break-words text-lg font-semibold text-foreground sm:text-xl">{selected.siteName}</h2>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-xs font-semibold text-primary">
-                        <CircleCheck aria-hidden="true" className="size-3.5" />
-                        {siteIsCurrent(selected) ? "Assigned site" : "Previous site"}
-                      </span>
-                    </div>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                      <span className="inline-flex min-w-0 items-start gap-1 break-words">
-                        <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                        {fullAddress(selected)}
-                      </span>
-                      <span className="max-w-full truncate rounded-md bg-card px-2 py-0.5 font-mono text-xs text-foreground">Code: {selected.siteCode}</span>
-                    </p>
-                    {selectedAttendance !== null ? (
-                      <p className="mt-2 text-sm font-medium text-primary">Working now · {countdown.label}</p>
-                    ) : null}
-                  </div>
-                  <SiteHeaderArt />
-                </div>
-              </div>
+              <EntityHeader
+                icon={Building2}
+                title={selected.siteName}
+                badge={<AssignmentBadge label={siteIsCurrent(selected) ? "Assigned site" : "Previous site"} />}
+                metadata={(
+                  <>
+                    <span className="flex min-w-0 max-w-full items-start gap-1 break-words sm:flex-1">
+                      <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                      {fullAddress(selected)}
+                    </span>
+                    <SiteCodeBadge code={selected.siteCode} />
+                  </>
+                )}
+                {...(selectedAttendance !== null
+                  ? { extra: <p className="mt-2 text-sm font-medium text-primary">Working now · {countdown.label}</p> }
+                  : {})}
+                illustrationSrc={ENTITY_ILLUSTRATIONS.sites}
+              />
               <div className="site-detail-tabs -mx-4 flex gap-1 overflow-x-auto border-b border-[#E2E8F0] bg-white px-2 py-1 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0" role="tablist" aria-label="Site sections">
                 {TABS.map((item) => {
                   const Icon = item.icon;
