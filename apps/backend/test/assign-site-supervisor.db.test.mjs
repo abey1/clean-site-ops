@@ -95,6 +95,9 @@ describe("site supervisor", { concurrency: 1, timeout: 120000 }, () => {
       choices.supervisors.map((supervisor) => supervisor.name),
       ["Sam Supervisor", "Sid Supervisor"],
     );
+    assert.equal(choices.supervisors[0].email, sam.email);
+    assert.equal(choices.supervisors[0].assignedSiteCount, 0);
+    assert.equal(choices.assigned, null);
     assert.deepEqual(
       await assignSiteSupervisor({
         sessionId: owner.sessionId,
@@ -113,7 +116,12 @@ describe("site supervisor", { concurrency: 1, timeout: 120000 }, () => {
       supervisorUserId: sam.userId,
       businessId: away.businessId,
     });
-    assert.deepEqual(assigned, { outcome: "assigned", supervisorName: "Sam Supervisor" });
+    assert.deepEqual(assigned, {
+      outcome: "assigned",
+      supervisorName: "Sam Supervisor",
+      supervisorEmail: sam.email,
+      replaced: false,
+    });
     assert.equal(supervisorId(north.id), sam.userId);
     assert.equal(siteCode(north.id), "ND-1");
     assert.equal(auditCount(north.id), 1);
@@ -142,11 +150,33 @@ describe("site supervisor", { concurrency: 1, timeout: 120000 }, () => {
         membershipId: owner.membershipId,
         siteId: north.id,
         supervisorUserId: sid.userId,
+        expectedSupervisorUserId: sam.userId,
       }),
-      { outcome: "assigned", supervisorName: "Sid Supervisor" },
+      {
+        outcome: "assigned",
+        supervisorName: "Sid Supervisor",
+        supervisorEmail: sid.email,
+        replaced: true,
+      },
     );
     assert.equal(supervisorId(north.id), sid.userId);
-    assert.equal(auditCount(north.id), 2);
+    assert.equal(auditCount(north.id, "SITE_SUPERVISOR_SET"), 1);
+    assert.equal(auditCount(north.id, "SITE_SUPERVISOR_REPLACED"), 1);
+    const samAfterReplace = await listSites({ sessionId: sam.sessionId, membershipId: sam.membershipId });
+    assert.deepEqual(samAfterReplace.sites.map((site) => site.siteCode), []);
+    const sidAfterReplace = await listSites({ sessionId: sid.sessionId, membershipId: sid.membershipId });
+    assert.deepEqual(sidAfterReplace.sites.map((site) => site.siteCode), ["ND-1"]);
+    assert.deepEqual(
+      await assignSiteSupervisor({
+        sessionId: owner.sessionId,
+        membershipId: owner.membershipId,
+        siteId: north.id,
+        supervisorUserId: sam.userId,
+        expectedSupervisorUserId: sam.userId,
+      }),
+      { error: "conflict" },
+    );
+    assert.equal(supervisorId(north.id), sid.userId);
 
     await withBusinessContext(verifiedBusinessId(owner.businessId), (tx) =>
       tx.userRole.update({
@@ -172,7 +202,8 @@ describe("site supervisor", { concurrency: 1, timeout: 120000 }, () => {
       { error: "supervisor" },
     );
     assert.equal(supervisorId(north.id), sid.userId);
-    assert.equal(auditCount(north.id), 2);
+    assert.equal(auditCount(north.id, "SITE_SUPERVISOR_SET"), 1);
+    assert.equal(auditCount(north.id, "SITE_SUPERVISOR_REPLACED"), 1);
     assert.deepEqual(
       await assignSiteSupervisor({
         sessionId: owner.sessionId,
@@ -207,6 +238,22 @@ describe("site supervisor", { concurrency: 1, timeout: 120000 }, () => {
         membershipId: receptionist.membershipId,
         siteId: north.id,
         supervisorUserId: sam.userId,
+        expectedSupervisorUserId: sid.userId,
+      }),
+      {
+        outcome: "assigned",
+        supervisorName: "Sam Supervisor",
+        supervisorEmail: sam.email,
+        replaced: true,
+      },
+    );
+    assert.equal(supervisorId(north.id), sam.userId);
+    assert.deepEqual(
+      await assignSiteSupervisor({
+        sessionId: cleaner.sessionId,
+        membershipId: cleaner.membershipId,
+        siteId: north.id,
+        supervisorUserId: sid.userId,
       }),
       { error: "forbidden" },
     );
@@ -263,7 +310,7 @@ describe("site supervisor", { concurrency: 1, timeout: 120000 }, () => {
       { error: "subscription" },
     );
     await storeSubscription(owner.businessId, owner.subscriptionId, { status: "active" });
-    assert.equal(supervisorId(north.id), sid.userId);
+    assert.equal(supervisorId(north.id), sam.userId);
 
     const app = buildApp(async () => {});
     const anonymous = await app.inject({
@@ -287,10 +334,30 @@ describe("site supervisor", { concurrency: 1, timeout: 120000 }, () => {
       },
     });
     assert.equal(posted.statusCode, 200);
-    assert.deepEqual(posted.json(), { outcome: "assigned", supervisorName: "Sam Supervisor" });
-    assert.equal(posted.body.includes(sam.userId), false);
+    assert.deepEqual(posted.json(), {
+      outcome: "assigned",
+      supervisorName: "Sam Supervisor",
+      supervisorEmail: sam.email,
+      replaced: false,
+    });
     assert.equal(posted.body.includes(away.businessId), false);
     assert.equal(supervisorId(north.id), sam.userId);
+    const listedForSite = await app.inject({
+      method: "POST",
+      url: "/sites/supervisors",
+      headers: { "content-type": "application/json" },
+      payload: {
+        sessionId: owner.sessionId,
+        membershipId: owner.membershipId,
+        siteId: north.id,
+      },
+    });
+    assert.equal(listedForSite.statusCode, 200);
+    assert.equal(listedForSite.json().assigned.email, sam.email);
+    assert.equal(
+      listedForSite.json().supervisors.some((supervisor) => supervisor.userId === sam.userId),
+      false,
+    );
     await app.close();
   });
 });
@@ -407,10 +474,10 @@ function siteCode(siteId) {
   return adminValue(`SELECT "siteCode" FROM "Site" WHERE id = '${siteId}'`);
 }
 
-function auditCount(siteId) {
+function auditCount(siteId, action = "SITE_SUPERVISOR_SET") {
   return Number(
     adminValue(
-      `SELECT count(*) FROM "AuditEvent" WHERE "entityId" = '${siteId}' AND action = 'SITE_SUPERVISOR_SET'`,
+      `SELECT count(*) FROM "AuditEvent" WHERE "entityId" = '${siteId}' AND action = '${action}'`,
     ),
   );
 }
@@ -464,6 +531,11 @@ BEGIN
   IF businesses IS NOT NULL THEN
     DELETE FROM "QRLabel" WHERE "siteId" IN (SELECT id FROM "Site" WHERE "businessId" = ANY(businesses));
     DELETE FROM "Site" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationDelivery" WHERE "notificationId" IN (
+      SELECT id FROM "Notification" WHERE "businessId" = ANY(businesses)
+    );
+    DELETE FROM "Notification" WHERE "businessId" = ANY(businesses);
+    DELETE FROM "NotificationPreference" WHERE "businessId" = ANY(businesses);
     DELETE FROM "AuditEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "OutboxEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "Invitation" WHERE "businessId" = ANY(businesses);

@@ -1,5 +1,11 @@
 # Development progress
 
+## Site supervisor assignment
+
+Status: implemented locally on 1 January 2027. Not committed.
+
+Owners and receptionists can assign and replace the supervisor for a site from the Sites Supervisors tab. The tab is shared and follows Overview, Shifts, Assignments, QR code, and Cleaners. Supervisors and cleaners do not see the management tab. A supervisor who creates a site is assigned automatically from the authenticated session, in the same transaction. A generic site update cannot change the supervisor. Replacement keeps the site, shifts, cleaner assignments, and attendance records. Audit events distinguish an initial assignment, a replacement, and an automatic assignment during site creation. No database migration was added. Supervisor assignment notifications were not added because Release 1 keeps the approved eight notification types.
+
 ## Receptionist navigation update
 
 Status: implemented locally on 1 January 2027 and browser-verified. Not committed.

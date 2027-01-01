@@ -40,6 +40,7 @@ Merged stories leave the backlog. Their surviving identifiers stay. Split counts
 | EMP-013 | A supervisor approves or rejects leave. | Removed with EMP-012. | No leave workflow exists. | None | Yes — confirm removal |
 | SITE-004 | An authorised user deactivates or archives a site. | Deactivate only. | Release 1 has no archive. | SITE-004 | Yes |
 | SITE-005 | An authorised user assigns a supervisor to a site. | One Site.supervisorId, not a supervisor list. | Version 10 stores the responsible supervisor on the site. | SITE-005 | Yes |
+| SITE-005 | Only the owner can change a site supervisor. | Owner or receptionist can assign and replace the supervisor. Supervisors still cannot assign, replace, or invite another supervisor. A supervisor-created site is assigned to that supervisor. | Approved 1 January 2027. | SITE-005 | Yes |
 | SITE-006 | An authorised user assigns a cleaner to a site. | Assignment is to a shift schedule. | SiteAssignment references ShiftSchedule. | SITE-006 | Yes |
 | SITE-007 | An authorised user removes a site assignment. | End the assignment. Do not delete it. | History is retained. | SITE-007 | Yes |
 | SITE-008 | An authorised user grants site access to a non-staff user. | Removed. | Public reporters have no account. | None | Yes — confirm removal |

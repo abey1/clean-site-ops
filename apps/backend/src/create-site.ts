@@ -23,14 +23,14 @@ type SiteDraft = {
 
 export type CreateSiteResult =
   | { outcome: "created"; siteId: string }
-  | { error: "session" | "forbidden" | "business" | "subscription" | "site" | "code" };
+  | { error: "session" | "forbidden" | "business" | "subscription" | "site" | "code" | "supervisor" };
 
 /**
  * Create a site in the signed-in membership's business.
- * An owner or supervisor can create it. A receptionist or cleaner cannot.
- * An owner leaves the supervisor empty. A supervisor is assigned to the site they create,
- * so it appears on their site list.
- * The site and its audit row commit together.
+ * An owner, receptionist, or supervisor can create it. A cleaner cannot.
+ * An owner or receptionist leaves the supervisor empty. A supervisor is assigned to the site they create,
+ * so it appears on their site list. The supervisor identity comes from the session.
+ * The site and its audit rows commit together.
  */
 export async function createSite(input: {
   sessionId: unknown;
@@ -45,12 +45,16 @@ export async function createSite(input: {
   country: unknown;
   timezone: unknown;
   status: unknown;
+  supervisorUserId?: unknown;
   now?: Date;
 }): Promise<CreateSiteResult> {
   const now = input.now ?? new Date();
   const opened = await openInviteMembership(input.sessionId, input.membershipId, now, siteRoles);
   if ("error" in opened) {
     return opened;
+  }
+  if (opened.role === "SUPERVISOR" && suppliedOtherSupervisor(input.supervisorUserId, opened.userId)) {
+    return { error: "forbidden" };
   }
   const site = readSite(input);
   if (site === null) {
@@ -135,6 +139,22 @@ export async function createSite(input: {
           supervisorId: supervisorId ?? "none",
         },
       });
+      if (supervisorId !== null) {
+        await appendAuditEvent(tx, {
+          businessId: opened.businessId,
+          actorUserId: opened.userId,
+          entityType: "Site",
+          entityId: created.id,
+          action: "SITE_SUPERVISOR_SET",
+          beforeData: { supervisorUserId: "none" },
+          afterData: {
+            supervisorUserId: supervisorId,
+            previousSupervisorUserId: "none",
+            actorRole: opened.role,
+            assignmentKind: "automatic",
+          },
+        });
+      }
       return created.id;
     });
     if (siteId === null) {
@@ -166,6 +186,13 @@ async function supervisorForCreator(
     return "missing";
   }
   return userId;
+}
+
+function suppliedOtherSupervisor(value: unknown, userId: string): boolean {
+  if (value === undefined || value === null || value === "") {
+    return false;
+  }
+  return typeof value !== "string" || value.toLowerCase() !== userId.toLowerCase();
 }
 
 function readSite(input: {

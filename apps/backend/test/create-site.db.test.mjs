@@ -147,11 +147,19 @@ describe("site creation", { concurrency: 1, timeout: 120000 }, () => {
     assert.equal(authorisedCount(owner.businessId, supervisor.userId), 2);
     assert.equal(siteRow(assigned.id).supervisorId, supervisor.userId);
 
+    const receptionistSite = await createSite({
+      sessionId: receptionist.sessionId,
+      membershipId: receptionist.membershipId,
+      ...sampleSite("rc-3", "Reception desk"),
+    });
+    assert.equal(receptionistSite.outcome, "created");
+    assert.equal(siteRow(receptionistSite.siteId).supervisorId, "");
     assert.deepEqual(
       await createSite({
-        sessionId: receptionist.sessionId,
-        membershipId: receptionist.membershipId,
-        ...sampleSite("rc-3", "Reception desk"),
+        sessionId: supervisor.sessionId,
+        membershipId: supervisor.membershipId,
+        ...sampleSite("sv-other", "Other supervisor site"),
+        supervisorUserId: owner.userId,
       }),
       { error: "forbidden" },
     );
@@ -163,7 +171,7 @@ describe("site creation", { concurrency: 1, timeout: 120000 }, () => {
       }),
       { error: "forbidden" },
     );
-    assert.equal(siteCount(owner.businessId), 3);
+    assert.equal(siteCount(owner.businessId), 4);
 
     assert.deepEqual(
       await createSite({
@@ -191,7 +199,7 @@ describe("site creation", { concurrency: 1, timeout: 120000 }, () => {
       }),
       { error: "site" },
     );
-    assert.equal(siteCount(owner.businessId), 3);
+    assert.equal(siteCount(owner.businessId), 4);
 
     await withBusinessContext(verifiedBusinessId(owner.businessId), (tx) =>
       tx.business.update({ where: { id: owner.businessId }, data: { status: "INACTIVE" } }),
@@ -217,7 +225,7 @@ describe("site creation", { concurrency: 1, timeout: 120000 }, () => {
       { error: "subscription" },
     );
     await storeSubscription(owner.businessId, owner.subscriptionId, { status: "active" });
-    assert.equal(siteCount(owner.businessId), 3);
+    assert.equal(siteCount(owner.businessId), 4);
 
     const app = buildApp(async () => {});
     const anonymous = await app.inject({

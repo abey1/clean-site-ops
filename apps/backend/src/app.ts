@@ -686,10 +686,11 @@ export function buildApp(
         country: record["country"],
         timezone: record["timezone"],
         status: record["status"],
+        supervisorUserId: record["supervisorUserId"] ?? record["supervisorId"],
       });
       if ("error" in result) {
         reply.code(
-          result.error === "site"
+          result.error === "site" || result.error === "supervisor"
             ? 400
             : result.error === "code"
               ? 409
@@ -727,6 +728,10 @@ export function buildApp(
   app.post("/sites/update", async (request, reply) => {
     const record = requestRecord(request.body);
     try {
+      if (record["supervisorUserId"] !== undefined || record["supervisorId"] !== undefined) {
+        reply.code(403);
+        return { error: "forbidden" };
+      }
       const result = await updateSite({
         sessionId: record["sessionId"],
         membershipId: record["membershipId"],
@@ -827,9 +832,10 @@ export function buildApp(
       const result = await listSiteSupervisors({
         sessionId: record["sessionId"],
         membershipId: record["membershipId"],
+        siteId: record["siteId"],
       });
       if ("error" in result) {
-        reply.code(result.error === "session" ? 401 : 403);
+        reply.code(result.error === "session" ? 401 : result.error === "site" ? 404 : 403);
       }
       return result;
     } catch {
@@ -847,16 +853,19 @@ export function buildApp(
         membershipId: record["membershipId"],
         siteId: record["siteId"],
         supervisorUserId: record["supervisorUserId"],
+        expectedSupervisorUserId: record["expectedSupervisorUserId"],
       });
       if ("error" in result) {
         reply.code(
           result.error === "supervisor"
             ? 400
-            : result.error === "site"
-              ? 404
-              : result.error === "session"
-                ? 401
-                : 403,
+            : result.error === "conflict"
+              ? 409
+              : result.error === "site"
+                ? 404
+                : result.error === "session"
+                  ? 401
+                  : 403,
         );
       }
       return result;

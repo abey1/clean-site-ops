@@ -182,8 +182,9 @@ describe("site update", { concurrency: 1, timeout: 120000 }, () => {
         siteId: open.id,
         ...sampleDetails("nd-2", "Reception Depot"),
       }),
-      { error: "forbidden" },
+      { outcome: "updated" },
     );
+    assert.equal(siteRow(open.id).siteName, "Reception Depot");
     assert.deepEqual(
       await updateSite({
         sessionId: cleaner.sessionId,
@@ -212,7 +213,7 @@ describe("site update", { concurrency: 1, timeout: 120000 }, () => {
       }),
       { error: "details" },
     );
-    assert.equal(siteRow(open.id).siteName, "North Yard");
+    assert.equal(siteRow(open.id).siteName, "Reception Depot");
 
     await withBusinessContext(verifiedBusinessId(owner.businessId), (tx) =>
       tx.business.update({ where: { id: owner.businessId }, data: { status: "INACTIVE" } }),
@@ -261,7 +262,6 @@ describe("site update", { concurrency: 1, timeout: 120000 }, () => {
         ...sampleDetails("nd-9", "HTTP Yard"),
         businessId: away.businessId,
         status: "INACTIVE",
-        supervisorId: supervisor.userId,
       },
     });
     assert.equal(posted.statusCode, 200);
@@ -273,6 +273,21 @@ describe("site update", { concurrency: 1, timeout: 120000 }, () => {
     assert.equal(httpRow.supervisorId, "");
     assert.equal(httpRow.businessId, owner.businessId);
     assert.equal(posted.body.includes(away.businessId), false);
+    const blocked = await app.inject({
+      method: "POST",
+      url: "/sites/update",
+      headers: { "content-type": "application/json" },
+      payload: {
+        sessionId: supervisor.sessionId,
+        membershipId: supervisor.membershipId,
+        siteId: assigned.id,
+        ...sampleDetails("AL-1", "Alpha Depot"),
+        supervisorId: otherSupervisor.userId,
+      },
+    });
+    assert.equal(blocked.statusCode, 403);
+    assert.deepEqual(blocked.json(), { error: "forbidden" });
+    assert.equal(siteRow(assigned.id).supervisorId, supervisor.userId);
     await app.close();
   });
 });
@@ -489,8 +504,13 @@ BEGIN
   END IF;
   SELECT array_agg(DISTINCT "businessId") INTO businesses FROM "UserRole" WHERE "userId" = ANY(ids);
   IF businesses IS NOT NULL THEN
-    DELETE FROM "Site" WHERE "businessId" = ANY(businesses);
-    DELETE FROM "AuditEvent" WHERE "businessId" = ANY(businesses);
+      DELETE FROM "Site" WHERE "businessId" = ANY(businesses);
+      DELETE FROM "NotificationDelivery" WHERE "notificationId" IN (
+        SELECT id FROM "Notification" WHERE "businessId" = ANY(businesses)
+      );
+      DELETE FROM "Notification" WHERE "businessId" = ANY(businesses);
+      DELETE FROM "NotificationPreference" WHERE "businessId" = ANY(businesses);
+      DELETE FROM "AuditEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "OutboxEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "Invitation" WHERE "businessId" = ANY(businesses);
     DELETE FROM "CleanerProfile" WHERE "businessId" = ANY(businesses);

@@ -743,10 +743,10 @@ Implementation status: **Foundation present** means the Prisma model and table e
 ### SITE-001 — An authorised user creates a site
 
 - Classification: User-facing
-- Actor: Business owner or supervisor
+- Actor: Business owner, receptionist, or supervisor
 - Priority: P1
 - Status: Foundation present
-- Description: The user creates a Site in their business with address, time zone, and status. A supervisor remains limited to authorised sites afterwards.
+- Description: The user creates a Site in their business with address, time zone, and status. A supervisor remains limited to authorised sites afterwards. When a supervisor creates a site, the authenticated supervisor is assigned automatically in the same transaction. A supervisor cannot choose another supervisor.
 - Source: V10 §4, §13
 - Entities: Site, AuditEvent
 - Components: API, PWA
@@ -759,10 +759,10 @@ Implementation status: **Foundation present** means the Prisma model and table e
 ### SITE-002 — An authorised user views sites
 
 - Classification: User-facing
-- Actor: Business owner or assigned supervisor
+- Actor: Business owner, receptionist, or assigned supervisor
 - Priority: P1
 - Status: Foundation present
-- Description: The owner sees every site in the business. A supervisor sees assigned sites only.
+- Description: The owner and receptionist see every site in the business. A supervisor sees assigned sites only.
 - Source: V10 §14; Proposal V7 §9
 - Entities: Site
 - Components: API, PWA
@@ -807,10 +807,10 @@ Implementation status: **Foundation present** means the Prisma model and table e
 ### SITE-005 — An authorised user sets the site supervisor
 
 - Classification: User-facing
-- Actor: Business owner
+- Actor: Business owner or receptionist
 - Priority: P1
 - Status: Foundation present
-- Description: Site.supervisorId points at one supervisor who already has a supervisor profile in the business.
+- Description: Site.supervisorId points at one supervisor who already has an active supervisor profile in the business. The owner or receptionist can assign or replace that supervisor. A supervisor cannot assign, replace, or invite another supervisor. A supervisor may be responsible for more than one site. Replacement changes only the site supervisor and does not change existing shifts, cleaner assignments, or attendance history. Assignment-dependent access follows the new supervisor. Approved 1 January 2027.
 - Source: V10 §5, §26
 - Entities: Site, SupervisorProfile, AuditEvent
 - Components: API, PWA

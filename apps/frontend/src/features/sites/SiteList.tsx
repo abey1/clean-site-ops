@@ -19,6 +19,7 @@ import {
   Plus,
   QrCode,
   Search,
+  Shield,
   Tag,
   UserPlus,
   UserRound,
@@ -31,11 +32,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { shell } from "../../shell";
 import { type CleanerChoice } from "./AssignCleaner";
-import { AssignSupervisor, type SupervisorChoice } from "./AssignSupervisor";
 import { CreateSite } from "./CreateSite";
 import { DeactivateSite } from "./DeactivateSite";
 import { InactiveSiteBanner } from "./ReactivateSite";
 import { SiteCleanersTab } from "./SiteCleanersTab";
+import { SiteSupervisorsTab } from "./SiteSupervisorsTab";
 import { RegisterSiteQr } from "./RegisterSiteQr";
 import { ReplaceSiteQr } from "./ReplaceSiteQr";
 import { AssignmentList, type ShiftAssignment, type ShiftDay, type SiteShift } from "./ShiftAssignmentCard";
@@ -78,7 +79,7 @@ const STATUS_LABELS: Record<SiteStatus, string> = {
   INACTIVE: "Inactive",
 };
 
-type BoardTab = "overview" | "shifts" | "assignments" | "qr" | "cleaners";
+type BoardTab = "overview" | "shifts" | "assignments" | "qr" | "cleaners" | "supervisors";
 type StatusFilter = "ALL" | SiteStatus;
 
 const TABS: Array<{ id: BoardTab; label: string; shortLabel: string; icon: typeof House }> = [
@@ -87,6 +88,7 @@ const TABS: Array<{ id: BoardTab; label: string; shortLabel: string; icon: typeo
   { id: "assignments", label: "Assignments", shortLabel: "Assign", icon: Users },
   { id: "qr", label: "QR code", shortLabel: "QR", icon: QrCode },
   { id: "cleaners", label: "Cleaners", shortLabel: "Cleaners", icon: UserRound },
+  { id: "supervisors", label: "Supervisors", shortLabel: "Supervisors", icon: Shield },
 ];
 
 const TAB_IDS = TABS.map((item) => item.id);
@@ -108,8 +110,6 @@ export function SiteList({
 }) {
   const [sites, setSites] = useState<Site[] | null>(null);
   const [error, setError] = useState<ListError | null>(null);
-  const [supervisors, setSupervisors] = useState<SupervisorChoice[] | null>(null);
-  const [supervisorListError, setSupervisorListError] = useState(false);
   const [cleaners, setCleaners] = useState<CleanerChoice[] | null>(null);
   const [cleanerListError, setCleanerListError] = useState(false);
   const [activeQrLabels, setActiveQrLabels] = useState<ActiveSiteQr[] | null>(null);
@@ -121,7 +121,8 @@ export function SiteList({
   const [shiftKey, setShiftKey] = useState(0);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
-  const initialNav = readSiteNavigation();
+  const canManageSupervisors = role === "Owner" || role === "Receptionist";
+  const initialNav = readSiteNavigation(canManageSupervisors);
   const [selectedId, setSelectedId] = useState<string | null>(initialNav.siteId);
   const [tab, setTab] = useState<BoardTab>(initialNav.tab);
   const [detailsOpen, setDetailsOpen] = useState(initialNav.siteId !== null);
@@ -140,6 +141,7 @@ export function SiteList({
   const tabBarRef = useRef<HTMLDivElement>(null);
   const wasDesktop = useRef(!compactBoard);
   const supervisorView = role === "Supervisor";
+  const visibleTabs = canManageSupervisors ? TABS : TABS.filter((item) => item.id !== "supervisors");
 
   useEffect(() => {
     function closeSiteMenu(event: MouseEvent) {
@@ -161,7 +163,7 @@ export function SiteList({
 
   useEffect(() => {
     function syncFromHistory() {
-      const next = readSiteNavigation();
+      const next = readSiteNavigation(canManageSupervisors);
       setSelectedId(next.siteId);
       setTab(next.tab);
       setDetailsOpen(next.siteId !== null);
@@ -241,23 +243,6 @@ export function SiteList({
       setShifts(null);
       setShiftListError(false);
     }
-    if (role !== "Owner" && role !== "Receptionist") {
-      setSupervisors(null);
-      setSupervisorListError(false);
-      return () => {
-        cancelled = true;
-      };
-    }
-    void requestSupervisors(sessionId, membershipId).then((result) => {
-      if (cancelled) return;
-      if ("error" in result) {
-        setSupervisorListError(true);
-        setSupervisors(null);
-        return;
-      }
-      setSupervisorListError(false);
-      setSupervisors(result.supervisors);
-    });
     return () => {
       cancelled = true;
     };
@@ -449,12 +434,6 @@ export function SiteList({
         <Alert variant="destructive" role="alert">
           <AlertCircle aria-hidden="true" />
           <AlertDescription>{errorMessage}</AlertDescription>
-        </Alert>
-      ) : null}
-      {(role === "Owner" || role === "Receptionist") && supervisorListError ? (
-        <Alert variant="destructive" role="alert">
-          <AlertCircle aria-hidden="true" />
-          <AlertDescription>Supervisors could not be loaded. Try again.</AlertDescription>
         </Alert>
       ) : null}
       {qrListError ? (
@@ -666,7 +645,7 @@ export function SiteList({
                 role="tablist"
                 aria-label="Site sections"
               >
-                {TABS.map((item) => {
+                {visibleTabs.map((item) => {
                   const Icon = item.icon;
                   const current = tab === item.id;
                   return (
@@ -726,7 +705,21 @@ export function SiteList({
                       </button>
                       <div className={`${siteDetailsOpen ? "" : "hidden xl:block"} ${compactBoard ? "px-3 pb-3" : ""}`}>
                       <dl className="mt-3 flex flex-col gap-2 text-sm text-slate-600">
-                        <div className="flex justify-between gap-3"><dt>Supervisor</dt><dd className="text-right text-slate-900">{selected.supervisorName || "No supervisor"}</dd></div>
+                        <div className="flex justify-between gap-3">
+                          <dt>Supervisor</dt>
+                          <dd className="text-right text-slate-900">
+                            {selected.supervisorName || "No supervisor"}
+                            {canManageSupervisors ? (
+                              <button
+                                type="button"
+                                className="mt-1 block text-sm font-medium text-[#047857] hover:underline"
+                                onClick={() => chooseTab("supervisors")}
+                              >
+                                {selected.supervisorName ? "Manage supervisor" : "Assign supervisor"}
+                              </button>
+                            ) : null}
+                          </dd>
+                        </div>
                         <div className="flex justify-between gap-3"><dt>Client</dt><dd className="text-right text-slate-900">{selected.clientName || "—"}</dd></div>
                         <div className="flex justify-between gap-3"><dt>Contact</dt><dd className="text-right text-slate-900">{selected.siteContactName || "—"}</dd></div>
                         {compactBoard ? <div className="flex justify-between gap-3"><dt>Contact email</dt><dd className="min-w-0 break-all text-right text-slate-900">{selected.siteContactEmail || "—"}</dd></div> : null}
@@ -735,28 +728,8 @@ export function SiteList({
                         <div className="flex justify-between gap-3"><dt>Time zone</dt><dd className="text-right text-slate-900">{selected.timezone}</dd></div>
                         {compactBoard ? <div className="flex justify-between gap-3"><dt>Access instructions</dt><dd className="min-w-0 break-words text-right text-slate-900">{selected.accessInstructions || "—"}</dd></div> : null}
                       </dl>
-                      {(role === "Owner" || role === "Receptionist") && supervisors !== null && supervisors.length > 0 ? (
-                        <AssignSupervisor
-                          sessionId={sessionId}
-                          membershipId={membershipId}
-                          siteId={selected.id}
-                          siteName={selected.siteName}
-                          supervisorName={selected.supervisorName}
-                          supervisors={supervisors}
-                          onAssigned={(supervisorName) => {
-                            setSites((current) =>
-                              current === null
-                                ? current
-                                : current.map((item) => (item.id === selected.id ? { ...item, supervisorName } : item)),
-                            );
-                          }}
-                        />
-                      ) : null}
-                      {(role === "Owner" || role === "Receptionist") && supervisors !== null && supervisors.length === 0 ? (
-                        <p className="mt-3 text-sm text-slate-500">No active supervisors are in this business.</p>
-                      ) : null}
                       {supervisorView ? (
-                        <p className="mt-3 text-sm text-slate-500">Only the owner can change the supervisor for this site.</p>
+                        <p className="mt-3 text-sm text-slate-500">Only the owner or receptionist can change the supervisor for this site.</p>
                       ) : null}
                       </div>
                     </div>
@@ -935,6 +908,22 @@ export function SiteList({
                   disabled={disabled}
                 />
               ) : null}
+              {editingSite || !canManageSupervisors ? null : tab === "supervisors" ? (
+                <SiteSupervisorsTab
+                  sessionId={sessionId}
+                  membershipId={membershipId}
+                  siteId={selected.id}
+                  siteName={selected.siteName}
+                  disabled={disabled}
+                  onAssigned={(supervisorName) => {
+                    setSites((current) =>
+                      current === null
+                        ? current
+                        : current.map((item) => (item.id === selected.id ? { ...item, supervisorName } : item)),
+                    );
+                  }}
+                />
+              ) : null}
             </div>
           )}
         </div>
@@ -1034,13 +1023,14 @@ function QuickAction({
   );
 }
 
-function readSiteNavigation(): { siteId: string | null; tab: BoardTab } {
+function readSiteNavigation(canManageSupervisors: boolean): { siteId: string | null; tab: BoardTab } {
   const params = new URLSearchParams(window.location.search);
   const siteId = params.get("site")?.trim() ?? "";
   const tab = params.get("tab");
+  const allowed = TAB_IDS.includes(tab as BoardTab) ? (tab as BoardTab) : "overview";
   return {
     siteId: siteId === "" ? null : siteId,
-    tab: TAB_IDS.includes(tab as BoardTab) ? (tab as BoardTab) : "overview",
+    tab: allowed === "supervisors" && !canManageSupervisors ? "overview" : allowed,
   };
 }
 
@@ -1389,44 +1379,6 @@ async function requestCleaners(
       }
     }
     return { cleaners };
-  }
-  if (body.error === "session") return { error: "session" };
-  if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
-    return { error: "closed" };
-  }
-  return { error: "unavailable" };
-}
-
-async function requestSupervisors(
-  sessionId: string,
-  membershipId: string,
-): Promise<{ supervisors: SupervisorChoice[] } | { error: ListError }> {
-  let response: Response;
-  try {
-    response = await fetch(`${shell.apiBaseUrl}/sites/supervisors`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sessionId, membershipId }),
-    });
-  } catch {
-    return { error: "unavailable" };
-  }
-  let body: { outcome?: unknown; supervisors?: unknown; error?: unknown };
-  try {
-    body = (await response.json()) as { outcome?: unknown; supervisors?: unknown; error?: unknown };
-  } catch {
-    return { error: "unavailable" };
-  }
-  if (body.outcome === "listed" && Array.isArray(body.supervisors)) {
-    const supervisors: SupervisorChoice[] = [];
-    for (const item of body.supervisors) {
-      if (item === null || typeof item !== "object") continue;
-      const record = item as Record<string, unknown>;
-      if (typeof record["userId"] === "string" && typeof record["name"] === "string") {
-        supervisors.push({ userId: record["userId"], name: record["name"] });
-      }
-    }
-    return { supervisors };
   }
   if (body.error === "session") return { error: "session" };
   if (body.error === "business" || body.error === "subscription" || body.error === "forbidden") {
