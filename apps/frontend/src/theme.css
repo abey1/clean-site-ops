@@ -8,6 +8,8 @@
  * scheme with `.scheme-light` / `.scheme-dark` without a theme store.
  */
 :root {
+  /* Mobile app header height. Detail tab bars stick directly under it. */
+  --app-header-height: 3.5rem;
   color-scheme: light dark;
   color: CanvasText;
   background-color: Canvas;
@@ -141,6 +143,26 @@
   body {
     margin: 0;
     min-width: 320px;
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --app-header-height: 4rem;
+    }
+  }
+
+  /* Shared sticky chrome. New detail pages should use these classes so the header and tabs stay together when the page is scrolled. */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: var(--app-header-height);
+  }
+
+  .site-detail-tabs {
+    position: sticky;
+    top: var(--app-header-height);
+    z-index: 10;
   }
 
   @media (prefers-reduced-motion: reduce) {

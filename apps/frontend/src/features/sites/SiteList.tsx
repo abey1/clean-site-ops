@@ -642,7 +642,7 @@ export function SiteList({
               <div ref={setEditHost} />
               <div
                 ref={tabBarRef}
-                className="sticky top-14 z-10 -mx-4 flex gap-1 overflow-x-auto border-b border-[#E2E8F0] bg-white px-2 py-1 md:static md:mx-0 md:overflow-x-auto md:border-0 md:bg-transparent md:px-0 md:py-0"
+                className="site-detail-tabs -mx-4 flex gap-1 overflow-x-auto border-b border-[#E2E8F0] bg-white px-2 py-1 md:static md:mx-0 md:overflow-x-auto md:border-0 md:bg-transparent md:px-0 md:py-0"
                 role="tablist"
                 aria-label="Site sections"
               >

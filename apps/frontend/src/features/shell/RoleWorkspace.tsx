@@ -205,7 +205,7 @@ export function RoleWorkspace({
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className={`sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b px-3 lg:h-16 lg:px-5 xl:px-8 ${role === "Supervisor" || role === "Receptionist" ? "border-transparent bg-[#0b2348] text-white md:border-[#E2E8F0] md:bg-white md:text-[#0F172A]" : "border-[#E2E8F0] bg-white"}`}>
+        <header className={`app-header flex items-center justify-between gap-3 border-b px-3 lg:px-5 xl:px-8 ${role === "Supervisor" || role === "Receptionist" ? "border-transparent bg-[#0b2348] text-white md:border-[#E2E8F0] md:bg-white md:text-[#0F172A]" : "border-[#E2E8F0] bg-white"}`}>
           <div className="flex min-w-0 items-center gap-2">
             <button
               ref={menuButtonRef}
@@ -417,7 +417,7 @@ function CleanerPhone({
   }, [profileOpen]);
   return (
     <div className="scheme-light flex min-h-dvh flex-col bg-[#f3f6fb] font-sans text-slate-900">
-      <header className="flex items-center justify-between bg-[#0b2348] px-4 py-3 text-white">
+      <header className="app-header flex items-center justify-between bg-[#0b2348] px-4 text-white">
         <span className="flex items-center gap-2 font-semibold">
           <Droplets aria-hidden="true" className="size-5 text-sky-300" />
           {BRAND}

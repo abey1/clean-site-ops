@@ -334,7 +334,7 @@ export function CleanerSitesPage({
                   </div>
                 </div>
               </div>
-              <div className="sticky top-14 z-10 -mx-4 flex gap-1 overflow-x-auto border-b border-[#E2E8F0] bg-white px-2 py-1 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0" role="tablist" aria-label="Site sections">
+              <div className="site-detail-tabs -mx-4 flex gap-1 overflow-x-auto border-b border-[#E2E8F0] bg-white px-2 py-1 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0" role="tablist" aria-label="Site sections">
                 {TABS.map((item) => {
                   const Icon = item.icon;
                   const current = tab === item.id;
