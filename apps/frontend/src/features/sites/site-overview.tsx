@@ -15,45 +15,67 @@ export function OverviewSummaryCard({
   icon: Icon,
   label,
   value,
+  detail,
   tone,
+  onClick,
 }: {
   icon: LucideIcon;
   label: string;
   value: string;
+  detail?: string | undefined;
   tone: SummaryTone;
+  onClick?: (() => void) | undefined;
 }) {
-  return (
-    <article className={`flex h-full min-h-[108px] flex-col rounded-2xl border p-3 ${SUMMARY_TONES[tone]}`}>
+  const content = (
+    <>
       <span className="inline-flex size-9 items-center justify-center rounded-xl bg-card/80">
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <p className="mt-3 text-xs text-muted-foreground">{label}</p>
       <p className="mt-0.5 break-words text-sm font-semibold text-foreground">{value}</p>
-    </article>
+      {detail ? <p className="mt-0.5 text-xs text-muted-foreground">{detail}</p> : null}
+    </>
   );
+  const className = `flex h-full min-h-[108px] flex-col rounded-2xl border p-3 text-left ${SUMMARY_TONES[tone]}`;
+  if (onClick) {
+    return (
+      <button type="button" className={`${className} focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`} onClick={onClick}>
+        {content}
+      </button>
+    );
+  }
+  return <article className={className}>{content}</article>;
 }
 
 export type SiteInfoField = {
   id: string;
   icon: LucideIcon;
   label: string;
-  value: string;
+  value: ReactNode;
   className: string;
 };
 
-export function SiteInfoPanel({ fields }: { fields: SiteInfoField[] }) {
+export function SiteInfoPanel({
+  fields,
+  title = "Site information",
+  icon: TitleIcon = Info,
+}: {
+  fields: SiteInfoField[];
+  title?: string;
+  icon?: LucideIcon;
+}) {
   return (
     <section className="overflow-hidden rounded-2xl border border-overview-mint-border bg-card shadow-card">
       <h3 className="flex items-center gap-2 bg-overview-mint px-4 py-3 text-sm font-semibold text-foreground">
-        <Info aria-hidden="true" className="size-5 text-primary" />
-        Site information
+        <TitleIcon aria-hidden="true" className="size-5 text-primary" />
+        {title}
       </h3>
       <dl className="grid md:grid-cols-2">
         {fields.map((field) => {
           const Icon = field.icon;
           return (
             <div key={field.id} className={`flex items-start gap-3 border-b border-border px-4 py-3 last:border-b-0 ${field.className}`}>
-              <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
+              <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.75} />
               <div className="min-w-0">
                 <dt className="text-xs text-muted-foreground">{field.label}</dt>
                 <dd className="break-words text-sm font-semibold text-foreground">{field.value}</dd>
@@ -62,6 +84,31 @@ export function SiteInfoPanel({ fields }: { fields: SiteInfoField[] }) {
           );
         })}
       </dl>
+    </section>
+  );
+}
+
+export function SiteSectionPanel({
+  icon: Icon,
+  title,
+  action,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-2xl border border-overview-mint-border bg-card shadow-card">
+      <div className="flex items-center justify-between gap-2 bg-overview-mint px-4 py-3">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Icon aria-hidden="true" className="size-5 text-primary" />
+          {title}
+        </h3>
+        {action}
+      </div>
+      <div className="p-4">{children}</div>
     </section>
   );
 }

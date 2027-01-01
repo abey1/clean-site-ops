@@ -73,6 +73,7 @@ export function UpdateSite({
   onSaved,
   buttonClassName,
   compactTrigger = false,
+  triggerLabel,
   formHost = null,
   onEditingChange,
 }: {
@@ -82,6 +83,7 @@ export function UpdateSite({
   onSaved: (details: SiteDetails) => void;
   buttonClassName?: string;
   compactTrigger?: boolean;
+  triggerLabel?: string;
   formHost?: HTMLElement | null;
   onEditingChange?: (open: boolean) => void;
 }) {
@@ -204,7 +206,7 @@ export function UpdateSite({
           }}
         >
           <Pencil aria-hidden="true" />
-          <span className={compactTrigger ? "hidden" : undefined}>{`Edit ${site.siteName}`}</span>
+          <span className={compactTrigger ? "hidden" : undefined}>{triggerLabel ?? `Edit ${site.siteName}`}</span>
         </Button>
       </div>
     );

@@ -3,34 +3,48 @@ import {
   AlertCircle,
   ArrowLeft,
   Building2,
-  Calendar,
-  CalendarClock,
-  ChevronDown,
-  ChevronRight,
-  CircleCheck,
-  CircleMinus,
+  BriefcaseBusiness,
+  CalendarDays,
+  ClipboardList,
   Clock,
+  ContactRound,
   Ellipsis,
-  FileText,
   Filter,
+  Globe,
+  Hash,
   House,
   Mail,
   MapPin,
+  Phone,
   Plus,
   QrCode,
-  Search,
-  Shield,
-  Tag,
+  ShieldUser,
   UserPlus,
-  UserRound,
   Users,
   X,
 } from "lucide-react";
 
+import { ENTITY_ILLUSTRATIONS } from "@/assets/illustrations";
+import { EntityHeader, SiteCodeBadge } from "@/components/entity-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { PageNotificationHost } from "../shell/page-notification";
+import {
+  SiteDetailTabs,
+  SiteEmptyState,
+  SiteFilterSelect,
+  SiteSearchField,
+  SiteSelectionCard,
+  SiteStatusBadge,
+} from "./site-board";
+import {
+  OverviewSkeleton,
+  OverviewSummaryCard,
+  SiteActionButton,
+  SiteActionsPanel,
+  SiteInfoPanel,
+  SiteSectionPanel,
+} from "./site-overview";
 import { shell } from "../../shell";
 import { type CleanerChoice } from "./AssignCleaner";
 import { CreateSite } from "./CreateSite";
@@ -74,22 +88,16 @@ const LIST_ERRORS: Record<ListError, string> = {
   unavailable: "Sites could not be loaded. Try again.",
 };
 
-const STATUS_LABELS: Record<SiteStatus, string> = {
-  DRAFT: "Draft",
-  ACTIVE: "Active",
-  INACTIVE: "Inactive",
-};
-
 type BoardTab = "overview" | "shifts" | "assignments" | "qr" | "cleaners" | "supervisors";
 type StatusFilter = "ALL" | SiteStatus;
 
 const TABS: Array<{ id: BoardTab; label: string; shortLabel: string; icon: typeof House }> = [
   { id: "overview", label: "Overview", shortLabel: "Overview", icon: House },
-  { id: "shifts", label: "Shifts", shortLabel: "Shifts", icon: Calendar },
-  { id: "assignments", label: "Assignments", shortLabel: "Assign", icon: Users },
+  { id: "shifts", label: "Shifts", shortLabel: "Shifts", icon: CalendarDays },
+  { id: "assignments", label: "Assignments", shortLabel: "Assign", icon: ClipboardList },
   { id: "qr", label: "QR code", shortLabel: "QR", icon: QrCode },
-  { id: "cleaners", label: "Cleaners", shortLabel: "Cleaners", icon: UserRound },
-  { id: "supervisors", label: "Supervisors", shortLabel: "Supervisors", icon: Shield },
+  { id: "cleaners", label: "Cleaners", shortLabel: "Cleaners", icon: Users },
+  { id: "supervisors", label: "Supervisors", shortLabel: "Supervisors", icon: ShieldUser },
 ];
 
 const TAB_IDS = TABS.map((item) => item.id);
@@ -130,8 +138,6 @@ export function SiteList({
   const [detailsOpen, setDetailsOpen] = useState(initialNav.siteId !== null);
   const [addingSite, setAddingSite] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [siteDetailsOpen, setSiteDetailsOpen] = useState(false);
-  const [shiftSummaryOpen, setShiftSummaryOpen] = useState(false);
   const [editingSite, setEditingSite] = useState(false);
   const [editHost, setEditHost] = useState<HTMLDivElement | null>(null);
   const compactBoard = useCompactBoard();
@@ -269,11 +275,6 @@ export function SiteList({
   const durationLabel = durations.length === 0 ? "—" : durations.length === 1 ? `${durations[0]} min` : "Mixed";
   const qrToken = selected === null ? null : activeQrLabels?.find((item) => item.siteId === selected.id)?.token ?? null;
   const qrRegistered = selected !== null && (activeQrLabels ?? []).some((item) => item.siteId === selected.id);
-  const selectedAccent = supervisorView
-    ? "border-emerald-300 bg-emerald-50"
-    : "border-sky-300 bg-sky-50";
-  const tabAccent = "bg-[#009E60] font-semibold text-white";
-
   function writeNavigation(siteId: string | null, nextTab: BoardTab, mode: "push" | "replace") {
     const url = new URL(window.location.href);
     if (siteId === null) {
@@ -298,8 +299,6 @@ export function SiteList({
     setTab(resolvedTab);
     setMoreOpen(false);
     setDetailsOpen(true);
-    setSiteDetailsOpen(false);
-    setShiftSummaryOpen(false);
     setEditingSite(false);
     if (openingFromList) detailsFromList.current = true;
     writeNavigation(siteId, resolvedTab, openingFromList ? "push" : "replace");
@@ -429,7 +428,10 @@ export function SiteList({
         />
       ) : null}
       {sites === null && error === null ? (
-        <p role="status" className="text-sm text-slate-500">Loading sites…</p>
+        <>
+          <p role="status" className="sr-only">Loading sites…</p>
+          <OverviewSkeleton />
+        </>
       ) : null}
       {errorMessage !== null ? (
         <Alert variant="destructive" role="alert">
@@ -462,46 +464,31 @@ export function SiteList({
         </Alert>
       ) : null}
       {sites !== null && sites.length === 0 ? (
-        <p role="status" className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-sm text-slate-500">
-          {supervisorView ? "No sites are assigned to you." : "No sites are in this business. Add the first site to start shifts and QR codes."}
-        </p>
+        <SiteEmptyState
+          icon={Building2}
+          title={supervisorView ? "No sites are assigned to you." : "No sites yet"}
+          description={supervisorView ? "Sites assigned to you will appear here." : "Add the first site to start shifts and QR codes."}
+        />
       ) : null}
       {sites !== null && sites.length > 0 ? (
-        <div className="grid items-start gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
           <div
             ref={listRef}
-            className={`flex flex-col gap-3 ${compactBoard ? "" : "rounded-2xl border border-slate-200 bg-white p-3"} ${compactBoard && detailsOpen ? "hidden" : ""}`}
+            className={`flex min-w-0 max-w-full flex-col gap-3 ${compactBoard ? "" : "rounded-2xl border border-border bg-card p-3"} ${compactBoard && detailsOpen ? "hidden" : ""}`}
           >
             <div className="flex flex-wrap gap-2">
-              <div className="relative min-w-0 flex-1 basis-[12rem]">
-                <Search aria-hidden="true" className="pointer-events-none absolute top-3 left-3 size-4 text-slate-400" />
-                <Input
-                  aria-label="Search sites"
-                  className="pl-9"
-                  placeholder="Search sites..."
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </div>
-              <label className="relative">
-                <Filter aria-hidden="true" className="pointer-events-none absolute top-3 left-2 size-4 text-slate-400" />
-                <select
-                  aria-label="Site status"
-                  className="h-11 rounded-md border border-slate-200 bg-white py-0 pr-7 pl-7 text-sm text-slate-700"
-                  value={statusFilter}
-                  onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
-                >
-                  <option value="ALL">{compactBoard ? "All" : "All status"}</option>
-                  <option value="ACTIVE">Active</option>
-                  <option value="DRAFT">Draft</option>
-                  <option value="INACTIVE">Inactive</option>
-                </select>
-              </label>
+              <SiteSearchField value={query} onChange={setQuery} />
+              <SiteFilterSelect label="Site status" icon={Filter} value={statusFilter} onChange={(value) => setStatusFilter(value as StatusFilter)}>
+                <option value="ALL">{compactBoard ? "All" : "All status"}</option>
+                <option value="ACTIVE">Active</option>
+                <option value="DRAFT">Draft</option>
+                <option value="INACTIVE">Inactive</option>
+              </SiteFilterSelect>
             </div>
             {visibleSites.length === 0 ? (
-              <p className="px-1 py-6 text-sm text-slate-500">No sites match that search.</p>
+              <p className="px-1 py-6 text-sm text-muted-foreground">No sites match that search.</p>
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className="flex min-w-0 flex-col gap-2">
                 {visibleSites.map((site) => {
                   const count = (shifts ?? []).filter((shift) => shift.siteId === site.id && shift.status !== "CANCELLED").length;
                   const people = new Set(
@@ -512,30 +499,20 @@ export function SiteList({
                   const current = (selected?.id ?? selectedId) === site.id;
                   return (
                     <li key={site.id}>
-                      <button
-                        type="button"
-                        className={`flex w-full items-start gap-3 rounded-xl border px-4 py-3.5 text-left focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none ${current ? (compactBoard ? "border-[#86DDB4] bg-[#ECFDF5]" : selectedAccent) : "border-[#E2E8F0] bg-white hover:bg-slate-50"}`}
-                        aria-current={current ? "true" : undefined}
-                        onClick={() => chooseSite(site.id)}
-                      >
-                        <span className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg ${compactBoard || supervisorView ? "bg-[#D1FAE5] text-[#009E60]" : "bg-sky-100 text-sky-700"}`}>
-                          <Building2 aria-hidden="true" className="size-5" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-center justify-between gap-2">
-                            <span className="truncate text-sm font-semibold text-slate-900">{site.siteName}</span>
-                            <SiteStatusPill status={site.status} />
-                          </span>
-                          <span className="mt-0.5 block truncate text-xs text-slate-500">
-                            {site.suburb} {site.state} {site.postcode}
-                          </span>
-                          <span className="mt-2 flex gap-3 text-xs text-slate-500">
+                      <SiteSelectionCard
+                        name={site.siteName}
+                        location={`${site.suburb} ${site.state} ${site.postcode}`}
+                        badge={<SiteStatusBadge status={site.status} />}
+                        meta={(
+                          <>
                             <span>{count} {count === 1 ? "shift" : "shifts"}</span>
                             <span>{people > 0 ? `${people} ${people === 1 ? "cleaner" : "cleaners"}` : "No cleaner"}</span>
-                          </span>
-                        </span>
-                        {compactBoard ? <ChevronRight aria-hidden="true" className="mt-2 size-4 shrink-0 text-slate-400" /> : null}
-                      </button>
+                          </>
+                        )}
+                        selected={current}
+                        showChevron={compactBoard}
+                        onClick={() => chooseSite(site.id)}
+                      />
                     </li>
                   );
                 })}
@@ -543,41 +520,29 @@ export function SiteList({
             )}
           </div>
           {selected === null ? null : (
-            <div className={`flex flex-col ${compactBoard ? "gap-3" : "gap-4"} ${compactBoard ? "" : "rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"} ${compactBoard && !detailsOpen ? "hidden" : ""}`}>
-              <div className={compactBoard ? `rounded-[12px] border p-3 ${selected.status === "ACTIVE" ? "border-[#A7F3D0] bg-[#ECFDF5]" : selected.status === "INACTIVE" ? "border-[#FECACA] bg-[#FEF2F2]" : "border-[#E2E8F0] bg-white"}` : ""}>
-                <div className="flex items-start justify-between gap-2">
-                  <div className={`min-w-0 flex-1 ${compactBoard ? "flex items-start gap-2.5" : ""}`}>
-                    {compactBoard ? (
-                      <span className={`flex size-11 shrink-0 items-center justify-center rounded-[10px] ${selected.status === "INACTIVE" ? "bg-[#FEE2E2] text-[#B91C1C]" : "bg-[#D1FAE5] text-[#009E60]"}`}>
-                        <Building2 aria-hidden="true" className="size-6" />
-                      </span>
-                    ) : null}
-                    <div className="min-w-0">
-                      <div className={`flex min-w-0 ${compactBoard ? "flex-col items-start gap-1" : "flex-wrap items-center gap-2"}`}>
-                        <h2 className={`min-w-0 break-words font-semibold text-[#0F172A] ${compactBoard ? "text-[18px] leading-6" : "text-xl text-slate-900"}`}>{selected.siteName}</h2>
-                        <SiteStatusPill status={selected.status} compact={compactBoard} />
-                      </div>
-                      {compactBoard ? null : (
-                        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
-                          <span className="inline-flex min-w-0 items-start gap-1 break-words">
-                            <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                            {selected.addressLine1}, {selected.suburb} {selected.state} {selected.postcode}
-                          </span>
-                          <span className="max-w-full truncate rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
-                            Code: {selected.siteCode}
-                          </span>
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
+            <div className={`@container flex min-w-0 flex-col ${compactBoard ? "gap-3" : "gap-4"} ${compactBoard ? "" : "rounded-2xl border border-border bg-card p-4 sm:p-5"} ${compactBoard && !detailsOpen ? "hidden" : ""}`}>
+              <EntityHeader
+                icon={Building2}
+                title={selected.siteName}
+                badge={<SiteStatusBadge status={selected.status} />}
+                metadata={(
+                  <>
+                    <span className="flex min-w-0 max-w-full items-start gap-1 break-words sm:flex-1">
+                      <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                      {siteAddress(selected)}
+                    </span>
+                    <SiteCodeBadge code={selected.siteCode} />
+                  </>
+                )}
+                actions={(
+                  <>
                     <UpdateSite
                       key={selected.id}
                       sessionId={sessionId}
                       membershipId={membershipId}
                       site={selected}
-                      compactTrigger={compactBoard}
-                      buttonClassName={compactBoard ? "h-11 w-11 rounded-[10px] border-[#CBD5E1] bg-white px-0" : "h-11 min-w-11 rounded-lg border-[#CBD5E1] bg-white px-3"}
+                      triggerLabel="Edit site"
+                      buttonClassName="h-11 min-w-11 rounded-lg border-border bg-card px-3"
                       formHost={editHost}
                       onEditingChange={setEditingSite}
                       onSaved={(details) => {
@@ -594,13 +559,13 @@ export function SiteList({
                         aria-label="More site actions"
                         aria-expanded={moreOpen}
                         aria-haspopup="menu"
-                        className="inline-flex size-11 items-center justify-center rounded-[10px] border border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none"
+                        className="inline-flex size-11 items-center justify-center rounded-[10px] border border-border bg-card text-foreground hover:bg-secondary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         onClick={() => setMoreOpen((open) => !open)}
                       >
                         <Ellipsis aria-hidden="true" className="size-5" />
                       </button>
                       {moreOpen ? (
-                        <div role="menu" className="absolute right-0 z-20 mt-1 min-w-[210px] max-w-[calc(100vw-1.5rem)] rounded-[12px] border border-[#E2E8F0] bg-white p-1.5 shadow-md">
+                        <div role="menu" className="absolute right-0 z-30 mt-1 min-w-[210px] max-w-[calc(100vw-1.5rem)] rounded-[12px] border border-border bg-card p-1.5 shadow-md">
                           {selected.status !== "INACTIVE" ? (
                             <DeactivateSite
                               sessionId={sessionId}
@@ -618,157 +583,73 @@ export function SiteList({
                               }}
                             />
                           ) : (
-                            <p className="px-3 py-2 text-sm text-slate-500">This site is inactive. Shifts and QR codes stay as they were.</p>
+                            <p className="px-3 py-2 text-sm text-muted-foreground">This site is inactive. Shifts and QR codes stay as they were.</p>
                           )}
                         </div>
                       ) : null}
                     </div>
-                  </div>
-                </div>
-                {compactBoard ? (
-                  <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-5 text-[#475569]">
-                    <span className="inline-flex min-w-0 max-w-full items-start gap-1 break-words">
-                      <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                      {selected.addressLine1}, {selected.suburb} {selected.state} {selected.postcode}
-                    </span>
-                    <span aria-hidden="true" className="hidden h-3 w-px bg-[#CBD5E1] min-[360px]:inline-block" />
-                    <span className="inline-flex min-w-0 items-center gap-1 break-all">
-                      <Tag aria-hidden="true" className="size-3.5 shrink-0" />
-                      {selected.siteCode}
-                    </span>
-                  </p>
-                ) : null}
-              </div>
+                  </>
+                )}
+                illustrationSrc={ENTITY_ILLUSTRATIONS.sites}
+              />
               <div ref={setEditHost} />
-              <div
-                ref={tabBarRef}
-                className="site-detail-tabs -mx-4 flex gap-1 overflow-x-auto border-b border-[#E2E8F0] bg-white px-2 py-1 md:static md:mx-0 md:overflow-x-auto md:border-0 md:bg-transparent md:px-0 md:py-0"
-                role="tablist"
-                aria-label="Site sections"
-              >
-                {visibleTabs.map((item) => {
-                  const Icon = item.icon;
-                  const current = tab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={current}
-                      className={`flex min-h-14 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 py-1.5 text-[11px] font-medium md:min-h-0 md:flex-none md:flex-row md:rounded-lg md:px-3 md:py-2 md:text-sm ${
-                        current ? tabAccent : "text-[#334155] hover:bg-slate-100"
-                      }`}
-                      onClick={() => chooseTab(item.id)}
-                    >
-                      <Icon aria-hidden="true" className="size-5 md:hidden" />
-                      <span className="md:hidden">{item.shortLabel}</span>
-                      <span className="hidden md:inline">{item.label}</span>
-                    </button>
-                  );
-                })}
+              <div ref={tabBarRef}>
+                <SiteDetailTabs tabs={visibleTabs} current={tab} label="Site sections" onChange={chooseTab} />
               </div>
               {editingSite ? null : tab === "overview" ? (
                 <div className={`flex flex-col ${compactBoard ? "gap-3" : "gap-4"}`}>
-                  <div className={`order-1 grid grid-cols-2 ${compactBoard ? "gap-2" : "gap-3"} xl:grid-cols-4`}>
-                    <Stat icon={CalendarClock} label={`${openShifts.length} ${openShifts.length === 1 ? "Shift" : "Shifts"}`} detail="On this site" tint={compactBoard ? "bg-[#D1FAE5] text-[#009E60]" : supervisorView ? "text-emerald-600 bg-emerald-50" : "text-sky-600 bg-sky-50"} compact={compactBoard} />
-                    <Stat icon={Users} label={`${cleanerNames.length} ${cleanerNames.length === 1 ? "Cleaner" : "Cleaners"}`} detail="Assigned now" tint={compactBoard ? "bg-[#D1FAE5] text-[#009E60]" : supervisorView ? "text-emerald-600 bg-emerald-50" : "text-sky-600 bg-sky-50"} compact={compactBoard} />
-                    <Stat icon={Clock} label={durationLabel} detail={durations.length === 1 ? "Per shift" : "Shift length"} tint={compactBoard ? "bg-[#D1FAE5] text-[#009E60]" : supervisorView ? "text-emerald-600 bg-emerald-50" : "text-sky-600 bg-sky-50"} compact={compactBoard} />
-                    <button type="button" className={`border border-[#E2E8F0] bg-white text-left hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none ${compactBoard ? "flex min-h-[68px] items-center gap-2 rounded-[12px] p-2.5" : "rounded-2xl p-4"}`} onClick={() => chooseTab("qr")}>
-                      <span className={`inline-flex shrink-0 items-center justify-center rounded-lg ${compactBoard ? "size-8 bg-[#D1FAE5] text-[#009E60]" : `size-9 ${supervisorView ? "bg-emerald-50 text-emerald-600" : "bg-sky-50 text-sky-600"}`}`}>
-                        <QrCode aria-hidden="true" className="size-5" />
-                      </span>
-                      <span className={compactBoard ? "min-w-0 flex-1" : ""}>
-                        <span className={`block font-semibold text-slate-900 ${compactBoard ? "text-[14px] leading-5" : "mt-3 text-sm"}`}>Site QR code</span>
-                        <span className={`block text-slate-500 ${compactBoard ? "text-[11px] leading-4" : "mt-1 text-xs"}`}>{qrRegistered ? "Active" : "Not created"}</span>
-                      </span>
-                      {compactBoard ? <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-[#475569]" /> : null}
-                    </button>
+                  <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+                    <OverviewSummaryCard icon={CalendarDays} label="Shifts" value={String(openShifts.length)} detail="On this site" tone="mint" />
+                    <OverviewSummaryCard icon={Users} label="Cleaners" value={String(cleanerNames.length)} detail="Assigned now" tone="blue" />
+                    <OverviewSummaryCard icon={Clock} label="Shift length" value={durationLabel} detail={durations.length === 1 ? "Per shift" : "Shift length"} tone="cream" />
+                    <OverviewSummaryCard icon={QrCode} label="Site QR code" value={qrRegistered ? "Active" : "Not created"} detail={qrRegistered ? "Ready to print" : "No active code"} tone="lavender" onClick={() => chooseTab("qr")} />
                   </div>
-                  <div className={`order-3 grid ${compactBoard ? "grid-cols-2 gap-2" : "gap-3 sm:grid-cols-2 xl:order-4 xl:grid-cols-4"}`}>
-                    <QuickAction icon={Plus} label="Add shift" detail="Create a schedule" compact={compactBoard} onClick={() => chooseTab("shifts")} />
-                    <QuickAction icon={UserPlus} label="Assign cleaner" detail="Put someone on a shift" compact={compactBoard} onClick={() => chooseTab("assignments")} />
-                    <QuickAction icon={Mail} label="Invite cleaner" detail="Send a join link" compact={compactBoard} onClick={() => chooseTab("cleaners")} />
-                    <QuickAction icon={QrCode} label="Print QR code" detail={qrRegistered ? "Open the code" : "Create a code first"} compact={compactBoard} onClick={() => chooseTab("qr")} />
-                  </div>
-                  <div className={`order-4 grid ${compactBoard ? "gap-2" : "gap-4"} lg:grid-cols-2 xl:order-3`}>
-                    <div className={compactBoard ? "rounded-[12px] border border-[#E2E8F0] bg-white" : "rounded-2xl border border-slate-200 p-4"}>
-                      <button
-                        type="button"
-                        className={`flex w-full items-center justify-between gap-2 text-left xl:pointer-events-none ${compactBoard ? "min-h-12 px-3 py-2" : ""}`}
-                        aria-expanded={siteDetailsOpen}
-                        onClick={() => setSiteDetailsOpen((open) => !open)}
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          {compactBoard ? <FileText aria-hidden="true" className="size-4 shrink-0 text-[#475569]" /> : null}
-                          <h3 className="text-sm font-semibold text-slate-900">Site details</h3>
-                        </span>
-                        <ChevronDown aria-hidden="true" className={`size-4 text-slate-500 xl:hidden ${siteDetailsOpen ? "rotate-180" : ""}`} />
-                      </button>
-                      <div className={`${siteDetailsOpen ? "" : "hidden xl:block"} ${compactBoard ? "px-3 pb-3" : ""}`}>
-                      <dl className="mt-3 flex flex-col gap-2 text-sm text-slate-600">
-                        <div className="flex justify-between gap-3">
-                          <dt>Supervisor</dt>
-                          <dd className="text-right text-slate-900">
-                            {selected.supervisorName || "No supervisor"}
-                            {canManageSupervisors ? (
-                              <button
-                                type="button"
-                                className="mt-1 block text-sm font-medium text-[#047857] hover:underline"
-                                onClick={() => chooseTab("supervisors")}
-                              >
-                                {selected.supervisorName ? "Manage supervisor" : "Assign supervisor"}
-                              </button>
-                            ) : null}
-                          </dd>
-                        </div>
-                        <div className="flex justify-between gap-3"><dt>Client</dt><dd className="text-right text-slate-900">{selected.clientName || "—"}</dd></div>
-                        <div className="flex justify-between gap-3"><dt>Contact</dt><dd className="text-right text-slate-900">{selected.siteContactName || "—"}</dd></div>
-                        {compactBoard ? <div className="flex justify-between gap-3"><dt>Contact email</dt><dd className="min-w-0 break-all text-right text-slate-900">{selected.siteContactEmail || "—"}</dd></div> : null}
-                        <div className="flex justify-between gap-3"><dt>Phone</dt><dd className="text-right text-slate-900">{selected.phone || "—"}</dd></div>
-                        {compactBoard ? <div className="flex justify-between gap-3"><dt>Address</dt><dd className="min-w-0 break-words text-right text-slate-900">{selected.addressLine1}{selected.addressLine2 ? `, ${selected.addressLine2}` : ""}, {selected.suburb} {selected.state} {selected.postcode}</dd></div> : null}
-                        <div className="flex justify-between gap-3"><dt>Time zone</dt><dd className="text-right text-slate-900">{selected.timezone}</dd></div>
-                        {compactBoard ? <div className="flex justify-between gap-3"><dt>Access instructions</dt><dd className="min-w-0 break-words text-right text-slate-900">{selected.accessInstructions || "—"}</dd></div> : null}
-                      </dl>
+                  <div className="grid gap-4 @min-[52rem]:grid-cols-2">
+                    <div>
+                      <SiteInfoPanel fields={managementInfoFields(selected, canManageSupervisors, () => chooseTab("supervisors"))} />
                       {supervisorView ? (
-                        <p className="mt-3 text-sm text-slate-500">Only the owner or receptionist can change the supervisor for this site.</p>
+                        <p className="mt-2 text-sm text-muted-foreground">Only the owner or receptionist can change the supervisor for this site.</p>
                       ) : null}
-                      </div>
                     </div>
-                    <div className={compactBoard ? "rounded-[12px] border border-[#E2E8F0] bg-white" : "rounded-2xl border border-slate-200 p-4"}>
-                      <div className={`flex items-center justify-between gap-2 ${compactBoard ? "min-h-12 px-3 py-2" : ""}`}>
-                        <button
-                          type="button"
-                          className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left xl:pointer-events-none"
-                          aria-expanded={shiftSummaryOpen}
-                          onClick={() => setShiftSummaryOpen((open) => !open)}
-                        >
-                          <span className="flex min-w-0 items-center gap-2">
-                            {compactBoard ? <Calendar aria-hidden="true" className="size-4 shrink-0 text-[#475569]" /> : null}
-                            <h3 className="text-sm font-semibold text-slate-900">Shifts</h3>
-                          </span>
-                          <ChevronDown aria-hidden="true" className={`size-4 text-slate-500 xl:hidden ${shiftSummaryOpen ? "rotate-180" : ""}`} />
-                        </button>
-                        <button type="button" className={`min-h-11 shrink-0 px-1 text-sm font-medium ${compactBoard ? "text-[#009E60]" : "text-sky-700"}`} onClick={() => chooseTab("shifts")}>Add shift</button>
-                      </div>
-                      <div className={`${shiftSummaryOpen ? "" : "hidden xl:block"} ${compactBoard ? "px-3 pb-3" : ""}`}>
+                    <SiteSectionPanel
+                      icon={CalendarDays}
+                      title="Shifts"
+                      action={<button type="button" className="min-h-11 shrink-0 px-1 text-sm font-medium text-primary" onClick={() => chooseTab("shifts")}>Add shift</button>}
+                    >
                       {openShifts.length === 0 ? (
-                        <p className="mt-3 text-sm text-slate-500">No open shifts on this site.</p>
+                        <SiteEmptyState
+                          icon={CalendarDays}
+                          title="No shifts scheduled"
+                          description="Add a shift to start assigning cleaners to this site."
+                          action={<button type="button" className="text-sm font-medium text-primary" onClick={() => chooseTab("shifts")}>Add shift</button>}
+                        />
                       ) : (
-                        <ul className="mt-3 flex flex-col gap-2">
-                          {openShifts.slice(0, 3).map((shift) => (
-                            <li key={shift.id} className="flex items-center justify-between gap-3 text-sm">
-                              <span>
-                                <span className="font-medium text-slate-900">{shift.shiftName}</span>
-                                <span className="mt-0.5 block text-xs text-slate-500">{shift.days.map((day) => DAY_SHORT[day]).join(", ")}</span>
-                              </span>
-                              <span className="text-slate-600">{shift.plannedStartTime ?? "—"} · {shift.expectedDurationMinutes} min</span>
-                            </li>
-                          ))}
+                        <ul className="flex flex-col gap-2">
+                          {openShifts.slice(0, 3).map((shift) => {
+                            const assigned = new Set(shift.assignments.filter((item) => item.assignmentStatus !== "ENDED").map((item) => item.cleanerName)).size;
+                            return (
+                              <li key={shift.id} className="rounded-xl border border-border bg-surface-subtle px-3 py-2.5">
+                                <div className="flex items-start justify-between gap-3">
+                                  <span className="min-w-0">
+                                    <span className="block text-sm font-semibold text-foreground">{shift.shiftName}</span>
+                                    <span className="mt-0.5 block text-xs text-muted-foreground">{shift.days.map((day) => DAY_SHORT[day]).join(", ")}</span>
+                                  </span>
+                                  <span className="shrink-0 text-xs text-muted-foreground">{shift.plannedStartTime ?? "—"} · {shift.expectedDurationMinutes} min</span>
+                                </div>
+                                <p className="mt-1 text-xs text-muted-foreground">{assigned === 0 ? "No cleaner assigned" : `${assigned} ${assigned === 1 ? "cleaner" : "cleaners"} assigned`}</p>
+                              </li>
+                            );
+                          })}
                         </ul>
                       )}
-                      </div>
-                    </div>
+                    </SiteSectionPanel>
                   </div>
+                  <SiteActionsPanel>
+                    <SiteActionButton icon={Plus} label="Add shift" detail="Create a schedule" onClick={() => chooseTab("shifts")} />
+                    <SiteActionButton icon={UserPlus} label="Assign cleaner" detail="Put someone on a shift" onClick={() => chooseTab("assignments")} />
+                    <SiteActionButton icon={Mail} label="Invite cleaner" detail="Send a join link" onClick={() => chooseTab("cleaners")} />
+                    <SiteActionButton icon={QrCode} label="View site QR code" detail={qrRegistered ? "Open the code" : "Create a code first"} onClick={() => chooseTab("qr")} />
+                  </SiteActionsPanel>
                 </div>
               ) : null}
               {editingSite ? null : tab === "shifts" ? (
@@ -933,95 +814,52 @@ export function SiteList({
   );
 }
 
-export function SiteStatusPill({ status, compact = false }: { status: SiteStatus; compact?: boolean }) {
-  const tone = status === "ACTIVE"
-    ? "bg-[#D1FAE5] text-[#047857]"
-    : status === "DRAFT"
-      ? "bg-amber-50 text-amber-700"
-      : compact
-        ? "bg-[#FEE2E2] text-[#B91C1C]"
-        : "bg-slate-100 text-slate-600";
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${compact ? "text-[11px]" : "text-xs"} ${tone}`}>
-      {compact && status === "ACTIVE" ? <CircleCheck aria-hidden="true" className="size-3.5" /> : null}
-      {compact && status === "INACTIVE" ? <CircleMinus aria-hidden="true" className="size-3.5" /> : null}
-      {STATUS_LABELS[status]}
-    </span>
-  );
+export function SiteStatusPill({ status }: { status: SiteStatus; compact?: boolean }) {
+  return <SiteStatusBadge status={status} />;
 }
 
-function Stat({
-  icon: Icon,
-  label,
-  detail,
-  tint,
-  compact = false,
-}: {
-  icon: typeof CalendarClock;
-  label: string;
-  detail: string;
-  tint: string;
-  compact?: boolean;
-}) {
-  if (compact) {
-    return (
-      <div className="flex min-h-[68px] items-center gap-2 rounded-[12px] border border-[#E2E8F0] bg-white p-2.5">
-        <span className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg ${tint}`}>
-          <Icon aria-hidden="true" className="size-5" />
-        </span>
-        <span className="min-w-0">
-          <p className="text-[14px] leading-5 font-semibold break-words text-[#0F172A]">{label}</p>
-          <p className="text-[11px] leading-4 text-[#64748B]">{detail}</p>
-        </span>
-      </div>
-    );
-  }
-  return (
-    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
-      <span className={`inline-flex size-9 items-center justify-center rounded-lg ${tint}`}>
-        <Icon aria-hidden="true" className="size-5" />
-      </span>
-      <p className="mt-3 text-sm font-semibold text-slate-900">{label}</p>
-      <p className="text-xs text-slate-500">{detail}</p>
-    </div>
-  );
+function siteAddress(site: Site): string {
+  return [site.addressLine1, site.addressLine2, `${site.suburb} ${site.state} ${site.postcode}`, site.country]
+    .filter((part) => part !== null && part.trim() !== "")
+    .join(", ");
 }
 
-function QuickAction({
-  icon: Icon,
-  label,
-  detail,
-  compact = false,
-  onClick,
-}: {
-  icon: typeof Plus;
-  label: string;
-  detail: string;
-  compact?: boolean;
-  onClick: () => void;
-}) {
-  if (compact) {
-    return (
-      <button type="button" className="flex min-h-[68px] items-center gap-2 rounded-[12px] border border-[#D1FAE5] bg-[#F0FDF4] p-2.5 text-left hover:bg-[#D1FAE5] focus-visible:ring-2 focus-visible:ring-[#009E60] focus-visible:outline-none" onClick={onClick}>
-        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#D1FAE5] text-[#009E60]">
-          <Icon aria-hidden="true" className="size-4" />
+function managementInfoFields(site: Site, canManageSupervisors: boolean, onManageSupervisor: () => void) {
+  const supervisorName = site.supervisorName?.trim() ?? "";
+  return [
+    { id: "name", icon: Building2, label: "Site name", value: site.siteName, className: "order-1 md:order-1 md:border-r" },
+    { id: "address", icon: MapPin, label: "Address", value: siteAddress(site), className: "order-2 md:order-2" },
+    { id: "code", icon: Hash, label: "Site code", value: site.siteCode, className: "order-3 md:order-3 md:border-r" },
+    {
+      id: "supervisor",
+      icon: ShieldUser,
+      label: "Assigned supervisor",
+      value: (
+        <span className="flex flex-col gap-1">
+          {supervisorName === "" ? <span>Not assigned</span> : (
+            <span className="flex items-center gap-2">
+              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-overview-icon text-xs font-semibold text-primary">
+                {supervisorName.slice(0, 2).toUpperCase()}
+              </span>
+              <span>{supervisorName}</span>
+            </span>
+          )}
+          {canManageSupervisors ? (
+            <button type="button" className="self-start text-sm font-medium text-primary hover:underline" onClick={onManageSupervisor}>
+              {supervisorName === "" ? "Assign supervisor" : "Manage supervisor"}
+            </button>
+          ) : null}
         </span>
-        <span className="min-w-0">
-          <span className="block text-[13px] leading-5 font-semibold break-words text-[#0F172A]">{label}</span>
-          <span className="block text-[11px] leading-4 text-[#64748B]">{detail}</span>
-        </span>
-      </button>
-    );
-  }
-  return (
-    <button type="button" className="rounded-xl border border-[#E2E8F0] bg-[#ECFDF5] px-3 py-3 text-left hover:bg-[#D1FAE5]" onClick={onClick}>
-      <span className="mb-2 inline-flex size-8 items-center justify-center rounded-lg bg-[#D1FAE5] text-[#009E60]">
-        <Icon aria-hidden="true" className="size-4" />
-      </span>
-      <span className="block text-sm font-semibold text-slate-900">{label}</span>
-      <span className="block text-xs text-slate-500">{detail}</span>
-    </button>
-  );
+      ),
+      className: "order-4 md:order-4",
+    },
+    { id: "client", icon: BriefcaseBusiness, label: "Client", value: site.clientName?.trim() ? site.clientName : "Not provided", className: "order-5 md:order-5 md:border-r" },
+    { id: "phone", icon: Phone, label: "Phone number", value: site.phone?.trim() ? site.phone : "Not provided", className: "order-6 md:order-6" },
+    { id: "contact", icon: ContactRound, label: "Contact person", value: site.siteContactName?.trim() ? site.siteContactName : "Not provided", className: "order-7 md:order-7 md:border-r" },
+    { id: "timezone", icon: Globe, label: "Time zone", value: site.timezone, className: "order-8 md:order-8" },
+    { id: "email", icon: Mail, label: "Contact email", value: site.siteContactEmail?.trim() ? site.siteContactEmail : "Not provided", className: "order-9 md:order-9 md:border-r" },
+    { id: "access", icon: MapPin, label: "Access instructions", value: site.accessInstructions?.trim() ? site.accessInstructions : "Not provided", className: "order-10 md:col-span-2 md:order-10" },
+  ];
 }
 
 function availableTab(tab: BoardTab, canManageSupervisors: boolean): BoardTab {

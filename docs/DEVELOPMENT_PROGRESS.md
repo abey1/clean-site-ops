@@ -1,5 +1,11 @@
 # Development progress
 
+## Management Sites redesign
+
+Status: implemented locally on 1 January 2027. Not committed.
+
+Owner, Supervisor, and Receptionist Sites pages now share the cleaner My sites visual language. Search, status filter, site cards, the pale-mint entity header, the existing building illustration, summary cards, site information, shifts, and site actions use the shared board and overview components. Management titles, tabs, edit and menu actions, and role permissions are unchanged. Supervisors still cannot assign or invite supervisors. Receptionists still cannot replace site QR codes. Switching sites keeps the current tab. No API, permission, or database change was added. The sites list still returns the supervisor name only, so the information panel shows that name without a supervisor email.
+
 ## Cleaner My sites header illustration
 
 Status: implemented locally on 1 January 2027. Not committed.

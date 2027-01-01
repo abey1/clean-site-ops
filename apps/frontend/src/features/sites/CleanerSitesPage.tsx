@@ -16,7 +16,6 @@ import {
   MessageSquare,
   Navigation,
   Package,
-  Search,
   UserRound,
   Wrench,
 } from "lucide-react";
@@ -24,7 +23,6 @@ import {
 import { AssignmentBadge, EntityHeader, SiteCodeBadge } from "@/components/entity-header";
 import { ENTITY_ILLUSTRATIONS } from "@/assets/illustrations";
 import { AnnouncementBanner } from "@/components/ui/announcement-banner";
-import { Input } from "@/components/ui/input";
 import { PageNotificationHost } from "../shell/page-notification";
 import type { WorkspaceSection } from "../shell/RoleWorkspace";
 import { requestAttendanceHistory, type HistoryRow } from "../attendance/attendance-api";
@@ -36,6 +34,12 @@ import { SubmitInspectionResponse } from "../inspections/SubmitInspectionRespons
 import { AttendanceHistory } from "./AttendanceHistory";
 import { forgetCleanerColleague, rememberCleanerColleague, rememberCleanerSite } from "./cleaner-site-context";
 import { orderedDayLabels, type ShiftDay } from "./shift-display";
+import {
+  SiteDetailTabs,
+  SiteFilterSelect,
+  SiteSearchField,
+  SiteSelectionCard,
+} from "./site-board";
 import {
   OverviewSkeleton,
   OverviewSummaryCard,
@@ -271,31 +275,20 @@ export function CleanerSitesPage({
         </>
       ) : null}
       {assignments !== null ? (
-        <div className="grid items-start gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
-          <div ref={listRef} className={`flex flex-col gap-3 ${compactBoard ? "" : "rounded-2xl border border-slate-200 bg-white p-3"} ${compactBoard && detailsOpen ? "hidden" : ""}`}>
+        <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
+          <div ref={listRef} className={`flex min-w-0 max-w-full flex-col gap-3 ${compactBoard ? "" : "rounded-2xl border border-slate-200 bg-white p-3"} ${compactBoard && detailsOpen ? "hidden" : ""}`}>
             <div className="flex flex-wrap gap-2">
-              <div className="relative min-w-0 flex-1 basis-[12rem]">
-                <Search aria-hidden="true" className="pointer-events-none absolute top-3 left-3 size-4 text-slate-400" />
-                <Input aria-label="Search sites" className="pl-9" placeholder="Search sites..." value={query} onChange={(event) => setQuery(event.target.value)} />
-              </div>
-              <label className="relative">
-                <ListFilter aria-hidden="true" className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" />
-                <select
-                  aria-label="Assigned site filter"
-                  className="h-11 rounded-md border border-border bg-card py-0 pr-3 pl-9 text-sm text-foreground"
-                  value={siteFilter}
-                  onChange={(event) => setSiteFilter(event.target.value as SiteFilter)}
-                >
+              <SiteSearchField value={query} onChange={setQuery} />
+              <SiteFilterSelect label="Assigned site filter" icon={ListFilter} value={siteFilter} onChange={(value) => setSiteFilter(value as SiteFilter)}>
                 <option value="CURRENT">Current</option>
                 <option value="PREVIOUS">Previous</option>
-                  <option value="ALL">All</option>
-                </select>
-              </label>
+                <option value="ALL">All</option>
+              </SiteFilterSelect>
             </div>
             {visibleSites.length === 0 ? (
               <p className="px-1 py-6 text-sm text-slate-500">{sites.length === 0 ? "No sites are assigned to you." : "No sites match that search."}</p>
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className="flex min-w-0 flex-col gap-2">
                 {visibleSites.map((site) => {
                   const current = (selected?.id ?? selectedId) === site.id;
                   const shiftCount = site.assignments.filter((item) => item.assignmentStatus !== "ENDED" && item.scheduleStatus !== "CANCELLED").length;
@@ -303,28 +296,20 @@ export function CleanerSitesPage({
                   const working = openAttendance?.siteId === site.id;
                   return (
                     <li key={site.id}>
-                      <button
-                        type="button"
-                        className={`flex w-full items-start gap-3 rounded-xl border px-4 py-3.5 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${current ? "border-overview-mint-border bg-overview-mint" : "border-border bg-card hover:bg-secondary-hover"}`}
-                        aria-current={current ? "true" : undefined}
-                        onClick={() => chooseSite(site.id)}
-                      >
-                        <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg bg-overview-mint text-primary">
-                          <Building2 aria-hidden="true" className="size-5" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-center justify-between gap-2">
-                            <span className="truncate text-sm font-semibold text-slate-900">{site.siteName}</span>
-                            {working ? <span className="rounded-full bg-[#D1FAE5] px-2 py-0.5 text-[11px] font-semibold text-[#047857]">Working</span> : null}
-                          </span>
-                          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{[site.addressLine1, `${site.suburb} ${site.state} ${site.postcode}`].filter((part) => part.trim() !== "").join(", ")}</span>
-                          <span className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
+                      <SiteSelectionCard
+                        name={site.siteName}
+                        location={[site.addressLine1, `${site.suburb} ${site.state} ${site.postcode}`].filter((part) => part.trim() !== "").join(", ")}
+                        badge={working ? <span className="rounded-full bg-overview-assigned px-2 py-0.5 text-[11px] font-semibold text-overview-assigned-foreground">Working</span> : null}
+                        meta={(
+                          <>
                             <span>{shiftCount} {shiftCount === 1 ? "shift" : "shifts"}</span>
                             <span>{next === null ? "No upcoming shift" : `Next ${next.dateLabel} ${next.startLabel}`}</span>
-                          </span>
-                        </span>
-                        <ChevronRight aria-hidden="true" className="mt-2 size-4 shrink-0 text-slate-400" />
-                      </button>
+                          </>
+                        )}
+                        selected={current}
+                        showChevron
+                        onClick={() => chooseSite(site.id)}
+                      />
                     </li>
                   );
                 })}
@@ -351,26 +336,7 @@ export function CleanerSitesPage({
                   : {})}
                 illustrationSrc={ENTITY_ILLUSTRATIONS.sites}
               />
-              <div className="site-detail-tabs -mx-4 flex gap-1 overflow-x-auto border-b border-[#E2E8F0] bg-white px-2 py-1 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0" role="tablist" aria-label="Site sections">
-                {TABS.map((item) => {
-                  const Icon = item.icon;
-                  const current = tab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={current}
-                      className={`flex min-h-14 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 py-1.5 text-[11px] font-medium md:min-h-0 md:flex-none md:flex-row md:rounded-lg md:px-3 md:py-2 md:text-sm ${current ? "bg-[#009E60] font-semibold text-white" : "text-[#334155] hover:bg-slate-100"}`}
-                      onClick={() => chooseTab(item.id)}
-                    >
-                      <Icon aria-hidden="true" className="size-5 md:hidden" />
-                      <span className="md:hidden">{item.shortLabel}</span>
-                      <span className="hidden md:inline">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <SiteDetailTabs tabs={TABS} current={tab} label="Site sections" onChange={chooseTab} />
               {tab === "overview" ? (
                 <OverviewTab
                   site={selected}
