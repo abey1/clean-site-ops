@@ -16,6 +16,7 @@ import { readWholeNumber } from "./settings.js";
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const supervisorManageRoles = ["BUSINESS_OWNER", "RECEPTIONIST"] as const;
 
 export type PendingCleanerInvitation = {
   id: string;
@@ -89,8 +90,33 @@ export async function resendCleanerInvitation(input: {
   invitationId: unknown;
   now?: Date;
 }): Promise<ResendCleanerInvitationResult> {
+  return resendInvitation(input, "CLEANER");
+}
+
+/** Owner or receptionist can resend a waiting supervisor invitation. */
+export async function resendSupervisorInvitation(input: {
+  sessionId: unknown;
+  membershipId: unknown;
+  invitationId: unknown;
+  now?: Date;
+}): Promise<ResendCleanerInvitationResult> {
+  return resendInvitation(input, "SUPERVISOR", supervisorManageRoles);
+}
+
+async function resendInvitation(
+  input: {
+    sessionId: unknown;
+    membershipId: unknown;
+    invitationId: unknown;
+    now?: Date;
+  },
+  invitedRole: "CLEANER" | "SUPERVISOR",
+  allowedRoles?: readonly string[],
+): Promise<ResendCleanerInvitationResult> {
   const now = input.now ?? new Date();
-  const opened = await openInviteMembership(input.sessionId, input.membershipId, now);
+  const opened = allowedRoles === undefined
+    ? await openInviteMembership(input.sessionId, input.membershipId, now)
+    : await openInviteMembership(input.sessionId, input.membershipId, now, allowedRoles);
   if ("error" in opened) {
     return opened;
   }
@@ -112,7 +138,7 @@ export async function resendCleanerInvitation(input: {
       blocked = { error: gate };
       return null;
     }
-    const current = await lockCleanerInvitation(tx, opened.businessId, invitationId, now);
+    const current = await lockInvitation(tx, opened.businessId, invitationId, now, invitedRole);
     if (current === null) {
       blocked = { error: "invitation" };
       return null;
@@ -122,7 +148,7 @@ export async function resendCleanerInvitation(input: {
         id: current.id,
         businessId: opened.businessId,
         status: "PENDING",
-        invitedRole: "CLEANER",
+        invitedRole,
         tokenHash: current.tokenHash,
       },
       data: { tokenHash, expiresAt, emailSentAt: null },
@@ -138,7 +164,7 @@ export async function resendCleanerInvitation(input: {
       action: "INVITATION_RESENT",
       afterData: {
         invitedEmail: current.invitedEmail,
-        invitedRole: "CLEANER",
+        invitedRole,
         status: "PENDING",
         expiresAt: expiresAt.toISOString(),
       },
@@ -187,8 +213,33 @@ export async function revokeCleanerInvitation(input: {
   invitationId: unknown;
   now?: Date;
 }): Promise<RevokeCleanerInvitationResult> {
+  return revokeInvitation(input, "CLEANER");
+}
+
+/** Owner or receptionist can revoke a waiting supervisor invitation. */
+export async function revokeSupervisorInvitation(input: {
+  sessionId: unknown;
+  membershipId: unknown;
+  invitationId: unknown;
+  now?: Date;
+}): Promise<RevokeCleanerInvitationResult> {
+  return revokeInvitation(input, "SUPERVISOR", supervisorManageRoles);
+}
+
+async function revokeInvitation(
+  input: {
+    sessionId: unknown;
+    membershipId: unknown;
+    invitationId: unknown;
+    now?: Date;
+  },
+  invitedRole: "CLEANER" | "SUPERVISOR",
+  allowedRoles?: readonly string[],
+): Promise<RevokeCleanerInvitationResult> {
   const now = input.now ?? new Date();
-  const opened = await openInviteMembership(input.sessionId, input.membershipId, now);
+  const opened = allowedRoles === undefined
+    ? await openInviteMembership(input.sessionId, input.membershipId, now)
+    : await openInviteMembership(input.sessionId, input.membershipId, now, allowedRoles);
   if ("error" in opened) {
     return opened;
   }
@@ -203,7 +254,7 @@ export async function revokeCleanerInvitation(input: {
       blocked = { error: gate };
       return false;
     }
-    const current = await lockCleanerInvitation(tx, opened.businessId, invitationId, now);
+    const current = await lockInvitation(tx, opened.businessId, invitationId, now, invitedRole);
     if (current === null) {
       blocked = { error: "invitation" };
       return false;
@@ -213,7 +264,7 @@ export async function revokeCleanerInvitation(input: {
         id: current.id,
         businessId: opened.businessId,
         status: "PENDING",
-        invitedRole: "CLEANER",
+        invitedRole,
         tokenHash: current.tokenHash,
       },
       data: { status: "REVOKED", revokedAt: now },
@@ -229,7 +280,7 @@ export async function revokeCleanerInvitation(input: {
       action: "INVITATION_REVOKED",
       afterData: {
         invitedEmail: current.invitedEmail,
-        invitedRole: "CLEANER",
+        invitedRole,
         status: "REVOKED",
       },
     });
@@ -265,11 +316,12 @@ async function operationalGate(
   return null;
 }
 
-async function lockCleanerInvitation(
+async function lockInvitation(
   tx: Prisma.TransactionClient,
   businessId: string,
   invitationId: string,
   now: Date,
+  invitedRole: "CLEANER" | "SUPERVISOR",
 ): Promise<{ id: string; invitedEmail: string; tokenHash: string } | null> {
   await tx.$queryRaw<Array<{ id: string }>>`
     SELECT id FROM "Invitation"
@@ -291,7 +343,7 @@ async function lockCleanerInvitation(
   if (
     current === null ||
     current.businessId !== businessId ||
-    current.invitedRole !== "CLEANER" ||
+    current.invitedRole !== invitedRole ||
     current.status !== "PENDING" ||
     current.expiresAt.getTime() <= now.getTime()
   ) {

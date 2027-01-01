@@ -114,9 +114,20 @@ async function resolveRecipients(
   if (event.eventType === "SUPPLY_REQUEST_DECIDED") {
     const request = await tx.supplyRequest.findUnique({
       where: { id: event.entityId },
-      select: { requestedByUserId: true },
+      select: { requestedByUserId: true, status: true, businessId: true },
     });
-    return request === null ? [] : [request.requestedByUserId];
+    if (request === null) return [];
+    const recipients = [request.requestedByUserId];
+    if (request.status === "APPROVED") {
+      const receptionists = await tx.userRole.findMany({
+        where: { businessId: request.businessId, role: "RECEPTIONIST", deactivatedAt: null },
+        select: { userId: true },
+      });
+      for (const receptionist of receptionists) {
+        if (!recipients.includes(receptionist.userId)) recipients.push(receptionist.userId);
+      }
+    }
+    return recipients;
   }
   return [];
 }

@@ -21,10 +21,12 @@ export function InviteSupervisor({
   sessionId,
   membershipId,
   disabled = false,
+  onInvited,
 }: {
   sessionId: string;
   membershipId: string;
   disabled?: boolean;
+  onInvited?: () => void;
 }) {
   const id = useId();
   const emailId = `${id}-email`;
@@ -47,6 +49,7 @@ export function InviteSupervisor({
       return;
     }
     setEmail("");
+    onInvited?.();
     setNote(
       result.mail === "unsent"
         ? "The invitation was saved. The message could not be sent."

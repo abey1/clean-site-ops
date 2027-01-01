@@ -1,4 +1,5 @@
 import { verifiedBusinessId, withBusinessContext, type Prisma } from "@cleaning-platform/database";
+import { appendAuditEvent } from "./audit-event.js";
 import { evaluateSubscriptionEntitlement } from "./entitlement.js";
 import { openInviteMembership } from "./open-invite-membership.js";
 
@@ -51,6 +52,14 @@ export async function registerSupplyItem(input: {
           isActive: true,
         },
         select: { id: true },
+      });
+      await appendAuditEvent(tx, {
+        businessId: opened.businessId,
+        actorUserId: opened.userId,
+        entityType: "SupplyItem",
+        entityId: created.id,
+        action: "SUPPLY_ITEM_CREATED",
+        afterData: { itemName, itemCode, category, unitOfMeasure, isActive: true },
       });
       return created.id;
     });

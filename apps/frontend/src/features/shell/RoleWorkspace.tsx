@@ -23,6 +23,7 @@ export type WorkspaceSection =
   | "attendance"
   | "reports"
   | "supplies"
+  | "catalogue"
   | "equipment"
   | "inspections"
   | "messages"
@@ -201,7 +202,7 @@ export function RoleWorkspace({
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className={`sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b px-3 lg:h-16 lg:px-5 xl:px-8 ${role === "Supervisor" ? "border-transparent bg-[#0b2348] text-white md:border-[#E2E8F0] md:bg-white md:text-[#0F172A]" : "border-[#E2E8F0] bg-white"}`}>
+        <header className={`sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b px-3 lg:h-16 lg:px-5 xl:px-8 ${role === "Supervisor" || role === "Receptionist" ? "border-transparent bg-[#0b2348] text-white md:border-[#E2E8F0] md:bg-white md:text-[#0F172A]" : "border-[#E2E8F0] bg-white"}`}>
           <div className="flex min-w-0 items-center gap-2">
             <button
               ref={menuButtonRef}
@@ -213,7 +214,7 @@ export function RoleWorkspace({
             >
               <Menu aria-hidden="true" />
             </button>
-            {role === "Supervisor" ? (
+            {role === "Supervisor" || role === "Receptionist" ? (
               <span className="flex min-w-0 items-center gap-2 lg:hidden">
                 <Droplets aria-hidden="true" className="size-5 text-sky-300 md:text-[#009E60]" />
                 <span className="truncate text-sm font-semibold">{BRAND}</span>
@@ -226,7 +227,7 @@ export function RoleWorkspace({
           <div className="ml-auto flex items-center gap-1 lg:gap-2">
             <button
               type="button"
-              className={`relative inline-flex size-11 items-center justify-center rounded-full ${role === "Supervisor" ? "text-white hover:bg-white/10 md:text-slate-600 md:hover:bg-slate-100" : "text-slate-600 hover:bg-slate-100"}`}
+              className={`relative inline-flex size-11 items-center justify-center rounded-full ${role === "Supervisor" || role === "Receptionist" ? "text-white hover:bg-white/10 md:text-slate-600 md:hover:bg-slate-100" : "text-slate-600 hover:bg-slate-100"}`}
               aria-label={unreadNotices ? "Notifications, unread" : "Notifications"}
               aria-expanded={noticesOpen}
               onClick={onToggleNotices}

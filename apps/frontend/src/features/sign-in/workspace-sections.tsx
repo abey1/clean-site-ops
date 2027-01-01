@@ -7,6 +7,7 @@ import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { BusinessProfile } from "../business/BusinessProfile";
 import { RoleHome } from "../dashboard/RoleHome";
 import { SupervisorHome } from "../dashboard/SupervisorHome";
+import { ReceptionistHome } from "../dashboard/ReceptionistHome";
 import { AuditHistory } from "../audit/AuditHistory";
 import { EquipmentFaults } from "../equipment/EquipmentFaults";
 import { EquipmentList } from "../equipment/EquipmentList";
@@ -38,6 +39,7 @@ import { AttendanceReview } from "../sites/AttendanceReview";
 import { SiteList } from "../sites/SiteList";
 import { EmployeeList } from "../staff/EmployeeList";
 import { InviteCleaner } from "../staff/InviteCleaner";
+import { StaffInvitations } from "../staff/StaffInvitations";
 import { SupervisorCleanersPage } from "../staff/SupervisorCleanersPage";
 import { InviteReceptionist } from "../staff/InviteReceptionist";
 import { InviteSupervisor } from "../staff/InviteSupervisor";
@@ -67,6 +69,9 @@ export function WorkspaceBody(input: SectionInput) {
       />
     );
   }
+  if (input.role === "Receptionist" && !receptionistSectionAllowed(section)) {
+    return <p className="text-sm text-slate-600">This page is not available for your role.</p>;
+  }
   if (section === "home") return <HomeSection {...input} />;
   if (section === "scan") return <ScanSection {...input} />;
   if (section === "sites") return <SitesSection {...input} />;
@@ -74,6 +79,7 @@ export function WorkspaceBody(input: SectionInput) {
   if (section === "attendance") return <AttendanceSection {...input} />;
   if (section === "reports") return <ReportsSection {...input} />;
   if (section === "supplies") return <SuppliesSection {...input} />;
+  if (section === "catalogue") return <CatalogueSection {...input} />;
   if (section === "equipment") return <EquipmentSection {...input} />;
   if (section === "inspections") return <InspectionsSection {...input} />;
   if (section === "messages") return <MessagesSection {...input} />;
@@ -181,18 +187,7 @@ function HomeSection(input: SectionInput) {
     );
   }
   if (role === "Receptionist") {
-    return (
-      <section className="flex flex-col gap-5">
-        <PageHeading title={`Welcome, ${firstName}!`} detail="Handle incoming reports and requests." />
-        <div className="grid gap-3 sm:grid-cols-3">
-          <ActionTile label="Cleaning reports" detail="Needs review" className="bg-white text-slate-900 ring-1 ring-slate-200" onClick={() => setSection("reports")} />
-          <ActionTile label="Supply requests" detail="Pending" className="bg-white text-slate-900 ring-1 ring-slate-200" onClick={() => setSection("supplies")} />
-          <ActionTile label="Equipment faults" detail="Open" className="bg-white text-slate-900 ring-1 ring-slate-200" onClick={() => setSection("equipment")} />
-        </div>
-        <InviteSupervisor sessionId={sessionId} membershipId={membershipId} disabled={input.loggingOut} />
-        <InviteCleaner sessionId={sessionId} membershipId={membershipId} disabled={input.loggingOut} refreshKey={input.restorationKey} />
-      </section>
-    );
+    return <ReceptionistHome sessionId={sessionId} membershipId={membershipId} firstName={firstName} onSection={setSection} />;
   }
   if (role === "Supervisor") {
     return <SupervisorHome sessionId={sessionId} membershipId={membershipId} firstName={firstName} onSection={setSection} />;
@@ -229,19 +224,7 @@ function SitesSection({ role, sessionId, membershipId, loggingOut, sitesKey, set
     );
   }
   if (role === "Receptionist") {
-    return (
-      <section className="flex flex-col gap-4">
-        <PageHeading
-          title="Sites"
-          detail="You invite the people who work at sites. Owners and supervisors keep the site records."
-        />
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-          Shifts, QR codes, and site details stay with the owner and the assigned supervisor. Send an invitation when a cleaner or supervisor needs to join.
-        </div>
-        <InviteSupervisor sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} />
-        <InviteCleaner sessionId={sessionId} membershipId={membershipId} disabled={loggingOut} refreshKey={restorationKey} />
-      </section>
-    );
+    return <p className="text-sm text-slate-600">Site records stay with the owner and the assigned supervisor.</p>;
   }
   return (
     <SiteList
@@ -264,6 +247,16 @@ function EmployeesSection({ role, sessionId, membershipId, loggingOut, setRestor
         disabled={loggingOut}
         refreshKey={restorationKey}
         onOpenMessages={() => setSection("messages")}
+      />
+    );
+  }
+  if (role === "Receptionist") {
+    return (
+      <StaffInvitations
+        sessionId={sessionId}
+        membershipId={membershipId}
+        disabled={loggingOut}
+        refreshKey={restorationKey}
       />
     );
   }
@@ -319,16 +312,32 @@ function SuppliesSection(input: SectionInput) {
   const { role, sessionId, membershipId, supplyKey, setSupplyKey } = input;
   return (
     <section className="flex flex-col gap-4">
-      <PageHeading title={role === "Cleaner" ? "Request supplies" : "Supplies"} detail="Catalogue and requests." />
+      <PageHeading
+        title={role === "Cleaner" ? "Request supplies" : role === "Receptionist" ? "Approved supply requests" : "Supplies"}
+        detail={role === "Receptionist" ? "Approved requests for this business." : "Catalogue and requests."}
+      />
       {role === "Cleaner" ? <RequestSupplies sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Receptionist" ? <ApprovedSupplyRequests sessionId={sessionId} membershipId={membershipId} /> : null}
       {role === "Owner" || role === "Supervisor" ? <SupplyRequests sessionId={sessionId} membershipId={membershipId} /> : null}
-      {role === "Owner" || role === "Receptionist" ? (
+      {role === "Owner" ? (
         <RegisterSupply sessionId={sessionId} membershipId={membershipId} onRegistered={() => setSupplyKey((value) => value + 1)} />
       ) : null}
-      {role !== "Supervisor" ? (
-        <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner" || role === "Receptionist"} revision={supplyKey} />
+      {role === "Owner" || role === "Cleaner" ? (
+        <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit={role === "Owner"} revision={supplyKey} />
       ) : null}
+    </section>
+  );
+}
+
+function CatalogueSection({ role, sessionId, membershipId, supplyKey, setSupplyKey }: SectionInput) {
+  if (role !== "Receptionist" && role !== "Owner") {
+    return <p className="text-sm text-slate-600">The supply catalogue is managed by the owner and receptionist.</p>;
+  }
+  return (
+    <section className="flex flex-col gap-4">
+      <PageHeading title="Supply catalogue" detail="Business-wide items used for supply requests." />
+      <RegisterSupply sessionId={sessionId} membershipId={membershipId} onRegistered={() => setSupplyKey((value) => value + 1)} />
+      <SupplyCatalogue sessionId={sessionId} membershipId={membershipId} canEdit revision={supplyKey} layout="board" />
     </section>
   );
 }
@@ -482,6 +491,10 @@ export function CleanerMobileHome({
   );
 }
 
+function receptionistSectionAllowed(section: WorkspaceSection): boolean {
+  return section === "home" || section === "supplies" || section === "catalogue" || section === "employees" || section === "messages" || section === "account";
+}
+
 function PageHeading({ title, detail }: { title: string; detail: string }) {
   return (
     <div>
@@ -491,21 +504,3 @@ function PageHeading({ title, detail }: { title: string; detail: string }) {
   );
 }
 
-function ActionTile({
-  label,
-  detail,
-  className,
-  onClick,
-}: {
-  label: string;
-  detail: string;
-  className: string;
-  onClick: () => void;
-}) {
-  return (
-    <button type="button" onClick={onClick} className={`rounded-2xl px-4 py-5 text-left text-white shadow-sm ${className}`}>
-      <span className="block text-base font-semibold">{label}</span>
-      <span className="block text-sm opacity-80">{detail}</span>
-    </button>
-  );
-}

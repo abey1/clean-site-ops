@@ -109,6 +109,7 @@ function adminCleanup() {
   IF ids IS NULL THEN RETURN; END IF;
   SELECT array_agg(DISTINCT "businessId") INTO businesses FROM "UserRole" WHERE "userId" = ANY(ids);
   IF businesses IS NOT NULL THEN
+    DELETE FROM "AuditEvent" WHERE "businessId" = ANY(businesses);
     DELETE FROM "SupplyItem" WHERE "businessId" = ANY(businesses);
     DELETE FROM "SupervisorProfile" WHERE "businessId" = ANY(businesses);
     DELETE FROM "CleanerProfile" WHERE "businessId" = ANY(businesses);

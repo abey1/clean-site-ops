@@ -11,9 +11,11 @@ import {
   MapPin,
   MessageSquare,
   Package,
+  PackageCheck,
   ScanQrCode,
   Settings,
   Shield,
+  UserPlus,
   Users,
   Wrench,
   type LucideIcon,
@@ -81,10 +83,9 @@ const SUPERVISOR_ITEMS: WorkspaceNavItem[] = [
 
 const RECEPTIONIST_ITEMS: WorkspaceNavItem[] = [
   { id: "home", label: "Dashboard", mobileLabel: "Home", icon: LayoutDashboard, roles: ["Receptionist"] },
-  { id: "sites", label: "Sites", mobileLabel: "Sites", icon: MapPin, roles: ["Receptionist"] },
-  { id: "reports", label: "Cleaning reports", mobileLabel: "Reports", icon: FileWarning, roles: ["Receptionist"] },
-  { id: "supplies", label: "Supply requests", mobileLabel: "Supplies", icon: Package, roles: ["Receptionist"] },
-  { id: "equipment", label: "Equipment faults", mobileLabel: "Faults", icon: Wrench, roles: ["Receptionist"] },
+  { id: "supplies", label: "Supply requests", mobileLabel: "Requests", icon: PackageCheck, roles: ["Receptionist"] },
+  { id: "catalogue", label: "Supply catalogue", mobileLabel: "Catalogue", icon: Package, roles: ["Receptionist"] },
+  { id: "employees", label: "Staff invitations", mobileLabel: "Staff", icon: UserPlus, roles: ["Receptionist"] },
   { id: "messages", label: "Messages", mobileLabel: "Messages", icon: MessageSquare, roles: ["Receptionist"] },
 ];
 
@@ -115,7 +116,7 @@ export function workspaceItemsFor(role: NavigationRole): WorkspaceNavItem[] {
 }
 
 export function usesMobileBottomNavigation(role: NavigationRole): boolean {
-  return role === "Owner" || role === "Supervisor" || role === "Cleaner";
+  return role === "Owner" || role === "Supervisor" || role === "Cleaner" || role === "Receptionist";
 }
 
 export function mobilePrimaryItems(role: NavigationRole, scanAvailable: boolean): MobilePrimaryItem[] {
@@ -145,6 +146,15 @@ export function mobilePrimaryItems(role: NavigationRole, scanAvailable: boolean)
       { kind: "section", id: "sites", label: "My sites", icon: MapPin },
       { kind: "scan", id: "scan", label: "Scan QR", icon: ScanQrCode },
       { kind: "section", id: "attendance", label: "History", icon: History },
+      { kind: "more", id: "more", label: "More", icon: Ellipsis },
+    ];
+  }
+  if (role === "Receptionist") {
+    return [
+      { kind: "section", id: "home", label: "Home", icon: Home },
+      { kind: "section", id: "supplies", label: "Requests", icon: PackageCheck },
+      { kind: "section", id: "catalogue", label: "Catalogue", icon: Package },
+      { kind: "section", id: "employees", label: "Staff", icon: UserPlus },
       { kind: "more", id: "more", label: "More", icon: Ellipsis },
     ];
   }

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { AlertCircle, CheckCircle2, ChevronRight, Loader2, Package, Search } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -22,30 +22,87 @@ export function SupplyCatalogue({
   membershipId,
   canEdit = false,
   revision = 0,
+  layout = "list",
 }: {
   sessionId: string;
   membershipId: string;
   canEdit?: boolean;
   revision?: number;
+  layout?: "list" | "board";
 }) {
   const [items, setItems] = useState<CatalogueItem[] | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [sort, setSort] = useState<"name" | "nameDesc">("name");
+  const [confirmToggle, setConfirmToggle] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1280px)").matches);
+
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1280px)");
+    const apply = () => setWide(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
-    void loadCatalogue(sessionId, membershipId, canEdit).then((rows) => {
-      if (!cancelled) setItems(rows);
+    setLoadError(false);
+    void loadCatalogue(sessionId, membershipId, canEdit).then((result) => {
+      if (cancelled) return;
+      if ("error" in result) {
+        setLoadError(true);
+        setItems(null);
+        return;
+      }
+      setItems(result.items);
     });
     return () => {
       cancelled = true;
     };
   }, [sessionId, membershipId, canEdit, revision, notice]);
 
+  const categories = useMemo(() => [...new Set((items ?? []).map((item) => item.category).filter((value): value is string => value !== null && value !== ""))].sort(), [items]);
+  const visible = (items ?? []).filter((item) => {
+    if (status === "active" && !item.isActive) return false;
+    if (status === "inactive" && item.isActive) return false;
+    if (category !== "all" && item.category !== category) return false;
+    const needle = query.trim().toLowerCase();
+    if (needle === "") return true;
+    return `${item.itemName} ${item.itemCode ?? ""}`.toLowerCase().includes(needle);
+  }).sort((left, right) => sort === "nameDesc" ? right.itemName.localeCompare(left.itemName) : left.itemName.localeCompare(right.itemName));
+  const selected = layout === "board" ? visible.find((item) => item.id === selectedId) ?? null : null;
+
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold text-foreground">Supply catalogue</h2>
+      {layout === "list" ? <h2 className="text-lg font-semibold text-foreground">Supply catalogue</h2> : null}
+      {layout === "board" ? (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div className="relative">
+            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748B]" />
+            <Input aria-label="Search catalogue" className="pl-9" value={query} onChange={(event) => setQuery(event.target.value)} />
+          </div>
+          <select aria-label="Category" className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm" value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="all">All categories</option>
+            {categories.map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+          <select aria-label="Status" className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm" value={status} onChange={(event) => setStatus(event.target.value)}>
+            <option value="all">Active and inactive</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <select aria-label="Sort catalogue" className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm" value={sort} onChange={(event) => setSort(event.target.value as "name" | "nameDesc")}>
+            <option value="name">Name A to Z</option>
+            <option value="nameDesc">Name Z to A</option>
+          </select>
+        </div>
+      ) : null}
       {notice !== null ? (
         <Alert variant="success" role="status">
           <CheckCircle2 aria-hidden="true" />
@@ -58,16 +115,30 @@ export function SupplyCatalogue({
           <AlertDescription>{problem}</AlertDescription>
         </Alert>
       ) : null}
-      {items === null ? <p>Loading the catalogue…</p> : null}
-      {items !== null && items.length === 0 ? <p role="status">No active catalogue items.</p> : null}
-      {items !== null && items.length > 0 ? (
+      {loadError ? <p role="alert">The catalogue could not be loaded. Try again.</p> : null}
+      {items === null && !loadError ? <p>Loading the catalogue…</p> : null}
+      {items !== null && visible.length === 0 ? <p role="status">No supply items found.</p> : null}
+      {items !== null && visible.length > 0 ? (
+        <div className={layout === "board" ? "grid min-w-0 gap-4 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]" : ""}>
+        {layout === "board" && selected !== null && !wide ? null : (
         <ul className="flex flex-col gap-2">
-          {items.map((item) => (
-            <li key={item.id} className="rounded-md border border-border px-3 py-2">
-              <p className="font-medium">{item.itemName}</p>
-              <p>{item.unitOfMeasure}{item.itemCode ? ` · ${item.itemCode}` : ""}{item.category ? ` · ${item.category}` : ""}{item.isActive ? "" : " · Inactive"}</p>
-              {item.description ? <p>{item.description}</p> : null}
-              {canEdit && editingId === item.id ? (
+          {visible.map((item) => (
+            <li key={item.id} className="rounded-2xl border border-[#E2E8F0] bg-white px-3 py-3">
+              {layout === "board" ? (
+                <button type="button" className="flex w-full items-center gap-3 text-left" onClick={() => setSelectedId(item.id)}>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#DBEAFE] text-[#1D4ED8]"><Package aria-hidden="true" className="size-5" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">{item.itemName}</span>
+                    <span className="block truncate text-xs text-[#64748B]">{[item.category, item.unitOfMeasure].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${item.isActive ? "bg-[#D1FAE5] text-[#047857]" : "bg-[#F1F5F9] text-[#475569]"}`}>{item.isActive ? "Active" : "Inactive"}</span>
+                  <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-[#64748B]" />
+                </button>
+              ) : null}
+              {layout === "list" ? <p className="font-medium">{item.itemName}</p> : null}
+              {layout === "list" ? <p>{item.unitOfMeasure}{item.itemCode ? ` · ${item.itemCode}` : ""}{item.category ? ` · ${item.category}` : ""}{item.isActive ? "" : " · Inactive"}</p> : null}
+              {layout === "list" && item.description ? <p>{item.description}</p> : null}
+              {layout === "list" && canEdit && editingId === item.id ? (
                 <EditSupplyItem
                   sessionId={sessionId}
                   membershipId={membershipId}
@@ -81,7 +152,7 @@ export function SupplyCatalogue({
                   onFailed={(message) => setProblem(message)}
                 />
               ) : null}
-              {canEdit && editingId !== item.id ? (
+              {layout === "list" && canEdit && editingId !== item.id ? (
                 <Button type="button" variant="outline" className="mt-2" onClick={() => { setNotice(null); setProblem(null); setEditingId(item.id); }}>
                   Edit {item.itemName}
                 </Button>
@@ -89,6 +160,62 @@ export function SupplyCatalogue({
             </li>
           ))}
         </ul>
+        )}
+        {layout === "board" && selected !== null ? (
+          <article className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
+            <button type="button" className="mb-3 inline-flex min-h-11 items-center text-sm font-medium text-[#047857] xl:hidden" onClick={() => { setSelectedId(null); setConfirmToggle(false); setEditingId(null); }}>
+              Back to catalogue
+            </button>
+            <h3 className="text-lg font-semibold text-[#0F172A]">{selected.itemName}</h3>
+            <p className="text-sm text-[#64748B]">{[selected.category, selected.unitOfMeasure, selected.itemCode].filter(Boolean).join(" · ")}</p>
+            <p className="mt-2 text-sm text-[#334155]">{selected.isActive ? "Active" : "Inactive"}</p>
+            {selected.description ? <p className="mt-2 text-sm text-[#334155]">{selected.description}</p> : null}
+            {canEdit ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button type="button" variant="outline" onClick={() => { setConfirmToggle(false); setEditingId(selected.id); }}>Edit item</Button>
+                {confirmToggle ? (
+                  <>
+                    <Button type="button" onClick={() => {
+                      void saveItem({
+                        sessionId,
+                        membershipId,
+                        itemId: selected.id,
+                        itemName: selected.itemName,
+                        itemCode: selected.itemCode ?? "",
+                        category: selected.category ?? "",
+                        unitOfMeasure: selected.unitOfMeasure,
+                        description: selected.description ?? "",
+                        isActive: !selected.isActive,
+                      }).then((result) => {
+                        setConfirmToggle(false);
+                        if (result === "updated") setNotice(selected.isActive ? "The catalogue item is inactive." : "The catalogue item is active.");
+                        else setProblem("The catalogue item could not be updated.");
+                      });
+                    }}>{selected.isActive ? "Confirm deactivate" : "Confirm activate"}</Button>
+                    <Button type="button" variant="outline" onClick={() => setConfirmToggle(false)}>Cancel</Button>
+                  </>
+                ) : (
+                  <Button type="button" variant="outline" onClick={() => setConfirmToggle(true)}>{selected.isActive ? "Deactivate" : "Activate"}</Button>
+                )}
+              </div>
+            ) : null}
+            {canEdit && editingId === selected.id ? (
+              <EditSupplyItem
+                sessionId={sessionId}
+                membershipId={membershipId}
+                item={selected}
+                onCancel={() => setEditingId(null)}
+                onSaved={() => {
+                  setEditingId(null);
+                  setProblem(null);
+                  setNotice("The catalogue item is updated.");
+                }}
+                onFailed={(message) => setProblem(message)}
+              />
+            ) : null}
+          </article>
+        ) : null}
+        </div>
       ) : null}
     </section>
   );
@@ -180,12 +307,17 @@ async function saveItem(input: {
   return "failed";
 }
 
-async function loadCatalogue(sessionId: string, membershipId: string, includeInactive: boolean): Promise<CatalogueItem[]> {
-  const response = await fetch(`${shell.apiBaseUrl}/supplies/list`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sessionId, membershipId, includeInactive }),
-  });
-  const payload = (await response.json()) as { items?: CatalogueItem[] };
-  return Array.isArray(payload.items) ? payload.items : [];
+async function loadCatalogue(sessionId: string, membershipId: string, includeInactive: boolean): Promise<{ items: CatalogueItem[] } | { error: true }> {
+  try {
+    const response = await fetch(`${shell.apiBaseUrl}/supplies/list`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, membershipId, includeInactive }),
+    });
+    const payload = (await response.json()) as { outcome?: unknown; items?: CatalogueItem[] };
+    if (payload.outcome !== "listed" || !Array.isArray(payload.items)) return { error: true };
+    return { items: payload.items };
+  } catch {
+    return { error: true };
+  }
 }

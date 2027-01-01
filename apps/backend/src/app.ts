@@ -18,6 +18,7 @@ import { deactivateBusiness } from "./deactivate-business.js";
 import { authoriseBusinessLogo, markBusinessLogoReady, readBusinessProfile, saveBusinessProfile } from "./complete-business-profile.js";
 import { updateBusinessDetails } from "./update-business-details.js";
 import { listAssignedDashboard, listBusinessDashboard } from "./list-business-dashboard.js";
+import { listReceptionistDashboard } from "./list-receptionist-dashboard.js";
 import { listCleanerWork } from "./list-cleaner-work.js";
 import { listAuditHistory } from "./list-audit-history.js";
 import { requestSubscriptionCancellation } from "./request-subscription-cancellation.js";
@@ -117,8 +118,11 @@ import { listEmployees } from "./list-employees.js";
 import {
   listPendingCleanerInvitations,
   resendCleanerInvitation,
+  resendSupervisorInvitation,
   revokeCleanerInvitation,
+  revokeSupervisorInvitation,
 } from "./manage-invitation.js";
+import { listStaffInvitations } from "./list-staff-invitations.js";
 import { logOut } from "./log-out.js";
 import { requestPasswordReset } from "./password-reset.js";
 import { listPublishedPlans, publishPlanQuote } from "./plans.js";
@@ -1583,6 +1587,13 @@ export function buildApp(
       const result = await listApprovedSupplyRequests({
         sessionId: record["sessionId"],
         membershipId: record["membershipId"],
+        search: record["search"],
+        siteName: record["siteName"],
+        itemName: record["itemName"],
+        approvedFrom: record["approvedFrom"],
+        approvedTo: record["approvedTo"],
+        limit: record["limit"],
+        sort: record["sort"],
       });
       if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
       return result;
@@ -2651,6 +2662,64 @@ export function buildApp(
     }
   });
 
+  app.post("/invitation/staff", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listStaffInvitations({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) {
+        reply.code(result.error === "session" ? 401 : 403);
+      }
+      return result;
+    } catch {
+      app.log.warn("staff invitation list failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/invitation/supervisor/resend", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await resendSupervisorInvitation({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        invitationId: record["invitationId"],
+      });
+      if ("error" in result) {
+        reply.code(invitationStatus(result.error));
+      } else if ("mail" in result) {
+        app.log.warn("supervisor invitation resend message failed");
+      }
+      return result;
+    } catch {
+      app.log.warn("supervisor invitation resend failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/invitation/supervisor/revoke", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await revokeSupervisorInvitation({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+        invitationId: record["invitationId"],
+      });
+      if ("error" in result) {
+        reply.code(invitationStatus(result.error));
+      }
+      return result;
+    } catch {
+      app.log.warn("supervisor invitation revoke failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
   app.post("/invitation/cleaner/revoke", async (request, reply) => {
     const record = requestRecord(request.body);
     try {
@@ -2904,6 +2973,22 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("list assigned dashboard failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/dashboard/reception", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listReceptionistDashboard({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("list receptionist dashboard failed");
       reply.code(503);
       return { error: "unavailable" };
     }

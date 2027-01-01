@@ -1,5 +1,13 @@
 # Development progress
 
+## Receptionist dashboard and operational workspace
+
+Status: implemented locally on 1 January 2027 and browser-verified. Not committed.
+
+The receptionist now has a dedicated CleanProf workspace. Home greets the signed-in receptionist, then shows approved-request, catalogue, invitation, and message actions, approved supply-request previews, catalogue previews, staff invitations, authorised statistics, and recent activity. Desktop navigation is Dashboard, Supply requests, Supply catalogue, Staff invitations, and Messages. Mobile navigation is Home, Requests, Catalogue, Staff, and More. Counts and previews come from `/dashboard/reception`. Approved requests come from `/supplies/approved` and stay limited to `APPROVED`. Catalogue create, edit, activate, and deactivate reuse the existing owner and receptionist catalogue APIs. Cleaner and supervisor invitations reuse the existing invitation workflow. Receptionist invitations remain owner-only. No database migration, fulfilment status, or new notification type was added. Approved supply-request notifications now also reach active receptionists through the existing `SUPPLY_REQUEST_DECIDED` type.
+
+Verified locally: receptionist sign-in, greeting, real catalogue preview and statistics, empty approved-request and invitation states, catalogue master-detail, invitation forms without receptionist or owner invite actions, desktop sidebar, icon sidebar at 1024px, mobile bottom navigation, More sheet, and no horizontal overflow at 390px. Direct API checks confirmed receptionist access to the dashboard, approved requests, catalogue, and staff invitations, and rejection of unapproved request lists, request decisions, sites, employees, reports, equipment, attendance review, receptionist invitations, owner dashboards, and audit history. Supply fulfilment remains unimplemented.
+
 ## Cleaner QR-first attendance
 
 Status: implemented locally on 20 December 2026 and browser-verified. Not committed.
@@ -24,7 +32,7 @@ Verified locally: greeting, real site and cleaner previews, View all, site and c
 
 Status: implemented locally on 20 December 2026 and browser-verified. Not committed.
 
-Owner, supervisor, and cleaner workspaces now share one mobile bottom navigation below 768px. The existing hamburger remains from 768px to 1023px, the icon-only sidebar remains from 1024px to 1279px, and the expanded sidebar remains from 1280px. Sidebar, bottom navigation, and the More sheet consume the same role navigation configuration. Receptionist, sign-in, and public QR report pages keep their existing navigation.
+Owner, supervisor, and cleaner workspaces now share one mobile bottom navigation below 768px. The existing hamburger remains from 768px to 1023px, the icon-only sidebar remains from 1024px to 1279px, and the expanded sidebar remains from 1280px. Sidebar, bottom navigation, and the More sheet consume the same role navigation configuration. Sign-in and public QR report pages keep their existing navigation. Receptionist mobile navigation was added later with the receptionist workspace.
 
 Owner primary items are Home, Sites, People, Reports, and More. Supervisor primary items are Home, My sites, Attendance, Cleaners, and More. Attendance replaces Scan QR because no authorised supervisor QR scanning workflow exists. Cleaner primary items are Home, My sites, Scan QR, History, and More. The cleaner Scan QR action reuses the existing CheckIn and CheckOut site-code workflow. Camera scanning is not available yet, and the public QR cleaning-report workflow was not changed.
 

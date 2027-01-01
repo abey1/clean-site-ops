@@ -40,6 +40,7 @@ export function InviteCleaner({
   appearance = "form",
   emailFieldId,
   onClose,
+  onInvited,
 }: {
   sessionId: string;
   membershipId: string;
@@ -48,6 +49,7 @@ export function InviteCleaner({
   appearance?: "form" | "site" | "page";
   emailFieldId?: string;
   onClose?: () => void;
+  onInvited?: () => void;
 }) {
   const id = useId();
   const emailId = emailFieldId ?? `${id}-email`;
@@ -102,6 +104,7 @@ export function InviteCleaner({
       return;
     }
     setEmail("");
+    onInvited?.();
     setNote(
       result.mail === "unsent"
         ? "The invitation was saved. The message could not be sent."
