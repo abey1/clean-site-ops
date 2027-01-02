@@ -5,9 +5,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DeactivateBusiness } from "../business/DeactivateBusiness";
 import { BusinessProfile } from "../business/BusinessProfile";
-import { RoleHome } from "../dashboard/RoleHome";
 import { SupervisorHome } from "../dashboard/SupervisorHome";
 import { ReceptionistHome } from "../dashboard/ReceptionistHome";
+import { OwnerHome } from "../dashboard/OwnerHome";
 import { AuditHistory } from "../audit/AuditHistory";
 import { EquipmentFaults } from "../equipment/EquipmentFaults";
 import { EquipmentList } from "../equipment/EquipmentList";
@@ -207,16 +207,7 @@ function HomeSection(input: SectionInput) {
   if (role === "Supervisor") {
     return <SupervisorHome sessionId={sessionId} membershipId={membershipId} firstName={firstName} email={input.email} onSection={setSection} />;
   }
-  return (
-    <section className="flex flex-col gap-5">
-      <PageHeading
-        title={`Welcome back, ${firstName}!`}
-        detail="Here's what's happening with your business today."
-      />
-      <PageNotificationHost />
-      <RoleHome sessionId={sessionId} membershipId={membershipId} audience="owner" />
-    </section>
-  );
+  return <OwnerHome sessionId={sessionId} membershipId={membershipId} firstName={firstName} onSection={setSection} />;
 }
 
 function ScanSection(input: SectionInput) {

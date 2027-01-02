@@ -136,7 +136,14 @@ export function SiteList({
   const [selectedId, setSelectedId] = useState<string | null>(initialNav.siteId);
   const [tab, setTab] = useState<BoardTab>(initialNav.tab);
   const [detailsOpen, setDetailsOpen] = useState(initialNav.siteId !== null);
-  const [addingSite, setAddingSite] = useState(false);
+  const [addingSite, setAddingSite] = useState(() => role === "Owner" && new URLSearchParams(window.location.search).get("add") === "site");
+  useEffect(() => {
+    if (role !== "Owner") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("add") !== "site") return;
+    url.searchParams.delete("add");
+    window.history.replaceState(window.history.state, "", url);
+  }, [role]);
   const [moreOpen, setMoreOpen] = useState(false);
   const [editingSite, setEditingSite] = useState(false);
   const [editHost, setEditHost] = useState<HTMLDivElement | null>(null);

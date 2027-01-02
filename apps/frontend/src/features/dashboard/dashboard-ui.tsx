@@ -213,6 +213,9 @@ export function DashboardStatCard({
   value,
   error,
   tone = "green",
+  display,
+  detail,
+  compact = false,
   onClick,
 }: {
   label: string;
@@ -220,17 +223,21 @@ export function DashboardStatCard({
   value: number | null;
   error: boolean;
   tone?: keyof typeof STAT_CARD_TONES;
+  display?: string | undefined;
+  detail?: string | undefined;
+  compact?: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
-      className={`flex min-h-[5.75rem] min-w-0 flex-col items-start rounded-[14px] border px-3 py-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${STAT_CARD_TONES[tone]}`}
+      className={`flex min-w-0 flex-col items-start rounded-[14px] border text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${compact ? "min-h-[6.5rem] px-2.5 py-2.5" : "min-h-[5.75rem] px-3 py-3"} ${STAT_CARD_TONES[tone]}`}
       onClick={onClick}
     >
       <Icon aria-hidden="true" className={`size-5 ${STAT_ICON_TONES[tone]}`} strokeWidth={1.75} />
-      <span className="mt-2 text-2xl font-bold tracking-tight text-foreground">{error ? "—" : value === null ? "…" : value}</span>
+      <span className={`mt-2 font-bold tracking-tight text-foreground ${compact ? "text-xl" : "text-2xl"}`}>{error ? "—" : display ?? (value === null ? "…" : value)}</span>
       <span className="text-xs text-muted-foreground">{label}</span>
+      {detail !== undefined && detail !== "" ? <span className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{detail}</span> : null}
     </button>
   );
 }
@@ -273,13 +280,15 @@ export function DashboardStatusBadge({
   tone = "green",
 }: {
   label: string;
-  tone?: "green" | "amber" | "slate";
+  tone?: "green" | "amber" | "slate" | "red";
 }) {
   const className = tone === "amber"
     ? "bg-warning-soft text-warning-foreground"
     : tone === "slate"
       ? "bg-overview-code text-overview-code-foreground"
-      : "bg-overview-assigned text-overview-assigned-foreground";
+      : tone === "red"
+        ? "bg-destructive-soft text-destructive"
+        : "bg-overview-assigned text-overview-assigned-foreground";
   return <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${className}`}>{label}</span>;
 }
 

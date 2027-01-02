@@ -19,6 +19,7 @@ import { authoriseBusinessLogo, markBusinessLogoReady, readBusinessProfile, save
 import { updateBusinessDetails } from "./update-business-details.js";
 import { listAssignedDashboard, listBusinessDashboard } from "./list-business-dashboard.js";
 import { listReceptionistDashboard } from "./list-receptionist-dashboard.js";
+import { listOwnerDashboard } from "./list-owner-dashboard.js";
 import { listCleanerWork } from "./list-cleaner-work.js";
 import { listAuditHistory } from "./list-audit-history.js";
 import { requestSubscriptionCancellation } from "./request-subscription-cancellation.js";
@@ -2991,6 +2992,22 @@ export function buildApp(
       return result;
     } catch {
       app.log.warn("list assigned dashboard failed");
+      reply.code(503);
+      return { error: "unavailable" };
+    }
+  });
+
+  app.post("/dashboard/owner", async (request, reply) => {
+    const record = requestRecord(request.body);
+    try {
+      const result = await listOwnerDashboard({
+        sessionId: record["sessionId"],
+        membershipId: record["membershipId"],
+      });
+      if ("error" in result) reply.code(result.error === "session" ? 401 : result.error === "subscription" ? 402 : 403);
+      return result;
+    } catch {
+      app.log.warn("list owner dashboard failed");
       reply.code(503);
       return { error: "unavailable" };
     }

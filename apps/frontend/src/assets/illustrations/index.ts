@@ -1,5 +1,6 @@
 import siteBannerBuilding from "./site-banner-building.webp";
 import receptionistDashboardBanner from "./receptionist-dashboard-banner.webp";
+import ownerDashboardBanner from "./owner-dashboard-banner.webp";
 import supervisorDashboardBanner from "./supervisor-dashboard-banner.png";
 
 /**
@@ -13,6 +14,7 @@ export const ENTITY_ILLUSTRATIONS = {
 export const DASHBOARD_ILLUSTRATIONS = {
   supervisor: supervisorDashboardBanner,
   receptionist: receptionistDashboardBanner,
+  owner: ownerDashboardBanner,
 } as const;
 
 export type EntityIllustration = keyof typeof ENTITY_ILLUSTRATIONS;
